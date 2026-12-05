@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
+import 'core/config/app_flavor.dart';
 import 'core/database/database_helper.dart';
 import 'core/services/app_preferences.dart';
 import 'core/services/backup_coordinator.dart';
@@ -98,7 +99,10 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
             final effectiveDarkPrimary = customColor ?? darkDynamic?.primary;
 
             return MaterialApp(
-              title: 'KeepInventory',
+              // Nombre en la lista de apps recientes, igual que bajo el icono
+              title: AppFlavor.isPlayBuild
+                  ? 'KeepInventory'
+                  : 'KeepInventory Free',
               debugShowCheckedModeBanner: false,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,

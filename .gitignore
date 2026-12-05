@@ -47,5 +47,6 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Informes de Gradle
+# Informes de Gradle. No ignorar android/app/build.gradle.kts: el espejo
+# público se monta con git ls-files y se quedaría sin él (CI rota)
 /android/build/

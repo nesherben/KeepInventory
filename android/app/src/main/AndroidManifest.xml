@@ -13,7 +13,7 @@
     <!-- Permisos solo de GitHub (actualizador, Documentos/KeepInventory) en
          src/github; ajustes de Play (Auto Backup) en src/play -->
     <application
-        android:label="KeepInventory"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
