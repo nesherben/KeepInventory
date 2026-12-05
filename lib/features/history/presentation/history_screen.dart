@@ -1,0 +1,217 @@
+import '../../../core/shared_widgets/app_side_rail.dart';
+
+import 'package:flutter/material.dart';
+import 'package:keepinventory/l10n/app_localizations_ext.dart';
+
+import '../../../core/shared_widgets/app_ui.dart';
+import '../../../core/shared_widgets/coach_marks.dart';
+import '../data/datasources/history_local_datasource.dart';
+import '../data/repositories/history_repository_impl.dart';
+import '../domain/change_day_group.dart';
+import '../domain/change_entry.dart';
+import '../domain/change_log_filter.dart';
+import '../domain/repositories/history_repository.dart';
+import 'history_texts.dart';
+import 'widgets/history_entry_sheet.dart';
+import 'widgets/history_entry_tile.dart';
+import 'widgets/history_filters_bar.dart';
+
+/// Historial de cambios de configuración: lista cronológica (lo más nuevo
+/// arriba) agrupada por día, con búsqueda, filtros y detalle de cada entrada.
+class HistoryChangesScreen extends StatefulWidget {
+  const HistoryChangesScreen({super.key});
+
+  @override
+  State<HistoryChangesScreen> createState() => _HistoryChangesScreenState();
+}
+
+class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
+  final HistoryRepository _repository = HistoryRepositoryImpl(
+    HistoryLocalDatasource(),
+  );
+  final _searchController = TextEditingController();
+
+  List<ChangeEntry> _entries = [];
+  ChangeLogFilter _filter = const ChangeLogFilter();
+  HistoryDateRange _dateRange = HistoryDateRange.any;
+  bool _isLoading = true;
+
+  // Gesto de deslizar hacia la derecha para abrir el menú lateral
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  double? _startX;
+  double? _startY;
+
+  // Guía de la pantalla (mini tutorial): elementos que se iluminan
+  final _filtersKey = GlobalKey();
+  final _entryKey = GlobalKey();
+  bool _guideTried = false;
+
+  List<CoachStep> _guideSteps() => [
+    CoachStep(target: _filtersKey, text: context.l10n.coachHistoryFilters),
+    CoachStep(target: _entryKey, text: context.l10n.coachHistoryEntry),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final entries = await _repository.getEntries();
+    if (!mounted) return;
+    setState(() {
+      _entries = entries;
+      _isLoading = false;
+    });
+    // Sin cambios aún no hay nada que iluminar: la guía espera a tener alguno
+    if (!_guideTried && entries.isNotEmpty) {
+      _guideTried = true;
+      CoachGuide.showOnce(context, 'history', _guideSteps);
+    }
+  }
+
+  void _setDateRange(HistoryDateRange range) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final since = switch (range) {
+      HistoryDateRange.any => null,
+      HistoryDateRange.today => today,
+      HistoryDateRange.week => today.subtract(const Duration(days: 6)),
+      HistoryDateRange.month => today.subtract(const Duration(days: 29)),
+    };
+    setState(() {
+      _dateRange = range;
+      _filter = since == null
+          ? _filter.copyWith(clearSince: true)
+          : _filter.copyWith(since: since);
+    });
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _filter = const ChangeLogFilter();
+      _dateRange = HistoryDateRange.any;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = _filter.apply(_entries);
+    final groups = groupChangesByDay(visible);
+
+    return Listener(
+      onPointerDown: (event) {
+        _startX = event.position.dx;
+        _startY = event.position.dy;
+      },
+      onPointerMove: (event) {
+        if (_startX == null || _startY == null) return;
+        final dx = event.position.dx - _startX!;
+        final dy = event.position.dy - _startY!;
+        if (dx > 50 && dy.abs() < 30) {
+          _startX = null;
+          _startY = null;
+          _scaffoldKey.currentState?.openDrawer();
+        }
+      },
+      onPointerUp: (_) {
+        _startX = null;
+        _startY = null;
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
+        appBar: AppBar(
+          title: Text(context.l10n.historyTitle),
+          actions: [
+            IconButton(
+              tooltip: context.l10n.coachHelpTooltip,
+              icon: const Icon(Icons.help_outline),
+              onPressed: () =>
+                  CoachGuide.replay(context, 'history', _guideSteps),
+            ),
+            IconButton(
+              tooltip: context.l10n.refreshTooltip,
+              icon: const Icon(Icons.refresh),
+              onPressed: _load,
+            ),
+          ],
+        ),
+        drawer: appDrawer(context),
+        body: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : _entries.isEmpty
+            ? EmptyState(
+                icon: Icons.history,
+                title: context.l10n.historyEmptyTitle,
+                message: context.l10n.historyEmptyMessage,
+              )
+            : Column(
+                children: [
+                  KeyedSubtree(
+                    key: _filtersKey,
+                    child: HistoryFiltersBar(
+                      controller: _searchController,
+                      filter: _filter,
+                      dateRange: _dateRange,
+                      onFilterChanged: (filter) =>
+                          setState(() => _filter = filter),
+                      onDateRangeChanged: _setDateRange,
+                    ),
+                  ),
+                  Expanded(
+                    child: groups.isEmpty
+                        ? EmptyState(
+                            icon: Icons.search_off,
+                            title: context.l10n.changesNoResults,
+                            action: TextButton(
+                              onPressed: _clearFilters,
+                              child: Text(context.l10n.changesClearFilters),
+                            ),
+                          )
+                        : ListView(
+                            padding: EdgeInsets.fromLTRB(
+                              AppSpacing.lg,
+                              AppSpacing.sm,
+                              AppSpacing.lg,
+                              AppSpacing.xl +
+                                  MediaQuery.viewPaddingOf(context).bottom,
+                            ),
+                            children: [
+                              for (final group in groups) ...[
+                                SectionLabel(
+                                  context.historyDayLabel(group.day),
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.md,
+                                    bottom: AppSpacing.sm,
+                                  ),
+                                ),
+                                for (final entry in group.entries)
+                                  HistoryEntryTile(
+                                    key: entry == groups.first.entries.first
+                                        ? _entryKey
+                                        : null,
+                                    entry: entry,
+                                    onTap: () => showHistoryEntrySheet(
+                                      context,
+                                      entry: entry,
+                                      all: _entries,
+                                    ),
+                                  ),
+                              ],
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}

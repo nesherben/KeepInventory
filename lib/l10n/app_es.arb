@@ -1,0 +1,1582 @@
+{
+  "@@locale": "es",
+  "drawerSubtitle": "Gestión y POS",
+  "navDashboard": "Inicio",
+  "navSales": "Caja (TPV)",
+  "navInventory": "Inventario",
+  "navPromotions": "Ofertas",
+  "navPacks": "Packs",
+  "navHistory": "Tickets y ferias",
+  "navDataManagement": "Copias y sincronización",
+  "themeNameDefault": "Por defecto / Sistema",
+  "themeNameBlue": "Azul Eléctrico",
+  "themeNameGreen": "Verde Esmeralda",
+  "themeNamePurple": "Púrpura Ciber",
+  "themeNameRed": "Rojo Carmesí",
+  "themeNameOrange": "Naranja Épico",
+  "themeChanged": "🎨 ¡Tema cambiado a: {theme}!",
+  "@themeChanged": {
+    "placeholders": {
+      "theme": {}
+    }
+  },
+  "updateSearching": "Buscando actualizaciones en GitHub...",
+  "updateLatest": "¡La aplicación ya está en la última versión!",
+  "updateUnknownVersion": "Desconocida",
+  "updateNoNotes": "Sin notas de la versión.",
+  "updateReleaseHeading": "🚀 Versión {version}",
+  "@updateReleaseHeading": { "placeholders": { "version": {} } },
+  "updateGenericReleaseNotes": "Mejoras y correcciones generales.",
+  "updateAvailableTitle": "¡Nueva versión v{version} disponible!",
+  "@updateAvailableTitle": { "placeholders": { "version": {} } },
+  "updateAvailableBody": "Hay una actualización lista para instalar con mejoras y correcciones:",
+  "updateDownloading": "Descargando... {percent}%",
+  "@updateDownloading": { "placeholders": { "percent": {} } },
+  "later": "Más tarde",
+  "updateNow": "Actualizar ahora",
+  "updateDownloadError": "Error al descargar la actualización. Revisa tu conexión a internet.",
+  "updateConnectionError": "No se pudo conectar con el servidor.",
+  "dashboardTitle": "Inicio",
+  "privacyOff": "Desactivar modo privacidad",
+  "privacyOn": "Activar modo privacidad",
+  "searchUpdates": "Buscar actualizaciones",
+  "metricInventoryCost": "COSTE ALMACÉN",
+  "metricSalesValue": "VALOR VENTA",
+  "metricNetProfit": "BENEFICIO NETO REAL",
+  "chartButtonTitle": "Balance por ferias y días",
+  "chartButtonSubtitle": "Ver gráfico de barras y beneficio neto",
+  "cashDesk": "CAJA GENERAL",
+  "cumulativeBalance": "Balance acumulado de ferias y ventas directas",
+  "chartTotalRevenue": "TOTAL INGRESOS",
+  "chartTotalNet": "TOTAL NETO",
+  "chartDays": "Días sueltos",
+  "chartFairs": "Ferias",
+  "chartNetProfit": "Beneficio neto",
+  "chartDayTitle": "Día: {date}",
+  "@chartDayTitle": { "placeholders": { "date": {} } },
+  "chartFairTitle": "🎪 Feria: {fair}",
+  "@chartFairTitle": { "placeholders": { "fair": {} } },
+  "chartRevenue": "Ingresos: {amount}",
+  "@chartRevenue": { "placeholders": { "amount": {} } },
+  "chartNet": "Neto: {amount}",
+  "@chartNet": { "placeholders": { "amount": {} } },
+  "chartDetailsTitle": "Balance detallado",
+  "privacyOffShort": "Desactivar privacidad",
+  "privacyOnShort": "Activar privacidad",
+  "chartEmpty": "Aún no hay ventas para mostrar.",
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "save": "Guardar",
+  "update": "Actualizar",
+  "required": "Requerido",
+  "camera": "Cámara",
+  "gallery": "Galería",
+  "inventoryTitle": "Inventario",
+  "photoUpdated": "📸 ¡Foto actualizada con éxito!",
+  "productDeleted": "🗑️ Producto eliminado. Sus ventas se conservan.",
+  "deleteProductTitle": "Eliminar producto",
+  "deleteProductConfirm": "¿Seguro que quieres eliminar este producto? Desaparecerá del inventario y de la caja, pero sus ventas se conservan.",
+  "editFieldTitle": "Editar {field}",
+  "@editFieldTitle": { "placeholders": { "field": {} } },
+  "newValue": "Nuevo valor",
+  "selectPromotion": "Seleccionar promoción",
+  "appliedPromotion": "Promoción aplicada",
+  "noPromotion": "Sin promoción",
+  "promotionUpdated": "🏷️ Promoción actualizada.",
+  "takeNewPhoto": "Tomar nueva foto",
+  "chooseGalleryPhoto": "Elegir de la galería",
+  "productUpdated": "✨ ¡Producto actualizado con éxito!",
+  "productCreated": "🎉 ¡Producto creado con éxito!",
+  "searchProduct": "Buscar producto por nombre...",
+  "inventoryEmpty": "¡Empieza añadiendo tus productos!",
+  "productsNotFound": "No se encontraron productos con ese nombre.",
+  "tableActions": "ACCIONES",
+  "tablePhoto": "FOTO",
+  "tableName": "NOMBRE",
+  "tableUnits": "UNIDADES",
+  "tablePrice": "PRECIO",
+  "tableCost": "COSTE",
+  "tablePromotion": "PROMOCIÓN",
+  "editAll": "Editar todo",
+  "fieldName": "Nombre",
+  "fieldUnits": "Unidades",
+  "fieldSalePrice": "Precio de venta",
+  "fieldAcquisitionCost": "Coste de adquisición",
+  "nameUpdated": "✏️ Nombre actualizado.",
+  "stockUpdated": "📦 Stock actualizado.",
+  "salePriceUpdated": "💰 Precio de venta actualizado.",
+  "costUpdated": "📉 Coste actualizado.",
+  "productFormEditTitle": "Editar producto",
+  "productFormNewTitle": "Nuevo producto",
+  "productName": "Nombre del producto",
+  "unitsInStock": "Unidades en stock",
+  "salePrice": "Precio de venta",
+  "acquisitionCost": "Coste de adquisición",
+  "promotionFormEditTitle": "Editar promoción",
+  "promotionFormNewTitle": "Nueva promoción",
+  "offerName": "Nombre de la oferta",
+  "minimumQuantity": "Cantidad mínima",
+  "validNumberRequired": "Número válido requerido",
+  "bundleTotalPrice": "Precio total del lote (€)",
+  "discountPercentage": "Porcentaje de descuento (%)",
+  "validValueRequired": "Valor válido requerido",
+  "promotionCreated": "🎉 ¡Promoción creada con éxito!",
+  "deletePromotionTitle": "Eliminar promoción",
+  "confirmDeletePromotion": "¿Seguro que deseas eliminar la promoción \"{name}\"? Los productos vinculados se quedarán sin promoción.",
+  "@confirmDeletePromotion": { "placeholders": { "name": {} } },
+  "promotionDeleted": "🗑️ Promoción eliminada correctamente.",
+  "searchPromotion": "Buscar promoción por nombre...",
+  "promotionsEmpty": "No hay promociones creadas. Crea una con el botón +",
+  "promotionsNotFound": "No se encontraron promociones con ese nombre.",
+  "promotionBundleSummary": "Llevando {quantity} unidades por {price} €",
+  "@promotionBundleSummary": { "placeholders": { "quantity": {}, "price": {} } },
+  "promotionPercentSummary": "{percent} de descuento a partir de {quantity} uds.",
+  "@promotionPercentSummary": { "placeholders": { "percent": {}, "quantity": {} } },
+  "promotionUpdatedSuccess": "✨ ¡Promoción actualizada con éxito!",
+  "packsTitle": "Packs",
+  "searchPacks": "Buscar pack o producto dentro de los packs...",
+  "packsEmpty": "No hay packs creados todavía.",
+  "packsNotFound": "No se encontraron packs o componentes con ese nombre.",
+  "packDismantled": "1 unidad de \"{pack}\" desmontada. Componentes devueltos al almacén.",
+  "@packDismantled": { "placeholders": { "pack": {} } },
+  "packStockMissing": "Falta stock de \"{product}\" (necesitas {quantity} uds más en almacén).",
+  "@packStockMissing": { "placeholders": { "product": {}, "quantity": {} } },
+  "packAssembled": "¡1 unidad montada añadida a \"{pack}\"!",
+  "@packAssembled": { "placeholders": { "pack": {} } },
+  "packNeedProducts": "Primero necesitas productos activos en el inventario.",
+  "packCreated": "¡Pack creado con éxito!",
+  "packModified": "¡Pack modificado con éxito!",
+  "deletePackTitle": "Eliminar pack",
+  "confirmDeletePack": "¿Seguro que deseas eliminar \"{pack}\"? {quantity, plural, =0{No hay packs montados.} =1{Los componentes del pack montado volverán al almacén.} other{Los componentes de los {quantity} packs montados volverán al almacén.}} Los tickets antiguos que lo incluyen se conservan.",
+  "@confirmDeletePack": { "placeholders": { "pack": {}, "quantity": {} } },
+  "packDeleted": "Pack eliminado y componentes devueltos al almacén.",
+  "createPackTitle": "Nuevo pack",
+  "editPackTitle": "Editar pack",
+  "packComponents": "Componentes del pack:",
+  "packEmpty": "No hay productos en este pack.",
+  "packName": "Nombre del pack",
+  "packPrice": "Precio del pack",
+  "packStartingStock": "Stock inicial",
+  "packStockDetails": "Almacén: {available} (Req: {required})",
+  "@packStockDetails": { "placeholders": { "available": {}, "required": {} } },
+  "packComponentsPerUnit": "Componentes de 1 unidad de este pack:",
+  "packUnitCount": "{count, plural, =1{1 montado} other{{count} montados}}",
+  "@packUnitCount": {"placeholders": {"count": {"type": "int"}}},
+  "packComponentCount": "{count, plural, =1{1 ud./pack} other{{count} uds./pack}}",
+  "@packComponentCount": { "placeholders": { "count": {} } },
+  "productOutOfStock": "Este producto está sin stock.",
+  "packOutOfStock": "Este pack no tiene stock montado.",
+  "noMoreProductStock": "No hay más stock disponible de este producto.",
+  "noMorePackStock": "No hay más unidades en stock de este pack.",
+  "productRemovedFromCart": "{name} eliminado del carrito",
+  "@productRemovedFromCart": { "placeholders": { "name": {} } },
+  "packRemovedFromCart": "Pack {name} eliminado del carrito",
+  "@packRemovedFromCart": { "placeholders": { "name": {} } },
+  "salesTitle": "Caja (TPV)",
+  "salesProductsTab": "Productos",
+  "salesPacksTab": "Packs",
+  "searchProducts": "Buscar producto...",
+  "searchPacksOrComponents": "Buscar pack o componente...",
+  "noPacksFound": "No se encontraron packs.",
+  "cartItemsCount": "Artículos: {count}",
+  "@cartItemsCount": { "placeholders": { "count": {} } },
+  "cartTotal": "Total: {amount} €",
+  "@cartTotal": { "placeholders": { "amount": {} } },
+  "checkout": "COBRAR",
+  "cartEmpty": "El carrito está vacío",
+  "promoAppliedName": "Oferta aplicada: {name}",
+  "@promoAppliedName": { "placeholders": { "name": {} } },
+  "promoAvailableName": "Promo disponible: {name}",
+  "@promoAvailableName": { "placeholders": { "name": {} } },
+  "pricePerUnit": "{amount} €/ud",
+  "@pricePerUnit": { "placeholders": { "amount": {} } },
+  "pricePerPack": "{amount} €/pack",
+  "@pricePerPack": { "placeholders": { "amount": {} } },
+  "stockAvailable": "Stock disponible",
+  "outOfStock": "Agotado",
+  "unitsRemaining": "{count, plural, =1{Queda 1 ud.} other{Quedan {count} uds.}}",
+  "@unitsRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "inCart": "En el carrito",
+  "unitCount": "{count, plural, =1{1 ud.} other{{count} uds.}}",
+  "@unitCount": {"placeholders": {"count": {"type": "int"}}},
+  "packContents": "Contenido",
+  "promotion": "Promoción",
+  "status": "Estado",
+  "offerApplied": "Oferta aplicada",
+  "promotionShortfall": "Faltan uds para activar",
+  "promotionShortfallCombined": "Faltan uds (combinando {count} + {other})",
+  "@promotionShortfallCombined": { "placeholders": { "count": {}, "other": {} } },
+  "totalAccumulated": "Total acumulado",
+  "added": "¡Añadido!",
+  "addAnotherUnit": "Añadir otra unidad",
+  "addAnotherPack": "Añadir otro pack",
+  "addToCart": "Añadir al carrito",
+  "closePreview": "Cerrar vista previa",
+  "refundTitle": "Devolución del ticket #{ticket}",
+  "@refundTitle": { "placeholders": { "ticket": {} } },
+  "refundInstruction": "Indica cuántas unidades devuelves de cada artículo:",
+  "looseProducts": "Productos sueltos",
+  "unknown": "Desconocido",
+  "purchasedItemSummary": "Compradas: {quantity}  •  Abonado: {amount} €",
+  "@purchasedItemSummary": { "placeholders": { "quantity": {}, "amount": {} } },
+  "packsBundles": "Packs",
+  "packNameLabel": "{name} (Pack)",
+  "@packNameLabel": { "placeholders": { "name": {} } },
+  "purchasedPackSummary": "Comprados: {quantity}  •  Abonado: {amount} €",
+  "@purchasedPackSummary": { "placeholders": { "quantity": {}, "amount": {} } },
+  "openPackRestock": "Pack abierto (devolver piezas)",
+  "openPackRestockSubtitle": "Suma stock a los artículos individuales.",
+  "refundTotalLabel": "Total a reembolsar al cliente",
+  "refundAutoHelp": "Cálculo automático de ruptura de promoción. Editable si es necesario.",
+  "refundCannotExceed": "No puedes devolver más de lo que cobró el ticket.",
+  "refundSuccess": "Devolución procesada y contabilidad rebalanceada.",
+  "confirm": "Confirmar",
+  "assignFairTitle": "Agrupar en feria",
+  "fairUnassigned": "Feria desasignada correctamente.",
+  "salesGroupedFair": "Ventas agrupadas en \"{fair}\" con éxito.",
+  "@salesGroupedFair": { "placeholders": { "fair": {} } },
+  "searchHistory": "Buscar ticket, artículo, feria...",
+  "salesHistoryEmpty": "No hay ventas registradas aún.",
+  "historyNoResults": "No hay resultados para tu búsqueda.",
+  "ticketCount": "{count, plural, =1{1 ticket registrado} other{{count} tickets registrados}}",
+  "@ticketCount": {"placeholders": {"count": {"type": "int"}}},
+  "changeFair": "Cambiar feria",
+  "groupIntoFair": "Agrupar en feria",
+  "ticketTitle": "Ticket #{ticket}",
+  "@ticketTitle": { "placeholders": { "ticket": {} } },
+  "discountApplied": "Dto aplicado",
+  "refund": "Devolución",
+  "refundTitleHistory": "Tickets y ferias",
+  "exportPrompt": "Selecciona dónde guardar la copia...",
+  "backupSaved": "✨ ¡Copia de seguridad guardada con éxito!",
+  "exportFailed": "Exportación cancelada u ocurrió un error.",
+  "restorePrompt": "Busca el archivo de respaldo en tu dispositivo...",
+  "restoreFailed": "Restauración cancelada u ocurrió un error.",
+  "databaseRestoredTitle": "Copia restaurada",
+  "databaseRestoredMessage": "Los datos se han restaurado. Hay que reiniciar la app para aplicar los cambios con seguridad.",
+  "restartNow": "Reiniciar ahora",
+  "dataManagementTitle": "Copias y sincronización",
+  "syncByQrTitle": "Sincronización por QR (ferias)",
+  "syncByQrDescription": "Copia todos los datos a otro móvil cercano escaneando un QR, sin Wi‑Fi. Los datos del móvil que recibe se sustituyen.",
+  "backupSectionTitle": "COPIAS DE SEGURIDAD EN ARCHIVO",
+  "exportBackupTitle": "Exportar copia de seguridad",
+  "exportBackupDescription": "Guarda un archivo de respaldo de tu base de datos.",
+  "restoreBackupTitle": "Restaurar copia de seguridad",
+  "restoreBackupDescription": "Carga un archivo de respaldo previo para recuperar datos.",
+  "syncServerReady": "📡 Servidor listo. Muestra el QR al dispositivo receptor.",
+  "syncServerStopped": "Servidor de sincronización cerrado.",
+  "scannerTitle": "Escanear QR de sincronización",
+  "syncVerifyNetwork": "Verificando red...",
+  "syncErrorPrefix": "❌ Error: {message}",
+  "@syncErrorPrefix": { "placeholders": { "message": {} } },
+  "syncSuccessTitle": "¡Sincronización completada!",
+  "syncSuccessMessage": "La base de datos se ha clonado correctamente desde el otro dispositivo. Es necesario reiniciar la aplicación para aplicar los cambios de forma segura.",
+  "syncTitle": "Sincronización de dispositivos",
+  "syncLocalTitle": "Clonar a otro móvil",
+  "syncLocalDescription": "Uno emite y el otro escanea el QR. No hace falta Wi‑Fi: la app crea su propio punto de acceso.",
+  "syncEmitData": "📤 Emitir Datos (Crear QR)",
+  "syncReceiveData": "📥 Recibir datos (escanear QR)",
+  "syncScanFromReceiver": "Escanea este código desde el receptor:",
+  "syncActiveIp": "IP activa: {ip}",
+  "@syncActiveIp": { "placeholders": { "ip": {} } },
+  "syncStopBroadcast": "Detener emisión",
+  "syncNoIp": "No se pudo detectar la IP. ¿Estás conectado a un Wi-Fi o Hotspot activo?",
+  "syncLocalDbMissing": "La base de datos local no existe.",
+  "syncStartFailed": "Error al iniciar el servidor local.",
+  "syncNoNetwork": "⚠️ No tienes red. Conéctate al Wi-Fi o Hotspot del emisor.",
+  "syncDifferentNetworks": "⚠️ Parece que estáis en Wi-Fis distintas (Emisor: {sender}.x / Tú: {receiver}.x)",
+  "@syncDifferentNetworks": { "placeholders": { "sender": {}, "receiver": {} } },
+  "syncSearchingConnection": "Buscando conexión... (Intento {attempt}/{maximum})",
+  "@syncSearchingConnection": { "placeholders": { "attempt": {}, "maximum": {} } },
+  "syncDownloadingPercent": "Descargando... {percent}%",
+  "@syncDownloadingPercent": { "placeholders": { "percent": {} } },
+  "syncDownloadingMegabytes": "Descargando... {amount} MB",
+  "@syncDownloadingMegabytes": { "placeholders": { "amount": {} } },
+  "syncNetworkCutRetry": "Corte de red. Reintentando...",
+  "syncUnstableDownload": "Conexión inestable. No se pudo completar la descarga.",
+  "syncInstalling": "Instalando datos de forma segura...",
+  "syncCompleted": "¡Sincronización completada con éxito!",
+  "syncApplyFailed": "Error al aplicar datos. Se restauró tu BD original.",
+  "syncServerRejected": "El servidor rechazó la conexión.",
+  "syncNetworkRetry": "Pérdida de red... (Reintento {attempt})",
+  "@syncNetworkRetry": { "placeholders": { "attempt": {} } },
+  "syncSenderNotFound": "No se encontró el emisor. Revisa el Wi-Fi/Hotspot.",
+  "packAddAtLeastOne": "Añade al menos 1 producto al pack con «Añadir producto».",
+  "packInsufficientStock": "Stock insuficiente de \"{product}\" para montar {quantity} unidades.",
+  "@packInsufficientStock": { "placeholders": { "product": {}, "quantity": {} } },
+  "databaseDeleteTitle": "Borrar toda la base de datos",
+  "databaseDeleteDescription": "Eliminará productos, packs, promociones, ventas e historial.",
+  "databaseDeleteWarning": "Se eliminarán permanentemente todos los datos de esta aplicación. Esta acción no se puede deshacer.",
+  "databaseDeleteContinue": "Continuar",
+  "databaseDeleteFinalTitle": "Confirmación final",
+  "databaseDeleteFinalWarning": "¿Confirmas que quieres borrar definitivamente toda la base de datos?",
+  "databaseDeleteConfirm": "Borrar todo",
+  "databaseDeleteFailure": "No se pudo borrar la base de datos.",
+  "databaseDeletedTitle": "Base de datos borrada",
+  "databaseDeletedMessage": "La base de datos está vacía. Reinicia la aplicación para continuar.",
+  "unknownDeleted": "Desconocido o eliminado",
+  "unknownPackDeleted": "Pack desconocido o eliminado",
+  "paymentMethodTitle": "Método de pago",
+  "paymentCash": "Efectivo",
+  "paymentPaypal": "PayPal",
+  "paymentBizum": "Bizum",
+  "refundViaMethod": "Se devolverá por {method} (método original)",
+  "@refundViaMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "revenueByPaymentMethod": "INGRESOS POR MÉTODO DE PAGO",
+  "paymentUnspecified": "Sin especificar",
+  "refundMethodUnknown": "Venta sin método registrado: devuelve por donde se cobró",
+  "chartFilterAll": "Todo",
+  "chartMargin": "MARGEN",
+  "chartTapHint": "Toca una barra para ver su detalle",
+  "chartHistory": "HISTORIAL",
+  "chartNoDataForFilter": "No hay datos para este filtro.",
+  "inventoryFilterAll": "Todos",
+  "inventoryFilterLow": "Stock bajo",
+  "inventoryFilterOut": "Agotados",
+  "inventoryFilterPromo": "Con promoción",
+  "inventorySummary": "{products, plural, =1{1 producto} other{{products} productos}} · {units, plural, =1{1 ud.} other{{units} uds.}} · {out, plural, =1{1 agotado} other{{out} agotados}}",
+  "@inventorySummary": {"placeholders": {"products": {"type": "int"}, "units": {"type": "int"}, "out": {"type": "int"}}},
+  "inventoryMargin": "Margen",
+  "inventoryCostMargin": "Coste {cost} · margen {margin}",
+  "@inventoryCostMargin": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "margin": {
+        "type": "String"
+      }
+    }
+  },
+  "invalidNumber": "Introduce un número válido (ej. 12,50)",
+  "trashSlideTitle": "Último paso",
+  "trashSlideHint": "Desliza la base de datos hasta la papelera para borrarlo todo",
+  "trashSlideRelease": "Suelta para borrar",
+  "trashSlideDrag": "Desliza →",
+  "syncEmitHotspot": "Emitir sin Wi‑Fi",
+  "syncEmitHotspotHint": "Crea un punto de acceso temporal: no hace falta ninguna red",
+  "syncEmitSameWifi": "Emitir por la misma red Wi‑Fi",
+  "syncHotspotStarting": "Creando punto de acceso…",
+  "syncHotspotNetwork": "Red: {ssid}",
+  "@syncHotspotNetwork": {
+    "placeholders": {
+      "ssid": {
+        "type": "String"
+      }
+    }
+  },
+  "syncHotspotPassword": "Contraseña: {password}",
+  "@syncHotspotPassword": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConnectingToSender": "Conectando a la red del emisor… acepta el aviso de Android",
+  "syncHotspotPermissionDenied": "Sin el permiso de dispositivos cercanos no se puede crear el punto de acceso.",
+  "syncHotspotLocationOff": "Activa la ubicación del móvil para crear el punto de acceso.",
+  "syncHotspotIncompatible": "Desactiva el punto de acceso o compartir conexión del móvil e inténtalo de nuevo.",
+  "syncHotspotUnsupported": "Este móvil no puede crear el punto de acceso. Usa la opción de misma red Wi‑Fi.",
+  "syncHotspotFailed": "No se pudo crear el punto de acceso.",
+  "syncConnectFailed": "No se pudo conectar a la red del emisor. ¿Aceptaste la conexión?",
+  "syncManualConnectTitle": "Conéctate a la red del emisor",
+  "syncManualConnectBody": "Este móvil no puede conectarse solo. Ve a Ajustes › Wi‑Fi, conéctate a esta red y vuelve aquí:",
+  "syncManualConnectDone": "Ya estoy conectado",
+  "syncOpenSettings": "Abrir ajustes",
+  "syncInvalidQr": "Este QR no es de KeepInventory.",
+  "syncApprovalTitle": "¿Permitir copiar tus datos?",
+  "syncApprovalBody": "{device} quiere copiar todo tu inventario, packs, promociones y ventas.",
+  "@syncApprovalBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "syncApprovalCode": "Código: {code}",
+  "@syncApprovalCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syncApprovalCodeHint": "Permite solo si el otro móvil muestra el mismo código.",
+  "syncApprovalAllow": "Permitir",
+  "syncApprovalDeny": "Rechazar",
+  "syncWaitingApproval": "Esperando a que el emisor acepte… Código: {code}",
+  "@syncWaitingApproval": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDeniedBySender": "El emisor ha rechazado la solicitud.",
+  "syncApprovalTimeout": "El emisor no respondió a tiempo.",
+  "syncRequestDenied": "Solicitud rechazada",
+  "syncRequestApproved": "Envío autorizado a {device}",
+  "@syncRequestApproved": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "navTutorial": "Tutorial",
+  "navTutorialSubtitle": "Cómo usar la app",
+  "tutorialSkip": "Saltar",
+  "tutorialNext": "Siguiente",
+  "tutorialBack": "Atrás",
+  "tutorialStart": "Empezar",
+  "tutorialWelcomeTitle": "Bienvenido a KeepInventory",
+  "tutorialWelcomeBody": "Tu inventario y tu caja en el móvil, sin conexión. Todo está en el menú lateral: Venta, Catálogo y Datos. Te enseñamos lo básico en un minuto.",
+  "tutorialInventoryTitle": "1. Da de alta tus productos",
+  "tutorialInventoryBody": "En Inventario pulsa + y pon nombre, precio, coste y unidades; verás tu margen al momento. Si quieres, agrúpalos por categorías (opcional, botón 🏷️ arriba). Para retocar, toca − / + o directamente el dato. Para cambiar varios a la vez, mantén pulsado un producto y elige Editar.",
+  "tutorialOffersTitle": "2. Ofertas y packs",
+  "tutorialOffersBody": "En Ofertas crea promociones (10 % de descuento, 3 por 12 €…) y combos (camiseta + gorra = 20 €, o cualquier producto de una categoría). Se aplican solas al vender. Desde el menú ⋮ de una promoción puedes ponérsela a toda una categoría. En Packs agrupa productos con su propio precio.",
+  "tutorialSalesTitle": "3. Vende en segundos",
+  "tutorialSalesBody": "En Caja toca los productos para añadirlos al carrito, pulsa COBRAR y elige cómo paga el cliente. Con la etiqueta 🏷️ de cada línea haces un descuento puntual (%, € o precio final). Si falta algo para completar un combo, el carrito te avisa: toca el aviso para ir al producto o ＋ Añadir para meterlo. Si sales de la caja, el carrito se conserva.",
+  "tutorialHistoryTitle": "4. Tickets y ferias",
+  "tutorialHistoryBody": "En Tickets y ferias tienes el ticket de cada venta. Agrupa los días de una feria con el botón de feria (las ferias quedan guardadas para la próxima). Desde un ticket puedes devolver unidades y el importe se recalcula con las ofertas; las líneas con descuento manual no se devuelven. Un ticket devuelto entero queda como Reembolsado.",
+  "tutorialDashboardTitle": "5. Cuadra la caja",
+  "tutorialDashboardBody": "En Inicio ves ingresos, beneficio y lo cobrado por cada método de pago. Ideal para cuadrar la caja al final del día.",
+  "tutorialDataTitle": "7. Tus datos, a salvo",
+  "tutorialDataBody": "En Copias y sincronización haz copias de seguridad o pasa todo a otro móvil con un QR, sin Wi‑Fi (los dos móviles deben tener la misma versión de la app). Puedes volver a ver este tutorial desde el menú, en Ayuda.",
+  "inventorySortReset": "Tocar para volver al orden por defecto",
+  "inventorySortTitle": "Ordenar",
+  "inventorySortDefault": "Por defecto",
+  "inventorySortName": "Nombre",
+  "inventorySortUnits": "Unidades",
+  "inventorySortPrice": "Precio",
+  "inventorySortCost": "Coste",
+  "promotionsTab": "Promociones",
+  "combosTab": "Combos",
+  "comboNewTitle": "Nuevo combo",
+  "comboEditTitle": "Editar combo",
+  "comboNameLabel": "Nombre del combo",
+  "comboSlotsSection": "Productos del combo",
+  "comboSlotAdd": "Añadir producto",
+  "comboSlotQuantity": "Cantidad",
+  "comboSlotNoProducts": "Toca para elegir el producto",
+  "comboPriceLabel": "Precio del combo",
+  "comboSeparateTotal": "Por separado {amount} €",
+  "@comboSeparateTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comboSaving": "Ahorras {amount} €",
+  "@comboSaving": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comboNoSavingWarning": "Este combo no ahorra nada frente a comprar por separado. ¿Guardar igualmente?",
+  "comboErrorName": "Pon un nombre al combo",
+  "comboErrorMinSlots": "Añade al menos 2 productos",
+  "comboErrorEmptySlot": "Elige un producto en cada hueco",
+  "comboOwnPromoWarning": "{count, plural, =1{{products} ya tiene promoción propia.} other{{products} ya tienen promoción propia.}} Dentro del combo se cobra el precio del combo y las unidades sueltas mantienen su promoción. Si prefieres que no se mezclen, quita la promoción del producto en Inventario.",
+  "@comboOwnPromoWarning": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "comboOwnPromoTitle": "Productos con promoción",
+  "comboProductInOtherCombo": "Ya está en «{name}»",
+  "@comboProductInOtherCombo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comboProductInOtherSlot": "Ya está en este combo",
+  "comboDeleteTitle": "Eliminar combo",
+  "comboDeleteConfirm": "¿Eliminar «{name}»? Las ventas anteriores no cambian.",
+  "@comboDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comboSaved": "Combo guardado",
+  "comboDeleted": "Combo eliminado",
+  "combosEmpty": "Sin combos. Crea uno para vender conjuntos a precio fijo sin montar packs.",
+  "comboBadge": "Combo",
+  "comboCartTitle": "Combo · {name}",
+  "@comboCartTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comboRefundBreaks": "Esto rompe el combo «{name}»: lo que queda se cobra a precio normal",
+  "@comboRefundBreaks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comboRefundWhole": "Devolver combo",
+  "comboCount": "×{count}",
+  "@comboCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comboNoSavingTitle": "El combo no ahorra",
+  "productFormMargin": "Margen por unidad: {amount} € ({percent})",
+  "@productFormMargin": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "productFormLoss": "Vendes a pérdidas: {amount} € por unidad",
+  "@productFormLoss": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionTypeBundle": "Lote a precio fijo",
+  "promotionTypePercent": "% de descuento",
+  "promotionPreviewBundle": "Llevando {count} unidades, pagan {price} € en total",
+  "@promotionPreviewBundle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionPreviewPercent": "Desde {count} unidades, {percent} de descuento en cada una",
+  "@promotionPreviewPercent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionAutoNameBundle": "{count} por {price} €",
+  "@promotionAutoNameBundle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionAutoNamePercent": "−{percent} desde {count} uds",
+  "@promotionAutoNamePercent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "packSeparatePrice": "Por separado {amount} €",
+  "@packSeparatePrice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "packAddProductButton": "Añadir producto",
+  "productPickerTitle": "Elige un producto",
+  "fairSearchOrCreate": "Busca o escribe una feria nueva",
+  "fairCreate": "Crear «{name}»",
+  "@fairCreate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fairRemove": "Quitar feria",
+  "fairCurrent": "Actual",
+  "drawerMadeBy": "Hecho con ❤️ por {name}",
+  "@drawerMadeBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "drawerFreeApp": "KeepInventory es gratis. Si te ayuda en tus ferias, puedes apoyar el proyecto.",
+  "drawerDonate": "Invítame a un café",
+  "drawerSourceCode": "Código en GitHub",
+  "linkOpenError": "No se pudo abrir el enlace",
+  "versionMismatchTitle": "Versiones distintas",
+  "backupVersionMismatch": "Este backup es de la versión {backup} y la app está en la {app}. Para restaurarlo, usa la misma versión de la app. No se ha cambiado nada.",
+  "@backupVersionMismatch": {
+    "placeholders": {
+      "backup": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "backupVersionUnknownTitle": "Backup de una versión anterior",
+  "backupVersionUnknown": "Este backup se hizo con una versión anterior a la 1.14.1 y no se puede comprobar si coincide con la tuya ({app}). Si lo restauras, la app intentará adaptarlo. ¿Restaurar igualmente?",
+  "@backupVersionUnknown": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreAnyway": "Restaurar igualmente",
+  "backupNotRestored": "No se ha restaurado el backup",
+  "syncVersionMismatch": "El otro móvil tiene la versión {other} y este la {mine}. Actualiza los dos a la misma versión para sincronizar.",
+  "@syncVersionMismatch": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "mine": {
+        "type": "String"
+      }
+    }
+  },
+  "syncVersionUnknown": "El otro móvil tiene una versión anterior a la 1.14.1. Actualiza los dos a la misma versión para sincronizar.",
+  "understood": "Entendido",
+  "fairDeleteTitle": "Eliminar feria",
+  "fairDeleteConfirmUsed": "{count, plural, =1{«{name}» tiene 1 ticket. Se quitará de la feria (no se borra). ¿Eliminar la feria de la lista?} other{«{name}» tiene {count} tickets. Se quitarán de la feria (los tickets no se borran). ¿Eliminar la feria de la lista?}}",
+  "@fairDeleteConfirmUsed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fairDeleteConfirmEmpty": "¿Eliminar «{name}» de la lista de ferias?",
+  "@fairDeleteConfirmEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fairDeleted": "Feria eliminada",
+  "comboAddMissing": "Añadir",
+  "comboMissingShort": "falta {slots}",
+  "@comboMissingShort": {
+    "placeholders": {
+      "slots": {
+        "type": "String"
+      }
+    }
+  },
+  "productCategory": "Categoría",
+  "categoryNone": "Sin categoría",
+  "categoryPickTitle": "Categoría del producto",
+  "categorySearchOrCreate": "Busca o escribe una categoría nueva",
+  "categoryCreate": "Crear «{name}»",
+  "@categoryCreate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryRemove": "Quitar categoría",
+  "categoryDeleteTitle": "Eliminar categoría",
+  "categoryDeleteConfirmUsed": "{count, plural, =1{«{name}» tiene 1 producto. Se quedará sin categoría (no se borra) y se quitará de los combos que la usen. ¿Eliminar la categoría?} other{«{name}» tiene {count} productos. Se quedarán sin categoría (no se borran) y se quitará de los combos que la usen. ¿Eliminar la categoría?}}",
+  "@categoryDeleteConfirmUsed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryDeleteConfirmEmpty": "¿Eliminar «{name}» de la lista de categorías?",
+  "@categoryDeleteConfirmEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryDeleted": "Categoría eliminada",
+  "categoryAll": "Todas",
+  "comboSlotAnyOf": "Cualquiera de «{name}»",
+  "@comboSlotAnyOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "comboSlotCategories": "Categorías (cualquier producto de…)",
+  "comboSlotProducts": "Productos",
+  "tableCategory": "CATEGORÍA",
+  "promotionApplyToCategory": "Aplicar a una categoría…",
+  "promotionAppliedToCategory": "{count, plural, =0{«{name}» no tiene productos} =1{Promoción aplicada a 1 producto de «{name}»} other{Promoción aplicada a {count} productos de «{name}»}}",
+  "@promotionAppliedToCategory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "packCanAssemble": "Con el stock actual se pueden montar {count} más",
+  "@packCanAssemble": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packCannotAssemble": "No hay stock para montar otro",
+  "packComponentStock": "{count} en stock",
+  "@packComponentStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comboSlotNoCategories": "Aún no tienes categorías. Créalas desde el producto (Inventario → producto → Categoría) para elegir «cualquier producto de…».",
+  "comboSlotEmptyCategory": "Sin productos todavía",
+  "categoriesTitle": "Categorías",
+  "categoryNew": "Nueva categoría",
+  "categoryRename": "Renombrar categoría",
+  "categoryNameLabel": "Nombre de la categoría",
+  "categoryNameTaken": "Ya existe una categoría con ese nombre",
+  "categoryProductsCount": "{count, plural, =0{Sin productos} =1{1 producto} other{{count} productos}}",
+  "@categoryProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesEmpty": "Sin categorías. Crea una para agrupar productos (p. ej. Camisetas, Tazas). Son opcionales.",
+  "categoryProductsTitle": "Productos de «{name}»",
+  "@categoryProductsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryUpdated": "Categoría actualizada",
+  "categoryInOther": "Ahora en «{name}»",
+  "@categoryInOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navInventorySubtitle": "Productos y categorías",
+  "navPromotionsSubtitle": "Promociones y combos",
+  "navHistorySubtitle": "Historial y devoluciones",
+  "navSectionSell": "VENTA",
+  "navSectionCatalog": "CATÁLOGO",
+  "navSectionData": "DATOS",
+  "navSectionHelp": "AYUDA",
+  "edit": "Editar",
+  "promotionProductsCount": "{count, plural, =0{Aún no se aplica a ningún producto} =1{Se aplica a 1 producto} other{Se aplica a {count} productos}}",
+  "@promotionProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "promotionApplyConfirmTitle": "Aplicar promoción",
+  "promotionApplyConfirm": "{count, plural, =0{«{category}» no tiene productos todavía. ¿Aplicar «{promo}» igualmente?} =1{¿Poner «{promo}» al producto de «{category}»? Después puedes cambiarlo por separado.} other{¿Poner «{promo}» a los {count} productos de «{category}»? Después puedes cambiar cualquiera por separado.}}",
+  "@promotionApplyConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "promo": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "apply": "Aplicar",
+  "promotionRefundBreaks": "Esta devolución deshace la oferta «{promo}»: lo que se queda el cliente vuelve a precio normal, por eso se devuelve menos.",
+  "@promotionRefundBreaks": {
+    "placeholders": {
+      "promo": {
+        "type": "String"
+      }
+    }
+  },
+  "saleRegistered": "Venta #{id} registrada · {amount} € · {method}",
+  "@saleRegistered": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "stockLastUnit": "Última unidad de {name}",
+  "@stockLastUnit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cartStockLeft": "{count, plural, =1{Queda 1 en stock} other{Quedan {count} en stock}}",
+  "@cartStockLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartStockOut": "Se agota con esta venta",
+  "promotionAssignTitle": "¿A qué productos aplicas «{promo}»?",
+  "@promotionAssignTitle": {
+    "placeholders": {
+      "promo": {
+        "type": "String"
+      }
+    }
+  },
+  "promotionAssignCategory": "A todos los de una categoría",
+  "promotionAssignProducts": "Elegir productos…",
+  "promotionAssignLater": "Más tarde",
+  "promotionAppliedToProducts": "{count, plural, =0{La promoción ya no se aplica a ningún producto} =1{Promoción aplicada a 1 producto} other{Promoción aplicada a {count} productos}}",
+  "@promotionAppliedToProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsPickTitle": "Elige productos",
+  "drawerStartHint": "¡Empieza añadiendo productos!",
+  "inventoryAddFirst": "Añadir producto",
+  "ticketRefundLine": "Devuelto {amount} € · {when}",
+  "@ticketRefundLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsShortLabel": "uds.",
+  "comboSavingUpTo": "Ahorras hasta {amount} €",
+  "@comboSavingUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryChooseTitle": "Elige una categoría",
+  "databaseExportFirst": "Hacer una copia antes",
+  "salesAdjustTotal": "Ajustar total",
+  "salesAgreedTotal": "Total acordado (€)",
+  "salesCartAdjustmentHint": "El ajuste se reparte entre todos los artículos. Si cambias lo que hay en el carrito, el total acordado se quita.",
+  "salesResetTotalAdjustment": "Quitar ajuste",
+  "salesInvalidAgreedTotal": "Introduce un total válido igual o superior a cero.",
+  "salesRefundOriginalUnitPrice": "Precio original: {amount} €/ud",
+  "@salesRefundOriginalUnitPrice": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryInPacks": "+{count} en pack",
+  "@inventoryInPacks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "promotionPickTitle": "Promoción del producto",
+  "promotionRemove": "Quitar promoción",
+  "backupAutoSectionTitle": "COPIA AUTOMÁTICA EN EL MÓVIL",
+  "backupAutoTitle": "Copia diaria a las 00:00",
+  "backupAutoSubtitle": "Se guarda en Documentos/KeepInventory y se conservan 7 días",
+  "backupLastCopy": "Última copia: {date} · {size}",
+  "@backupLastCopy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNoCopyYet": "Todavía no hay copias",
+  "backupPendingChanges": "Cambios sin copiar",
+  "backupNowTitle": "Hacer copia de seguridad",
+  "backupNowDone": "Copia guardada",
+  "backupNowUnchanged": "No hay cambios desde la última copia",
+  "backupNowEmpty": "No hay datos que copiar todavía",
+  "backupNowFailed": "No se pudo guardar la copia",
+  "backupFailuresWarning": "La copia automática ha fallado {count} veces seguidas",
+  "@backupFailuresWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPermissionTitle": "Permiso de archivos",
+  "backupPermissionExplain": "Para que la copia sobreviva a una desinstalación se guarda en Documentos/KeepInventory. Solo usamos esa carpeta. En Ajustes activa «Permitir gestión de todos los archivos» y vuelve.",
+  "backupPermissionContinue": "Continuar",
+  "backupPermissionDeniedTitle": "Sin permiso de archivos",
+  "backupPermissionDeniedBody": "Sin este permiso la copia solo se guarda dentro de la app y se borra si la desinstalas. Puedes darlo ahora en Ajustes.",
+  "backupOpenSettings": "Abrir ajustes",
+  "backupAcceptRisk": "Entiendo los riesgos",
+  "backupStepsWarning": "La copia no sobrevivirá a una desinstalación: falta dar el permiso de archivos",
+  "backupCompleteSteps": "Completar",
+  "backupRestoreLocalTitle": "Restaurar copia del móvil",
+  "backupRestoreLocalSubtitle": "Elige una de las copias guardadas en este móvil",
+  "backupLocalListTitle": "Copias en este móvil",
+  "backupBeforeRestoreLabel": "Antes de restaurar",
+  "backupSummary": "{products, plural, =1{1 producto} other{{products} productos}} · {sales, plural, =1{1 venta} other{{sales} ventas}}",
+  "@backupSummary": {
+    "placeholders": {
+      "products": {
+        "type": "int"
+      },
+      "sales": {
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreConfirmTitle": "¿Restaurar esta copia?",
+  "backupRestoreConfirmBody": "Se sustituirán los datos de este móvil por la copia del {date} ({products, plural, =1{1 producto} other{{products} productos}}, {sales, plural, =1{1 venta} other{{sales} ventas}}). Antes se guardará una copia de tus datos actuales.",
+  "@backupRestoreConfirmBody": {
+    "placeholders": {
+      "products": {
+        "type": "int"
+      },
+      "sales": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreOlderVersion": "Esta copia es de la versión {version}: se actualizará al restaurarla.",
+  "@backupRestoreOlderVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreConfirmButton": "Sustituir datos",
+  "backupRestoreInvalid": "La copia está dañada o no es de KeepInventory",
+  "backupRestoreNewer": "La copia es de una versión más nueva de la app. Actualiza KeepInventory e inténtalo de nuevo.",
+  "backupNoCopies": "No hay copias en este móvil",
+  "driveSectionTitle": "GOOGLE DRIVE",
+  "driveNotConfiguredTitle": "Google Drive pendiente de configurar",
+  "driveNotConfiguredBody": "Pendiente de configurar en esta versión de la app.",
+  "driveSignIn": "Iniciar sesión con Google",
+  "driveSignOut": "Cerrar sesión",
+  "driveUploadTitle": "Subir copia ahora",
+  "driveLastUpload": "Última subida: {date}. Cada subida sobrescribe la anterior.",
+  "@driveLastUpload": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "driveNeverUploaded": "Aún no has subido ninguna copia",
+  "driveUnsavedWarning": "Hay cambios sin subir. Guarda una copia en Drive.",
+  "driveUploadDone": "Copia subida a Drive",
+  "driveRestoreTitle": "Restaurar desde Drive",
+  "driveRestoreSubtitle": "Copia del {date}",
+  "@driveRestoreSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "driveNoBackups": "Aún no hay copia en esta cuenta",
+  "driveErrorOffline": "Sin conexión. Tus datos locales no han cambiado.",
+  "driveErrorGeneric": "No se pudo completar la operación con Drive",
+  "driveSignInCancelled": "Inicio de sesión cancelado",
+  "firstRunTitle": "¿Tienes una copia de este móvil?",
+  "firstRunBody": "Si ya usabas KeepInventory, recupera tus datos. Si no, empieza desde cero.",
+  "firstRunSearchLocal": "Buscar copia en este móvil",
+  "firstRunPermissionHint": "Para encontrar tus copias hace falta el permiso de archivos.",
+  "firstRunNoCopies": "No encontramos copias en este móvil.",
+  "firstRunLatestCopy": "Copia más reciente",
+  "firstRunRestore": "Restaurar copia",
+  "firstRunChooseFile": "Elegir otro archivo",
+  "firstRunFromDrive": "Restaurar desde Google Drive",
+  "firstRunStartFresh": "Empezar desde cero",
+  "backupReminderTitle": "Tienes cambios sin copiar",
+  "backupReminderNever": "Todavía no hay ninguna copia de seguridad.",
+  "backupReminderLast": "Última copia: {date}.",
+  "@backupReminderLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReminderLater": "Más tarde",
+  "tutorialBackupTitle": "Copias de seguridad",
+  "tutorialBackupBody": "Activa la copia diaria. Si desinstalas la app se borran los datos del móvil; la copia local solo sobrevive si das permiso de archivos. Para más seguridad, sube una copia a Drive.",
+  "tutorialBackupAction": "Activar copia diaria",
+  "databaseDeleteKeepsBackups": "Las copias guardadas en el móvil y en Drive no se borran.",
+  "driveRestoreHint": "Sustituye los datos de este móvil por la copia de Drive",
+  "backupStatusSafeTitle": "Datos protegidos",
+  "backupStatusSafeBody": "La última copia incluye todos tus cambios.",
+  "backupStatusPendingTitle": "Cambios sin copiar",
+  "backupStatusPendingBody": "Has hecho cambios desde la última copia.",
+  "backupStatusNoneTitle": "Sin copias todavía",
+  "backupStatusNoneBody": "Activa la copia diaria o haz una ahora.",
+  "backupStatusPhone": "En el móvil",
+  "backupStatusDrive": "En Drive",
+  "backupStatusNever": "Nunca",
+  "backupAutoSubtitleShort": "Documentos/KeepInventory · últimos 7 días",
+  "backupLocalCount": "{count, plural, =1{1 copia guardada} other{{count} copias guardadas}}",
+  "@backupLocalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "driveSignInSubtitle": "Guarda una copia privada en tu Google Drive",
+  "driveConnectedAs": "Conectado como",
+  "dataMoreSection": "Más opciones",
+  "dataDangerSection": "Zona peligrosa",
+  "syncByQrShort": "Pasa todo a otro móvil cercano con un QR",
+  "exportBackupShort": "Guarda un archivo donde quieras",
+  "restoreBackupShort": "Carga un archivo de copia",
+  "dataSyncSection": "Pasar a otro móvil",
+  "dataBackupSection": "Copia de seguridad",
+  "backupRestoreTitle": "Restaurar copia",
+  "backupRestoreSources": "Del móvil, de Drive o de un archivo",
+  "backupRestoreFromDrive": "Desde Google Drive",
+  "backupRestoreFromDriveHint": "La copia guardada en tu Drive",
+  "backupRestoreChooseFile": "Elegir otro archivo…",
+  "backupRestoreChooseFileHint": "Una copia que te hayan pasado o desde el PC",
+  "backupShare": "Compartir copia",
+  "backupOperationUploading": "Subiendo copia a Google Drive…",
+  "backupOperationDownloading": "Descargando copia de Google Drive…",
+  "backupOperationRestoring": "Restaurando la copia…",
+  "backupLocalManualTitle": "Guardar copia en este móvil",
+  "backupLocalManualSubtitle": "Solo es una copia local; no se sube a Google Drive.",
+  "backupLocalSectionTitle": "Copias locales",
+  "backupRestoreChooseAction": "Elegir copia para restaurar",
+  "backupLocalAndDriveDone": "Copia guardada en el móvil y en Google Drive.",
+  "backupLocalOnlyOffline": "Copia guardada en el móvil. Sin conexión; no se pudo guardar en Google Drive.",
+  "backupLocalOnlyNotConnected": "Copia guardada en el móvil. Conecta Google Drive para guardar también allí.",
+  "backupLocalDriveFailed": "Copia guardada en el móvil, pero no se pudo guardar en Google Drive.",
+  "backupDriveChecking": "Comprobando copia de Drive…",
+  "backupDriveStatusUnavailable": "No se pudo consultar Drive",
+  "backupDriveNoBackup": "No hay ninguna copia en Drive",
+  "backupDriveNotConnected": "Conecta tu cuenta de Google para consultar Drive",
+  "saleFailed": "No se pudo registrar la venta. El carrito se ha conservado; inténtalo de nuevo.",
+  "deleteProductConfirmNamed": "¿Eliminar «{name}»? Su stock pasará a 0 y dejará de aparecer en el inventario; las ventas ya hechas se conservan.",
+  "@deleteProductConfirmNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "salesAgreedTotalTooHigh": "El total acordado no puede ser más del doble del carrito. Revisa el importe.",
+  "salesLeaveCartTitle": "¿Salir sin cobrar?",
+  "salesLeaveCartBody": "Hay artículos en el carrito. Si sales, se perderán.",
+  "salesLeaveCartStay": "Seguir aquí",
+  "salesLeaveCartExit": "Salir",
+  "discardChangesTitle": "¿Descartar cambios?",
+  "discardChangesBody": "Has escrito datos que se perderán si sales ahora.",
+  "discardChangesStay": "Seguir editando",
+  "discardChangesLeave": "Descartar",
+  "refundFullTicketNote": "Al devolver todo el ticket queda en el historial como reembolsado, con total 0 €, y deja de contar en los totales.",
+  "lineDiscountTitle": "Descuento · {name}",
+  "@lineDiscountTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDiscountModePercent": "%",
+  "lineDiscountModeAmount": "€",
+  "lineDiscountModeFinal": "Precio final",
+  "lineDiscountPercentLabel": "Descuento (%)",
+  "lineDiscountAmountLabel": "Descuento (€)",
+  "lineDiscountFinalLabel": "Precio final de la línea (€)",
+  "lineDiscountLineInfo": "Se aplica al total de la línea ({qty, plural, =1{1 ud.} other{{qty} uds.}}): {total} €",
+  "@lineDiscountLineInfo": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDiscountBefore": "Antes",
+  "lineDiscountAfter": "Ahora",
+  "lineDiscountApply": "Aplicar",
+  "lineDiscountRemove": "Quitar descuento",
+  "lineDiscountErrorPercent": "Introduce un porcentaje entre 0 y 100",
+  "lineDiscountErrorAmount": "No puede superar {max} €",
+  "@lineDiscountErrorAmount": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDiscountErrorFinal": "Debe ser menor que {max} €",
+  "@lineDiscountErrorFinal": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDiscountFreeLine": "La línea quedará a 0 €",
+  "lineDiscountTag": "Descuento {value}",
+  "@lineDiscountTag": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDiscountBlocked": "Todas las unidades de esta línea entran en una promoción activa o van en un combo: manda la oferta y no admite descuento manual.",
+  "lineDiscountDroppedByPromo": "{name}: se ha activado una promoción o un combo y se quita el descuento manual.",
+  "@lineDiscountDroppedByPromo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDiscountClearTitle": "¿Quitar los descuentos de línea?",
+  "lineDiscountClearBody": "{count, plural, =1{Se quitará 1 descuento de línea (−{amount} €) para fijar el total acordado.} other{Se quitarán {count} descuentos de línea (−{amount} €) para fijar el total acordado.}}",
+  "@lineDiscountClearBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDiscountClearConfirm": "Quitar y fijar total",
+  "agreedTotalClearTitle": "¿Quitar el total acordado?",
+  "agreedTotalClearBody": "Hay un total acordado en el carrito. Si aplicas un descuento de línea, se quitará.",
+  "agreedTotalClearConfirm": "Quitar y aplicar",
+  "cartSavings": "Ahorro −{amount} €",
+  "@cartSavings": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleStockChanged": "El stock de «{name}» ha cambiado y ya no alcanza. Revisa el carrito.",
+  "@saleStockChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFullyRefunded": "Reembolsado",
+  "agreedTotalResetByChange": "Se quitó el total acordado porque cambió el carrito.",
+  "navHistoryChanges": "Historial de cambios",
+  "navHistoryChangesSubtitle": "Qué cambiaste y cuándo",
+  "historyTitle": "Historial de cambios",
+  "historyEmptyTitle": "Aún no hay cambios",
+  "historyEmptyMessage": "Aquí verás los cambios que hagas en productos, categorías, packs, promociones y combos.",
+  "changesNoResults": "Ningún cambio coincide con los filtros",
+  "changesClearFilters": "Quitar filtros",
+  "changesSearchHint": "Buscar en el historial",
+  "historyEntityAll": "Todo",
+  "historyEntityProducts": "Productos",
+  "historyEntityCategories": "Categorías",
+  "historyEntityPacks": "Packs",
+  "historyEntityPromotions": "Promociones",
+  "historyEntityCombos": "Combos",
+  "historyKindProduct": "Producto",
+  "historyKindCategory": "Categoría",
+  "historyKindPack": "Pack",
+  "historyKindPromotion": "Promoción",
+  "historyKindCombo": "Combo",
+  "historyActionAll": "Todas",
+  "historyActionCreated": "Creado",
+  "historyActionEdited": "Editado",
+  "historyActionDeleted": "Eliminado",
+  "historyDateAny": "Cualquier fecha",
+  "historyDateToday": "Hoy",
+  "historyDateYesterday": "Ayer",
+  "historyDateWeek": "Últimos 7 días",
+  "historyDateMonth": "Últimos 30 días",
+  "historyFieldName": "Nombre",
+  "historyFieldPrice": "Precio",
+  "historyFieldCost": "Coste",
+  "historyFieldCategory": "Categoría",
+  "historyFieldPromotion": "Promoción",
+  "historyFieldImage": "Imagen",
+  "historyFieldItems": "Componentes",
+  "historyFieldSlots": "Huecos",
+  "historyFieldType": "Tipo",
+  "historyFieldThreshold": "Unidades mínimas",
+  "historyFieldDiscount": "Descuento",
+  "historyImageYes": "Con imagen",
+  "historyImageNo": "Sin imagen",
+  "historyNone": "Ninguna",
+  "historyPromoTypePercent": "Porcentaje",
+  "historyPromoTypeBundle": "Precio fijo por lote",
+  "historyMoreChanges": "+{count} más",
+  "@historyMoreChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyChangeCount": "{count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@historyChangeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyBefore": "Antes",
+  "historyAfter": "Después",
+  "historyOperation": "Parte de una operación con {count} cambios",
+  "@historyOperation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyUndone": "Deshecho",
+  "close": "Cerrar",
+  "inventorySelectTooltip": "Seleccionar varios",
+  "inventorySelectedCount": "{count, plural, =1{1 seleccionado} other{{count} seleccionados}}",
+  "@inventorySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventorySelectAll": "Seleccionar todo",
+  "inventoryBulkEdit": "Editar seleccionados",
+  "inventoryBulkDelete": "Eliminar seleccionados",
+  "inventoryExitSelection": "Salir de la selección",
+  "bulkEditTitle": "{count, plural, =1{Editar 1 producto} other{Editar {count} productos}}",
+  "@bulkEditTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEditApply": "Aplicar",
+  "bulkEditHint": "Solo se cambia lo que elijas; el resto queda como está. El stock no se toca.",
+  "bulkKeep": "No cambiar",
+  "bulkSet": "Fijar",
+  "bulkPercent": "± %",
+  "bulkAmount": "± €",
+  "bulkHelpSet": "El mismo valor para todos.",
+  "bulkHelpPercent": "Positivo sube, negativo baja (−10 baja un 10 %).",
+  "bulkHelpAmount": "Positivo sube, negativo baja (−2 baja 2 €).",
+  "bulkUpdated": "{count, plural, =1{1 producto actualizado} other{{count} productos actualizados}}",
+  "@bulkUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDeleteTitle": "{count, plural, =1{¿Eliminar 1 producto?} other{¿Eliminar {count} productos?}}",
+  "@bulkDeleteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDeleteBody": "Su stock pasará a 0 y dejarán de aparecer en el inventario; las ventas ya hechas se conservan.",
+  "bulkDeleted": "{count, plural, =1{1 producto eliminado} other{{count} productos eliminados}}",
+  "@bulkDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkKeepShort": "Igual",
+  "lineDiscountUncoveredInfo": "{qty, plural, =1{Se aplica a la unidad fuera de la promoción: {total} €} other{Se aplica a las {qty} unidades fuera de la promoción: {total} €}}",
+  "@lineDiscountUncoveredInfo": {
+    "placeholders": {
+      "qty": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "refundBlockedManualDiscount": "Con descuento manual · no se pueden devolver",
+  "tutorialChangesTitle": "6. Qué has cambiado",
+  "tutorialChangesBody": "En Datos → Historial de cambios ves lo que has modificado en productos, categorías, packs, promociones y combos, con su antes y después. Busca y filtra por tipo, acción o fecha. Por ahora es solo para consultar: el stock y las ventas no aparecen.",
+  "coachSkip": "Saltar",
+  "coachNext": "Siguiente",
+  "coachDone": "Entendido",
+  "coachStepCount": "{current} de {total}",
+  "@coachStepCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "coachHelpTooltip": "Guía de esta pantalla",
+  "coachInventoryEmptyTitle": "Crea tu primer producto",
+  "coachInventoryEmptyText": "Pulsa ＋ y añade el que más vendes, por ejemplo: nombre, precio, coste y unidades. Verás tu margen al momento.",
+  "coachInventoryAdd": "Añade productos nuevos con ＋: nombre, precio, coste y unidades. Verás tu margen al momento.",
+  "coachInventoryFilters": "Filtra para ver qué está bajo de stock, agotado, con promoción o de una categoría.",
+  "coachInventorySelect": "Marca varios productos para cambiarles la categoría, la promoción, el precio o el coste de una vez.",
+  "coachSalesEmptyTitle": "Aún no tienes productos",
+  "coachSalesEmptyText": "Para vender, primero crea tus productos en Inventario. Empieza con uno de prueba: con nombre y precio basta.",
+  "coachSalesTabs": "Aquí eliges qué vender: productos sueltos o packs. Toca uno para añadirlo al carrito.",
+  "coachSalesCatalog": "Busca por nombre o filtra por categoría para encontrar rápido lo que pide el cliente.",
+  "coachSalesTotal": "Aquí ves el total. En el carrito puedes ajustar el descuento de una línea o pactar un total, y pulsar Cobrar.",
+  "coachPromosEmptyTitle": "Crea tu primera oferta",
+  "coachPromosEmptyText": "Con ＋ creas una promoción (por ejemplo «3 por 15 €» o «−10 % desde 2 unidades») o un combo. Prueba con una tuya y luego aplícala a un producto.",
+  "coachPromosAdd": "Con ＋ creas promociones (descuento por unidades o por porcentaje) y combos. Después las aplicas a productos o categorías desde cada oferta.",
+  "coachPacksEmptyTitle": "Crea tu primer pack",
+  "coachPacksEmptyText": "Un pack junta varios productos a un precio único. Con ＋ crea uno tuyo: elige los productos y ponle precio.",
+  "coachPacksAdd": "Con ＋ creas un pack: varios productos a un precio único. Su stock se calcula solo a partir de los productos.",
+  "coachTicketsEmptyTitle": "Aún no hay tickets",
+  "coachTicketsEmptyText": "Cada venta que cobres en Caja quedará aquí. Haz una venta de prueba para verla.",
+  "coachTicketsSearch": "Busca entre tus ventas. Toca un ticket para ver su detalle, devolver artículos o asignarlo a una feria.",
+  "coachHistoryFilters": "Busca y filtra por tipo o fecha para encontrar un cambio concreto.",
+  "coachHistoryEntry": "Aquí queda cada cambio que haces en productos, categorías, ofertas y packs. Toca uno para ver qué había antes y qué hay ahora.",
+  "coachDataSync": "Pasa tus datos a otro móvil por Wi‑Fi o punto de acceso, sin cables: escanea un QR y el otro móvil lo aprueba.",
+  "coachDataBackup": "Activa la copia diaria y se hará sola. Aquí ves la última copia y puedes restaurar una desde el móvil, Drive o un archivo.",
+  "tutorialGuidesTitle": "Cada pantalla te guía",
+  "tutorialGuidesBody": "La primera vez que abras cada pantalla verás una pequeña guía que ilumina lo importante. Crea tus propios productos de prueba para practicar. Puedes repetir cualquier guía con el icono ? de la barra superior.",
+  "navGuides": "Guías de cada pantalla",
+  "navGuidesSubtitle": "Volver a ver los mini tutoriales",
+  "navGuidesReset": "Las guías volverán a salir al abrir cada pantalla.",
+  "railExpand": "Mostrar nombres del menú",
+  "railCollapse": "Plegar el menú a iconos",
+  "ticketSelectPrompt": "Elige un ticket para ver su detalle",
+  "dashboardRecentTickets": "Últimos tickets",
+  "dashboardLowStock": "Stock bajo",
+  "dashboardNoTicketsYet": "Aún no hay ventas",
+  "dashboardAllStocked": "Todo el stock está bien",
+  "dashboardUnitsLeft": "{count} uds.",
+  "@dashboardUnitsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refundAll": "Devolver todo",
+  "deleteProductUsedIn": "Este producto está en: {names}. Al borrarlo se quitará de ahí y esos packs o combos podrían quedar incompletos.",
+  "@deleteProductUsedIn": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "coachDashMain": "Tu caja general: lo cobrado en todas las ferias y ventas directas, con las devoluciones ya descontadas.",
+  "coachDashMetrics": "Arriba, lo de hoy: ventas y tickets. Debajo, el coste de tu stock, lo que valdría vendiéndolo todo, tu beneficio neto real acumulado y lo que toca reponer. Toca una tarjeta para ver qué significa.",
+  "coachDashChart": "Toca aquí para ver el balance por ferias y días en un gráfico de barras.",
+  "coachDashPrivacy": "Con el ojo ocultas los importes por si hay clientes mirando. Vuelve a tocarlo para verlos.",
+  "coachCatEmptyTitle": "Crea tu primera categoría",
+  "coachCatEmptyText": "Las categorías agrupan tus productos (por ejemplo «Camisetas» o «Tazas») y sirven para filtrar y aplicar ofertas. Crea una tuya con este botón.",
+  "coachCatAdd": "Con este botón creas más categorías.",
+  "coachCatCard": "Toca una categoría para elegir qué productos lleva; con el lápiz la renombras y con la papelera la borras.",
+  "coachSyncSend": "Móvil que envía: pulsa aquí y aparece un QR. No hacen falta cables ni una Wi‑Fi compartida.",
+  "coachSyncReceive": "Móvil que recibe: escanea ese QR. El otro móvil tiene que aprobar el envío, y los datos de este se sustituyen.",
+  "coachSyncWifi": "Si los dos móviles están en la misma Wi‑Fi, puedes usarla en lugar del punto de acceso.",
+  "coachChartFilter": "Filtra el balance por ferias o por días sueltos, o míralo todo junto.",
+  "coachChartBars": "Cada barra es una feria o un día. Toca una para ver su detalle abajo.",
+  "coachChartDetail": "Aquí tienes lo vendido, lo que costó y tu beneficio de lo seleccionado, con el desglose por método de pago.",
+  "cashGiven": "Entregado",
+  "cashChangeLabel": "Vueltas",
+  "cashMissing": "Faltan {amount} €",
+  "@cashMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashExact": "Justo",
+  "cashCalculatorTitle": "Calcular vueltas",
+  "cashTotal": "Total",
+  "cashBills": "Billetes",
+  "cashCoins": "Monedas",
+  "cashUndo": "Deshacer",
+  "cashClear": "Borrar",
+  "cashRemoveOne": "Quitar uno",
+  "summaryCostInfo": "Lo que te costó el stock que tienes ahora, incluidos los productos que hay montados dentro de packs.",
+  "summaryValueInfo": "Lo que ingresarías si vendieras todo el stock actual (productos y packs) a su precio de venta.",
+  "summaryProfitInfo": "Lo que ya has ganado con las ventas hechas: lo cobrado menos lo que costó lo vendido, con las devoluciones descontadas.",
+  "summaryLowStockValue": "{count} por reponer",
+  "@summaryLowStockValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryLowStockInfo": "Productos con 3 unidades o menos, o agotados.",
+  "summaryLastTicket": "Último ticket",
+  "summaryLastTicketInfo": "Las ventas más recientes.",
+  "summaryNoTickets": "Aún sin tickets",
+  "summaryOpenInventory": "Ver inventario",
+  "summaryOpenTickets": "Ver tickets",
+  "backupReminderShort": "Cambios sin copiar",
+  "backupNowShort": "Copiar ahora",
+  "dashTodaySection": "Hoy",
+  "dashStockSection": "Almacén y balance",
+  "dashSalesToday": "Ventas hoy",
+  "dashTicketsToday": "Tickets hoy",
+  "dashNoSalesToday": "Sin ventas hoy",
+  "dashInventoryCost": "Coste almacén",
+  "dashSalesValue": "Valor de venta",
+  "dashNetProfit": "Beneficio neto real",
+  "dashRestock": "Por reponer",
+  "dashOutCount": "{count} agotados",
+  "@dashOutCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashAllInStock": "Todo en stock",
+  "dashLastTicketAt": "Último {time} · {amount}",
+  "@dashLastTicketAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashSalesTodayInfo": "Lo cobrado hoy en todos los tickets, con las devoluciones ya descontadas.",
+  "dashTicketsTodayInfo": "Tickets cobrados hoy, del más reciente al más antiguo.",
+  "dashNetProfitInfo": "Es el total acumulado de todas las ventas, no solo de hoy: lo cobrado menos lo que costó lo vendido, con las devoluciones descontadas.",
+  "dashNoTicketsToday": "Aún no hay tickets hoy",
+  "dashByMethodToday": "Hoy por método de pago",
+  "backupRestoreSourcesNoDrive": "Del móvil o de un archivo",
+  "databaseDeleteKeepsBackupsNoDrive": "Las copias guardadas en el móvil no se borran.",
+  "coachDataBackupNoDrive": "Activa la copia diaria y se hará sola. Aquí ves la última copia y puedes restaurar una desde el móvil o un archivo.",
+  "tutorialBackupBodyNoDrive": "Activa la copia diaria. Si desinstalas la app se borran los datos del móvil; la copia local solo sobrevive si das permiso de archivos.",
+  "tutorialBackupBodyPlay": "Activa la copia diaria. Si desinstalas la app o cambias de móvil, sube también una copia a Drive para no perder nada.",
+  "backupAutoSubtitleShortInApp": "Dentro de la app · últimos 7 días",
+  "drawerCodeShort": "GitHub",
+  "drawerPlayShort": "Play",
+  "drawerDonateShort": "Café",
+  "playPromoSoonTitle": "Próximamente en Google Play",
+  "playPromoLiveTitle": "KeepInventory ya está en Google Play",
+  "playPromoIntro": "La versión de Google Play trae ventajas exclusivas:",
+  "playPromoDrive": "Copia de seguridad en tu Google Drive",
+  "playPromoUpdates": "Se actualiza sola desde la tienda",
+  "playPromoNoFiles": "Sin el permiso de acceso a todos los archivos",
+  "playPromoSupport": "Con tu compra apoyas el desarrollo de la app",
+  "playPromoSoonFooter": "Te avisaremos aquí cuando esté disponible.",
+  "playPromoOpen": "Ver en Google Play",
+  "playPromoLater": "Ahora no",
+  "playPromoGotIt": "Entendido",
+  "navPrivacyPolicy": "Política de privacidad",
+  "backupAutoOffSubtitle": "Desactivada: solo copias manuales",
+  "invalidWholeNumber": "Introduce un número entero (ej. 12)",
+  "clearSearchTooltip": "Borrar búsqueda",
+  "refreshTooltip": "Recargar",
+  "decreaseOneTooltip": "Quitar uno",
+  "increaseOneTooltip": "Añadir uno",
+  "photoAccessDenied": "KeepInventory no tiene permiso para usar la cámara o las fotos. Puedes darlo en Ajustes > Aplicaciones > KeepInventory > Permisos.",
+  "photoPickFailed": "No se pudo cargar la foto. Prueba otra vez."
+}

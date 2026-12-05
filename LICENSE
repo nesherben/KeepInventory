@@ -1,0 +1,112 @@
+LICENCIA PERSONALIZADA DE USO Y DISTRIBUCIÓN DE KEEPINVENTORY
+No es una licencia de código abierto aprobada por la OSI
+
+Copyright (c) 2026 Néstor Hernández Benito
+
+IMPORTANTE: Esta licencia permite consultar, usar, modificar y compartir el
+Software gratuitamente. Prohíbe venderlo o monetizar su distribución. Por ello,
+el Software no se considera "open source" según la definición de la Open Source
+Initiative (OSI). Esta prohibición obliga a quienes reciben el Software bajo
+esta licencia, no al titular, que puede distribuirlo también en otras
+condiciones, incluidas versiones de pago (sección 6).
+
+1. Definiciones
+
+"Titular" se refiere a Néstor Hernández Benito, titular de los derechos de
+autor del Software.
+
+"Software" se refiere al código fuente y la documentación de KeepInventory
+propiedad del titular de los derechos de autor. Los componentes de terceros,
+incluidos paquetes, imágenes, fuentes y otras obras, se rigen por sus propias
+licencias y no quedan sujetos a esta licencia cuando sus términos indiquen lo
+contrario.
+
+"Contribución" se refiere a cualquier código, documentación u otro material
+original que una persona envíe deliberadamente al titular para su posible
+inclusión en el Software.
+
+2. Titularidad y contribuciones
+
+El titular conserva los derechos sobre el Software original y sobre las partes
+que haya creado. Una contribución no transfiere automáticamente al titular los
+derechos de autor de su autor: quien la crea conserva esos derechos.
+
+Al enviar una Contribución para su inclusión en KeepInventory, su autor acepta
+conceder al titular una licencia mundial, perpetua, irrevocable, no exclusiva y
+libre de regalías para usarla, reproducirla, modificarla, crear obras derivadas
+de ella e integrarla en el Software, así como distribuirla y sublicenciarla
+como parte del Software, tanto bajo esta licencia como bajo cualquier otra
+condición en la que el titular distribuya el Software, incluidas las versiones
+de pago previstas en la sección 6. Esta autorización permite mantener y
+distribuir el proyecto aunque el autor retire posteriormente su Contribución.
+No transfiere la titularidad de la Contribución ni da derecho a recibir
+compensación. Para los demás, vender KeepInventory o sus obras derivadas sigue
+prohibido por la sección 5.
+
+3. Permisos
+
+Siempre que cumplas esta licencia, puedes usar, copiar, estudiar, modificar y
+crear obras derivadas del Software, así como distribuir copias del Software y
+de tus modificaciones, en cualquier medio y territorio, sin pagar regalías.
+Estos permisos no transfieren la titularidad del Software ni conceden derechos
+sobre marcas o nombres comerciales. Estos permisos no cambian la titularidad
+del Software original ni de las contribuciones de terceros.
+
+4. Condiciones de distribución
+
+Al compartir el Software o una obra derivada, debes:
+
+- incluir este texto de licencia y los avisos de derechos de autor aplicables;
+- indicar claramente que has realizado modificaciones, si las hay; y
+- no afirmar que tu versión está publicada o respaldada oficialmente por el
+  titular del Software.
+
+Las obras derivadas que distribuyas deben ofrecerse bajo esta misma licencia.
+No puedes otorgar a terceros derechos más amplios sobre el Software que los que
+esta licencia concede.
+
+5. Prohibición de venta y monetización
+
+No puedes, ni puedes autorizar a terceros a:
+
+- vender, ofrecer a la venta o cobrar por el Software o una obra derivada;
+- cobrar por el acceso, descarga, uso, licencia o redistribución del Software
+  o de una obra derivada;
+- incluir el Software o una obra derivada en un producto, paquete,
+  suscripción o servicio de pago cuando el cobro corresponda, total o
+  parcialmente, al Software; ni
+- monetizar la distribución o el acceso al Software o a una obra derivada,
+  incluso mediante publicidad o acceso de pago.
+
+Puedes compartir el Software y tus modificaciones gratuitamente. Las
+donaciones voluntarias que no condicionen el acceso, uso o descarga no se
+consideran un cobro a estos efectos.
+
+6. Derechos reservados del titular
+
+Esta licencia limita a quienes reciben el Software bajo ella; no limita al
+titular. El titular se reserva el derecho de distribuir el Software y sus obras
+derivadas bajo otras condiciones, por sí mismo o a través de terceros como
+tiendas de aplicaciones, incluido a cambio de un precio, por suscripción o con
+funciones disponibles solo en determinadas versiones. Esas distribuciones no
+amplían los derechos que esta licencia concede a terceros ni autorizan a nadie
+más a vender el Software.
+
+Quien obtenga el Software a través de una tienda de aplicaciones lo usa además
+conforme a las condiciones de esa tienda. El código fuente publicado sigue
+disponible bajo esta licencia.
+
+7. Incumplimiento
+
+Los permisos de esta licencia terminan automáticamente si incumples sus
+condiciones. Si se terminan, debes dejar de distribuir el Software y las obras
+derivadas. Los derechos que la ley aplicable reconozca de forma irrenunciable
+no se ven afectados.
+
+8. Ausencia de garantía y limitación de responsabilidad
+
+EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍAS EXPRESAS NI IMPLÍCITAS,
+INCLUIDAS, ENTRE OTRAS, LAS GARANTÍAS DE COMERCIABILIDAD, IDONEIDAD PARA UN FIN
+CONCRETO Y NO INFRACCIÓN, EN LA MEDIDA PERMITIDA POR LA LEY. EN LA MEDIDA
+PERMITIDA POR LA LEY, EL TITULAR NO SERÁ RESPONSABLE DE DAÑOS O RECLAMACIONES
+DERIVADOS DEL USO O LA IMPOSIBILIDAD DE USAR EL SOFTWARE.
