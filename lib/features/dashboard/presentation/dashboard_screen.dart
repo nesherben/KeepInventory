@@ -525,8 +525,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ],
                       ),
                       const SizedBox(height: 18),
-                      Text(
-                        _formatCurrency(_totalRevenue),
+                      // Cuenta hasta la cifra al abrir Inicio (SALES-019)
+                      CountUpText(
+                        value: _totalRevenue,
+                        format: _formatCurrency,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: isWideScreen ? 40 : 36,

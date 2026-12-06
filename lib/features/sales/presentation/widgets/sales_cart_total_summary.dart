@@ -3,6 +3,7 @@ import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/shared_widgets/select_all_on_focus.dart';
+import '../../../../core/shared_widgets/app_ui.dart';
 
 enum _CartTotalAction { adjust, reset }
 
@@ -160,8 +161,10 @@ class SalesCartTotalSummary extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              context.l10n.cartTotal(context.amount(total)),
+            // Rueda al cambiar el importe (SALES-019)
+            RollingNumber(
+              text: context.l10n.cartTotal(context.amount(total)),
+              value: total,
               style: textStyle,
             ),
             const SizedBox(width: 4),

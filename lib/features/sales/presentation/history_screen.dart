@@ -20,6 +20,7 @@ import '../data/datasources/sale_local_datasource.dart';
 import 'sale_history_group.dart';
 import 'widgets/partial_refund_dialog.dart';
 import 'widgets/sale_history_group_card.dart';
+import '../../../core/services/feedback_service.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -189,6 +190,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
     if (!ok) return false;
     await _saleRepository.deleteFair(fair);
+    FeedbackService.delete();
     if (mounted) AppAlerts.showWarning(context, l10n.fairDeleted);
     return true;
   }

@@ -38,6 +38,7 @@ import '../../promotions/data/repositories/combo_repository_impl.dart';
 // Widgets modularizados
 import 'widgets/inventory_products_table.dart';
 import 'inventory_product_editor.dart';
+import '../../../core/services/feedback_service.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -290,6 +291,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       _discardPendingStock(id);
     }
     final deleted = await _productRepository.deleteMany(ids);
+    FeedbackService.delete();
     if (!mounted) return;
     _exitSelecting();
     await _loadProducts();

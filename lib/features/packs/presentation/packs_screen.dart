@@ -28,6 +28,7 @@ import '../../inventory/data/datasources/product_local_datasource.dart';
 // Widget Composition
 import 'widgets/pack_form_dialog.dart';
 import 'widgets/pack_list_item.dart';
+import '../../../core/services/feedback_service.dart';
 
 class PacksScreen extends StatefulWidget {
   const PacksScreen({super.key});
@@ -215,6 +216,7 @@ class _PacksScreenState extends State<PacksScreen> {
     );
     if (!ok) return;
     await _packRepository.deletePack(pack);
+    FeedbackService.delete();
     if (!mounted) return;
     _loadData();
     AppAlerts.showWarning(context, l10n.packDeleted);

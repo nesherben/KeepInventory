@@ -64,65 +64,70 @@ class SettingsRow extends StatelessWidget {
     final accent = danger ? colors.error : (iconColor ?? colors.primary);
     final disabled = onTap == null && trailing == null;
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 36,
-              height: 36,
-              child: loading
-                  ? Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: accent,
-                      ),
-                    )
-                  : IconBadge(icon, color: accent, size: 18),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Opacity(
-                opacity: disabled ? 0.6 : 1,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                        color: danger ? colors.error : colors.onSurface,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+    // Pulsable: se hunde un poco con el dedo (CORE-023)
+    return PressScale(
+      enabled: onTap != null,
+      scale: 0.98,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: loading
+                    ? Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: accent,
+                        ),
+                      )
+                    : IconBadge(icon, color: accent, size: 18),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Opacity(
+                  opacity: disabled ? 0.6 : 1,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        subtitle!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        title,
                         style: TextStyle(
-                          fontSize: 12,
-                          color: subtitleColor ?? colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          color: danger ? colors.error : colors.onSurface,
                         ),
                       ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: subtitleColor ?? colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            if (trailing != null) ...[
-              const SizedBox(width: AppSpacing.sm),
-              trailing!,
-            ] else if (onTap != null)
-              Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
-          ],
+              if (trailing != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                trailing!,
+              ] else if (onTap != null)
+                Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );

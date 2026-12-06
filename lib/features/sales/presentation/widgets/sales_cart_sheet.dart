@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/shared_widgets/app_ui.dart';
+
 class SalesCartSheet extends StatelessWidget {
   const SalesCartSheet({
     super.key,
@@ -7,6 +9,8 @@ class SalesCartSheet extends StatelessWidget {
     required this.minSize,
     required this.bodyHeight,
     required this.itemCountLabel,
+    this.itemCountKey,
+    this.itemCountBounce = 0,
     required this.hasExtraLine,
     required this.hasItems,
     required this.totalSummary,
@@ -19,6 +23,10 @@ class SalesCartSheet extends StatelessWidget {
   final double minSize;
   final double bodyHeight;
   final String itemCountLabel;
+
+  /// Destino del vuelo al carrito y bote al llegar (SALES-019).
+  final Key? itemCountKey;
+  final int itemCountBounce;
 
   /// Hay una línea extra bajo el total (base tachada o ahorro): reserva hueco.
   final bool hasExtraLine;
@@ -98,11 +106,15 @@ class SalesCartSheet extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        itemCountLabel,
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
+                                      BounceOnChange(
+                                        key: itemCountKey,
+                                        trigger: itemCountBounce,
+                                        child: Text(
+                                          itemCountLabel,
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ),
                                       SizedBox(

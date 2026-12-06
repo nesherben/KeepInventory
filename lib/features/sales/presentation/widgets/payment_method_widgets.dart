@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/services/app_preferences.dart';
+import '../../../../core/shared_widgets/app_ui.dart';
 import '../../domain/payment_method.dart';
 
 /// Apariencia (icono, color y nombre) de cada método de pago.
@@ -80,49 +83,67 @@ class PaymentMethodSelector extends StatelessWidget {
     PaymentMethod method,
   ) {
     final isSelected = method == selected;
-    return Semantics(
-      selected: isSelected,
-      button: true,
-      label: method.label(context),
-      child: Material(
-        color: isSelected
-            ? method.colorOf(context).withValues(alpha: 0.15)
-            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: isSelected ? method.colorOf(context) : theme.dividerColor,
-            width: isSelected ? 2 : 1,
-          ),
+    // Se hunde al pulsar y el elegido da un pequeño salto (CORE-023)
+    return PressScale(
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(isSelected),
+        tween: Tween(begin: 0, end: 1),
+        duration: Duration(milliseconds: isSelected ? 320 : 1),
+        builder: (context, t, child) => Transform.translate(
+          offset: Offset(0, isSelected ? -6 * math.sin(math.pi * t) : 0),
+          child: child,
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => onChanged(method),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  method.icon,
-                  color: isSelected
-                      ? method.colorOf(context)
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  method.label(context),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                    color: isSelected
-                        ? theme.colorScheme.onSurface
-                        : theme.colorScheme.onSurfaceVariant,
+        child: Semantics(
+          selected: isSelected,
+          button: true,
+          label: method.label(context),
+          child: Material(
+            color: isSelected
+                ? method.colorOf(context).withValues(alpha: 0.15)
+                : theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.4,
                   ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: isSelected
+                    ? method.colorOf(context)
+                    : theme.dividerColor,
+                width: isSelected ? 2 : 1,
+              ),
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => onChanged(method),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      method.icon,
+                      color: isSelected
+                          ? method.colorOf(context)
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      method.label(context),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? theme.colorScheme.onSurface
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

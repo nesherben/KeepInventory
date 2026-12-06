@@ -66,6 +66,37 @@ void main() {
       expect(results, isEmpty);
     });
 
+    testWidgets(
+      'BKP-012: a finger drag in steps (redrawing as it moves) still confirms',
+      (tester) async {
+        final results = await pumpSheet(tester);
+        final thumb = find.byKey(SlideToTrash.thumbKey);
+        final gesture = await tester.startGesture(tester.getCenter(thumb));
+        // Como un dedo real: muchos pasos y un frame entre cada uno, cruzando
+        // la zona de «Suelta para borrar»
+        for (var i = 0; i < 40; i++) {
+          await gesture.moveBy(const Offset(20, 0));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.trashSlideTitle), findsNothing);
+        expect(results, [true]);
+      },
+    );
+
+    testWidgets('a quick flick towards the bin also confirms', (tester) async {
+      final results = await pumpSheet(tester);
+      await tester.fling(
+        find.byKey(SlideToTrash.thumbKey),
+        const Offset(220, 0),
+        2500,
+      );
+      await tester.pumpAndSettle();
+      expect(results, [true]);
+    });
+
     testWidgets('dropping into the bin confirms', (tester) async {
       final results = await pumpSheet(tester);
 

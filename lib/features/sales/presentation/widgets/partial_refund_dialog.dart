@@ -9,6 +9,7 @@ import '../../domain/sale.dart';
 import '../../domain/sale_refund_calculator.dart';
 import 'payment_method_widgets.dart';
 import 'sales_ui_utils.dart';
+import '../../../../core/services/feedback_service.dart';
 
 typedef PartialRefundHandler = Future<void> Function({
   required Map<SaleItem, int> itemsToRefund,
@@ -405,7 +406,10 @@ class _PartialRefundDialogState extends State<PartialRefundDialog> {
         ),
         value: _restockAsComponents,
         activeThumbColor: colors.error,
-        onChanged: (value) => setState(() => _restockAsComponents = value),
+        onChanged: (value) {
+          FeedbackService.toggle();
+          setState(() => _restockAsComponents = value);
+        },
       ),
     );
   }

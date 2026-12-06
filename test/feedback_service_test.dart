@@ -64,4 +64,22 @@ void main() {
       ]);
     },
   );
+
+  test('guardar, borrar, error e interruptor suenan en Play', () {
+    AppFlavor.debugStoreOverride = AppStore.play;
+    FeedbackService.save();
+    FeedbackService.delete();
+    FeedbackService.error();
+    FeedbackService.toggle();
+    expect(FeedbackService.debugEvents, [
+      'save:haptic',
+      'save:sound',
+      'delete:haptic',
+      'delete:sound',
+      'error:haptic',
+      'error:sound',
+      'toggle:haptic',
+      'toggle:sound',
+    ]);
+  });
 }

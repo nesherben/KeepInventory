@@ -3,6 +3,11 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 
+import '../services/feedback_service.dart';
+
+/// Sonido que acompaña a un aviso (CORE-023; solo suena en Play).
+enum AlertSound { save, delete, error, none }
+
 abstract final class AppAlerts {
   static final Queue<_AlertTask> _queue = Queue<_AlertTask>();
   static bool _isShowing = false;
@@ -15,7 +20,9 @@ abstract final class AppAlerts {
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 3),
+    AlertSound sound = AlertSound.save,
   }) {
+    _play(sound);
     _enqueueAlert(
       context: context,
       message: message,
@@ -30,7 +37,9 @@ abstract final class AppAlerts {
     BuildContext context,
     String message, {
     Duration duration = const Duration(seconds: 3),
+    AlertSound sound = AlertSound.error,
   }) {
+    _play(sound);
     _enqueueAlert(
       context: context,
       message: message,
@@ -40,6 +49,15 @@ abstract final class AppAlerts {
       duration: duration,
     );
   }
+
+  /// Vibración y sonido del aviso. `none` cuando la acción ya dio su propia
+  /// respuesta (p. ej. la venta o el tope de stock en la caja).
+  static void _play(AlertSound sound) => switch (sound) {
+    AlertSound.save => FeedbackService.save(),
+    AlertSound.delete => FeedbackService.delete(),
+    AlertSound.error => FeedbackService.error(),
+    AlertSound.none => null,
+  };
 
   static void showWarning(
     BuildContext context,

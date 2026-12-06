@@ -74,24 +74,29 @@ class AppCard extends StatelessWidget {
       ),
     );
 
+    final pressable = onTap != null || onLongPress != null;
     return Padding(
       padding: margin ?? EdgeInsets.zero,
-      child: Material(
-        color: selected
-            ? Color.alphaBlend(
-                colors.primary.withValues(alpha: 0.08),
-                theme.cardColor,
-              )
-            : color ?? theme.cardColor,
-        shape: shape,
-        clipBehavior: Clip.antiAlias,
-        child: onTap == null && onLongPress == null
-            ? Padding(padding: padding, child: child)
-            : InkWell(
-                onTap: onTap,
-                onLongPress: onLongPress,
-                child: Padding(padding: padding, child: child),
-              ),
+      // Pulsable: se hunde un poco con el dedo (CORE-023)
+      child: PressScale(
+        enabled: pressable,
+        child: Material(
+          color: selected
+              ? Color.alphaBlend(
+                  colors.primary.withValues(alpha: 0.08),
+                  theme.cardColor,
+                )
+              : color ?? theme.cardColor,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: onTap == null && onLongPress == null
+              ? Padding(padding: padding, child: child)
+              : InkWell(
+                  onTap: onTap,
+                  onLongPress: onLongPress,
+                  child: Padding(padding: padding, child: child),
+                ),
+        ),
       ),
     );
   }
@@ -288,17 +293,20 @@ class _QuantityStepperState extends State<QuantityStepper>
           enabled: onTap != null,
           onTap: onTap,
           excludeSemantics: true,
-          child: InkWell(
-            onTap: () => _press(onTap),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Icon(
-                icon,
-                size: 16,
-                color: onTap == null
-                    ? colors.onSurfaceVariant.withValues(alpha: 0.4)
-                    : accent,
+          child: PressScale(
+            scale: 0.85,
+            child: InkWell(
+              onTap: () => _press(onTap),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Icon(
+                  icon,
+                  size: 16,
+                  color: onTap == null
+                      ? colors.onSurfaceVariant.withValues(alpha: 0.4)
+                      : accent,
+                ),
               ),
             ),
           ),
@@ -333,8 +341,10 @@ class _QuantityStepperState extends State<QuantityStepper>
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                child: Text(
-                  widget.label,
+                child: RollingNumber(
+                  text: widget.label,
+                  // La etiqueta es el número (o «—»): la dirección sale de él
+                  value: num.tryParse(widget.label) ?? 0,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -554,4 +564,216 @@ class _SuccessCheck extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Hace que algo pulsable «pese» (CORE-023): se hunde a [scale] mientras
+/// hay un dedo encima y rebota al soltar. Usa un [Listener], así que no
+/// compite con los gestos de debajo ni retrasa el toque.
+class PressScale extends StatefulWidget {
+  const PressScale({
+    super.key,
+    required this.child,
+    this.enabled = true,
+    this.scale = 0.96,
+  });
+
+  final Widget child;
+  final bool enabled;
+  final double scale;
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale>
+    with SingleTickerProviderStateMixin {
+  // Sin límites: el rebote pasa un poco de 1 y vuelve
+  late final AnimationController _press = AnimationController.unbounded(
+    vsync: this,
+  );
+
+  @override
+  void dispose() {
+    _press.dispose();
+    super.dispose();
+  }
+
+  bool get _animate =>
+      widget.enabled && !MediaQuery.disableAnimationsOf(context);
+
+  void _down(PointerDownEvent _) {
+    if (!_animate) return;
+    _press.animateTo(
+      1,
+      duration: const Duration(milliseconds: 90),
+      curve: Curves.easeOut,
+    );
+  }
+
+  void _up(PointerEvent _) {
+    if (!_animate) return;
+    _press.animateTo(
+      0,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutBack,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+    return Listener(
+      onPointerDown: _down,
+      onPointerUp: _up,
+      onPointerCancel: _up,
+      child: AnimatedBuilder(
+        animation: _press,
+        builder: (context, child) => Transform.scale(
+          scale: 1 - (1 - widget.scale) * _press.value,
+          child: child,
+        ),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Número que rueda al cambiar (CORE-023, SALES-019): el nuevo entra desde
+/// abajo si [value] sube y desde arriba si baja. [text] es lo que se pinta
+/// (ya formateado: «3», «12,50 €»…).
+class RollingNumber extends StatefulWidget {
+  const RollingNumber({
+    super.key,
+    required this.text,
+    required this.value,
+    this.style,
+    this.textAlign,
+  });
+
+  final String text;
+  final num value;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+
+  @override
+  State<RollingNumber> createState() => _RollingNumberState();
+}
+
+class _RollingNumberState extends State<RollingNumber> {
+  bool _up = true;
+
+  @override
+  void didUpdateWidget(RollingNumber oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value) _up = widget.value > oldWidget.value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      widget.text,
+      key: ValueKey(widget.text),
+      style: widget.style,
+      textAlign: widget.textAlign,
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return text;
+    return ClipRect(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.center,
+          children: [...previous, ?current],
+        ),
+        transitionBuilder: (child, animation) {
+          final incoming = child.key == ValueKey(widget.text);
+          // Entra desde abajo al subir (desde arriba al bajar); el anterior
+          // sale por el lado contrario
+          final from = Offset(0, (_up ? 0.6 : -0.6) * (incoming ? 1 : -1));
+          return FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween(begin: from, end: Offset.zero).animate(animation),
+              child: child,
+            ),
+          );
+        },
+        child: text,
+      ),
+    );
+  }
+}
+
+/// Importe que cuenta hasta su cifra (SALES-019): desde 0 al aparecer y
+/// desde el valor anterior al cambiar. [format] pinta cada paso.
+class CountUpText extends StatelessWidget {
+  const CountUpText({
+    super.key,
+    required this.value,
+    required this.format,
+    this.style,
+  });
+
+  final double value;
+  final String Function(double value) format;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Text(format(value), style: style);
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value),
+      duration: const Duration(milliseconds: 650),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, _) => Text(format(v), style: style),
+    );
+  }
+}
+
+/// Da un pequeño bote cada vez que cambia [trigger] (p. ej. el contador del
+/// carrito al llegarle un producto, SALES-019).
+class BounceOnChange extends StatefulWidget {
+  const BounceOnChange({super.key, required this.trigger, required this.child});
+
+  final int trigger;
+  final Widget child;
+
+  @override
+  State<BounceOnChange> createState() => _BounceOnChangeState();
+}
+
+class _BounceOnChangeState extends State<BounceOnChange>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _bounce = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  );
+
+  @override
+  void didUpdateWidget(BounceOnChange oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.trigger != oldWidget.trigger &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _bounce.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _bounce.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _bounce,
+    builder: (context, child) => Transform.scale(
+      scale: 1 + 0.22 * math.sin(math.pi * _bounce.value),
+      child: child,
+    ),
+    child: widget.child,
+  );
 }

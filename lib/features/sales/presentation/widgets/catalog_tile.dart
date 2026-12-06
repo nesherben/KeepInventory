@@ -117,7 +117,8 @@ class CatalogTile extends StatelessWidget {
       ),
     );
 
-    if (!_outOfStock) return tile;
+    // Se hunde un poco al pulsar (CORE-023)
+    if (!_outOfStock) return PressScale(child: tile);
 
     // Agotado: en gris y atenuado (sigue permitiendo la vista previa)
     return Opacity(

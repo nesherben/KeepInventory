@@ -44,9 +44,10 @@ class HapticsChannel(private val activity: Activity, messenger: BinaryMessenger)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && playComposition(name)) return
         // Respaldo: vibración táctil estándar
         val constant = when (name) {
-            "limit" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
-            "success" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
-            "select" -> HapticFeedbackConstants.CLOCK_TICK
+            "limit", "delete" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
+            "error" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
+            "success", "save" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
+            "select", "toggle" -> HapticFeedbackConstants.CLOCK_TICK
             else -> HapticFeedbackConstants.KEYBOARD_TAP
         }
         activity.window?.decorView?.performHapticFeedback(constant)
@@ -62,6 +63,16 @@ class HapticsChannel(private val activity: Activity, messenger: BinaryMessenger)
                 VibrationEffect.Composition.PRIMITIVE_CLICK to 1f,
             )
             "select" -> listOf(VibrationEffect.Composition.PRIMITIVE_LOW_TICK to 0.7f)
+            "toggle" -> listOf(VibrationEffect.Composition.PRIMITIVE_TICK to 0.9f)
+            "save" -> listOf(VibrationEffect.Composition.PRIMITIVE_CLICK to 0.7f)
+            "delete" -> listOf(
+                VibrationEffect.Composition.PRIMITIVE_QUICK_FALL to 0.7f,
+                VibrationEffect.Composition.PRIMITIVE_THUD to 0.5f,
+            )
+            "error" -> listOf(
+                VibrationEffect.Composition.PRIMITIVE_THUD to 0.9f,
+                VibrationEffect.Composition.PRIMITIVE_THUD to 0.9f,
+            )
             else -> listOf(VibrationEffect.Composition.PRIMITIVE_TICK to 0.6f)
         }
         if (!v.areAllPrimitivesSupported(*parts.map { it.first }.toIntArray())) return false

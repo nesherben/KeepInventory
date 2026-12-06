@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../core/shared_widgets/app_side_rail.dart';
 
 import 'dart:async';
@@ -123,6 +125,11 @@ class _SalesScreenState extends State<SalesScreen>
   final Map<int, ManualLineDiscount> _lineDiscounts = {};
 
   // Método de pago del cliente (solo informativo). Vuelve a efectivo tras cada venta.
+  // Vuelo al carrito (SALES-019): último toque, destino y bote del contador
+  final GlobalKey _cartCountKey = GlobalKey();
+  Offset? _lastPointer;
+  int _cartBounce = 0;
+
   PaymentMethod _selectedMethod = PaymentMethod.defaultMethod;
 
   /// Método elegido; si se ocultó en Ajustes mientras tanto, efectivo.
@@ -306,11 +313,16 @@ class _SalesScreenState extends State<SalesScreen>
 
     if (currentQtyInCart >= product.units) {
       FeedbackService.limit();
-      AppAlerts.showError(context, context.l10n.noMoreProductStock);
+      AppAlerts.showError(
+        context,
+        context.l10n.noMoreProductStock,
+        sound: AlertSound.none,
+      );
       return;
     }
 
     FeedbackService.tap();
+    _flyToCart();
     var agreedDropped = false;
     setState(() {
       _cart[product] = currentQtyInCart + 1;
@@ -326,6 +338,64 @@ class _SalesScreenState extends State<SalesScreen>
         duration: const Duration(seconds: 2),
       );
     }
+  }
+
+  /// Una miniatura vuela del último toque al contador del carrito, que bota
+  /// al llegar. Solo visual: la unidad ya se añadió (SALES-019).
+  void _flyToCart() {
+    final from = _lastPointer;
+    final box = _cartCountKey.currentContext?.findRenderObject() as RenderBox?;
+    final overlay = Overlay.maybeOf(context);
+    if (from == null ||
+        box == null ||
+        !box.attached ||
+        overlay == null ||
+        MediaQuery.disableAnimationsOf(context)) {
+      setState(() => _cartBounce++);
+      return;
+    }
+    final to = box.localToGlobal(box.size.center(Offset.zero));
+    final color = Theme.of(context).colorScheme.primary;
+    final onColor = Theme.of(context).colorScheme.onPrimary;
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => IgnorePointer(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 420),
+          curve: Curves.easeInCubic,
+          onEnd: () {
+            entry.remove();
+            if (mounted) setState(() => _cartBounce++);
+          },
+          builder: (context, t, _) {
+            // Arco: sube un poco antes de caer en el carrito
+            final x = from.dx + (to.dx - from.dx) * t;
+            final y =
+                from.dy + (to.dy - from.dy) * t - 90 * math.sin(math.pi * t);
+            final size = 40 * (1 - 0.55 * t);
+            return Stack(
+              children: [
+                Positioned(
+                  left: x - size / 2,
+                  top: y - size / 2,
+                  child: Container(
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.add, color: onColor, size: size * 0.6),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    overlay.insert(entry);
   }
 
   void _removeFromCart(Product product) {
@@ -376,11 +446,16 @@ class _SalesScreenState extends State<SalesScreen>
 
     if (currentQtyInCart >= pack.units) {
       FeedbackService.limit();
-      AppAlerts.showError(context, context.l10n.noMorePackStock);
+      AppAlerts.showError(
+        context,
+        context.l10n.noMorePackStock,
+        sound: AlertSound.none,
+      );
       return;
     }
 
     FeedbackService.tap();
+    _flyToCart();
     var agreedDropped = false;
     setState(() {
       _cartPacks[pack] = currentQtyInCart + 1;
@@ -672,6 +747,8 @@ class _SalesScreenState extends State<SalesScreen>
         context.amount(sale.totalAmount),
         method.label(context),
       ),
+      // Ya sonó la venta (FeedbackService.success)
+      sound: AlertSound.none,
     );
     // Carrito plegado: el catálogo queda listo para la siguiente venta
     if (_cartSheetController.isAttached) {
@@ -872,102 +949,48 @@ class _SalesScreenState extends State<SalesScreen>
           _startX = null;
           _startY = null;
         },
-        child: Scaffold(
-          key: _scaffoldKey,
-          drawerEnableOpenDragGesture: _tabController.index == 0,
-          appBar: AppBar(
-            title: Text(context.l10n.salesTitle),
-            actions: [
-              IconButton(
-                tooltip: context.l10n.coachHelpTooltip,
-                icon: const Icon(Icons.help_outline),
-                onPressed: () =>
-                    CoachGuide.replay(context, 'sales', _guideSteps),
-              ),
-            ],
-            bottom: TabBar(
-              key: _tabsKey,
-              controller: _tabController,
-              tabs: [
-                // En pantallas bajas (móvil en horizontal) sin icono: deja
-                // más alto al catálogo y al carrito
-                Tab(
-                  icon: shortScreen ? null : const Icon(Icons.inventory_2),
-                  text: context.l10n.salesProductsTab,
-                ),
-                Tab(
-                  icon: shortScreen ? null : const Icon(Icons.card_giftcard),
-                  text: context.l10n.salesPacksTab,
+        // Recuerda el último toque: origen del vuelo al carrito
+        child: Listener(
+          onPointerDown: (event) => _lastPointer = event.position,
+          child: Scaffold(
+            key: _scaffoldKey,
+            drawerEnableOpenDragGesture: _tabController.index == 0,
+            appBar: AppBar(
+              title: Text(context.l10n.salesTitle),
+              actions: [
+                IconButton(
+                  tooltip: context.l10n.coachHelpTooltip,
+                  icon: const Icon(Icons.help_outline),
+                  onPressed: () =>
+                      CoachGuide.replay(context, 'sales', _guideSteps),
                 ),
               ],
+              bottom: TabBar(
+                key: _tabsKey,
+                controller: _tabController,
+                tabs: [
+                  // En pantallas bajas (móvil en horizontal) sin icono: deja
+                  // más alto al catálogo y al carrito
+                  Tab(
+                    icon: shortScreen ? null : const Icon(Icons.inventory_2),
+                    text: context.l10n.salesProductsTab,
+                  ),
+                  Tab(
+                    icon: shortScreen ? null : const Icon(Icons.card_giftcard),
+                    text: context.l10n.salesPacksTab,
+                  ),
+                ],
+              ),
             ),
-          ),
-          drawer: appDrawer(context),
-          body: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : isLandscape
-              ? Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        children: [
-                          _buildCatalogHeader(),
-                          Expanded(
-                            child: _buildCatalogTabs(
-                              filteredProducts: filteredProducts,
-                              filteredPacks: filteredPacks,
-                              crossAxisCount: _catalogColumns(
-                                screenSize.width * 3 / 5,
-                                min: 4,
-                              ),
-                              bottomPadding: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const VerticalDivider(width: 1, thickness: 1),
-                    SalesLandscapeCartPanel(
-                      itemCountLabel: context.l10n.cartItemsCount(
-                        _cartItemCount.toString(),
-                      ),
-                      totalSummary: _buildCartTotalSummary(fontSize: 22),
-                      cartItems: CartItemsListWidget(
-                        cart: _cart,
-                        catalog: _products,
-                        onAddToCart: _addToCart,
-                        onLocateProduct: _locateProduct,
-                        cartPacks: _cartPacks,
-                        promotionsMap: _promotionsMap,
-                        pricing: _pricing,
-                        onRemoveFromCart: _removeFromCart,
-                        onRemoveAllFromCart: _removeAllFromCart,
-                        onRemovePackFromCart: _removePackFromCart,
-                        onRemoveAllPackFromCart: _removeAllPackFromCart,
-                        lineDiscounts: _lineDiscounts,
-                        onLineDiscountChanged: _setLineDiscount,
-                      ),
-                      paymentMethodSelector: _buildPaymentMethodSelector(),
-                      checkoutButton: _buildCheckoutButton(
-                        large: false,
-                        compact:
-                            screenSize.height <
-                            SalesLandscapeCartPanel.compactHeight + 160,
-                      ),
-                    ),
-                  ],
-                )
-              : LayoutBuilder(
-                  builder: (context, bodyConstraints) {
-                    final navBar = MediaQuery.viewPaddingOf(context).bottom;
-                    _cartMinSize =
-                        ((_cartHeaderHeight + navBar) /
-                                bodyConstraints.maxHeight)
-                            .clamp(0.08, 0.3);
-                    return Stack(
-                      children: [
-                        Column(
+            drawer: appDrawer(context),
+            body: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : isLandscape
+                ? Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Column(
                           children: [
                             _buildCatalogHeader(),
                             Expanded(
@@ -975,53 +998,116 @@ class _SalesScreenState extends State<SalesScreen>
                                 filteredProducts: filteredProducts,
                                 filteredPacks: filteredPacks,
                                 crossAxisCount: _catalogColumns(
-                                  screenSize.width,
-                                  min: 3,
+                                  screenSize.width * 3 / 5,
+                                  min: 4,
                                 ),
-                                // Que el carrito plegado no tape la última fila
-                                bottomPadding:
-                                    _cartMinSize * bodyConstraints.maxHeight +
-                                    24,
+                                bottomPadding: 16,
                               ),
                             ),
                           ],
                         ),
-                        SalesCartSheet(
-                          controller: _cartSheetController,
-                          minSize: _cartMinSize,
-                          bodyHeight: bodyConstraints.maxHeight,
-                          itemCountLabel: context.l10n.cartItemsCount(
-                            _cartItemCount.toString(),
-                          ),
-                          hasExtraLine:
-                              _hasAdjustment || _lineDiscounts.isNotEmpty,
-                          hasItems: _cart.isNotEmpty || _cartPacks.isNotEmpty,
-                          totalSummary: _buildCartTotalSummary(
-                            fontSize: 22,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          cartItems: CartItemsListWidget(
-                            cart: _cart,
-                            catalog: _products,
-                            onAddToCart: _addToCart,
-                            onLocateProduct: _locateProduct,
-                            cartPacks: _cartPacks,
-                            promotionsMap: _promotionsMap,
-                            pricing: _pricing,
-                            onRemoveFromCart: _removeFromCart,
-                            onRemoveAllFromCart: _removeAllFromCart,
-                            onRemovePackFromCart: _removePackFromCart,
-                            onRemoveAllPackFromCart: _removeAllPackFromCart,
-                            lineDiscounts: _lineDiscounts,
-                            onLineDiscountChanged: _setLineDiscount,
-                          ),
-                          paymentMethodSelector: _buildPaymentMethodSelector(),
-                          checkoutButton: _buildCheckoutButton(large: true),
+                      ),
+                      const VerticalDivider(width: 1, thickness: 1),
+                      SalesLandscapeCartPanel(
+                        itemCountLabel: context.l10n.cartItemsCount(
+                          _cartItemCount.toString(),
                         ),
-                      ],
-                    );
-                  },
-                ),
+                        itemCountKey: _cartCountKey,
+                        itemCountBounce: _cartBounce,
+                        totalSummary: _buildCartTotalSummary(fontSize: 22),
+                        cartItems: CartItemsListWidget(
+                          cart: _cart,
+                          catalog: _products,
+                          onAddToCart: _addToCart,
+                          onLocateProduct: _locateProduct,
+                          cartPacks: _cartPacks,
+                          promotionsMap: _promotionsMap,
+                          pricing: _pricing,
+                          onRemoveFromCart: _removeFromCart,
+                          onRemoveAllFromCart: _removeAllFromCart,
+                          onRemovePackFromCart: _removePackFromCart,
+                          onRemoveAllPackFromCart: _removeAllPackFromCart,
+                          lineDiscounts: _lineDiscounts,
+                          onLineDiscountChanged: _setLineDiscount,
+                        ),
+                        paymentMethodSelector: _buildPaymentMethodSelector(),
+                        checkoutButton: _buildCheckoutButton(
+                          large: false,
+                          compact:
+                              screenSize.height <
+                              SalesLandscapeCartPanel.compactHeight + 160,
+                        ),
+                      ),
+                    ],
+                  )
+                : LayoutBuilder(
+                    builder: (context, bodyConstraints) {
+                      final navBar = MediaQuery.viewPaddingOf(context).bottom;
+                      _cartMinSize =
+                          ((_cartHeaderHeight + navBar) /
+                                  bodyConstraints.maxHeight)
+                              .clamp(0.08, 0.3);
+                      return Stack(
+                        children: [
+                          Column(
+                            children: [
+                              _buildCatalogHeader(),
+                              Expanded(
+                                child: _buildCatalogTabs(
+                                  filteredProducts: filteredProducts,
+                                  filteredPacks: filteredPacks,
+                                  crossAxisCount: _catalogColumns(
+                                    screenSize.width,
+                                    min: 3,
+                                  ),
+                                  // Que el carrito plegado no tape la última fila
+                                  bottomPadding:
+                                      _cartMinSize * bodyConstraints.maxHeight +
+                                      24,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SalesCartSheet(
+                            controller: _cartSheetController,
+                            minSize: _cartMinSize,
+                            bodyHeight: bodyConstraints.maxHeight,
+                            itemCountLabel: context.l10n.cartItemsCount(
+                              _cartItemCount.toString(),
+                            ),
+                            itemCountKey: _cartCountKey,
+                            itemCountBounce: _cartBounce,
+                            hasExtraLine:
+                                _hasAdjustment || _lineDiscounts.isNotEmpty,
+                            hasItems: _cart.isNotEmpty || _cartPacks.isNotEmpty,
+                            totalSummary: _buildCartTotalSummary(
+                              fontSize: 22,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            cartItems: CartItemsListWidget(
+                              cart: _cart,
+                              catalog: _products,
+                              onAddToCart: _addToCart,
+                              onLocateProduct: _locateProduct,
+                              cartPacks: _cartPacks,
+                              promotionsMap: _promotionsMap,
+                              pricing: _pricing,
+                              onRemoveFromCart: _removeFromCart,
+                              onRemoveAllFromCart: _removeAllFromCart,
+                              onRemovePackFromCart: _removePackFromCart,
+                              onRemoveAllPackFromCart: _removeAllPackFromCart,
+                              lineDiscounts: _lineDiscounts,
+                              onLineDiscountChanged: _setLineDiscount,
+                            ),
+                            paymentMethodSelector:
+                                _buildPaymentMethodSelector(),
+                            checkoutButton: _buildCheckoutButton(large: true),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+          ),
         ),
       ),
     );

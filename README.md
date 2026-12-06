@@ -48,7 +48,7 @@ Funciona 100 % sin conexión: tus datos viven en tu móvil.
 | 🏠 **Inicio** | Ingresos, beneficio y desglose por método de pago, con gráfica de ventas a pantalla completa. |
 | 🔄 **Sincronización** | Pasa toda la base de datos a otro móvil con un QR. **No hace falta Wi‑Fi compartida**: la app crea su propio punto de acceso. |
 | 💾 **Backups** | Copia automática diaria (a las 00:00) en el móvil, copia manual en el móvil (y en Google Drive en la versión de Google Play), restauración unificada y exportación / importación de la base de datos. |
-| 🎨 **Personalización** | Tema claro / oscuro (color fijo; los colores dinámicos de Material You son de la versión de Google Play), español e inglés (idioma del móvil; inglés si no está traducido). La app responde a cada toque: vibración breve al añadir y en ＋ / −, sacudida cuando no se puede ir más allá, check animado al cobrar. En los móviles compatibles, cada acción tiene su propia vibración (un tic suave, un golpe en el límite, un clic al cobrar). |
+| 🎨 **Personalización** | Tema claro / oscuro (color fijo; los colores dinámicos de Material You son de la versión de Google Play), español e inglés (idioma del móvil; inglés si no está traducido). La app responde a cada toque: los botones y tarjetas se hunden al pulsarlos, el producto vuela al carrito, los totales y cantidades ruedan al cambiar, vibración breve al añadir y en ＋ / −, sacudida cuando no se puede ir más allá y check animado al cobrar. En los móviles compatibles, cada acción tiene su propia vibración (un tic suave, un golpe en el límite, un clic al cobrar). |
 | ⬆️ **Actualizaciones** | La app avisa cuando hay una nueva versión publicada en GitHub Releases. |
 
 ---

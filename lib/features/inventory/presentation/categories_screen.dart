@@ -13,6 +13,7 @@ import '../data/repositories/category_repository_impl.dart';
 import '../data/repositories/product_repository_impl.dart';
 import '../domain/inventory_view.dart';
 import '../domain/product_category.dart';
+import '../../../core/services/feedback_service.dart';
 
 /// Gestión de categorías: ver cuántos productos tiene cada una, crear,
 /// renombrar, borrar y meter/sacar varios productos de golpe.
@@ -172,6 +173,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     );
     if (!ok) return;
     await _repository.delete(category.id);
+    FeedbackService.delete();
     if (!mounted) return;
     AppAlerts.showWarning(context, l10n.categoryDeleted);
     _load();

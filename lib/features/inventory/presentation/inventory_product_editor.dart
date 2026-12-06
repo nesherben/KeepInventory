@@ -18,6 +18,7 @@ import 'widgets/category_picker.dart';
 import 'widgets/inventory_product_widgets.dart';
 import 'widgets/promotion_picker.dart';
 import 'widgets/product_form_dialog.dart';
+import '../../../core/services/feedback_service.dart';
 
 class InventoryProductEditor {
   InventoryProductEditor({
@@ -52,6 +53,7 @@ class InventoryProductEditor {
   Future<void> deleteProduct(BuildContext context, int id) async {
     discardPendingStock(id);
     await repository.deleteProduct(id);
+    FeedbackService.delete();
     reloadProducts();
 
     if (context.mounted) {

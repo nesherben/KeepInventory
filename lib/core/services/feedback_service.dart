@@ -27,6 +27,18 @@ class FeedbackService {
   /// Acción completada (venta registrada).
   static void success() => _emit('success', HapticFeedback.mediumImpact);
 
+  /// Algo guardado (producto, pack, oferta, ajuste…).
+  static void save() => _emit('save', HapticFeedback.lightImpact);
+
+  /// Algo borrado.
+  static void delete() => _emit('delete', HapticFeedback.mediumImpact);
+
+  /// Error: doble tono grave y vibración de rechazo.
+  static void error() => _emit('error', HapticFeedback.heavyImpact);
+
+  /// Interruptor encendido/apagado.
+  static void toggle() => _emit('toggle', HapticFeedback.selectionClick);
+
   /// Elegir categoría o pestaña: solo vibración, sin sonido.
   static void select() =>
       _emit('select', HapticFeedback.selectionClick, sound: false);

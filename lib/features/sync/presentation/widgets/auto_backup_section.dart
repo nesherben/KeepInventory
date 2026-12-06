@@ -18,6 +18,7 @@ import '../../../../core/utils/backup_formatters.dart';
 import '../backup_permission_flow.dart';
 import '../backup_restore_flow.dart';
 import 'settings_group.dart';
+import '../../../../core/services/feedback_service.dart';
 
 /// Estado y acciones de copias locales, junto con la selección de restauración.
 class AutoBackupSection extends StatefulWidget {
@@ -163,6 +164,7 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
 
   Future<void> _toggle(bool enable) async {
     if (_busy) return;
+    FeedbackService.toggle();
     if (!enable) {
       await AppPreferences.setAutoBackupEnabled(false);
       await BackupScheduler.cancel();

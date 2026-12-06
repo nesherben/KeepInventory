@@ -31,6 +31,7 @@ import '../data/repositories/combo_repository_impl.dart';
 import '../domain/combo.dart';
 import 'combo_form_screen.dart';
 import 'promotion_form_dialog.dart';
+import '../../../core/services/feedback_service.dart';
 
 class PromotionsScreen extends StatefulWidget {
   const PromotionsScreen({super.key});
@@ -141,6 +142,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
     );
     if (!ok) return;
     await _comboRepository.deleteCombo(combo.id!);
+    FeedbackService.delete();
     if (!mounted) return;
     _loadPromotions();
     AppAlerts.showWarning(context, l10n.comboDeleted);
@@ -367,6 +369,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
     );
     if (!ok) return;
     await _repository.deletePromotion(promotion.id!);
+    FeedbackService.delete();
     if (!mounted) return;
     _loadPromotions();
     AppAlerts.showWarning(context, l10n.promotionDeleted);
