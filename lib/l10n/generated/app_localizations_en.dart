@@ -34,27 +34,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navDataManagement => 'Backups and sync';
 
   @override
-  String get themeNameDefault => 'Default / System';
+  String get themeNameDefault => 'From your wallpaper';
 
   @override
-  String get themeNameBlue => 'Electric Blue';
+  String get themeNameBlue => 'Blue';
 
   @override
-  String get themeNameGreen => 'Emerald Green';
+  String get themeNameGreen => 'Teal';
 
   @override
-  String get themeNamePurple => 'Cyber Purple';
+  String get themeNamePurple => 'Violet';
 
   @override
-  String get themeNameRed => 'Crimson Red';
+  String get themeNameRed => 'Terracotta';
 
   @override
-  String get themeNameOrange => 'Epic Orange';
-
-  @override
-  String themeChanged(Object theme) {
-    return '🎨 Theme changed to: $theme!';
-  }
+  String get themeNameOrange => 'Amber';
 
   @override
   String get updateSearching => 'Checking for updates on GitHub...';
@@ -3132,4 +3127,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoPickFailed =>
       'The photo couldn\'t be loaded. Please try again.';
+
+  @override
+  String get drawerReportProblem => 'Report a problem';
+
+  @override
+  String get supportReportDescribe =>
+      'Tell us what you were doing and what happened:';
+
+  @override
+  String get supportReportTechnical =>
+      'Technical details (please keep them, they help find the problem):';
+
+  @override
+  String get paymentCard => 'Card';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get navSettingsSubtitle => 'Theme, colours, payments and sound';
+
+  @override
+  String get settingsAppearanceSection => 'APPEARANCE';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'Automatic';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsColor => 'App colour';
+
+  @override
+  String get settingsColorDefaultHint =>
+      '“From your wallpaper” uses your wallpaper colours on Android 12 or later';
+
+  @override
+  String get settingsPaymentSection => 'PAYMENT METHODS';
+
+  @override
+  String get settingsPaymentHint => 'Checkout only shows the methods turned on';
+
+  @override
+  String get settingsPaymentCashAlways => 'Always available';
+
+  @override
+  String get settingsFeedbackSection => 'SOUND AND VIBRATION';
+
+  @override
+  String get settingsSounds => 'Sounds';
+
+  @override
+  String get settingsSoundsHint =>
+      'When tapping and selling; silent mode mutes them';
+
+  @override
+  String get settingsVibration => 'Vibration';
+
+  @override
+  String get settingsVibrationHint =>
+      'When tapping, at limits and when selling';
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/config/app_flavor.dart';
@@ -58,7 +60,48 @@ void main() {
     test('el color guardado se aplica al arrancar', () async {
       SharedPreferences.setMockInitialValues({'selected_theme_key': 'blue'});
       await AppDrawer.loadSavedTheme();
-      expect(AppDrawer.customThemeNotifier.value, Colors.blue);
+      expect(
+        AppDrawer.customThemeNotifier.value,
+        AppDrawer.colorForKey('blue'),
+      );
     });
   });
+
+  test(
+    'CORE-007: todos los colores se leen bien (4,5:1) en claro y oscuro',
+    () {
+      double contrast(Color a, Color b) {
+        final la = a.computeLuminance(), lb = b.computeLuminance();
+        return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+      }
+
+      for (final key in AppDrawer.themeColorKeys.where((k) => k != 'default')) {
+        final light = AppTheme.light(dynamicPrimary: AppDrawer.colorForKey(key))
+            .colorScheme;
+        final dark = AppTheme.dark(
+          dynamicPrimary: AppDrawer.colorForKey(key, dark: true),
+        ).colorScheme;
+        expect(
+          contrast(light.primary, Colors.white),
+          greaterThanOrEqualTo(4.5),
+          reason: '$key en claro',
+        );
+        expect(
+          contrast(light.onPrimary, light.primary),
+          greaterThanOrEqualTo(4.5),
+          reason: '$key botón claro',
+        );
+        expect(
+          contrast(dark.primary, dark.surface),
+          greaterThanOrEqualTo(4.5),
+          reason: '$key en oscuro',
+        );
+        expect(
+          contrast(dark.onPrimary, dark.primary),
+          greaterThanOrEqualTo(4.5),
+          reason: '$key botón oscuro',
+        );
+      }
+    },
+  );
 }

@@ -149,44 +149,38 @@ abstract class AppLocalizations {
   /// No description provided for @themeNameDefault.
   ///
   /// In es, this message translates to:
-  /// **'Por defecto / Sistema'**
+  /// **'Del fondo de pantalla'**
   String get themeNameDefault;
 
   /// No description provided for @themeNameBlue.
   ///
   /// In es, this message translates to:
-  /// **'Azul Eléctrico'**
+  /// **'Azul'**
   String get themeNameBlue;
 
   /// No description provided for @themeNameGreen.
   ///
   /// In es, this message translates to:
-  /// **'Verde Esmeralda'**
+  /// **'Verde azulado'**
   String get themeNameGreen;
 
   /// No description provided for @themeNamePurple.
   ///
   /// In es, this message translates to:
-  /// **'Púrpura Ciber'**
+  /// **'Violeta'**
   String get themeNamePurple;
 
   /// No description provided for @themeNameRed.
   ///
   /// In es, this message translates to:
-  /// **'Rojo Carmesí'**
+  /// **'Teja'**
   String get themeNameRed;
 
   /// No description provided for @themeNameOrange.
   ///
   /// In es, this message translates to:
-  /// **'Naranja Épico'**
+  /// **'Ámbar'**
   String get themeNameOrange;
-
-  /// No description provided for @themeChanged.
-  ///
-  /// In es, this message translates to:
-  /// **'🎨 ¡Tema cambiado a: {theme}!'**
-  String themeChanged(Object theme);
 
   /// No description provided for @updateSearching.
   ///
@@ -5125,6 +5119,132 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo cargar la foto. Prueba otra vez.'**
   String get photoPickFailed;
+
+  /// No description provided for @drawerReportProblem.
+  ///
+  /// In es, this message translates to:
+  /// **'Informar de un problema'**
+  String get drawerReportProblem;
+
+  /// No description provided for @supportReportDescribe.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué estabas haciendo y qué pasó:'**
+  String get supportReportDescribe;
+
+  /// No description provided for @supportReportTechnical.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos técnicos (no los borres, ayudan a encontrar el fallo):'**
+  String get supportReportTechnical;
+
+  /// No description provided for @paymentCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta'**
+  String get paymentCard;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get navSettings;
+
+  /// No description provided for @navSettingsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema, colores, pagos y sonido'**
+  String get navSettingsSubtitle;
+
+  /// No description provided for @settingsAppearanceSection.
+  ///
+  /// In es, this message translates to:
+  /// **'APARIENCIA'**
+  String get settingsAppearanceSection;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Automático'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color de la app'**
+  String get settingsColor;
+
+  /// No description provided for @settingsColorDefaultHint.
+  ///
+  /// In es, this message translates to:
+  /// **'«Del fondo de pantalla» usa los colores de tu fondo en Android 12 o superior'**
+  String get settingsColorDefaultHint;
+
+  /// No description provided for @settingsPaymentSection.
+  ///
+  /// In es, this message translates to:
+  /// **'MÉTODOS DE PAGO'**
+  String get settingsPaymentSection;
+
+  /// No description provided for @settingsPaymentHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La caja solo muestra los métodos activados'**
+  String get settingsPaymentHint;
+
+  /// No description provided for @settingsPaymentCashAlways.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre disponible'**
+  String get settingsPaymentCashAlways;
+
+  /// No description provided for @settingsFeedbackSection.
+  ///
+  /// In es, this message translates to:
+  /// **'SONIDO Y VIBRACIÓN'**
+  String get settingsFeedbackSection;
+
+  /// No description provided for @settingsSounds.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonidos'**
+  String get settingsSounds;
+
+  /// No description provided for @settingsSoundsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Al tocar y al cobrar; con el móvil en silencio no suenan'**
+  String get settingsSoundsHint;
+
+  /// No description provided for @settingsVibration.
+  ///
+  /// In es, this message translates to:
+  /// **'Vibración'**
+  String get settingsVibration;
+
+  /// No description provided for @settingsVibrationHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Al tocar, en los límites y al cobrar'**
+  String get settingsVibrationHint;
 }
 
 class _AppLocalizationsDelegate

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../../core/services/app_preferences.dart';
 import '../../domain/payment_method.dart';
 
 /// Apariencia (icono, color y nombre) de cada método de pago.
 extension PaymentMethodUi on PaymentMethod {
   IconData get icon => switch (this) {
     PaymentMethod.cash => Icons.payments_outlined,
+    PaymentMethod.card => Icons.credit_card,
     PaymentMethod.paypal => Icons.paypal,
     PaymentMethod.bizum => Icons.phone_iphone,
     PaymentMethod.unspecified => Icons.help_outline,
@@ -20,6 +22,8 @@ extension PaymentMethodUi on PaymentMethod {
     return switch (this) {
       PaymentMethod.cash =>
         dark ? const Color(0xFF199E70) : const Color(0xFF1BAF7A),
+      PaymentMethod.card =>
+        dark ? const Color(0xFF9B6FE0) : const Color(0xFF8456C9),
       PaymentMethod.paypal =>
         dark ? const Color(0xFF3987E5) : const Color(0xFF2A78D6),
       PaymentMethod.bizum =>
@@ -32,13 +36,15 @@ extension PaymentMethodUi on PaymentMethod {
 
   String label(BuildContext context) => switch (this) {
     PaymentMethod.cash => context.l10n.paymentCash,
+    PaymentMethod.card => context.l10n.paymentCard,
     PaymentMethod.paypal => context.l10n.paymentPaypal,
     PaymentMethod.bizum => context.l10n.paymentBizum,
     PaymentMethod.unspecified => context.l10n.paymentUnspecified,
   };
 }
 
-/// Selector de método de pago del carrito: un botón grande por método.
+/// Selector de método de pago del carrito: un botón grande por método
+/// disponible (SALES-005: en Play, efectivo más los elegidos en Ajustes).
 class PaymentMethodSelector extends StatelessWidget {
   const PaymentMethodSelector({
     super.key,
@@ -52,14 +58,19 @@ class PaymentMethodSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      children: [
-        for (final method in PaymentMethod.selectable) ...[
-          if (method != PaymentMethod.selectable.first)
-            const SizedBox(width: 8),
-          Expanded(child: _buildOption(context, theme, method)),
-        ],
-      ],
+    return ValueListenableBuilder<List<String>?>(
+      valueListenable: AppPreferences.paymentMethods,
+      builder: (context, _, _) {
+        final methods = PaymentMethod.available;
+        return Row(
+          children: [
+            for (final method in methods) ...[
+              if (method != methods.first) const SizedBox(width: 8),
+              Expanded(child: _buildOption(context, theme, method)),
+            ],
+          ],
+        );
+      },
     );
   }
 
@@ -176,8 +187,9 @@ class PaymentMethodTotals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = format ?? (double a) => context.money(a);
+    final shown = PaymentMethod.shownIn(totals);
     final entries = totals.entries
-        .where((e) => showZero || e.value.abs() >= 0.005)
+        .where((e) => showZero ? shown.contains(e.key) : e.value.abs() >= 0.005)
         .toList();
     return Wrap(
       spacing: 8,

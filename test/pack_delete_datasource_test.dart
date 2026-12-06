@@ -78,7 +78,10 @@ void main() {
     final pack = await createPack(product);
 
     // Doble toque en "Eliminar": dos borrados con el mismo objeto en memoria
-    await Future.wait([datasource.deletePack(pack), datasource.deletePack(pack)]);
+    await Future.wait([
+      datasource.deletePack(pack),
+      datasource.deletePack(pack),
+    ]);
 
     expect(await productUnits(product), 10);
   });
@@ -92,7 +95,12 @@ void main() {
     });
     final pack = await createPack(product);
     // Se vendió 1 pack después de cargar la lista: quedan 2 en la BD
-    await db.update('packs', {'units': 2}, where: 'id = ?', whereArgs: [pack.id]);
+    await db.update(
+      'packs',
+      {'units': 2},
+      where: 'id = ?',
+      whereArgs: [pack.id],
+    );
 
     await datasource.deletePack(pack);
 

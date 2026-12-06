@@ -198,13 +198,13 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
   /// "68,6 %" (es) / "68.6 %" (en), con el separador decimal del idioma.
   String _formatPercent(double value) => context.percent(value, maxDecimals: 1);
 
-  /// Métodos que aparecen en el gráfico (orden fijo; "sin especificar" solo
-  /// si alguna barra visible lo tiene).
-  List<PaymentMethod> _methodsInUse(List<_Group> groups) => [
-    ...PaymentMethod.selectable,
-    if (groups.any((g) => (g.methods[PaymentMethod.unspecified] ?? 0) > 0.005))
-      PaymentMethod.unspecified,
-  ];
+  /// Métodos que aparecen en el gráfico (orden fijo): los de la caja más
+  /// cualquier otro que tenga importe en alguna barra visible.
+  List<PaymentMethod> _methodsInUse(List<_Group> groups) =>
+      PaymentMethod.shownIn({
+        for (final m in PaymentMethod.values)
+          m: groups.fold(0.0, (sum, g) => sum + (g.methods[m] ?? 0).abs()),
+      });
 
   // ---------------------------------------------------------------------------
   // Cabecera: filtro + cifras clave

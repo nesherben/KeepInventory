@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../services/feedback_service.dart';
 import '../theme/app_colors.dart';
 
 /// Medidas del sistema visual de la app. Úsalas en vez de números sueltos
@@ -214,7 +217,7 @@ class StatTile extends StatelessWidget {
 
 /// Control compacto "− valor +" para ajustar unidades rápidamente.
 /// Rojo cuando [isEmpty] (sin unidades), naranja cuando [isLow].
-class QuantityStepper extends StatelessWidget {
+class QuantityStepper extends StatefulWidget {
   const QuantityStepper({
     super.key,
     required this.label,
@@ -239,15 +242,45 @@ class QuantityStepper extends StatelessWidget {
   final bool isLow;
 
   @override
+  State<QuantityStepper> createState() => _QuantityStepperState();
+}
+
+class _QuantityStepperState extends State<QuantityStepper>
+    with SingleTickerProviderStateMixin {
+  // Sacudida del número al pulsar un botón en su límite (CORE-023)
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
+  void _press(VoidCallback? action) {
+    if (action != null) {
+      FeedbackService.tap();
+      action();
+      return;
+    }
+    // En el límite: no cambia nada, pero responde en vez de ignorar el toque
+    FeedbackService.limit();
+    if (!MediaQuery.disableAnimationsOf(context)) _shake.forward(from: 0);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final accent = isEmpty
+    final accent = widget.isEmpty
         ? colors.error
-        : isLow
+        : widget.isLow
         ? AppColors.warning
         : colors.primary;
 
-    // Con nombre para TalkBack ("Quitar uno" / "Añadir uno")
+    // Con nombre para TalkBack ("Quitar uno" / "Añadir uno"); deshabilitado
+    // sigue anunciándose así aunque el toque haga la sacudida
     Widget button(IconData icon, String tooltip, VoidCallback? onTap) =>
         Semantics(
           button: true,
@@ -256,7 +289,7 @@ class QuantityStepper extends StatelessWidget {
           onTap: onTap,
           excludeSemantics: true,
           child: InkWell(
-            onTap: onTap,
+            onTap: () => _press(onTap),
             borderRadius: BorderRadius.circular(AppRadius.sm),
             child: Padding(
               padding: const EdgeInsets.all(6),
@@ -280,23 +313,42 @@ class QuantityStepper extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          button(Icons.remove, context.l10n.decreaseOneTooltip, onDecrement),
+          button(
+            Icons.remove,
+            context.l10n.decreaseOneTooltip,
+            widget.onDecrement,
+          ),
           InkWell(
-            onTap: onTapLabel,
+            onTap: widget.onTapLabel,
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: isEmpty ? colors.error : colors.onSurface,
+            child: AnimatedBuilder(
+              animation: _shake,
+              builder: (context, child) => Transform.translate(
+                // Tres vaivenes que se apagan: ±4 px
+                offset: Offset(
+                  math.sin(_shake.value * math.pi * 6) * 4 * (1 - _shake.value),
+                  0,
+                ),
+                child: child,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: Text(
+                  widget.label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: widget.isEmpty ? colors.error : colors.onSurface,
+                  ),
                 ),
               ),
             ),
           ),
-          button(Icons.add, context.l10n.increaseOneTooltip, onIncrement),
+          button(
+            Icons.add,
+            context.l10n.increaseOneTooltip,
+            widget.onIncrement,
+          ),
         ],
       ),
     );
@@ -355,6 +407,150 @@ class EmptyState extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Marco de selección estilo consola (CORE-023): cuando [selected] pasa a
+/// true, el borde pulsa suavemente unos 2 s y luego queda fijo. Sin
+/// animación en reposo (no gasta batería).
+class SelectionGlow extends StatefulWidget {
+  const SelectionGlow({
+    super.key,
+    required this.selected,
+    required this.child,
+    this.borderRadius = AppRadius.md,
+    this.color,
+  });
+
+  final bool selected;
+  final Widget child;
+  final double borderRadius;
+
+  /// Por defecto el color principal del tema.
+  final Color? color;
+
+  @override
+  State<SelectionGlow> createState() => _SelectionGlowState();
+}
+
+class _SelectionGlowState extends State<SelectionGlow>
+    with SingleTickerProviderStateMixin {
+  static const _pulses = 2;
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000 * _pulses),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    }
+  }
+
+  @override
+  void didUpdateWidget(SelectionGlow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected && !oldWidget.selected) _start();
+    if (!widget.selected) _pulse.stop();
+  }
+
+  void _start() {
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+    _pulse.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.color ?? Theme.of(context).colorScheme.primary;
+    return AnimatedBuilder(
+      animation: _pulse,
+      builder: (context, child) {
+        // Opacidad del borde: 0,55 fijo; durante el pulso oscila 0,25–1
+        final t = _pulse.isAnimating ? _pulse.value : 1.0;
+        final wave = (1 - math.cos(t * math.pi * 2 * _pulses)) / 2;
+        final alpha = _pulse.isAnimating ? 0.25 + 0.75 * (1 - wave) : 0.55;
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.borderRadius),
+            border: Border.all(
+              color: widget.selected
+                  ? color.withValues(alpha: alpha)
+                  : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          child: child,
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// Check de acción completada (SALES-018): aparece con un pequeño rebote
+/// sobre la pantalla y se va solo en menos de 1 s. No bloquea los toques.
+abstract final class SuccessBurst {
+  static const visibleFor = Duration(milliseconds: 850);
+
+  static void show(BuildContext context) {
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null) return;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => IgnorePointer(
+        child: Center(child: _SuccessCheck(reduceMotion: reduce)),
+      ),
+    );
+    overlay.insert(entry);
+    Future<void>.delayed(visibleFor, () {
+      if (entry.mounted) entry.remove();
+    });
+  }
+}
+
+class _SuccessCheck extends StatelessWidget {
+  const _SuccessCheck({required this.reduceMotion});
+
+  final bool reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    // 0–0,35: aparece con rebote; 0,35–0,76: quieto; 0,76–1: se desvanece
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: SuccessBurst.visibleFor,
+      builder: (context, t, child) {
+        final grow = (t / 0.35).clamp(0.0, 1.0);
+        final scale = reduceMotion ? 1.0 : Curves.easeOutBack.transform(grow);
+        final opacity = t < 0.76
+            ? 1.0
+            : (1 - (t - 0.76) / 0.24).clamp(0.0, 1.0);
+        return Opacity(
+          opacity: opacity,
+          child: Transform.scale(scale: scale, child: child),
+        );
+      },
+      child: Container(
+        width: 96,
+        height: 96,
+        decoration: BoxDecoration(
+          color: colors.primary,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(Icons.check_rounded, size: 60, color: colors.onPrimary),
       ),
     );
   }

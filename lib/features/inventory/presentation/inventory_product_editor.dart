@@ -1,4 +1,3 @@
-
 import 'package:keepinventory/core/shared_widgets/pick_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,7 +33,6 @@ class InventoryProductEditor {
   final Map<int, String> Function() categories;
   final VoidCallback reloadProducts;
   final ValueChanged<int> discardPendingStock;
-
 
   Future<void> processAndSaveNewImage(
     BuildContext context,

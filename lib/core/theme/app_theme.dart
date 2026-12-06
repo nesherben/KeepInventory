@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../config/app_flavor.dart';
@@ -32,16 +34,25 @@ abstract final class AppTheme {
           seedColor: fallbackPrimary,
           brightness: brightness,
         ).copyWith(
-          primary: fallbackPrimary,
-          // 💡 SOLUCIÓN HIGHLIGHT: Forzamos el color de selección para los Grids
-          // Fondo de lo seleccionado: el color elegido, muy suave
+          // En claro, texto e iconos con un tono legible sobre blanco del
+          // mismo color (los pastel de Ajustes se oscurecen lo justo)
+          primary: isDark ? fallbackPrimary : legibleOnWhite(fallbackPrimary),
+          // Fondo de lo seleccionado: el color elegido, muy suave (el pastel
+          // se nota más aquí)
           primaryContainer: isDark
               ? fallbackPrimary.withValues(alpha: 0.2)
               : Color.alphaBlend(
-                  fallbackPrimary.withValues(alpha: 0.12),
+                  // Pastel de Ajustes: se nota más; el resto, como siempre
+                  fallbackPrimary.withValues(
+                    alpha: fallbackPrimary.computeLuminance() > 0.3
+                        ? 0.45
+                        : 0.12,
+                  ),
                   Colors.white,
                 ),
-          onPrimary: isDark ? AppColors.darkOnPrimary : AppColors.onPrimary,
+          onPrimary: isDark
+              ? AppColors.darkOnPrimary
+              : _onLightPrimary(legibleOnWhite(fallbackPrimary)),
           secondary: isDark ? AppColors.darkAccent : AppColors.accent,
           tertiary: AppColors.success,
           error: AppColors.danger,
@@ -73,6 +84,13 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       brightness: brightness,
       useMaterial3: true,
+      // Cambio de pantalla «fade through» de Material (CORE-023)
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeThroughPageTransitionsBuilder(),
+          TargetPlatform.iOS: FadeThroughPageTransitionsBuilder(),
+        },
+      ),
       scaffoldBackgroundColor: background,
       canvasColor: background,
       textTheme: ThemeData(
@@ -209,6 +227,39 @@ abstract final class AppTheme {
 
   /// [base] con el tono de [seed]: misma luz, saturación como mucho del 20 %
   /// (un matiz, no un color).
+  /// Contraste WCAG entre dos colores (1–21).
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+  }
+
+  /// El mismo color, oscurecido lo justo para leerse sobre blanco (4,5:1).
+  /// El verde por defecto y los colores ya legibles no cambian.
+  /// Lo usa también la muestra de Ajustes para enseñar el color real.
+  static Color legibleOnWhite(Color color) {
+    if (color == AppColors.primary) return color;
+    var hsl = HSLColor.fromColor(color);
+    if (_contrast(hsl.toColor(), Colors.white) >= 4.5) return color;
+    // Al oscurecer también se apaga la saturación: tono sobrio, no chillón
+    hsl = hsl.withSaturation(math.min(hsl.saturation, 0.42));
+    while (_contrast(hsl.toColor(), Colors.white) < 4.5 &&
+        hsl.lightness > 0.05) {
+      hsl = hsl.withLightness(hsl.lightness - 0.02);
+    }
+    return hsl.toColor();
+  }
+
+  /// Texto sobre el color principal en tema claro: blanco con el verde por
+  /// defecto y los colores intensos; oscuro con los pastel elegidos en
+  /// Ajustes (lo que contraste más).
+  static Color _onLightPrimary(Color primary) {
+    if (primary == AppColors.primary) return AppColors.onPrimary;
+    const dark = Color(0xFF1C1B1F);
+    return _contrast(primary, AppColors.onPrimary) >= _contrast(primary, dark)
+        ? AppColors.onPrimary
+        : dark;
+  }
+
   static Color _tinted(Color base, Color seed) {
     final b = HSLColor.fromColor(base);
     final s = HSLColor.fromColor(seed);
@@ -223,6 +274,43 @@ abstract final class AppTheme {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: color, width: width),
+    );
+  }
+}
+
+/// Transición «fade through» de Material entre pantallas: la anterior se
+/// desvanece rápido y la nueva aparece con un fundido y un leve zoom
+/// (92 % → 100 %). Sin animación si el sistema pide quitarlas.
+class FadeThroughPageTransitionsBuilder extends PageTransitionsBuilder {
+  const FadeThroughPageTransitionsBuilder();
+
+  static final _fadeIn = CurveTween(
+    curve: const Interval(0.3, 1, curve: Curves.easeOut),
+  );
+  static final _zoomIn = Tween<double>(begin: 0.92, end: 1).chain(
+    CurveTween(curve: const Interval(0.3, 1, curve: Curves.easeOutCubic)),
+  );
+  static final _fadeOut = Tween<double>(
+    begin: 1,
+    end: 0,
+  ).chain(CurveTween(curve: const Interval(0, 0.3, curve: Curves.easeIn)));
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    // Saliente: se desvanece mientras entra otra encima
+    return FadeTransition(
+      opacity: _fadeOut.animate(secondaryAnimation),
+      child: FadeTransition(
+        opacity: _fadeIn.animate(animation),
+        child: ScaleTransition(scale: _zoomIn.animate(animation), child: child),
+      ),
     );
   }
 }

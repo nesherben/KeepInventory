@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepinventory/core/config/app_flavor.dart';
+import 'package:keepinventory/core/services/app_preferences.dart';
 import 'package:keepinventory/features/sales/domain/sale.dart';
 import 'package:keepinventory/features/sales/domain/sale_from_cart_factory.dart';
 
@@ -13,13 +15,14 @@ void main() {
   group('PaymentMethod.fromDb', () {
     test('maps stored values', () {
       expect(PaymentMethod.fromDb('cash'), PaymentMethod.cash);
+      expect(PaymentMethod.fromDb('card'), PaymentMethod.card);
       expect(PaymentMethod.fromDb('paypal'), PaymentMethod.paypal);
       expect(PaymentMethod.fromDb('bizum'), PaymentMethod.bizum);
     });
 
     test('treats null or unknown values (old sales) as unspecified', () {
       expect(PaymentMethod.fromDb(null), PaymentMethod.unspecified);
-      expect(PaymentMethod.fromDb('tarjeta'), PaymentMethod.unspecified);
+      expect(PaymentMethod.fromDb('cheque'), PaymentMethod.unspecified);
     });
 
     test('round-trips every method, unspecified stored as NULL', () {
@@ -49,6 +52,7 @@ void main() {
 
       expect(totals, {
         PaymentMethod.cash: 15.5,
+        PaymentMethod.card: 0.0,
         PaymentMethod.paypal: 0.0,
         PaymentMethod.bizum: 7.0,
         PaymentMethod.unspecified: 4.0,
@@ -85,6 +89,50 @@ void main() {
         paymentMethod: PaymentMethod.bizum,
       );
       expect(sale.paymentMethod, PaymentMethod.bizum);
+    });
+  });
+
+  group('SALES-005 métodos disponibles en la caja', () {
+    tearDown(() {
+      AppFlavor.debugStoreOverride = null;
+      AppPreferences.paymentMethods.value = null;
+    });
+
+    test('GitHub: siempre los cuatro, aunque haya algo guardado', () {
+      AppFlavor.debugStoreOverride = AppStore.github;
+      AppPreferences.paymentMethods.value = ['card'];
+      expect(PaymentMethod.available, [
+        PaymentMethod.cash,
+        PaymentMethod.card,
+        PaymentMethod.paypal,
+        PaymentMethod.bizum,
+      ]);
+    });
+
+    test('Play: efectivo siempre más los elegidos; de serie, todos', () {
+      AppFlavor.debugStoreOverride = AppStore.play;
+      expect(PaymentMethod.available, PaymentMethod.selectable);
+      AppPreferences.paymentMethods.value = ['card'];
+      expect(PaymentMethod.available, [PaymentMethod.cash, PaymentMethod.card]);
+      AppPreferences.paymentMethods.value = [];
+      expect(PaymentMethod.available, [PaymentMethod.cash]);
+    });
+
+    test('los resúmenes añaden los ocultos que tienen importe', () {
+      AppFlavor.debugStoreOverride = AppStore.play;
+      AppPreferences.paymentMethods.value = ['card'];
+      final shown = PaymentMethod.shownIn({
+        PaymentMethod.cash: 10,
+        PaymentMethod.card: 0,
+        PaymentMethod.paypal: 0,
+        PaymentMethod.bizum: 5,
+        PaymentMethod.unspecified: 0,
+      });
+      expect(shown, [
+        PaymentMethod.cash,
+        PaymentMethod.card,
+        PaymentMethod.bizum,
+      ]);
     });
   });
 }

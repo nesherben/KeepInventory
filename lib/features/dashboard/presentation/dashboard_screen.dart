@@ -363,47 +363,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  for (final method in PaymentMethod.values)
-                    // "Sin especificar" solo si hay ventas antiguas con importe
-                    if (method != PaymentMethod.unspecified ||
-                        (_revenueByMethod[method] ?? 0).abs() >= 0.005)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: method
-                                    .colorOf(context)
-                                    .withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Icon(
-                                method.icon,
-                                color: method.colorOf(context),
-                                size: 20,
-                              ),
+                  // Métodos de la caja más los que tengan importe (SALES-005)
+                  for (final method in PaymentMethod.shownIn(_revenueByMethod))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: method
+                                  .colorOf(context)
+                                  .withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                method.label(context),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                            child: Icon(
+                              method.icon,
+                              color: method.colorOf(context),
+                              size: 20,
                             ),
-                            Text(
-                              _formatCurrency(_revenueByMethod[method] ?? 0),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              method.label(context),
                               style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                          Text(
+                            _formatCurrency(_revenueByMethod[method] ?? 0),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
                 ],
               ),
             ),

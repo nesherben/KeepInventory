@@ -8,30 +8,36 @@
   "navPacks": "Packs",
   "navHistory": "Tickets y ferias",
   "navDataManagement": "Copias y sincronización",
-  "themeNameDefault": "Por defecto / Sistema",
-  "themeNameBlue": "Azul Eléctrico",
-  "themeNameGreen": "Verde Esmeralda",
-  "themeNamePurple": "Púrpura Ciber",
-  "themeNameRed": "Rojo Carmesí",
-  "themeNameOrange": "Naranja Épico",
-  "themeChanged": "🎨 ¡Tema cambiado a: {theme}!",
-  "@themeChanged": {
-    "placeholders": {
-      "theme": {}
-    }
-  },
+  "themeNameDefault": "Del fondo de pantalla",
+  "themeNameBlue": "Azul",
+  "themeNameGreen": "Verde azulado",
+  "themeNamePurple": "Violeta",
+  "themeNameRed": "Teja",
+  "themeNameOrange": "Ámbar",
   "updateSearching": "Buscando actualizaciones en GitHub...",
   "updateLatest": "¡La aplicación ya está en la última versión!",
   "updateUnknownVersion": "Desconocida",
   "updateNoNotes": "Sin notas de la versión.",
   "updateReleaseHeading": "🚀 Versión {version}",
-  "@updateReleaseHeading": { "placeholders": { "version": {} } },
+  "@updateReleaseHeading": {
+    "placeholders": {
+      "version": {}
+    }
+  },
   "updateGenericReleaseNotes": "Mejoras y correcciones generales.",
   "updateAvailableTitle": "¡Nueva versión v{version} disponible!",
-  "@updateAvailableTitle": { "placeholders": { "version": {} } },
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {}
+    }
+  },
   "updateAvailableBody": "Hay una actualización lista para instalar con mejoras y correcciones:",
   "updateDownloading": "Descargando... {percent}%",
-  "@updateDownloading": { "placeholders": { "percent": {} } },
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "later": "Más tarde",
   "updateNow": "Actualizar ahora",
   "updateDownloadError": "Error al descargar la actualización. Revisa tu conexión a internet.",
@@ -53,13 +59,29 @@
   "chartFairs": "Ferias",
   "chartNetProfit": "Beneficio neto",
   "chartDayTitle": "Día: {date}",
-  "@chartDayTitle": { "placeholders": { "date": {} } },
+  "@chartDayTitle": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "chartFairTitle": "🎪 Feria: {fair}",
-  "@chartFairTitle": { "placeholders": { "fair": {} } },
+  "@chartFairTitle": {
+    "placeholders": {
+      "fair": {}
+    }
+  },
   "chartRevenue": "Ingresos: {amount}",
-  "@chartRevenue": { "placeholders": { "amount": {} } },
+  "@chartRevenue": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "chartNet": "Neto: {amount}",
-  "@chartNet": { "placeholders": { "amount": {} } },
+  "@chartNet": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "chartDetailsTitle": "Balance detallado",
   "privacyOffShort": "Desactivar privacidad",
   "privacyOnShort": "Activar privacidad",
@@ -77,7 +99,11 @@
   "deleteProductTitle": "Eliminar producto",
   "deleteProductConfirm": "¿Seguro que quieres eliminar este producto? Desaparecerá del inventario y de la caja, pero sus ventas se conservan.",
   "editFieldTitle": "Editar {field}",
-  "@editFieldTitle": { "placeholders": { "field": {} } },
+  "@editFieldTitle": {
+    "placeholders": {
+      "field": {}
+    }
+  },
   "newValue": "Nuevo valor",
   "selectPromotion": "Seleccionar promoción",
   "appliedPromotion": "Promoción aplicada",
@@ -123,32 +149,64 @@
   "promotionCreated": "🎉 ¡Promoción creada con éxito!",
   "deletePromotionTitle": "Eliminar promoción",
   "confirmDeletePromotion": "¿Seguro que deseas eliminar la promoción \"{name}\"? Los productos vinculados se quedarán sin promoción.",
-  "@confirmDeletePromotion": { "placeholders": { "name": {} } },
+  "@confirmDeletePromotion": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "promotionDeleted": "🗑️ Promoción eliminada correctamente.",
   "searchPromotion": "Buscar promoción por nombre...",
   "promotionsEmpty": "No hay promociones creadas. Crea una con el botón +",
   "promotionsNotFound": "No se encontraron promociones con ese nombre.",
   "promotionBundleSummary": "Llevando {quantity} unidades por {price} €",
-  "@promotionBundleSummary": { "placeholders": { "quantity": {}, "price": {} } },
+  "@promotionBundleSummary": {
+    "placeholders": {
+      "quantity": {},
+      "price": {}
+    }
+  },
   "promotionPercentSummary": "{percent} de descuento a partir de {quantity} uds.",
-  "@promotionPercentSummary": { "placeholders": { "percent": {}, "quantity": {} } },
+  "@promotionPercentSummary": {
+    "placeholders": {
+      "percent": {},
+      "quantity": {}
+    }
+  },
   "promotionUpdatedSuccess": "✨ ¡Promoción actualizada con éxito!",
   "packsTitle": "Packs",
   "searchPacks": "Buscar pack o producto dentro de los packs...",
   "packsEmpty": "No hay packs creados todavía.",
   "packsNotFound": "No se encontraron packs o componentes con ese nombre.",
   "packDismantled": "1 unidad de \"{pack}\" desmontada. Componentes devueltos al almacén.",
-  "@packDismantled": { "placeholders": { "pack": {} } },
+  "@packDismantled": {
+    "placeholders": {
+      "pack": {}
+    }
+  },
   "packStockMissing": "Falta stock de \"{product}\" (necesitas {quantity} uds más en almacén).",
-  "@packStockMissing": { "placeholders": { "product": {}, "quantity": {} } },
+  "@packStockMissing": {
+    "placeholders": {
+      "product": {},
+      "quantity": {}
+    }
+  },
   "packAssembled": "¡1 unidad montada añadida a \"{pack}\"!",
-  "@packAssembled": { "placeholders": { "pack": {} } },
+  "@packAssembled": {
+    "placeholders": {
+      "pack": {}
+    }
+  },
   "packNeedProducts": "Primero necesitas productos activos en el inventario.",
   "packCreated": "¡Pack creado con éxito!",
   "packModified": "¡Pack modificado con éxito!",
   "deletePackTitle": "Eliminar pack",
   "confirmDeletePack": "¿Seguro que deseas eliminar \"{pack}\"? {quantity, plural, =0{No hay packs montados.} =1{Los componentes del pack montado volverán al almacén.} other{Los componentes de los {quantity} packs montados volverán al almacén.}} Los tickets antiguos que lo incluyen se conservan.",
-  "@confirmDeletePack": { "placeholders": { "pack": {}, "quantity": {} } },
+  "@confirmDeletePack": {
+    "placeholders": {
+      "pack": {},
+      "quantity": {}
+    }
+  },
   "packDeleted": "Pack eliminado y componentes devueltos al almacén.",
   "createPackTitle": "Nuevo pack",
   "editPackTitle": "Editar pack",
@@ -158,20 +216,43 @@
   "packPrice": "Precio del pack",
   "packStartingStock": "Stock inicial",
   "packStockDetails": "Almacén: {available} (Req: {required})",
-  "@packStockDetails": { "placeholders": { "available": {}, "required": {} } },
+  "@packStockDetails": {
+    "placeholders": {
+      "available": {},
+      "required": {}
+    }
+  },
   "packComponentsPerUnit": "Componentes de 1 unidad de este pack:",
   "packUnitCount": "{count, plural, =1{1 montado} other{{count} montados}}",
-  "@packUnitCount": {"placeholders": {"count": {"type": "int"}}},
+  "@packUnitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "packComponentCount": "{count, plural, =1{1 ud./pack} other{{count} uds./pack}}",
-  "@packComponentCount": { "placeholders": { "count": {} } },
+  "@packComponentCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "productOutOfStock": "Este producto está sin stock.",
   "packOutOfStock": "Este pack no tiene stock montado.",
   "noMoreProductStock": "No hay más stock disponible de este producto.",
   "noMorePackStock": "No hay más unidades en stock de este pack.",
   "productRemovedFromCart": "{name} eliminado del carrito",
-  "@productRemovedFromCart": { "placeholders": { "name": {} } },
+  "@productRemovedFromCart": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "packRemovedFromCart": "Pack {name} eliminado del carrito",
-  "@packRemovedFromCart": { "placeholders": { "name": {} } },
+  "@packRemovedFromCart": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "salesTitle": "Caja (TPV)",
   "salesProductsTab": "Productos",
   "salesPacksTab": "Packs",
@@ -179,33 +260,74 @@
   "searchPacksOrComponents": "Buscar pack o componente...",
   "noPacksFound": "No se encontraron packs.",
   "cartItemsCount": "Artículos: {count}",
-  "@cartItemsCount": { "placeholders": { "count": {} } },
+  "@cartItemsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "cartTotal": "Total: {amount} €",
-  "@cartTotal": { "placeholders": { "amount": {} } },
+  "@cartTotal": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "checkout": "COBRAR",
   "cartEmpty": "El carrito está vacío",
   "promoAppliedName": "Oferta aplicada: {name}",
-  "@promoAppliedName": { "placeholders": { "name": {} } },
+  "@promoAppliedName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "promoAvailableName": "Promo disponible: {name}",
-  "@promoAvailableName": { "placeholders": { "name": {} } },
+  "@promoAvailableName": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "pricePerUnit": "{amount} €/ud",
-  "@pricePerUnit": { "placeholders": { "amount": {} } },
+  "@pricePerUnit": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "pricePerPack": "{amount} €/pack",
-  "@pricePerPack": { "placeholders": { "amount": {} } },
+  "@pricePerPack": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "stockAvailable": "Stock disponible",
   "outOfStock": "Agotado",
   "unitsRemaining": "{count, plural, =1{Queda 1 ud.} other{Quedan {count} uds.}}",
-  "@unitsRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@unitsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "inCart": "En el carrito",
   "unitCount": "{count, plural, =1{1 ud.} other{{count} uds.}}",
-  "@unitCount": {"placeholders": {"count": {"type": "int"}}},
+  "@unitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "packContents": "Contenido",
   "promotion": "Promoción",
   "status": "Estado",
   "offerApplied": "Oferta aplicada",
   "promotionShortfall": "Faltan uds para activar",
   "promotionShortfallCombined": "Faltan uds (combinando {count} + {other})",
-  "@promotionShortfallCombined": { "placeholders": { "count": {}, "other": {} } },
+  "@promotionShortfallCombined": {
+    "placeholders": {
+      "count": {},
+      "other": {}
+    }
+  },
   "totalAccumulated": "Total acumulado",
   "added": "¡Añadido!",
   "addAnotherUnit": "Añadir otra unidad",
@@ -213,17 +335,35 @@
   "addToCart": "Añadir al carrito",
   "closePreview": "Cerrar vista previa",
   "refundTitle": "Devolución del ticket #{ticket}",
-  "@refundTitle": { "placeholders": { "ticket": {} } },
+  "@refundTitle": {
+    "placeholders": {
+      "ticket": {}
+    }
+  },
   "refundInstruction": "Indica cuántas unidades devuelves de cada artículo:",
   "looseProducts": "Productos sueltos",
   "unknown": "Desconocido",
   "purchasedItemSummary": "Compradas: {quantity}  •  Abonado: {amount} €",
-  "@purchasedItemSummary": { "placeholders": { "quantity": {}, "amount": {} } },
+  "@purchasedItemSummary": {
+    "placeholders": {
+      "quantity": {},
+      "amount": {}
+    }
+  },
   "packsBundles": "Packs",
   "packNameLabel": "{name} (Pack)",
-  "@packNameLabel": { "placeholders": { "name": {} } },
+  "@packNameLabel": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "purchasedPackSummary": "Comprados: {quantity}  •  Abonado: {amount} €",
-  "@purchasedPackSummary": { "placeholders": { "quantity": {}, "amount": {} } },
+  "@purchasedPackSummary": {
+    "placeholders": {
+      "quantity": {},
+      "amount": {}
+    }
+  },
   "openPackRestock": "Pack abierto (devolver piezas)",
   "openPackRestockSubtitle": "Suma stock a los artículos individuales.",
   "refundTotalLabel": "Total a reembolsar al cliente",
@@ -234,16 +374,30 @@
   "assignFairTitle": "Agrupar en feria",
   "fairUnassigned": "Feria desasignada correctamente.",
   "salesGroupedFair": "Ventas agrupadas en \"{fair}\" con éxito.",
-  "@salesGroupedFair": { "placeholders": { "fair": {} } },
+  "@salesGroupedFair": {
+    "placeholders": {
+      "fair": {}
+    }
+  },
   "searchHistory": "Buscar ticket, artículo, feria...",
   "salesHistoryEmpty": "No hay ventas registradas aún.",
   "historyNoResults": "No hay resultados para tu búsqueda.",
   "ticketCount": "{count, plural, =1{1 ticket registrado} other{{count} tickets registrados}}",
-  "@ticketCount": {"placeholders": {"count": {"type": "int"}}},
+  "@ticketCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "changeFair": "Cambiar feria",
   "groupIntoFair": "Agrupar en feria",
   "ticketTitle": "Ticket #{ticket}",
-  "@ticketTitle": { "placeholders": { "ticket": {} } },
+  "@ticketTitle": {
+    "placeholders": {
+      "ticket": {}
+    }
+  },
   "discountApplied": "Dto aplicado",
   "refund": "Devolución",
   "refundTitleHistory": "Tickets y ferias",
@@ -268,7 +422,11 @@
   "scannerTitle": "Escanear QR de sincronización",
   "syncVerifyNetwork": "Verificando red...",
   "syncErrorPrefix": "❌ Error: {message}",
-  "@syncErrorPrefix": { "placeholders": { "message": {} } },
+  "@syncErrorPrefix": {
+    "placeholders": {
+      "message": {}
+    }
+  },
   "syncSuccessTitle": "¡Sincronización completada!",
   "syncSuccessMessage": "La base de datos se ha clonado correctamente desde el otro dispositivo. Es necesario reiniciar la aplicación para aplicar los cambios de forma segura.",
   "syncTitle": "Sincronización de dispositivos",
@@ -278,20 +436,42 @@
   "syncReceiveData": "📥 Recibir datos (escanear QR)",
   "syncScanFromReceiver": "Escanea este código desde el receptor:",
   "syncActiveIp": "IP activa: {ip}",
-  "@syncActiveIp": { "placeholders": { "ip": {} } },
+  "@syncActiveIp": {
+    "placeholders": {
+      "ip": {}
+    }
+  },
   "syncStopBroadcast": "Detener emisión",
   "syncNoIp": "No se pudo detectar la IP. ¿Estás conectado a un Wi-Fi o Hotspot activo?",
   "syncLocalDbMissing": "La base de datos local no existe.",
   "syncStartFailed": "Error al iniciar el servidor local.",
   "syncNoNetwork": "⚠️ No tienes red. Conéctate al Wi-Fi o Hotspot del emisor.",
   "syncDifferentNetworks": "⚠️ Parece que estáis en Wi-Fis distintas (Emisor: {sender}.x / Tú: {receiver}.x)",
-  "@syncDifferentNetworks": { "placeholders": { "sender": {}, "receiver": {} } },
+  "@syncDifferentNetworks": {
+    "placeholders": {
+      "sender": {},
+      "receiver": {}
+    }
+  },
   "syncSearchingConnection": "Buscando conexión... (Intento {attempt}/{maximum})",
-  "@syncSearchingConnection": { "placeholders": { "attempt": {}, "maximum": {} } },
+  "@syncSearchingConnection": {
+    "placeholders": {
+      "attempt": {},
+      "maximum": {}
+    }
+  },
   "syncDownloadingPercent": "Descargando... {percent}%",
-  "@syncDownloadingPercent": { "placeholders": { "percent": {} } },
+  "@syncDownloadingPercent": {
+    "placeholders": {
+      "percent": {}
+    }
+  },
   "syncDownloadingMegabytes": "Descargando... {amount} MB",
-  "@syncDownloadingMegabytes": { "placeholders": { "amount": {} } },
+  "@syncDownloadingMegabytes": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
   "syncNetworkCutRetry": "Corte de red. Reintentando...",
   "syncUnstableDownload": "Conexión inestable. No se pudo completar la descarga.",
   "syncInstalling": "Instalando datos de forma segura...",
@@ -299,11 +479,20 @@
   "syncApplyFailed": "Error al aplicar datos. Se restauró tu BD original.",
   "syncServerRejected": "El servidor rechazó la conexión.",
   "syncNetworkRetry": "Pérdida de red... (Reintento {attempt})",
-  "@syncNetworkRetry": { "placeholders": { "attempt": {} } },
+  "@syncNetworkRetry": {
+    "placeholders": {
+      "attempt": {}
+    }
+  },
   "syncSenderNotFound": "No se encontró el emisor. Revisa el Wi-Fi/Hotspot.",
   "packAddAtLeastOne": "Añade al menos 1 producto al pack con «Añadir producto».",
   "packInsufficientStock": "Stock insuficiente de \"{product}\" para montar {quantity} unidades.",
-  "@packInsufficientStock": { "placeholders": { "product": {}, "quantity": {} } },
+  "@packInsufficientStock": {
+    "placeholders": {
+      "product": {},
+      "quantity": {}
+    }
+  },
   "databaseDeleteTitle": "Borrar toda la base de datos",
   "databaseDeleteDescription": "Eliminará productos, packs, promociones, ventas e historial.",
   "databaseDeleteWarning": "Se eliminarán permanentemente todos los datos de esta aplicación. Esta acción no se puede deshacer.",
@@ -341,7 +530,19 @@
   "inventoryFilterOut": "Agotados",
   "inventoryFilterPromo": "Con promoción",
   "inventorySummary": "{products, plural, =1{1 producto} other{{products} productos}} · {units, plural, =1{1 ud.} other{{units} uds.}} · {out, plural, =1{1 agotado} other{{out} agotados}}",
-  "@inventorySummary": {"placeholders": {"products": {"type": "int"}, "units": {"type": "int"}, "out": {"type": "int"}}},
+  "@inventorySummary": {
+    "placeholders": {
+      "products": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
   "inventoryMargin": "Margen",
   "inventoryCostMargin": "Coste {cost} · margen {margin}",
   "@inventoryCostMargin": {
@@ -1578,5 +1779,26 @@
   "decreaseOneTooltip": "Quitar uno",
   "increaseOneTooltip": "Añadir uno",
   "photoAccessDenied": "KeepInventory no tiene permiso para usar la cámara o las fotos. Puedes darlo en Ajustes > Aplicaciones > KeepInventory > Permisos.",
-  "photoPickFailed": "No se pudo cargar la foto. Prueba otra vez."
+  "photoPickFailed": "No se pudo cargar la foto. Prueba otra vez.",
+  "drawerReportProblem": "Informar de un problema",
+  "supportReportDescribe": "Cuéntanos qué estabas haciendo y qué pasó:",
+  "supportReportTechnical": "Datos técnicos (no los borres, ayudan a encontrar el fallo):",
+  "paymentCard": "Tarjeta",
+  "navSettings": "Ajustes",
+  "navSettingsSubtitle": "Tema, colores, pagos y sonido",
+  "settingsAppearanceSection": "APARIENCIA",
+  "settingsTheme": "Tema",
+  "settingsThemeSystem": "Automático",
+  "settingsThemeLight": "Claro",
+  "settingsThemeDark": "Oscuro",
+  "settingsColor": "Color de la app",
+  "settingsColorDefaultHint": "«Del fondo de pantalla» usa los colores de tu fondo en Android 12 o superior",
+  "settingsPaymentSection": "MÉTODOS DE PAGO",
+  "settingsPaymentHint": "La caja solo muestra los métodos activados",
+  "settingsPaymentCashAlways": "Siempre disponible",
+  "settingsFeedbackSection": "SONIDO Y VIBRACIÓN",
+  "settingsSounds": "Sonidos",
+  "settingsSoundsHint": "Al tocar y al cobrar; con el móvil en silencio no suenan",
+  "settingsVibration": "Vibración",
+  "settingsVibrationHint": "Al tocar, en los límites y al cobrar"
 }

@@ -100,19 +100,17 @@ class DashboardSummaryGrid extends StatelessWidget {
             l10n.dashByMethodToday,
             padding: const EdgeInsets.only(top: 4, bottom: 4),
           ),
-          for (final method in PaymentMethod.values)
-            // "Sin especificar" solo si hoy hay algo con ese método
-            if (method != PaymentMethod.unspecified ||
-                (today.byMethod[method] ?? 0).abs() >= 0.005)
-              summaryDetailRow(
-                method.label(context),
-                _money(context, today.byMethod[method] ?? 0),
-                leading: Icon(
-                  method.icon,
-                  size: 20,
-                  color: method.colorOf(context),
-                ),
+          // Métodos de la caja más los que tengan importe hoy (SALES-005)
+          for (final method in PaymentMethod.shownIn(today.byMethod))
+            summaryDetailRow(
+              method.label(context),
+              _money(context, today.byMethod[method] ?? 0),
+              leading: Icon(
+                method.icon,
+                size: 20,
+                color: method.colorOf(context),
               ),
+            ),
         ],
         actionLabel: l10n.summaryOpenTickets,
         onAction: onOpenTickets,

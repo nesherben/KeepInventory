@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepinventory/core/config/app_flavor.dart';
 import 'package:keepinventory/core/shared_widgets/app_drawer.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
@@ -78,6 +79,38 @@ void main() {
       expect(find.text(l10n.drawerPlayShort), findsOneWidget);
     },
   );
+  testWidgets('CORE-012: la versión GitHub no tiene Ajustes ni sonidos', (
+    tester,
+  ) async {
+    AppFlavor.debugStoreOverride = AppStore.github;
+    addTearDown(() => AppFlavor.debugStoreOverride = null);
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    const locale = Locale('es');
+    final l10n = await AppLocalizations.delegate.load(locale);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const _HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abrir submenú'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text(l10n.navTutorial),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(l10n.navSettings), findsNothing);
+    expect(find.byType(Switch), findsNothing);
+  });
 }
 
 class _HomeScreen extends StatelessWidget {

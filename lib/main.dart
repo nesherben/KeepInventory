@@ -91,57 +91,69 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
     return ValueListenableBuilder<Color?>(
       valueListenable: AppDrawer.customThemeNotifier,
       builder: (context, customColor, child) {
-        return DynamicColorBuilder(
-          builder: (lightDynamic, darkDynamic) {
-            // En Play: el color del ciclo tiene prioridad, si no el dinámico
-            // del sistema (Android 12+). En GitHub, siempre el por defecto.
-            final effectiveLightPrimary = AppTheme.effectivePrimary(
-              custom: customColor,
-              dynamic: lightDynamic?.primary,
-            );
-            final effectiveDarkPrimary = AppTheme.effectivePrimary(
-              custom: customColor,
-              dynamic: darkDynamic?.primary,
-            );
+        return ValueListenableBuilder<ThemeMode>(
+          valueListenable: AppPreferences.themeMode,
+          builder: (context, themeMode, _) => DynamicColorBuilder(
+            builder: (lightDynamic, darkDynamic) {
+              // En Play: el color del ciclo tiene prioridad, si no el dinámico
+              // del sistema (Android 12+). En GitHub, siempre el por defecto.
+              final effectiveLightPrimary = AppTheme.effectivePrimary(
+                custom: customColor,
+                dynamic: lightDynamic?.primary,
+              );
+              // En oscuro, la variante suave del mismo color elegido
+              final effectiveDarkPrimary = AppTheme.effectivePrimary(
+                custom: customColor == null
+                    ? null
+                    : AppDrawer.colorForKey(
+                        AppDrawer.currentThemeKey,
+                        dark: true,
+                      ),
+                dynamic: darkDynamic?.primary,
+              );
 
-            return MaterialApp(
-              // Nombre en la lista de apps recientes, igual que bajo el icono
-              title: AppFlavor.isPlayBuild
-                  ? 'KeepInventory'
-                  : 'KeepInventory Free',
-              debugShowCheckedModeBanner: false,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              // Idioma del dispositivo (por orden de preferencia); si no hay
-              // traducción, inglés
-              localeListResolutionCallback: resolveAppLocaleList,
-              theme: AppTheme.light(dynamicPrimary: effectiveLightPrimary),
-              darkTheme: AppTheme.dark(dynamicPrimary: effectiveDarkPrimary),
-              themeMode: ThemeMode.system,
-              navigatorKey: appNavigatorKey,
-              navigatorObservers: [appRouteObserver],
-              // En tablet, barra lateral fija con los iconos de las secciones
-              builder: (context, child) => AppShell(child: child!),
-              // El primer arranque abre el tutorial de bienvenida
-              initialRoute: widget.firstRun
-                  ? '/first-run'
-                  : AppPreferences.tutorialSeen
-                  ? '/'
-                  : '/tutorial',
-              routes: {
-                '/': (context) => const DashboardScreen(),
-                '/inventory': (context) => const InventoryScreen(),
-                '/sales': (context) => const SalesScreen(),
-                '/history': (context) => const HistoryScreen(),
-                '/changes': (context) => const HistoryChangesScreen(),
-                '/promotions': (context) => const PromotionsScreen(),
-                '/packs': (context) => const PacksScreen(),
-                '/data-management': (context) => const DataManagementScreen(),
-                '/tutorial': (context) => const TutorialScreen(),
-                '/first-run': (context) => const FirstRunRestoreScreen(),
-              },
-            );
-          },
+              return MaterialApp(
+                // Nombre en la lista de apps recientes, igual que bajo el icono
+                title: AppFlavor.isPlayBuild
+                    ? 'KeepInventory'
+                    : 'KeepInventory Free',
+                debugShowCheckedModeBanner: false,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                // Idioma del dispositivo (por orden de preferencia); si no hay
+                // traducción, inglés
+                localeListResolutionCallback: resolveAppLocaleList,
+                theme: AppTheme.light(dynamicPrimary: effectiveLightPrimary),
+                darkTheme: AppTheme.dark(dynamicPrimary: effectiveDarkPrimary),
+                // Claro/oscuro elegible en Ajustes solo en Play (CORE-007)
+                themeMode: AppFlavor.hasThemeColors
+                    ? themeMode
+                    : ThemeMode.system,
+                navigatorKey: appNavigatorKey,
+                navigatorObservers: [appRouteObserver],
+                // En tablet, barra lateral fija con los iconos de las secciones
+                builder: (context, child) => AppShell(child: child!),
+                // El primer arranque abre el tutorial de bienvenida
+                initialRoute: widget.firstRun
+                    ? '/first-run'
+                    : AppPreferences.tutorialSeen
+                    ? '/'
+                    : '/tutorial',
+                routes: {
+                  '/': (context) => const DashboardScreen(),
+                  '/inventory': (context) => const InventoryScreen(),
+                  '/sales': (context) => const SalesScreen(),
+                  '/history': (context) => const HistoryScreen(),
+                  '/changes': (context) => const HistoryChangesScreen(),
+                  '/promotions': (context) => const PromotionsScreen(),
+                  '/packs': (context) => const PacksScreen(),
+                  '/data-management': (context) => const DataManagementScreen(),
+                  '/tutorial': (context) => const TutorialScreen(),
+                  '/first-run': (context) => const FirstRunRestoreScreen(),
+                },
+              );
+            },
+          ),
         );
       },
     );

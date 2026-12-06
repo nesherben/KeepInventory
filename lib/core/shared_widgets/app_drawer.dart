@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // 💡 NUEVO
@@ -14,15 +16,28 @@ import 'play_promo.dart';
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
-  // Lista de colores del huevo de pascua (guardamos un identificador único en 'key')
-  static final List<Map<String, dynamic>> _themeColors = [
-    {'color': null, 'key': 'default'},
-    {'color': Colors.blue, 'key': 'blue'},
-    {'color': Colors.teal, 'key': 'teal'},
-    {'color': Colors.deepPurple, 'key': 'purple'},
-    {'color': Colors.redAccent, 'key': 'red'},
-    {'color': Colors.orangeAccent, 'key': 'orange'},
+  /// Colores de la app elegibles en Ajustes (CORE-007, solo Play).
+  /// `default` = color del fondo de pantalla (Material You) o el por defecto.
+  static const themeColorKeys = [
+    'default',
+    'blue',
+    'teal',
+    'purple',
+    'red',
+    'orange',
   ];
+
+  /// Paleta suave y armónica (la misma familia que los iconos de Play):
+  /// tonos pastel en el tema claro y más sobrios (menos saturados) en el
+  /// oscuro. Los iconos usan los colores base (`tool/icons`).
+  static Color? colorForKey(String key, {bool dark = false}) => switch (key) {
+    'blue' => dark ? const Color(0xFF8FA2CF) : const Color(0xFFA7B9E8),
+    'teal' => dark ? const Color(0xFF7FADA5) : const Color(0xFF9CCFC5),
+    'purple' => dark ? const Color(0xFFA89CCB) : const Color(0xFFC3B5E8),
+    'red' => dark ? const Color(0xFFC4958B) : const Color(0xFFE9B3A7),
+    'orange' => dark ? const Color(0xFFC4A982) : const Color(0xFFEBC890),
+    _ => null,
+  };
 
   /// true mientras el inventario está vacío: la entrada Inventario parpadea
   /// con "¡Empieza añadiendo productos!". Lo actualizan Inicio e Inventario.
@@ -51,47 +66,31 @@ class AppDrawer extends StatelessWidget {
 
   static final ValueNotifier<Color?> customThemeNotifier =
       ValueNotifier<Color?>(null);
-  static int _currentColorIndex = 0;
 
-  // 💡 NUEVO: Método para cargar el tema guardado al iniciar la app
+  /// Color elegido ('default' si ninguno).
+  static String currentThemeKey = 'default';
+
+  /// Carga el color guardado antes de mostrar la interfaz.
   static Future<void> loadSavedTheme() async {
     // En GitHub el color es fijo: se ignora lo guardado (no se borra)
     if (!AppFlavor.hasThemeColors) return;
     final prefs = await SharedPreferences.getInstance();
     final savedKey = prefs.getString('selected_theme_key') ?? 'default';
-
-    // Buscamos qué índice corresponde a la clave guardada
-    final index = _themeColors.indexWhere((item) => item['key'] == savedKey);
-    if (index != -1) {
-      _currentColorIndex = index;
-      customThemeNotifier.value =
-          _themeColors[_currentColorIndex]['color'] as Color?;
-    }
+    if (!themeColorKeys.contains(savedKey)) return;
+    currentThemeKey = savedKey;
+    customThemeNotifier.value = colorForKey(savedKey);
   }
 
-  static void cycleTheme(BuildContext context) async {
-    if (!AppFlavor.hasThemeColors) return;
-    _currentColorIndex = (_currentColorIndex + 1) % _themeColors.length;
-    final selectedTheme = _themeColors[_currentColorIndex];
-
-    // Cambiamos el color en caliente
-    customThemeNotifier.value = selectedTheme['color'] as Color?;
-    final themeLabel = _themeName(context, selectedTheme['key']);
-    final message = context.l10n.themeChanged(themeLabel);
-
-    // Guardamos la preferencia en el dispositivo de forma permanente
+  /// Aplica al momento y guarda el color elegido en Ajustes.
+  static Future<void> setThemeColor(String key) async {
+    if (!AppFlavor.hasThemeColors || !themeColorKeys.contains(key)) return;
+    currentThemeKey = key;
+    customThemeNotifier.value = colorForKey(key);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('selected_theme_key', selectedTheme['key']);
-    if (!context.mounted) return;
-
-    AppAlerts.showSuccess(
-      context,
-      message,
-      duration: const Duration(seconds: 2),
-    );
+    await prefs.setString('selected_theme_key', key);
   }
 
-  static String _themeName(BuildContext context, String key) => switch (key) {
+  static String themeName(BuildContext context, String key) => switch (key) {
     'blue' => context.l10n.themeNameBlue,
     'teal' => context.l10n.themeNameGreen,
     'purple' => context.l10n.themeNamePurple,
@@ -199,12 +198,8 @@ class AppMenu extends StatelessWidget {
                         child: Center(child: toggle),
                       ),
                   ] else
-                    _DrawerHeader(
-                      onTap: AppFlavor.hasThemeColors
-                          ? () => AppDrawer.cycleTheme(context)
-                          : null,
-                      trailing: toggle,
-                    ),
+                    // El color ya no cambia al tocar la cabecera: va en Ajustes
+                    _DrawerHeader(onTap: null, trailing: toggle),
                   const Padding(
                     padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: Divider(),
@@ -387,17 +382,20 @@ class _DrawerFooter extends StatelessWidget {
                   ),
                 ),
               ],
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    textStyle: const TextStyle(fontSize: 13),
+              // Enlaces de texto en una línea (pasan a otra si no caben)
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      textStyle: const TextStyle(fontSize: 13),
+                    ),
+                    onPressed: () => _open(context, AppDrawer.privacyUrl),
+                    icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                    label: Text(context.l10n.navPrivacyPolicy),
                   ),
-                  onPressed: () => _open(context, AppDrawer.privacyUrl),
-                  icon: const Icon(Icons.privacy_tip_outlined, size: 18),
-                  label: Text(context.l10n.navPrivacyPolicy),
-                ),
+                ],
               ),
             ],
           ),
@@ -590,21 +588,15 @@ class _NavItem extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: padded ? 12 : 0, vertical: 2),
         child: Tooltip(
           message: label,
-          child: Material(
-            color: selected
-                ? colors.primary.withValues(alpha: 0.12)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              onTap: onTap,
-              child: SizedBox(
-                height: 48,
-                child: Center(
-                  child: Icon(
-                    selected ? selectedIcon : icon,
-                    color: selected ? colors.primary : colors.onSurfaceVariant,
-                  ),
+          child: _NavPill(
+            selected: selected,
+            onTap: onTap,
+            child: SizedBox(
+              height: 48,
+              child: Center(
+                child: Icon(
+                  selected ? selectedIcon : icon,
+                  color: selected ? colors.primary : colors.onSurfaceVariant,
                 ),
               ),
             ),
@@ -614,54 +606,170 @@ class _NavItem extends StatelessWidget {
     }
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: padded ? 12 : 0, vertical: 2),
-      child: Material(
-        color: selected
-            ? colors.primary.withValues(alpha: 0.12)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                Icon(
-                  selected ? selectedIcon : icon,
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                ),
-                const SizedBox(width: AppSpacing.lg),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+      child: _NavPill(
+        selected: selected,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                selected ? selectedIcon : icon,
+                color: selected ? colors.primary : colors.onSurfaceVariant,
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: selected ? colors.primary : colors.onSurface,
+                        fontWeight: selected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                      ),
+                    ),
+                    if (subtitle != null)
                       Text(
-                        label,
+                        subtitle!,
                         style: TextStyle(
-                          color: selected ? colors.primary : colors.onSurface,
-                          fontWeight: selected
-                              ? FontWeight.bold
-                              : FontWeight.w500,
+                          fontSize: 12,
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
-                      if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+/// Píldora pulsable del menú (CORE-023): al tocar otra sección, su fondo se
+/// rellena en círculo desde el punto del toque; la sección actual queda con
+/// el fondo lleno, sin animaciones en reposo.
+class _NavPill extends StatefulWidget {
+  const _NavPill({
+    required this.selected,
+    required this.onTap,
+    required this.child,
+  });
+
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_NavPill> createState() => _NavPillState();
+}
+
+class _NavPillState extends State<_NavPill>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _fill = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: widget.selected ? 1 : 0,
+  );
+  Offset? _origin;
+
+  @override
+  void didUpdateWidget(_NavPill oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected == oldWidget.selected) return;
+    if (!widget.selected) {
+      _fill.value = 0;
+    } else if (!_fill.isAnimating) {
+      // Seleccionada sin toque (p. ej. al volver atrás): lleno al momento
+      _fill.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _fill.dispose();
+    super.dispose();
+  }
+
+  void _handleTap() {
+    if (!widget.selected && !MediaQuery.disableAnimationsOf(context)) {
+      _fill.forward(from: 0);
+    }
+    widget.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.md);
+    final color = Theme.of(context).colorScheme.primary.withValues(alpha: 0.12);
+    return Material(
+      color: Colors.transparent,
+      borderRadius: radius,
+      child: CustomPaint(
+        painter: _RevealPainter(
+          progress: _fill,
+          origin: () => _origin,
+          color: color,
+          radius: radius,
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTapDown: (details) => _origin = details.localPosition,
+          onTap: _handleTap,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Fondo de la píldora: un círculo que crece desde el toque hasta cubrirla.
+class _RevealPainter extends CustomPainter {
+  _RevealPainter({
+    required this.progress,
+    required this.origin,
+    required this.color,
+    required this.radius,
+  }) : super(repaint: progress);
+
+  final Animation<double> progress;
+  final Offset? Function() origin;
+  final Color color;
+  final BorderRadius radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = Curves.easeOutCubic.transform(progress.value);
+    if (t <= 0) return;
+    final rect = Offset.zero & size;
+    final rrect = radius.toRRect(rect);
+    final paint = Paint()..color = color;
+    if (t >= 1) {
+      canvas.drawRRect(rrect, paint);
+      return;
+    }
+    final center = origin() ?? rect.center;
+    // Distancia a la esquina más lejana: así el círculo acaba cubriéndolo todo
+    final reach = [
+      rect.topLeft,
+      rect.topRight,
+      rect.bottomLeft,
+      rect.bottomRight,
+    ].map((corner) => (corner - center).distance).reduce(math.max);
+    canvas
+      ..save()
+      ..clipRRect(rrect)
+      ..drawCircle(center, reach * t, paint)
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_RevealPainter old) =>
+      old.color != color || old.radius != radius;
 }
 
 /// Resalta una entrada con un parpadeo suave (fondo que late) para llamar

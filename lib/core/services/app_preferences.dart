@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +21,10 @@ class AppPreferences {
   static const _driveStatusAccountKey = 'drive_status_account';
   static const _driveStatusBackupAtKey = 'drive_status_backup_at';
   static const _backupFailuresKey = 'backup_failures';
+  static const _soundsKey = 'sounds_enabled';
+  static const _vibrationKey = 'vibration_enabled';
+  static const _themeModeKey = 'theme_mode';
+  static const _paymentMethodsKey = 'payment_methods';
   static final ValueNotifier<bool> privacyModeEnabled = ValueNotifier(false);
 
   /// Si el usuario ya ha visto (o saltado) el tutorial de bienvenida.
@@ -34,6 +39,23 @@ class AppPreferences {
 
   /// Barra lateral de tablet: desplegada (con textos) o plegada (solo iconos).
   static final ValueNotifier<bool> railExpanded = ValueNotifier(false);
+
+  /// Sonidos cortos al tocar (CORE-023); activados de serie.
+  static final ValueNotifier<bool> soundsEnabled = ValueNotifier(true);
+
+  /// Vibración al tocar (CORE-023); se puede quitar en Ajustes (Play).
+  static final ValueNotifier<bool> vibrationEnabled = ValueNotifier(true);
+
+  /// Tema claro/oscuro/automático (CORE-007, elegible solo en Play).
+  static final ValueNotifier<ThemeMode> themeMode = ValueNotifier(
+    ThemeMode.system,
+  );
+
+  /// Métodos de pago además de efectivo activados en Ajustes (SALES-005),
+  /// como `dbValue`. Null = todos (valor de serie).
+  static final ValueNotifier<List<String>?> paymentMethods = ValueNotifier(
+    null,
+  );
 
   static bool isCoachSeen(String id) => coachSeen.contains(id);
 
@@ -87,6 +109,13 @@ class AppPreferences {
     tutorialSeen = preferences.getBool(_tutorialSeenKey) ?? false;
     menuHintShown = preferences.getBool(_menuHintKey) ?? false;
     railExpanded.value = preferences.getBool(_railExpandedKey) ?? false;
+    soundsEnabled.value = preferences.getBool(_soundsKey) ?? true;
+    vibrationEnabled.value = preferences.getBool(_vibrationKey) ?? true;
+    themeMode.value = ThemeMode.values.firstWhere(
+      (m) => m.name == preferences.getString(_themeModeKey),
+      orElse: () => ThemeMode.system,
+    );
+    paymentMethods.value = preferences.getStringList(_paymentMethodsKey);
     coachSeen
       ..clear()
       ..addAll(preferences.getStringList(_coachSeenKey) ?? const []);
@@ -102,6 +131,30 @@ class AppPreferences {
     railExpanded.value = expanded;
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool(_railExpandedKey, expanded);
+  }
+
+  static Future<void> setSoundsEnabled(bool enabled) async {
+    soundsEnabled.value = enabled;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_soundsKey, enabled);
+  }
+
+  static Future<void> setVibrationEnabled(bool enabled) async {
+    vibrationEnabled.value = enabled;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_vibrationKey, enabled);
+  }
+
+  static Future<void> setThemeMode(ThemeMode mode) async {
+    themeMode.value = mode;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_themeModeKey, mode.name);
+  }
+
+  static Future<void> setPaymentMethods(List<String> methods) async {
+    paymentMethods.value = List.unmodifiable(methods);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(_paymentMethodsKey, methods);
   }
 
   static Future<void> markMenuHintShown() async {

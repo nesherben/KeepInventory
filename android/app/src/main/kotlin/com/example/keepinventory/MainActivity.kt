@@ -19,12 +19,29 @@ class MainActivity: FlutterActivity() {
 
     // Sincronización por punto de acceso (ver HotspotChannel.kt)
     private var hotspotChannel: HotspotChannel? = null
+    private var feedbackSounds: FeedbackSounds? = null
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         hotspotChannel = HotspotChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        feedbackSounds = FeedbackSounds(this, flutterEngine.dartExecutor.binaryMessenger)
+        HapticsChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         // Instalar actualizaciones de GitHub (en Play no hace nada)
         UpdateInstaller.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Datos del dispositivo para «Informar de un problema» (CORE-022)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.example.keepinventory/device")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "deviceInfo") {
+                    result.success(mapOf(
+                        "manufacturer" to android.os.Build.MANUFACTURER,
+                        "model" to android.os.Build.MODEL,
+                        "release" to android.os.Build.VERSION.RELEASE,
+                        "sdk" to android.os.Build.VERSION.SDK_INT,
+                    ))
+                } else {
+                    result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             pendingResult = result
             when (call.method) {
@@ -86,6 +103,8 @@ class MainActivity: FlutterActivity() {
     override fun onDestroy() {
         hotspotChannel?.dispose()
         hotspotChannel = null
+        feedbackSounds?.dispose()
+        feedbackSounds = null
         super.onDestroy()
     }
 

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../core/services/feedback_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 
@@ -122,7 +123,14 @@ class _SalesScreenState extends State<SalesScreen>
   final Map<int, ManualLineDiscount> _lineDiscounts = {};
 
   // Método de pago del cliente (solo informativo). Vuelve a efectivo tras cada venta.
-  PaymentMethod _paymentMethod = PaymentMethod.defaultMethod;
+  PaymentMethod _selectedMethod = PaymentMethod.defaultMethod;
+
+  /// Método elegido; si se ocultó en Ajustes mientras tanto, efectivo.
+  PaymentMethod get _paymentMethod =>
+      PaymentMethod.available.contains(_selectedMethod)
+      ? _selectedMethod
+      : PaymentMethod.defaultMethod;
+  set _paymentMethod(PaymentMethod method) => _selectedMethod = method;
 
   /// Ya se recuperó el carrito de la sesión (hasta entonces no se guarda nada,
   /// para no pisarlo con el carrito vacío del primer build).
@@ -133,7 +141,13 @@ class _SalesScreenState extends State<SalesScreen>
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
 
+    var lastTab = _tabController.index;
     _tabController.addListener(() {
+      // Cambio de pestaña Productos/Packs: vibración breve (CORE-023)
+      if (_tabController.index != lastTab) {
+        lastTab = _tabController.index;
+        FeedbackService.select();
+      }
       if (mounted) setState(() {});
     });
 
@@ -291,10 +305,12 @@ class _SalesScreenState extends State<SalesScreen>
     final currentQtyInCart = _cart[product] ?? 0;
 
     if (currentQtyInCart >= product.units) {
+      FeedbackService.limit();
       AppAlerts.showError(context, context.l10n.noMoreProductStock);
       return;
     }
 
+    FeedbackService.tap();
     var agreedDropped = false;
     setState(() {
       _cart[product] = currentQtyInCart + 1;
@@ -359,10 +375,12 @@ class _SalesScreenState extends State<SalesScreen>
     final currentQtyInCart = _cartPacks[pack] ?? 0;
 
     if (currentQtyInCart >= pack.units) {
+      FeedbackService.limit();
       AppAlerts.showError(context, context.l10n.noMorePackStock);
       return;
     }
 
+    FeedbackService.tap();
     var agreedDropped = false;
     setState(() {
       _cartPacks[pack] = currentQtyInCart + 1;
@@ -632,6 +650,9 @@ class _SalesScreenState extends State<SalesScreen>
       return;
     }
     final method = _paymentMethod;
+    // Venta hecha: check con rebote, vibración y sonido (SALES-018)
+    FeedbackService.success();
+    if (mounted) SuccessBurst.show(context);
 
     setState(() {
       _cart.clear();
@@ -678,8 +699,10 @@ class _SalesScreenState extends State<SalesScreen>
             setState(() => _productSearchQuery = value),
         onPackSearchChanged: (value) =>
             setState(() => _packSearchQuery = value),
-        onCategoryChanged: (categoryId) =>
-            setState(() => _categoryFilter = categoryId),
+        onCategoryChanged: (categoryId) {
+          if (categoryId != _categoryFilter) FeedbackService.select();
+          setState(() => _categoryFilter = categoryId);
+        },
       ),
     );
   }

@@ -34,27 +34,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navDataManagement => 'Copias y sincronización';
 
   @override
-  String get themeNameDefault => 'Por defecto / Sistema';
+  String get themeNameDefault => 'Del fondo de pantalla';
 
   @override
-  String get themeNameBlue => 'Azul Eléctrico';
+  String get themeNameBlue => 'Azul';
 
   @override
-  String get themeNameGreen => 'Verde Esmeralda';
+  String get themeNameGreen => 'Verde azulado';
 
   @override
-  String get themeNamePurple => 'Púrpura Ciber';
+  String get themeNamePurple => 'Violeta';
 
   @override
-  String get themeNameRed => 'Rojo Carmesí';
+  String get themeNameRed => 'Teja';
 
   @override
-  String get themeNameOrange => 'Naranja Épico';
-
-  @override
-  String themeChanged(Object theme) {
-    return '🎨 ¡Tema cambiado a: $theme!';
-  }
+  String get themeNameOrange => 'Ámbar';
 
   @override
   String get updateSearching => 'Buscando actualizaciones en GitHub...';
@@ -3148,4 +3143,72 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get photoPickFailed => 'No se pudo cargar la foto. Prueba otra vez.';
+
+  @override
+  String get drawerReportProblem => 'Informar de un problema';
+
+  @override
+  String get supportReportDescribe =>
+      'Cuéntanos qué estabas haciendo y qué pasó:';
+
+  @override
+  String get supportReportTechnical =>
+      'Datos técnicos (no los borres, ayudan a encontrar el fallo):';
+
+  @override
+  String get paymentCard => 'Tarjeta';
+
+  @override
+  String get navSettings => 'Ajustes';
+
+  @override
+  String get navSettingsSubtitle => 'Tema, colores, pagos y sonido';
+
+  @override
+  String get settingsAppearanceSection => 'APARIENCIA';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get settingsThemeSystem => 'Automático';
+
+  @override
+  String get settingsThemeLight => 'Claro';
+
+  @override
+  String get settingsThemeDark => 'Oscuro';
+
+  @override
+  String get settingsColor => 'Color de la app';
+
+  @override
+  String get settingsColorDefaultHint =>
+      '«Del fondo de pantalla» usa los colores de tu fondo en Android 12 o superior';
+
+  @override
+  String get settingsPaymentSection => 'MÉTODOS DE PAGO';
+
+  @override
+  String get settingsPaymentHint =>
+      'La caja solo muestra los métodos activados';
+
+  @override
+  String get settingsPaymentCashAlways => 'Siempre disponible';
+
+  @override
+  String get settingsFeedbackSection => 'SONIDO Y VIBRACIÓN';
+
+  @override
+  String get settingsSounds => 'Sonidos';
+
+  @override
+  String get settingsSoundsHint =>
+      'Al tocar y al cobrar; con el móvil en silencio no suenan';
+
+  @override
+  String get settingsVibration => 'Vibración';
+
+  @override
+  String get settingsVibrationHint => 'Al tocar, en los límites y al cobrar';
 }

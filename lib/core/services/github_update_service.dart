@@ -132,16 +132,16 @@ class GithubUpdateService {
   ) async {
     File? file;
     IOSink? sink;
+    // Fuera del try para cerrarlo también si la descarga falla a medias
+    final client = http.Client();
 
     try {
       debugPrint('Iniciando descarga desde: $apkUrl');
-      final client = http.Client();
       final request = http.Request('GET', Uri.parse(apkUrl));
       final response = await client.send(request);
 
       if (response.statusCode != 200) {
         debugPrint('Error del servidor: Código ${response.statusCode}');
-        client.close();
         return false;
       }
 
@@ -170,7 +170,6 @@ class GithubUpdateService {
 
       await sink.flush();
       await sink.close();
-      client.close();
 
       debugPrint('Descarga completada al 100%. Guardando archivo...');
       debugPrint('Abriendo instalador en: $filePath');
@@ -189,6 +188,8 @@ class GithubUpdateService {
       }
 
       return false;
+    } finally {
+      client.close();
     }
   }
 }

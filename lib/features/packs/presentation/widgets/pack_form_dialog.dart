@@ -50,7 +50,6 @@ class _PackFormDialogState extends State<PackFormDialog> {
 
   late Map<Product, int> selectedItems;
 
-
   @override
   void initState() {
     super.initState();
