@@ -50,7 +50,7 @@ class GithubUpdateService {
             .trim();
 
         // 💡 CAMBIO 3: Si la más reciente es mayor que la nuestra, recopilamos el historial
-        if (_isVersionGreater(localVersion, latestTag)) {
+        if (isVersionGreater(localVersion, latestTag)) {
           // Buscamos el link directo al APK
           String downloadUrl = latestRelease['html_url'];
           if (latestRelease['assets'] != null &&
@@ -67,7 +67,7 @@ class GithubUpdateService {
                 .trim();
 
             // Si esta versión de la iteración es MAYOR que la que tenemos instalada, sumamos sus notas
-            if (_isVersionGreater(localVersion, currentLoopTag)) {
+            if (isVersionGreater(localVersion, currentLoopTag)) {
               cumulativeNotes.writeln(
                 l10n.updateReleaseHeading(currentLoopTag),
               );
@@ -100,8 +100,10 @@ class GithubUpdateService {
     }
   }
 
-  // Compara "1.0.0" con "1.0.1" a prueba de fallos
-  static bool _isVersionGreater(String local, String remote) {
+  /// true si [remote] es más nueva que [local], comparando número a número
+  /// ("2.0.2.1" > "2.0.2": así funcionan las releases hotfix de GitHub).
+  @visibleForTesting
+  static bool isVersionGreater(String local, String remote) {
     List<int> localParts = local
         .split('.')
         .map((e) => int.tryParse(e) ?? 0)

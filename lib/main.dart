@@ -93,10 +93,16 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
       builder: (context, customColor, child) {
         return DynamicColorBuilder(
           builder: (lightDynamic, darkDynamic) {
-            // Si el usuario eligió un color personalizado en el huevo de pascua, tiene prioridad.
-            // Si no, usa el color dinámico del sistema (Android 12+) o el por defecto de AppTheme.
-            final effectiveLightPrimary = customColor ?? lightDynamic?.primary;
-            final effectiveDarkPrimary = customColor ?? darkDynamic?.primary;
+            // En Play: el color del ciclo tiene prioridad, si no el dinámico
+            // del sistema (Android 12+). En GitHub, siempre el por defecto.
+            final effectiveLightPrimary = AppTheme.effectivePrimary(
+              custom: customColor,
+              dynamic: lightDynamic?.primary,
+            );
+            final effectiveDarkPrimary = AppTheme.effectivePrimary(
+              custom: customColor,
+              dynamic: darkDynamic?.primary,
+            );
 
             return MaterialApp(
               // Nombre en la lista de apps recientes, igual que bajo el icono

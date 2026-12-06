@@ -55,6 +55,8 @@ class AppDrawer extends StatelessWidget {
 
   // 💡 NUEVO: Método para cargar el tema guardado al iniciar la app
   static Future<void> loadSavedTheme() async {
+    // En GitHub el color es fijo: se ignora lo guardado (no se borra)
+    if (!AppFlavor.hasThemeColors) return;
     final prefs = await SharedPreferences.getInstance();
     final savedKey = prefs.getString('selected_theme_key') ?? 'default';
 
@@ -68,6 +70,7 @@ class AppDrawer extends StatelessWidget {
   }
 
   static void cycleTheme(BuildContext context) async {
+    if (!AppFlavor.hasThemeColors) return;
     _currentColorIndex = (_currentColorIndex + 1) % _themeColors.length;
     final selectedTheme = _themeColors[_currentColorIndex];
 
@@ -197,7 +200,9 @@ class AppMenu extends StatelessWidget {
                       ),
                   ] else
                     _DrawerHeader(
-                      onTap: () => AppDrawer.cycleTheme(context),
+                      onTap: AppFlavor.hasThemeColors
+                          ? () => AppDrawer.cycleTheme(context)
+                          : null,
                       trailing: toggle,
                     ),
                   const Padding(
@@ -442,7 +447,7 @@ class _FooterButton extends StatelessWidget {
 class _DrawerHeader extends StatelessWidget {
   const _DrawerHeader({required this.onTap, this.trailing});
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   /// Botón de plegar la barra lateral (solo en tablet).
   final Widget? trailing;

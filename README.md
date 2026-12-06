@@ -48,7 +48,7 @@ Funciona 100 % sin conexión: tus datos viven en tu móvil.
 | 🏠 **Inicio** | Ingresos, beneficio y desglose por método de pago, con gráfica de ventas a pantalla completa. |
 | 🔄 **Sincronización** | Pasa toda la base de datos a otro móvil con un QR. **No hace falta Wi‑Fi compartida**: la app crea su propio punto de acceso. |
 | 💾 **Backups** | Copia automática diaria (a las 00:00) en el móvil, copia manual en el móvil (y en Google Drive en la versión de Google Play), restauración unificada y exportación / importación de la base de datos. |
-| 🎨 **Personalización** | Tema claro / oscuro, colores dinámicos (Material You), español e inglés (idioma del móvil; inglés si no está traducido). |
+| 🎨 **Personalización** | Tema claro / oscuro (color fijo; los colores dinámicos de Material You son de la versión de Google Play), español e inglés (idioma del móvil; inglés si no está traducido). |
 | ⬆️ **Actualizaciones** | La app avisa cuando hay una nueva versión publicada en GitHub Releases. |
 
 ---

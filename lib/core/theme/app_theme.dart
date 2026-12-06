@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../config/app_flavor.dart';
 import 'app_colors.dart';
 
 export 'app_colors.dart';
 
 abstract final class AppTheme {
+  /// Primario que se pasa a [light]/[dark]: el color elegido en el ciclo
+  /// tiene prioridad sobre el dinámico del sistema. Null = el por defecto,
+  /// que es siempre el caso en la versión de GitHub (color fijo).
+  static Color? effectivePrimary({Color? custom, Color? dynamic}) =>
+      AppFlavor.hasThemeColors ? custom ?? dynamic : null;
+
   static ThemeData light({Color? dynamicPrimary}) =>
       _buildTheme(Brightness.light, dynamicPrimary: dynamicPrimary);
 

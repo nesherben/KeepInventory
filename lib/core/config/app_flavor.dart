@@ -40,6 +40,11 @@ class AppFlavor {
   /// Busca e instala actualizaciones desde GitHub Releases.
   static const bool hasSelfUpdater = !isPlayBuild;
 
+  /// Colores del tema a elegir: dinámicos del sistema (Material You) y ciclo
+  /// de colores al tocar la cabecera del menú. En GitHub el color es fijo
+  /// (el verde azulado por defecto), para distinguirla de la de Play.
+  static bool get hasThemeColors => isPlay;
+
   /// Copia de seguridad en Google Drive.
   static bool get hasDrive => isPlay;
 
