@@ -206,7 +206,7 @@ class StatTile extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: AmountText(
               value,
               style: TextStyle(
                 fontSize: valueSize,
@@ -366,7 +366,7 @@ class _QuantityStepperState extends State<QuantityStepper>
 }
 
 /// Estado vacío: icono grande, título y mensaje opcional con acción.
-class EmptyState extends StatelessWidget {
+class EmptyState extends StatefulWidget {
   const EmptyState({
     super.key,
     required this.icon,
@@ -381,7 +381,60 @@ class EmptyState extends StatelessWidget {
   final Widget? action;
 
   @override
+  State<EmptyState> createState() => _EmptyStateState();
+}
+
+/// Al aparecer, el icono salta y el texto sube detrás (CORE-023).
+class _EmptyStateState extends State<EmptyState>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 650),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _enter.value = 1;
+      } else {
+        _enter.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    super.dispose();
+  }
+
+  Widget _rise(double start, Widget child) {
+    final t = CurvedAnimation(
+      parent: _enter,
+      curve: Interval(start, 1, curve: Curves.easeOutCubic),
+    );
+    return AnimatedBuilder(
+      animation: t,
+      child: child,
+      builder: (context, child) => Opacity(
+        opacity: t.value,
+        child: Transform.translate(
+          offset: Offset(0, 12 * (1 - t.value)),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final icon = widget.icon;
+    final title = widget.title;
+    final message = widget.message;
+    final action = widget.action;
     final colors = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
@@ -389,31 +442,46 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
-                shape: BoxShape.circle,
+            ScaleTransition(
+              scale: CurvedAnimation(
+                parent: _enter,
+                curve: const Interval(0, 0.6, curve: Curves.easeOutBack),
               ),
-              child: Icon(icon, size: 40, color: colors.onSurfaceVariant),
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 40, color: colors.onSurfaceVariant),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            _rise(
+              0.25,
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: colors.onSurfaceVariant),
+              _rise(
+                0.35,
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: colors.onSurfaceVariant),
+                ),
               ),
             ],
             if (action != null) ...[
               const SizedBox(height: AppSpacing.lg),
-              action!,
+              _rise(0.45, action),
             ],
           ],
         ),
@@ -705,8 +773,63 @@ class _RollingNumberState extends State<RollingNumber> {
   }
 }
 
+/// Texto de un importe que, al pasar de cifra a oculto («•••») o al revés
+/// (modo privacidad, DASH-005), funde una en otra con un leve desplazamiento
+/// en vez de cambiar de golpe. Otros cambios de texto son inmediatos.
+class AmountText extends StatelessWidget {
+  const AmountText(
+    this.text, {
+    super.key,
+    this.style,
+    this.textAlign,
+    this.alignment = AlignmentDirectional.centerStart,
+  });
+
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final AlignmentGeometry alignment;
+
+  static bool _masked(String text) => text.contains('•');
+
+  @override
+  Widget build(BuildContext context) {
+    final masked = _masked(text);
+    return AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 380),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: alignment, children: [...previous, ?current]),
+      transitionBuilder: (child, animation) {
+        // El que entra sube desde abajo; el que sale se va hacia arriba
+        final entering = child.key == ValueKey(masked);
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween(
+              begin: Offset(0, entering ? 0.35 : -0.35),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: Text(
+        text,
+        key: ValueKey(masked),
+        style: style,
+        textAlign: textAlign,
+      ),
+    );
+  }
+}
+
 /// Importe que cuenta hasta su cifra (SALES-019): desde 0 al aparecer y
-/// desde el valor anterior al cambiar. [format] pinta cada paso.
+/// desde el valor anterior al cambiar. [format] pinta cada paso; al
+/// ocultarse o mostrarse (privacidad) se funde como [AmountText].
 class CountUpText extends StatelessWidget {
   const CountUpText({
     super.key,
@@ -722,13 +845,13 @@ class CountUpText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) {
-      return Text(format(value), style: style);
+      return AmountText(format(value), style: style);
     }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: value),
       duration: const Duration(milliseconds: 650),
       curve: Curves.easeOutCubic,
-      builder: (context, v, _) => Text(format(v), style: style),
+      builder: (context, v, _) => AmountText(format(v), style: style),
     );
   }
 }

@@ -11,7 +11,6 @@ enum AlertSound { save, delete, error, none }
 abstract final class AppAlerts {
   static final Queue<_AlertTask> _queue = Queue<_AlertTask>();
   static bool _isShowing = false;
-  static Timer? _dismissTimer; // 💡 Timer de control absoluto
 
   /// Naranja oscuro: legible con texto blanco (el ámbar de stock no lo es).
   static const Color _warningBackground = Color(0xFFC25E00);
@@ -117,125 +116,221 @@ abstract final class AppAlerts {
     _isShowing = true;
     final task = _queue.removeFirst();
 
-    if (!task.context.mounted) {
-      _isShowing = false;
-      _processQueue();
-      return;
-    }
-
-    // Desde una hoja o un diálogo el SnackBar saldría en el Scaffold de
-    // debajo, tapado por la hoja: ahí se pinta en la capa superior.
-    final overlay = Overlay.maybeOf(task.context, rootOverlay: true);
-    if (ModalRoute.of(task.context) is PopupRoute && overlay != null) {
-      await _showOnTop(overlay, task);
-      _isShowing = false;
-      _processQueue();
-      return;
-    }
-
-    final messenger = ScaffoldMessenger.of(task.context);
-
-    // Mostramos el SnackBar
-    messenger.showSnackBar(
-      SnackBar(
-        elevation: 2,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        backgroundColor: task.backgroundColor,
-        duration: task.duration,
-        content: Row(
-          children: [
-            Icon(task.icon, color: task.textColor, size: 24),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                task.message,
-                style: TextStyle(
-                  color: task.textColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
-        action: SnackBarAction(
-          label: MaterialLocalizations.of(task.context).okButtonLabel,
-          textColor: task.textColor.withValues(alpha: 0.7),
-          onPressed: () {
-            _dismissTimer?.cancel();
-            messenger.hideCurrentSnackBar();
-          },
-        ),
-      ),
-    );
-
-    // 💡 FORZAMOS EL AUTO-DISMISS EXACTO:
-    // Creamos un temporizador estricto que oculta el snackbar por las malas al cumplirse la duración
-    _dismissTimer?.cancel();
-    _dismissTimer = Timer(task.duration, () {
-      try {
-        messenger.hideCurrentSnackBar();
-      } catch (_) {}
-    });
-
-    // Esperamos a que termine el tiempo de la tarea actual antes de liberar la cola
-    await Future.delayed(task.duration + const Duration(milliseconds: 200));
+    // Siempre en la capa superior: igual por encima de una hoja, un diálogo
+    // o la pantalla, sin tapar el teclado ni los botones flotantes de abajo
+    final overlay = task.context.mounted
+        ? Overlay.maybeOf(task.context, rootOverlay: true)
+        : null;
+    if (overlay != null) await _showToast(overlay, task);
 
     _isShowing = false;
     _processQueue();
   }
+
+  /// Cierra el aviso visible (p. ej. en tests o al salir de una pantalla).
+  static void dismissCurrent() => _current?.call();
+  static VoidCallback? _current;
 }
 
-Future<void> _showOnTop(OverlayState overlay, _AlertTask task) async {
+/// Pinta [task] como una píldora que baja desde arriba y espera a que se
+/// vaya: sola al acabarse su barra de tiempo, al tocarla o al deslizarla
+/// hacia arriba. Mantener el dedo encima pausa el tiempo.
+Future<void> _showToast(OverlayState overlay, _AlertTask task) {
+  final done = Completer<void>();
   late final OverlayEntry entry;
-  var removed = false;
-  void remove() {
-    if (removed) return;
-    removed = true;
-    entry.remove();
+  entry = OverlayEntry(
+    builder: (context) => _Toast(
+      task: task,
+      onGone: () {
+        if (done.isCompleted) return;
+        AppAlerts._current = null;
+        entry.remove();
+        done.complete();
+      },
+    ),
+  );
+  overlay.insert(entry);
+  return done.future;
+}
+
+class _Toast extends StatefulWidget {
+  const _Toast({required this.task, required this.onGone});
+
+  final _AlertTask task;
+  final VoidCallback onGone;
+
+  @override
+  State<_Toast> createState() => _ToastState();
+}
+
+class _ToastState extends State<_Toast> with TickerProviderStateMixin {
+  // Entrada (baja y crece un poco) y salida (sube y se desvanece)
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 340),
+    reverseDuration: const Duration(milliseconds: 200),
+  );
+
+  // Tiempo que queda: la barra de abajo se vacía de 1 a 0
+  late final AnimationController _time = AnimationController(
+    vsync: this,
+    duration: widget.task.duration,
+  );
+  bool _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    AppAlerts._current = _dismiss;
+    _time.addStatusListener((status) {
+      if (status == AnimationStatus.completed) _dismiss();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _enter.value = 1;
+      } else {
+        _enter.forward();
+      }
+      _time.forward();
+    });
   }
 
-  entry = OverlayEntry(
-    builder: (context) => Positioned(
-      left: 16,
-      right: 16,
-      top: MediaQuery.paddingOf(context).top + 12,
-      child: Material(
-        elevation: 4,
-        color: task.backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: remove,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Icon(task.icon, color: task.textColor, size: 24),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    task.message,
-                    style: TextStyle(
-                      color: task.textColor,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+  Future<void> _dismiss() async {
+    if (_leaving) return;
+    _leaving = true;
+    _time.stop();
+    if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+      await _enter.reverse();
+    }
+    widget.onGone();
+  }
+
+  void _pause() {
+    if (!_leaving) _time.stop();
+  }
+
+  void _resume() {
+    if (!_leaving && !_time.isCompleted) _time.forward();
+  }
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    _time.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final task = widget.task;
+    final top = MediaQuery.paddingOf(context).top + 10;
+    final slide = CurvedAnimation(
+      parent: _enter,
+      curve: Curves.easeOutBack,
+      reverseCurve: Curves.easeInCubic,
+    );
+    final iconPop = CurvedAnimation(
+      parent: _enter,
+      curve: const Interval(0.35, 1, curve: Curves.easeOutBack),
+    );
+
+    return Positioned(
+      left: 12,
+      right: 12,
+      top: top,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: AnimatedBuilder(
+            animation: slide,
+            builder: (context, child) => Opacity(
+              opacity: _enter.value,
+              child: Transform.translate(
+                offset: Offset(0, -24 * (1 - slide.value)),
+                child: Transform.scale(
+                  scale: 0.94 + 0.06 * slide.value,
+                  child: child,
+                ),
+              ),
+            ),
+            child: Dismissible(
+              key: ObjectKey(task),
+              direction: DismissDirection.up,
+              onDismissed: (_) {
+                _leaving = true;
+                widget.onGone();
+              },
+              child: Semantics(
+                liveRegion: true,
+                child: Listener(
+                  onPointerDown: (_) => _pause(),
+                  onPointerUp: (_) => _resume(),
+                  onPointerCancel: (_) => _resume(),
+                  child: Material(
+                    color: task.backgroundColor,
+                    elevation: 3,
+                    shadowColor: Colors.black38,
+                    borderRadius: BorderRadius.circular(18),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: _dismiss,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 13, 16, 11),
+                            child: Row(
+                              children: [
+                                ScaleTransition(
+                                  scale: iconPop,
+                                  child: Icon(
+                                    task.icon,
+                                    color: task.textColor,
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    task.message,
+                                    style: TextStyle(
+                                      color: task.textColor,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Barra del tiempo que le queda
+                          AnimatedBuilder(
+                            animation: _time,
+                            builder: (context, _) => Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: FractionallySizedBox(
+                                widthFactor: 1 - _time.value,
+                                child: Container(
+                                  height: 3,
+                                  color: task.textColor.withValues(alpha: 0.55),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
-  overlay.insert(entry);
-  await Future<void>.delayed(task.duration);
-  remove();
-  await Future<void>.delayed(const Duration(milliseconds: 200));
+    );
+  }
 }
 
 class _AlertTask {

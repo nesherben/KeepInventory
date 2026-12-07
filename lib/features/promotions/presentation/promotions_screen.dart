@@ -33,6 +33,9 @@ import 'combo_form_screen.dart';
 import 'promotion_form_dialog.dart';
 import '../../../core/services/feedback_service.dart';
 
+import 'package:keepinventory/core/shared_widgets/list_motion.dart';
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 class PromotionsScreen extends StatefulWidget {
   const PromotionsScreen({super.key});
 
@@ -41,6 +44,10 @@ class PromotionsScreen extends StatefulWidget {
 }
 
 class _PromotionsScreenState extends State<PromotionsScreen> {
+  // Entrada en cascada y salida al borrar (CORE-023)
+  final _promoMotion = ListMotion();
+  final _comboMotion = ListMotion();
+
   final _repository = PromotionRepositoryImpl(PromotionLocalDatasource());
   final _comboRepository = ComboRepositoryImpl(ComboLocalDatasource());
   final _productRepository = ProductRepositoryImpl(ProductLocalDatasource());
@@ -140,7 +147,8 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
       cancelLabel: l10n.cancel,
       deleteLabel: l10n.delete,
     );
-    if (!ok) return;
+    if (!ok || !mounted) return;
+    await _comboMotion.leave(context, [combo.id!]);
     await _comboRepository.deleteCombo(combo.id!);
     FeedbackService.delete();
     if (!mounted) return;
@@ -161,6 +169,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
             : context.l10n.promotionsNotFound,
       );
     }
+    _comboMotion.sync([for (final c in combos) ?c.id]);
     return AdaptiveCardList(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
       itemCount: combos.length,
@@ -176,7 +185,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
               return s.quantity > 1 ? '${s.quantity} × $label' : label;
             })
             .join(' + ');
-        return OfferCard(
+        final card = OfferCard(
           icon: Icons.extension,
           title: combo.name,
           lines: ['$slots · ${context.money(combo.price)}'],
@@ -201,6 +210,9 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
             ),
           ],
         );
+        return combo.id == null
+            ? card
+            : _comboMotion.item(id: combo.id!, index: index, child: card);
       },
     );
   }
@@ -286,7 +298,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
     if (category == null || !mounted) return;
     final count = _products.where((p) => p.categoryId == category.id).length;
     final l10n = context.l10n;
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.promotionApplyConfirmTitle),
@@ -367,7 +379,8 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
       cancelLabel: l10n.cancel,
       deleteLabel: l10n.delete,
     );
-    if (!ok) return;
+    if (!ok || !mounted) return;
+    await _promoMotion.leave(context, [promotion.id!]);
     await _repository.deletePromotion(promotion.id!);
     FeedbackService.delete();
     if (!mounted) return;
@@ -408,9 +421,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
         appBar: AppBar(
           title: Text(context.l10n.navPromotions),
           actions: [
-            IconButton(
-              tooltip: context.l10n.coachHelpTooltip,
-              icon: const Icon(Icons.help_outline),
+            HelpButton(
               onPressed: () =>
                   CoachGuide.replay(context, 'promos', _guideSteps),
             ),
@@ -465,8 +476,10 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                           ),
                         ],
                         selected: {_tab},
-                        onSelectionChanged: (v) =>
-                            setState(() => _tab = v.first),
+                        onSelectionChanged: (v) {
+                          FeedbackService.select();
+                          setState(() => _tab = v.first);
+                        },
                       ),
                     ),
                   ),
@@ -499,7 +512,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                                 final count = _products
                                     .where((p) => p.promotionId == promo.id)
                                     .length;
-                                return OfferCard(
+                                final card = OfferCard(
                                   icon: isBundle ? Icons.layers : Icons.percent,
                                   iconColor: AppColors.warning,
                                   title: promo.name,
@@ -549,6 +562,16 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                                     ),
                                   ],
                                 );
+                                _promoMotion.sync([
+                                  for (final p in filteredPromotions) ?p.id,
+                                ]);
+                                return promo.id == null
+                                    ? card
+                                    : _promoMotion.item(
+                                        id: promo.id!,
+                                        index: index,
+                                        child: card,
+                                      );
                               },
                             ),
                     ),

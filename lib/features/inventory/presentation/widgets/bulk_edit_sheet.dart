@@ -10,6 +10,8 @@ import '../../domain/product_category.dart';
 import 'category_picker.dart';
 import 'promotion_picker.dart';
 
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 /// Hoja para cambiar varios productos a la vez: categoría, promoción, precio y
 /// coste. Todo empieza en "No cambiar"; solo se toca lo que se elige.
 /// Devuelve null si se cierra sin aplicar.
@@ -279,7 +281,10 @@ class _NumberEditor extends StatelessWidget {
             ),
           ],
           selected: {mode},
-          onSelectionChanged: (selection) => onModeChanged(selection.first),
+          onSelectionChanged: (selection) {
+            FeedbackService.select();
+            onModeChanged(selection.first);
+          },
         ),
         if (mode != BulkNumberMode.keep) ...[
           const SizedBox(height: AppSpacing.sm),

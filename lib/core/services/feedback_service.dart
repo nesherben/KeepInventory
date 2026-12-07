@@ -39,14 +39,16 @@ class FeedbackService {
   /// Interruptor encendido/apagado.
   static void toggle() => _emit('toggle', HapticFeedback.selectionClick);
 
-  /// Elegir categoría o pestaña: solo vibración, sin sonido.
+  /// Elegir categoría, pestaña, filtro u opción del menú: vibración ligera y
+  /// un tic suave (el clic corto del interruptor).
   static void select() =>
-      _emit('select', HapticFeedback.selectionClick, sound: false);
+      _emit('select', HapticFeedback.selectionClick, soundName: 'toggle');
 
   static void _emit(
     String name,
     Future<void> Function() fallback, {
     bool sound = true,
+    String? soundName,
   }) {
     // En GitHub no hay ajustes: siempre vibra y nunca suena
     final withHaptic =
@@ -66,7 +68,9 @@ class FeedbackService {
           .catchError((_) => fallback());
     }
     if (withSound) {
-      _sounds.invokeMethod<void>('play', {'name': name}).catchError((_) {});
+      _sounds
+          .invokeMethod<void>('play', {'name': soundName ?? name})
+          .catchError((_) {});
     }
   }
 }

@@ -555,7 +555,7 @@
       }
     }
   },
-  "invalidNumber": "Introduce un número válido (ej. 12,50)",
+  "invalidNumber": "Introduce un número válido (ej. 12,50; máx. 9.999.999,99)",
   "trashSlideTitle": "Último paso",
   "trashSlideHint": "Desliza la base de datos hasta la papelera para borrarlo todo",
   "trashSlideRelease": "Suelta para borrar",
@@ -1773,7 +1773,7 @@
   "playPromoGotIt": "Entendido",
   "navPrivacyPolicy": "Política de privacidad",
   "backupAutoOffSubtitle": "Desactivada: solo copias manuales",
-  "invalidWholeNumber": "Introduce un número entero (ej. 12)",
+  "invalidWholeNumber": "Introduce un número entero (ej. 12; máx. 9.999.999)",
   "clearSearchTooltip": "Borrar búsqueda",
   "refreshTooltip": "Recargar",
   "decreaseOneTooltip": "Quitar uno",

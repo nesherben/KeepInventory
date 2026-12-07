@@ -1,6 +1,7 @@
 import 'adaptive_form.dart';
 
 import 'package:flutter/material.dart';
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
 /// Panel inferior para elegir un nombre de una lista (ferias, categorías…):
 /// buscador arriba, tocar un elemento lo elige, "Crear «X»" si lo escrito no
@@ -157,9 +158,10 @@ Future<bool> confirmDeleteDialog(
   required String cancelLabel,
   required String deleteLabel,
 }) async {
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      icon: const DeleteWarningIcon(),
       title: Text(title),
       content: Text(message),
       actions: [

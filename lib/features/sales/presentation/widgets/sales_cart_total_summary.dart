@@ -5,6 +5,8 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import '../../../../core/shared_widgets/select_all_on_focus.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 enum _CartTotalAction { adjust, reset }
 
 class SalesCartTotalSummary extends StatelessWidget {
@@ -37,7 +39,7 @@ class SalesCartTotalSummary extends StatelessWidget {
     if (baseTotal <= 0) return;
 
     final controller = TextEditingController(text: context.amountInput(total));
-    final agreedTotal = await showDialog<double>(
+    final agreedTotal = await showAppDialog<double>(
       context: context,
       builder: (dialogContext) {
         String? errorText;

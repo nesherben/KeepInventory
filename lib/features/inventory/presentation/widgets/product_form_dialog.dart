@@ -307,7 +307,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
           child: Wrap(
             alignment: WrapAlignment.center,
             spacing: 12,
-            runSpacing: 12,
+            // Hueco para que un error no se pegue a la etiqueta del siguiente
+            runSpacing: 20,
             // Orden de uso: nombre → precio → coste (margen) → unidades.
             // "Siguiente" en el teclado salta de campo; el último guarda.
             children: [

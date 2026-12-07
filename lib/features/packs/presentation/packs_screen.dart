@@ -30,6 +30,8 @@ import 'widgets/pack_form_dialog.dart';
 import 'widgets/pack_list_item.dart';
 import '../../../core/services/feedback_service.dart';
 
+import 'package:keepinventory/core/shared_widgets/list_motion.dart';
+
 class PacksScreen extends StatefulWidget {
   const PacksScreen({super.key});
 
@@ -40,6 +42,9 @@ class PacksScreen extends StatefulWidget {
 class _PacksScreenState extends State<PacksScreen> {
   // Instanciamos los repositorios necesarios
   final _packRepository = PackRepositoryImpl(PackLocalDatasource());
+
+  // Entrada en cascada y salida al borrar (CORE-023)
+  final _motion = ListMotion();
   final _productRepository = ProductRepositoryImpl(ProductLocalDatasource());
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -214,7 +219,8 @@ class _PacksScreenState extends State<PacksScreen> {
       cancelLabel: l10n.cancel,
       deleteLabel: l10n.delete,
     );
-    if (!ok) return;
+    if (!ok || !mounted) return;
+    if (pack.id != null) await _motion.leave(context, [pack.id!]);
     await _packRepository.deletePack(pack);
     FeedbackService.delete();
     if (!mounted) return;
@@ -263,9 +269,7 @@ class _PacksScreenState extends State<PacksScreen> {
         appBar: AppBar(
           title: Text(context.l10n.packsTitle),
           actions: [
-            IconButton(
-              tooltip: context.l10n.coachHelpTooltip,
-              icon: const Icon(Icons.help_outline),
+            HelpButton(
               onPressed: () => CoachGuide.replay(context, 'packs', _guideSteps),
             ),
           ],
@@ -319,8 +323,11 @@ class _PacksScreenState extends State<PacksScreen> {
                             itemCount: filteredPacks.length,
                             itemBuilder: (context, index) {
                               final pack = filteredPacks[index];
+                              _motion.sync([
+                                for (final p in filteredPacks) ?p.id,
+                              ]);
 
-                              return PackListItem(
+                              final item = PackListItem(
                                 pack: pack,
                                 onEdit: (pack) =>
                                     _showPackDialog(existingPack: pack),
@@ -331,6 +338,13 @@ class _PacksScreenState extends State<PacksScreen> {
                                     if (p.id != null) p.id!: p,
                                 },
                               );
+                              return pack.id == null
+                                  ? item
+                                  : _motion.item(
+                                      id: pack.id!,
+                                      index: index,
+                                      child: item,
+                                    );
                             },
                           ),
                   ),

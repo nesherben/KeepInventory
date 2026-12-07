@@ -279,4 +279,81 @@ void main() {
       expect(AppPreferences.coachSeen, isEmpty);
     });
   });
+
+  // CORE-014: la guía entra y sale con un fundido, el hueco se desliza de un
+  // elemento al siguiente y el «?» da un meneo al tocarlo
+  testWidgets('el fondo aparece y se va fundido', (tester) async {
+    await tester.pumpWidget(
+      host(
+        (context) => targets(context, () {
+          CoachMarks.show(
+            context,
+            steps: [CoachStep(target: first, text: 'Único paso')],
+          );
+        }),
+      ),
+    );
+    await tester.tap(find.text('Empezar'));
+    await settle(tester);
+    expect(find.text('Único paso'), findsOneWidget);
+
+    await tester.tap(find.text('Entendido'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    // A mitad del fundido sigue en pantalla, y luego se quita
+    expect(CoachMarks.isShowing, isTrue);
+    await settle(tester);
+    expect(CoachMarks.isShowing, isFalse);
+    expect(find.text('Único paso'), findsNothing);
+  });
+
+  testWidgets('el texto del paso siguiente sale tras deslizarse', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        (context) => targets(context, () {
+          CoachMarks.show(
+            context,
+            steps: [
+              CoachStep(target: first, text: 'Primer paso'),
+              CoachStep(target: second, text: 'Segundo paso'),
+            ],
+          );
+        }),
+      ),
+    );
+    await tester.tap(find.text('Empezar'));
+    await settle(tester);
+    await tester.tap(find.text('Siguiente'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    // Aún se va la burbuja del primero
+    expect(find.text('Segundo paso'), findsNothing);
+    await settle(tester);
+    expect(find.text('Segundo paso'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    CoachMarks.dismissAll();
+  });
+
+  testWidgets('el botón de ayuda se menea y abre la guía', (tester) async {
+    var opened = 0;
+    await tester.pumpWidget(
+      host((context) => HelpButton(onPressed: () => opened++)),
+    );
+    await tester.tap(find.byType(HelpButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final turned = tester.widget<Transform>(
+      find
+          .descendant(
+            of: find.byType(HelpButton),
+            matching: find.byType(Transform),
+          )
+          .first,
+    );
+    expect(turned.transform.isIdentity(), isFalse);
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+  });
 }

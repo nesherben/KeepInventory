@@ -6,6 +6,8 @@ import '../../domain/change_entry.dart';
 import '../../domain/change_log_filter.dart';
 import '../history_texts.dart';
 
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 /// Intervalos de fecha del filtro.
 enum HistoryDateRange { any, today, week, month }
 
@@ -45,7 +47,10 @@ class HistoryFiltersBar extends StatelessWidget {
       label: Text(label),
       selected: selected,
       showCheckmark: false,
-      onSelected: (_) => onSelected(),
+      onSelected: (_) {
+        FeedbackService.select();
+        onSelected();
+      },
     ),
   );
 
@@ -90,7 +95,10 @@ class HistoryFiltersBar extends StatelessWidget {
               PopupMenuButton<HistoryDateRange>(
                 tooltip: _rangeLabel(context, dateRange),
                 initialValue: dateRange,
-                onSelected: onDateRangeChanged,
+                onSelected: (range) {
+                  FeedbackService.select();
+                  onDateRangeChanged(range);
+                },
                 icon: Icon(
                   Icons.event_outlined,
                   color: dateRange == HistoryDateRange.any

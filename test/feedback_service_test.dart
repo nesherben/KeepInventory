@@ -20,7 +20,7 @@ void main() {
     FeedbackService.select();
   }
 
-  test('Play con todo activo: vibra y suena (salvo al elegir categoría)', () {
+  test('Play con todo activo: vibra y suena (elegir, con el tic suave)', () {
     AppFlavor.debugStoreOverride = AppStore.play;
     all();
     expect(FeedbackService.debugEvents, [
@@ -31,6 +31,7 @@ void main() {
       'success:haptic',
       'success:sound',
       'select:haptic',
+      'select:sound',
     ]);
   });
 
@@ -47,7 +48,7 @@ void main() {
     AppPreferences.vibrationEnabled.value = false;
     FeedbackService.tap();
     FeedbackService.select();
-    expect(FeedbackService.debugEvents, ['tap:sound']);
+    expect(FeedbackService.debugEvents, ['tap:sound', 'select:sound']);
   });
 
   test(

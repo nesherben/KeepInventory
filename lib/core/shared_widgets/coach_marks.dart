@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../services/app_preferences.dart';
+import '../services/feedback_service.dart';
 import 'app_ui.dart';
 
 /// Un paso de una guía: qué elemento se ilumina y qué se dice de él.
@@ -70,17 +71,52 @@ class CoachOverlay extends StatefulWidget {
   State<CoachOverlay> createState() => _CoachOverlayState();
 }
 
-class _CoachOverlayState extends State<CoachOverlay> {
+class _CoachOverlayState extends State<CoachOverlay>
+    with TickerProviderStateMixin {
   /// Pasos con su elemento en pantalla, en el momento de empezar.
   late List<CoachStep> _steps;
   int _index = 0;
   Rect? _rect;
+
+  // Animaciones: entrada/salida del fondo, el hueco que se desliza de un
+  // elemento al siguiente, la burbuja que aparece y la onda que señala
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
+  late final AnimationController _move = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+  );
+  late final AnimationController _bubble = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    reverseDuration: const Duration(milliseconds: 140),
+  );
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
+  Rect? _fromRect;
+  bool _closing = false;
+
+  bool get _reduceMotion =>
+      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
   @override
   void initState() {
     super.initState();
     _steps = widget.steps;
     WidgetsBinding.instance.addPostFrameCallback((_) => _goTo(0));
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    _move.dispose();
+    _bubble.dispose();
+    _pulse.dispose();
+    super.dispose();
   }
 
   Rect? _measure(GlobalKey key) {
@@ -97,12 +133,24 @@ class _CoachOverlayState extends State<CoachOverlay> {
     return origin & box.size;
   }
 
+  /// Hueco mostrado ahora mismo (a mitad del deslizamiento si lo hay).
+  Rect? get _currentRect {
+    final to = _rect, from = _fromRect;
+    if (to == null) return null;
+    if (from == null) return to;
+    return Rect.lerp(from, to, Curves.easeInOutCubic.transform(_move.value));
+  }
+
   /// Va al paso [index]: lo trae a la vista, lo mide y salta los que no existan.
   Future<void> _goTo(int index) async {
+    final first = _rect == null;
+    // La burbuja anterior se va antes de moverse
+    if (!first && !_reduceMotion) await _bubble.reverse();
+    if (!mounted) return;
     var i = index;
     while (i < _steps.length) {
       final context = _steps[i].target.currentContext;
-      if (context != null) {
+      if (context != null && context.mounted) {
         try {
           await Scrollable.ensureVisible(
             context,
@@ -115,24 +163,59 @@ class _CoachOverlayState extends State<CoachOverlay> {
         if (!mounted) return;
         final rect = _measure(_steps[i].target);
         if (rect != null) {
-          setState(() {
-            _index = i;
-            _rect = rect;
-          });
+          await _show(i, rect, first: first);
           return;
         }
       }
       i++;
     }
-    widget.onClose();
+    _close();
+  }
+
+  Future<void> _show(int i, Rect rect, {required bool first}) async {
+    setState(() {
+      _fromRect = first ? null : _currentRect;
+      _index = i;
+      _rect = rect;
+    });
+    if (_reduceMotion) {
+      _fade.value = 1;
+      _move.value = 1;
+      _bubble.value = 1;
+      return;
+    }
+    if (first) {
+      await _fade.forward();
+    } else {
+      await _move.forward(from: 0);
+    }
+    if (!mounted) return;
+    _bubble.forward(from: 0);
+    _pulse.repeat(count: 3);
   }
 
   void _next() {
+    if (_bubble.isAnimating && _bubble.status == AnimationStatus.reverse) {
+      return;
+    }
+    FeedbackService.tap();
     if (_index + 1 >= _steps.length) {
-      widget.onClose();
+      _close();
     } else {
       _goTo(_index + 1);
     }
+  }
+
+  /// Se desvanece y luego se quita.
+  Future<void> _close() async {
+    if (_closing) return;
+    _closing = true;
+    _pulse.stop();
+    if (!_reduceMotion && mounted) {
+      _bubble.reverse();
+      await _fade.reverse();
+    }
+    widget.onClose();
   }
 
   @override
@@ -148,7 +231,9 @@ class _CoachOverlayState extends State<CoachOverlay> {
     final padding = MediaQuery.paddingOf(context);
     // Con un poco de margen, pero sin salirse de la capa: un elemento a todo
     // el ancho (pestañas, filtros) dejaría el borde y las esquinas fuera
-    final hole = rect.inflate(6).intersect((Offset.zero & screen).deflate(3));
+    final bounds = (Offset.zero & screen).deflate(3);
+    Rect holeOf(Rect r) => r.inflate(6).intersect(bounds);
+    final hole = holeOf(rect);
     final step = _steps[_index];
     final last = _index == _steps.length - 1;
 
@@ -176,12 +261,26 @@ class _CoachOverlayState extends State<CoachOverlay> {
       ),
     );
 
+    // La burbuja entra desde el lado del elemento, creciendo un poco
+    final bubbleIn = CurvedAnimation(
+      parent: _bubble,
+      curve: Curves.easeOutBack,
+      reverseCurve: Curves.easeIn,
+    );
+
     return Stack(
       children: [
         // Fondo oscuro con un hueco en el elemento (solo se pinta)
         Positioned.fill(
           child: IgnorePointer(
-            child: CustomPaint(painter: _SpotlightPainter(hole)),
+            child: CustomPaint(
+              painter: _SpotlightPainter(
+                repaint: Listenable.merge([_fade, _move, _pulse]),
+                hole: () => holeOf(_currentRect ?? rect),
+                fade: () => _fade.value,
+                pulse: () => _pulse.isAnimating ? _pulse.value : null,
+              ),
+            ),
           ),
         ),
         // Cuatro bandas que absorben los toques alrededor del hueco; el hueco
@@ -204,13 +303,29 @@ class _CoachOverlayState extends State<CoachOverlay> {
           child: SafeArea(
             top: false,
             bottom: false,
-            child: _Bubble(
-              step: step,
-              index: _index,
-              total: _steps.length,
-              last: last,
-              onNext: _next,
-              onSkip: widget.onClose,
+            child: FadeTransition(
+              opacity: _bubble,
+              child: AnimatedBuilder(
+                animation: bubbleIn,
+                builder: (context, child) => Transform.translate(
+                  offset: Offset(0, (1 - bubbleIn.value) * (below ? -14 : 14)),
+                  child: Transform.scale(
+                    scale: 0.92 + 0.08 * bubbleIn.value,
+                    alignment: below
+                        ? Alignment.topCenter
+                        : Alignment.bottomCenter,
+                    child: child,
+                  ),
+                ),
+                child: _Bubble(
+                  step: step,
+                  index: _index,
+                  total: _steps.length,
+                  last: last,
+                  onNext: _next,
+                  onSkip: _close,
+                ),
+              ),
             ),
           ),
         ),
@@ -220,14 +335,25 @@ class _CoachOverlayState extends State<CoachOverlay> {
 }
 
 class _SpotlightPainter extends CustomPainter {
-  const _SpotlightPainter(this.hole);
+  _SpotlightPainter({
+    required Listenable repaint,
+    required this.hole,
+    required this.fade,
+    required this.pulse,
+  }) : super(repaint: repaint);
 
-  final Rect hole;
+  final Rect Function() hole;
+  final double Function() fade;
+
+  /// Avance de la onda (0–1) o null si no hay.
+  final double? Function() pulse;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final opacity = fade();
+    if (opacity <= 0) return;
     final rrect = RRect.fromRectAndRadius(
-      hole,
+      hole(),
       const Radius.circular(AppRadius.lg),
     );
     final path = Path()
@@ -236,19 +362,31 @@ class _SpotlightPainter extends CustomPainter {
       ..addRRect(rrect);
     canvas.drawPath(
       path,
-      Paint()..color = Colors.black.withValues(alpha: 0.72),
+      Paint()..color = Colors.black.withValues(alpha: 0.72 * opacity),
     );
     canvas.drawRRect(
       rrect,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = Colors.white.withValues(alpha: 0.9),
+        ..color = Colors.white.withValues(alpha: 0.9 * opacity),
     );
+    // Onda suave que sale del borde para señalar el elemento
+    final p = pulse();
+    if (p != null) {
+      final t = Curves.easeOut.transform(p);
+      canvas.drawRRect(
+        rrect.inflate(12 * t),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = Colors.white.withValues(alpha: 0.5 * (1 - t) * opacity),
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(_SpotlightPainter old) => old.hole != hole;
+  bool shouldRepaint(_SpotlightPainter old) => true;
 }
 
 class _Bubble extends StatelessWidget {
@@ -364,5 +502,86 @@ abstract final class CoachGuide {
     await AppPreferences.markCoachSeen(id);
     if (!context.mounted) return;
     await CoachMarks.show(context, steps: steps());
+  }
+}
+
+/// Botón «?» de la barra que repite la guía de la pantalla: al tocarlo, el
+/// icono da un pequeño meneo (como quien levanta la mano) y abre la guía.
+class HelpButton extends StatefulWidget {
+  const HelpButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  State<HelpButton> createState() => _HelpButtonState();
+}
+
+class _HelpButtonState extends State<HelpButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _wiggle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+
+  // Giro (radianes) y tamaño a lo largo del meneo
+  static final _turn = TweenSequence<double>([
+    TweenSequenceItem(tween: Tween(begin: 0.0, end: -0.32), weight: 18),
+    TweenSequenceItem(tween: Tween(begin: -0.32, end: 0.24), weight: 24),
+    TweenSequenceItem(tween: Tween(begin: 0.24, end: -0.12), weight: 22),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: -0.12,
+        end: 0.0,
+      ).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 36,
+    ),
+  ]);
+  static final _grow = TweenSequence<double>([
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.0,
+        end: 1.18,
+      ).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 30,
+    ),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.18,
+        end: 1.0,
+      ).chain(CurveTween(curve: Curves.easeInOut)),
+      weight: 70,
+    ),
+  ]);
+
+  @override
+  void dispose() {
+    _wiggle.dispose();
+    super.dispose();
+  }
+
+  void _press() {
+    if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      _wiggle.forward(from: 0);
+    }
+    widget.onPressed();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: context.l10n.coachHelpTooltip,
+      onPressed: _press,
+      icon: AnimatedBuilder(
+        animation: _wiggle,
+        builder: (context, child) => Transform.rotate(
+          angle: _turn.transform(_wiggle.value),
+          child: Transform.scale(
+            scale: _grow.transform(_wiggle.value),
+            child: child,
+          ),
+        ),
+        child: const Icon(Icons.help_outline),
+      ),
+    );
   }
 }

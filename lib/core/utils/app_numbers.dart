@@ -34,7 +34,8 @@ abstract final class AppNumbers {
   ///
   /// Regla para un único separador seguido de exactamente 3 cifras
   /// ("1.250"): se interpreta como miles (1250), salvo que la parte entera
-  /// sea 0 ("0,125" → 0.125). Devuelve null si no es un número.
+  /// sea 0 ("0,125" → 0.125). Devuelve null si no es un número o si pasa
+  /// de [maxValue] (p. ej. un 1 con 999 ceros, que sería infinito).
   static double? parseDecimal(String? input) {
     if (input == null) return null;
     var s = input.replaceAll(RegExp(r'[^0-9,.\-]'), '');
@@ -76,7 +77,7 @@ abstract final class AppNumbers {
       '${integerPart.isEmpty ? '0' : integerPart}'
       '${fraction.isEmpty ? '' : '.$fraction'}',
     );
-    if (value == null) return null;
+    if (value == null || !value.isFinite || value > maxValue) return null;
     return negative ? -value : value;
   }
 
@@ -87,15 +88,27 @@ abstract final class AppNumbers {
     return value.round();
   }
 
+  /// Mayor valor que se puede escribir en un campo numérico (precios,
+  /// costes, unidades, importes): 9.999.999,99. Más allá no es un dato real y
+  /// rompería cálculos y diseño.
+  static const double maxValue = 9999999.99;
+
+  /// Caracteres máximos de un campo decimal ("-9.999.999,99" y algo de margen)
+  /// y de uno entero ("9.999.999").
+  static const int _maxDecimalChars = 14;
+  static const int _maxIntegerChars = 9;
+
   /// Solo deja escribir cifras y separadores (coma, punto).
   static final List<TextInputFormatter> decimalInputFormatters = [
     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+    LengthLimitingTextInputFormatter(_maxDecimalChars),
   ];
 
   /// Como [decimalInputFormatters] pero deja escribir el signo menos
   /// (ajustes que suben o bajan, p. ej. −10 %).
   static final List<TextInputFormatter> signedDecimalInputFormatters = [
     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]')),
+    LengthLimitingTextInputFormatter(_maxDecimalChars),
   ];
 
   static const TextInputType signedDecimalKeyboard =
@@ -105,6 +118,7 @@ abstract final class AppNumbers {
   /// rechace "2.5" con error en vez de quitar el punto y guardar 25.
   static final List<TextInputFormatter> integerInputFormatters = [
     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+    LengthLimitingTextInputFormatter(_maxIntegerChars),
   ];
 
   static const TextInputType decimalKeyboard = TextInputType.numberWithOptions(

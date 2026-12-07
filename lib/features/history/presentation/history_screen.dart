@@ -16,6 +16,8 @@ import 'widgets/history_entry_sheet.dart';
 import 'widgets/history_entry_tile.dart';
 import 'widgets/history_filters_bar.dart';
 
+import 'package:keepinventory/core/shared_widgets/list_motion.dart';
+
 /// Historial de cambios de configuración: lista cronológica (lo más nuevo
 /// arriba) agrupada por día, con búsqueda, filtros y detalle de cada entrada.
 class HistoryChangesScreen extends StatefulWidget {
@@ -26,6 +28,9 @@ class HistoryChangesScreen extends StatefulWidget {
 }
 
 class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
+  // Entrada en cascada de los cambios (CORE-023)
+  final _motion = ListMotion();
+
   final HistoryRepository _repository = HistoryRepositoryImpl(
     HistoryLocalDatasource(),
   );
@@ -104,6 +109,7 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    _motion.sync([for (final e in _entries) e.id ?? e]);
     final visible = _filter.apply(_entries);
     final groups = groupChangesByDay(visible);
 
@@ -131,9 +137,7 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
         appBar: AppBar(
           title: Text(context.l10n.historyTitle),
           actions: [
-            IconButton(
-              tooltip: context.l10n.coachHelpTooltip,
-              icon: const Icon(Icons.help_outline),
+            HelpButton(
               onPressed: () =>
                   CoachGuide.replay(context, 'history', _guideSteps),
             ),
@@ -194,15 +198,19 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
                                   ),
                                 ),
                                 for (final entry in group.entries)
-                                  HistoryEntryTile(
-                                    key: entry == groups.first.entries.first
-                                        ? _entryKey
-                                        : null,
-                                    entry: entry,
-                                    onTap: () => showHistoryEntrySheet(
-                                      context,
+                                  _motion.item(
+                                    id: entry.id ?? entry,
+                                    index: _entries.indexOf(entry),
+                                    child: HistoryEntryTile(
+                                      key: entry == groups.first.entries.first
+                                          ? _entryKey
+                                          : null,
                                       entry: entry,
-                                      all: _entries,
+                                      onTap: () => showHistoryEntrySheet(
+                                        context,
+                                        entry: entry,
+                                        all: _entries,
+                                      ),
                                     ),
                                   ),
                               ],

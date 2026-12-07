@@ -1042,7 +1042,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get invalidNumber => 'Enter a valid number (e.g. 12.50)';
+  String get invalidNumber =>
+      'Enter a valid number (e.g. 12.50; max. 9,999,999.99)';
 
   @override
   String get trashSlideTitle => 'Last step';
@@ -3106,7 +3107,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupAutoOffSubtitle => 'Off: manual backups only';
 
   @override
-  String get invalidWholeNumber => 'Enter a whole number (e.g. 12)';
+  String get invalidWholeNumber =>
+      'Enter a whole number (e.g. 12; max. 9,999,999)';
 
   @override
   String get clearSearchTooltip => 'Clear search';

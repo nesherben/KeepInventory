@@ -84,8 +84,9 @@ Widget summaryDetailRow(
     children: [
       if (leading != null) ...[leading, const SizedBox(width: 10)],
       Expanded(child: Text(left, maxLines: 1, overflow: TextOverflow.ellipsis)),
-      Text(
+      AmountText(
         right,
+        alignment: AlignmentDirectional.centerEnd,
         style: TextStyle(fontWeight: FontWeight.w700, color: rightColor),
       ),
     ],

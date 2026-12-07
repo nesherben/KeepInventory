@@ -10,6 +10,8 @@ import '../sale_history_group.dart';
 import 'payment_method_widgets.dart';
 import 'sales_ui_utils.dart';
 
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 class SaleHistoryGroupCard extends StatelessWidget {
   const SaleHistoryGroupCard({
     super.key,
@@ -45,6 +47,7 @@ class SaleHistoryGroupCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
+        onExpansionChanged: (_) => FeedbackService.select(),
         initiallyExpanded: true,
         backgroundColor: theme.colorScheme.surface,
         collapsedBackgroundColor: headerColor,
@@ -465,6 +468,7 @@ class _SaleTicketCard extends StatelessWidget {
           // Al abrir un ticket del final de la lista, el botón Devolver
           // quedaba fuera de pantalla: se hace scroll hasta que se vea
           onExpansionChanged: (expanded) {
+            FeedbackService.select();
             if (!expanded) return;
             Future.delayed(const Duration(milliseconds: 250), () {
               if (!context.mounted) return;

@@ -25,6 +25,8 @@ import '../../../core/shared_widgets/app_alerts.dart'; // 💡 Importamos tus Ap
 import '../../../core/config/app_flavor.dart';
 import '../../../core/services/app_preferences.dart';
 import '../../../core/shared_widgets/app_ui.dart';
+import '../../../core/shared_widgets/blinking_eye_icon.dart';
+import '../../../core/shared_widgets/privacy_toggle.dart';
 import '../data/datasources/dashboard_local_datasource.dart';
 import '../data/repositories/dashboard_repository_impl.dart';
 import '../../../../core/services/github_update_service.dart';
@@ -33,6 +35,9 @@ import '../../../../core/services/github_update_service.dart';
 import 'widgets/dashboard_chart.dart'; // Ajusta esta ruta si es distinta
 import 'widgets/update_available_dialog.dart';
 import '../../sales/presentation/widgets/payment_method_widgets.dart';
+
+import 'package:keepinventory/core/services/feedback_service.dart';
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -119,9 +124,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (mounted) setState(() {});
   }
 
-  void _togglePrivacyMode() {
-    unawaited(AppPreferences.setPrivacyModeEnabled(!_isPrivacyModeEnabled));
-  }
+  // El ojo cambia al momento y los importes al cerrarse el párpado
+  void _togglePrivacyMode() => PrivacyToggle.toggle(context);
 
   // 💡 Añadido el parámetro 'manual' para distinguir si pulsaste el botón
   Future<void> _checkForAppUpdates({bool manual = false}) async {
@@ -166,7 +170,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       if (url.isEmpty) return;
 
-      showDialog<void>(
+      showAppDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (_) => UpdateAvailableDialog(
@@ -392,8 +396,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                           ),
-                          Text(
+                          AmountText(
                             _formatCurrency(_revenueByMethod[method] ?? 0),
+                            alignment: AlignmentDirectional.centerEnd,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -610,24 +615,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
           title: Text(context.l10n.dashboardTitle),
           elevation: 0,
           actions: [
-            IconButton(
-              tooltip: context.l10n.coachHelpTooltip,
-              icon: const Icon(Icons.help_outline),
+            HelpButton(
               onPressed: () =>
                   CoachGuide.replay(context, 'dashboard', _guideSteps),
             ),
-            IconButton(
-              key: _privacyKey,
-              icon: Icon(
-                _isPrivacyModeEnabled ? Icons.visibility_off : Icons.visibility,
-                color: _isPrivacyModeEnabled
-                    ? Theme.of(context).colorScheme.secondary
-                    : null,
+            ValueListenableBuilder<bool>(
+              valueListenable: PrivacyToggle.eyeClosed,
+              builder: (context, closed, _) => IconButton(
+                key: _privacyKey,
+                icon: BlinkingEyeIcon(
+                  closed: closed,
+                  color: closed
+                      ? Theme.of(context).colorScheme.secondary
+                      : null,
+                ),
+                onPressed: _togglePrivacyMode,
+                tooltip: closed
+                    ? context.l10n.privacyOff
+                    : context.l10n.privacyOn,
               ),
-              onPressed: _togglePrivacyMode,
-              tooltip: _isPrivacyModeEnabled
-                  ? context.l10n.privacyOff
-                  : context.l10n.privacyOn,
             ),
             // Buscar actualizaciones (en Play actualiza la tienda)
             if (AppFlavor.hasSelfUpdater)
@@ -645,7 +651,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : RefreshIndicator(
-                onRefresh: _loadMetrics,
+                onRefresh: () {
+                  FeedbackService.select();
+                  return _loadMetrics();
+                },
                 child: ListView(
                   padding: EdgeInsets.all(isWideScreen ? 24.0 : 16.0),
                   children: [

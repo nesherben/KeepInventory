@@ -8,6 +8,8 @@ import '../../../sales/presentation/widgets/sales_ui_utils.dart';
 import '../../domain/pack.dart';
 import '../../../inventory/domain/product.dart';
 
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 /// Pack en la lista de gestión: imagen, nombre, precio, unidades montadas
 /// (ajuste rápido + / −), acciones y, desplegado, sus componentes.
 class PackListItem extends StatelessWidget {
@@ -57,6 +59,7 @@ class PackListItem extends StatelessWidget {
       child: Theme(
         data: theme.copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          onExpansionChanged: (_) => FeedbackService.select(),
           shape: const Border(),
           collapsedShape: const Border(),
           tilePadding: const EdgeInsets.fromLTRB(12, 6, 4, 6),

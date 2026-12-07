@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/config/app_flavor.dart';
+import 'package:keepinventory/core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/app_drawer.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
@@ -30,8 +31,12 @@ void main() {
     expect(find.byIcon(Icons.home), findsNothing);
     expect(find.byIcon(Icons.home_outlined), findsOneWidget);
 
+    // Elegir otra sección da su tic (CORE-023)
+    FeedbackService.debugEvents = [];
+    addTearDown(() => FeedbackService.debugEvents = null);
     await tester.tap(find.text(l10n.navDashboard));
     await tester.pumpAndSettle();
+    expect(FeedbackService.debugEvents, contains('select:haptic'));
 
     expect(find.text('Pantalla de inicio'), findsOneWidget);
     expect(find.text('Submenú'), findsNothing);

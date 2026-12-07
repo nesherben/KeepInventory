@@ -58,6 +58,8 @@ import 'widgets/sales_catalog_header.dart';
 import 'widgets/sales_landscape_cart_panel.dart';
 import '../domain/payment_method.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 class SalesScreen extends StatefulWidget {
   const SalesScreen({super.key});
 
@@ -547,7 +549,7 @@ class _SalesScreenState extends State<SalesScreen>
       Navigator.pop(dialogContext, value);
     }
 
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
@@ -958,9 +960,7 @@ class _SalesScreenState extends State<SalesScreen>
             appBar: AppBar(
               title: Text(context.l10n.salesTitle),
               actions: [
-                IconButton(
-                  tooltip: context.l10n.coachHelpTooltip,
-                  icon: const Icon(Icons.help_outline),
+                HelpButton(
                   onPressed: () =>
                       CoachGuide.replay(context, 'sales', _guideSteps),
                 ),
@@ -1115,7 +1115,7 @@ class _SalesScreenState extends State<SalesScreen>
 
   /// Pregunta si se descarta el carrito al salir de Ventas.
   Future<bool> _confirmLeaveWithCart() async {
-    final leave = await showDialog<bool>(
+    final leave = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.salesLeaveCartTitle),

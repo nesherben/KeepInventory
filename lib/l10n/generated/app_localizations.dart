@@ -1817,7 +1817,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidNumber.
   ///
   /// In es, this message translates to:
-  /// **'Introduce un número válido (ej. 12,50)'**
+  /// **'Introduce un número válido (ej. 12,50; máx. 9.999.999,99)'**
   String get invalidNumber;
 
   /// No description provided for @trashSlideTitle.
@@ -5081,7 +5081,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidWholeNumber.
   ///
   /// In es, this message translates to:
-  /// **'Introduce un número entero (ej. 12)'**
+  /// **'Introduce un número entero (ej. 12; máx. 9.999.999)'**
   String get invalidWholeNumber;
 
   /// No description provided for @clearSearchTooltip.

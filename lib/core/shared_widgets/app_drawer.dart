@@ -13,6 +13,8 @@ import 'app_side_rail.dart';
 import 'app_ui.dart';
 import 'play_promo.dart';
 
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
@@ -170,7 +172,10 @@ class AppMenu extends StatelessWidget {
       subtitle: subtitle,
       selected: currentRoute == route,
       collapsed: collapsed,
-      onTap: () => go(route),
+      onTap: () {
+        if (currentRoute != route) FeedbackService.select();
+        go(route);
+      },
     );
 
     Widget section(String text) => collapsed

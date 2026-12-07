@@ -101,6 +101,8 @@ class _AxisLabelsPainter extends CustomPainter {
 /// 4px) y marca horizontal del beneficio neto con anillo del color de fondo.
 class _BarPainter extends CustomPainter {
   _BarPainter({
+    required this.grow,
+    required this.lift,
     required this.group,
     required this.scale,
     required this.methods,
@@ -109,6 +111,11 @@ class _BarPainter extends CustomPainter {
     required this.ink,
   });
 
+  /// Avance del crecimiento (0 = en la base, 1 = altura real).
+  final double grow;
+
+  /// Realce de la barra elegida (0–1, puede pasarse un poco al rebotar).
+  final double lift;
   final _Group group;
   final _Scale scale;
   final List<PaymentMethod> methods;
@@ -123,8 +130,9 @@ class _BarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
-    final left = cx - _barWidth / 2;
-    final right = cx + _barWidth / 2;
+    final width = _barWidth + 6 * lift;
+    final left = cx - width / 2;
+    final right = cx + width / 2;
 
     // Segmentos apilados desde la base (0)
     final segments = [
@@ -138,7 +146,8 @@ class _BarPainter extends CustomPainter {
 
     var bottomValue = 0.0;
     for (var i = 0; i < segments.length; i++) {
-      final (method, value) = segments[i];
+      final (method, full) = segments[i];
+      final value = full * grow;
       final isTop = i == segments.length - 1;
       final yBottom = scale.y(bottomValue) - (i == 0 ? 0 : _gap / 2);
       final yTop = scale.y(bottomValue + value) + (isTop ? 0 : _gap / 2);
@@ -163,14 +172,17 @@ class _BarPainter extends CustomPainter {
     }
 
     // Marca de beneficio neto: línea de 2px con anillo de fondo
-    final yNet = scale.y(group.net);
+    // Sube con la barra y aparece al final del crecimiento
+    final fade = ((grow - 0.5) / 0.5).clamp(0.0, 1.0);
+    if (fade == 0) return;
+    final yNet = scale.y(group.net * grow);
     final markerLeft = left - 6;
     final markerRight = right + 6;
     canvas.drawLine(
       Offset(markerLeft, yNet),
       Offset(markerRight, yNet),
       Paint()
-        ..color = surface
+        ..color = surface.withValues(alpha: surface.a * fade)
         ..strokeWidth = 6
         ..strokeCap = StrokeCap.round,
     );
@@ -178,7 +190,7 @@ class _BarPainter extends CustomPainter {
       Offset(markerLeft, yNet),
       Offset(markerRight, yNet),
       Paint()
-        ..color = ink
+        ..color = ink.withValues(alpha: ink.a * fade)
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round,
     );
@@ -186,6 +198,8 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarPainter old) =>
+      old.grow != grow ||
+      old.lift != lift ||
       old.group != group ||
       old.surface != surface ||
       old.ink != ink ||

@@ -14,6 +14,8 @@ import '../data/datasources/combo_local_datasource.dart';
 import '../data/repositories/combo_repository_impl.dart';
 import '../domain/combo.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 /// Borrador editable de un hueco: un producto concreto o una categoría
 /// ("cualquier camiseta"), y cuántas unidades lleva.
 class _SlotDraft {
@@ -194,7 +196,7 @@ class _ComboFormScreenState extends State<ComboFormScreen> {
   }
 
   Future<bool> _confirm(String title, String message) async {
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),

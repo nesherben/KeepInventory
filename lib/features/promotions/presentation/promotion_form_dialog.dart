@@ -8,6 +8,8 @@ import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/shared_widgets/discard_changes_guard.dart';
 import '../domain/promotion.dart';
 
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 /// Crear / editar una promoción. El tipo se elige con dos botones y una
 /// frase en vivo explica la regla; el nombre se sugiere solo ("3 por 12 €")
 /// mientras el usuario no escriba uno propio.
@@ -209,6 +211,7 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                   ],
                   selected: {_type},
                   onSelectionChanged: (v) {
+                    FeedbackService.select();
                     _type = v.first;
                     _onValuesChanged();
                   },

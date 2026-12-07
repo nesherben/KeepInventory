@@ -5,6 +5,8 @@ import '../../../core/config/app_flavor.dart';
 import '../../../core/services/app_preferences.dart';
 import '../../../core/services/local_backup_service.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 /// Cómo termina la petición del permiso de archivos.
 enum BackupPermissionResult {
   /// Se puede escribir en Documentos/KeepInventory (sobrevive a desinstalar).
@@ -36,7 +38,7 @@ class BackupPermissionFlow {
     }
     if (!context.mounted) return BackupPermissionResult.declined;
 
-    final proceed = await showDialog<bool>(
+    final proceed = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(Icons.folder_open_outlined),
@@ -63,7 +65,7 @@ class BackupPermissionFlow {
     if (!context.mounted) return BackupPermissionResult.declined;
 
     // Sin permiso: avisa del motivo y ofrece Ajustes o aceptar el riesgo
-    final choice = await showDialog<String>(
+    final choice = await showAppDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         icon: Icon(

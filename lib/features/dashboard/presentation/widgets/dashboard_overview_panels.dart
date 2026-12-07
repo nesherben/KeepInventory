@@ -89,8 +89,9 @@ class DashboardOverviewPanels extends StatelessWidget {
           Expanded(
             child: Text(left, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
-          Text(
+          AmountText(
             right,
+            alignment: AlignmentDirectional.centerEnd,
             style: TextStyle(fontWeight: FontWeight.w700, color: rightColor),
           ),
         ],

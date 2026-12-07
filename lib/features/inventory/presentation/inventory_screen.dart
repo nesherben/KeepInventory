@@ -40,6 +40,9 @@ import 'widgets/inventory_products_table.dart';
 import 'inventory_product_editor.dart';
 import '../../../core/services/feedback_service.dart';
 
+import 'package:keepinventory/core/shared_widgets/list_motion.dart';
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
 
@@ -101,7 +104,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
   bool _selecting = false;
   final Set<int> _selected = {};
 
+  // Entrada en cascada y salida al borrar (CORE-023)
+  final _motion = ListMotion();
+
   InventoryProductEditor get _productEditor => InventoryProductEditor(
+    beforeDelete: (ids) => _motion.leave(context, ids),
     repository: _productRepository,
     promotions: () => _promotionsMap,
     categories: () => _categoryNames,
@@ -220,6 +227,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   void _toggleSelected(Product product) {
     final id = product.id;
     if (id == null) return;
+    FeedbackService.select();
     setState(() {
       if (!_selected.remove(id)) _selected.add(id);
     });
@@ -257,9 +265,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
     final ids = _selected.toList();
     if (ids.isEmpty) return;
     var answered = false;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        icon: const DeleteWarningIcon(),
         title: Text(dialogContext.l10n.bulkDeleteTitle(ids.length)),
         content: Text(dialogContext.l10n.bulkDeleteBody),
         actions: [
@@ -290,6 +299,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     for (final id in ids) {
       _discardPendingStock(id);
     }
+    await _motion.leave(context, ids);
     final deleted = await _productRepository.deleteMany(ids);
     FeedbackService.delete();
     if (!mounted) return;
@@ -369,6 +379,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           editor.showPromotionSelectDialog(context, product),
       onEditCategory: (product) => editor.editCategory(context, product),
     );
+    _motion.sync([for (final p in products) ?p.id]);
     return ListView.builder(
       // Hueco para el botón ＋ y la barra de navegación
       padding: EdgeInsets.fromLTRB(
@@ -380,7 +391,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       itemCount: products.length,
       itemBuilder: (context, index) {
         final product = products[index];
-        return InventoryProductCard(
+        final card = InventoryProductCard(
           product: product,
           promotion: product.promotionId == null
               ? null
@@ -394,6 +405,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
           onSelectChanged: () => _toggleSelected(product),
           onLongPress: () => _startSelecting(product),
         );
+        return product.id == null
+            ? card
+            : _motion.item(id: product.id!, index: index, child: card);
       },
     );
   }
@@ -529,9 +543,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         icon: const Icon(Icons.checklist),
                         onPressed: _startSelecting,
                       ),
-                    IconButton(
-                      tooltip: context.l10n.coachHelpTooltip,
-                      icon: const Icon(Icons.help_outline),
+                    HelpButton(
                       onPressed: () =>
                           CoachGuide.replay(context, 'inventory', _guideSteps),
                     ),

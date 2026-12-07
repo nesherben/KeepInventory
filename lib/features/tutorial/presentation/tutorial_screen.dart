@@ -143,8 +143,11 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   controller: _controller,
                   itemCount: steps.length,
                   onPageChanged: (page) => setState(() => _page = page),
-                  itemBuilder: (context, index) =>
-                      _StepPage(step: steps[index], padding: pagePadding),
+                  itemBuilder: (context, index) => _StepPage(
+                    step: steps[index],
+                    padding: pagePadding,
+                    active: index == _page,
+                  ),
                 ),
               ),
               Padding(
@@ -202,14 +205,88 @@ class _TutorialScreenState extends State<TutorialScreen> {
   }
 }
 
-class _StepPage extends StatelessWidget {
-  const _StepPage({required this.step, required this.padding});
+class _StepPage extends StatefulWidget {
+  const _StepPage({
+    required this.step,
+    required this.padding,
+    required this.active,
+  });
 
   final _TutorialStep step;
   final double padding;
 
+  /// Página a la vista: al llegar a ella sus piezas entran escalonadas.
+  final bool active;
+
+  @override
+  State<_StepPage> createState() => _StepPageState();
+}
+
+class _StepPageState extends State<_StepPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _play();
+  }
+
+  @override
+  void didUpdateWidget(_StepPage old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) _play();
+  }
+
+  void _play() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _enter.value = 1;
+      } else {
+        _enter.forward(from: 0);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    super.dispose();
+  }
+
+  /// Pieza [order] (0 icono, 1 título, 2 texto, 3 botón): sube y aparece
+  /// un poco después que la anterior.
+  Widget _piece(int order, Widget child) {
+    final start = order * 0.14;
+    final curve = CurvedAnimation(
+      parent: _enter,
+      curve: Interval(
+        start,
+        (start + 0.5).clamp(0, 1),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+    return AnimatedBuilder(
+      animation: curve,
+      child: child,
+      builder: (context, child) => Opacity(
+        opacity: curve.value,
+        child: Transform.translate(
+          offset: Offset(0, 18 * (1 - curve.value)),
+          child: child,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final step = widget.step;
+    final padding = widget.padding;
     final theme = Theme.of(context);
     return Center(
       child: SingleChildScrollView(
@@ -219,30 +296,52 @@ class _StepPage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconBadge(step.icon, size: 56),
+              // El icono salta al llegar a la página
+              AnimatedBuilder(
+                animation: _enter,
+                builder: (context, child) {
+                  final t = Curves.easeOutBack.transform(
+                    const Interval(0, 0.55).transform(_enter.value),
+                  );
+                  return Opacity(
+                    opacity: t.clamp(0, 1),
+                    child: Transform.scale(scale: 0.5 + 0.5 * t, child: child),
+                  );
+                },
+                child: IconBadge(step.icon, size: 56),
+              ),
               const SizedBox(height: AppSpacing.xl),
-              Text(
-                step.title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+              _piece(
+                1,
+                Text(
+                  step.title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(
-                step.body,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.4,
+              _piece(
+                2,
+                Text(
+                  step.body,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
                 ),
               ),
               if (step.actionLabel != null) ...[
                 const SizedBox(height: AppSpacing.xl),
-                FilledButton.tonalIcon(
-                  onPressed: step.onAction,
-                  icon: const Icon(Icons.backup_outlined),
-                  label: Text(step.actionLabel!),
+                _piece(
+                  3,
+                  FilledButton.tonalIcon(
+                    onPressed: step.onAction,
+                    icon: const Icon(Icons.backup_outlined),
+                    label: Text(step.actionLabel!),
+                  ),
                 ),
               ],
             ],

@@ -15,6 +15,9 @@ import '../domain/inventory_view.dart';
 import '../domain/product_category.dart';
 import '../../../core/services/feedback_service.dart';
 
+import 'package:keepinventory/core/shared_widgets/list_motion.dart';
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 /// Gestión de categorías: ver cuántos productos tiene cada una, crear,
 /// renombrar, borrar y meter/sacar varios productos de golpe.
 class CategoriesScreen extends StatefulWidget {
@@ -25,6 +28,9 @@ class CategoriesScreen extends StatefulWidget {
 }
 
 class _CategoriesScreenState extends State<CategoriesScreen> {
+  // Entrada en cascada y salida al borrar (CORE-023)
+  final _motion = ListMotion();
+
   final _repository = CategoryRepositoryImpl(CategoryLocalDatasource());
   final _productRepository = ProductRepositoryImpl(ProductLocalDatasource());
   List<ProductCategory> _categories = [];
@@ -101,7 +107,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       Navigator.pop(dialogContext, controller.text);
     }
 
-    final name = await showDialog<String>(
+    final name = await showAppDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(title),
@@ -171,7 +177,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       cancelLabel: l10n.cancel,
       deleteLabel: l10n.delete,
     );
-    if (!ok) return;
+    if (!ok || !mounted) return;
+    await _motion.leave(context, [category.id]);
     await _repository.delete(category.id);
     FeedbackService.delete();
     if (!mounted) return;
@@ -289,9 +296,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       appBar: AppBar(
         title: Text(context.l10n.categoriesTitle),
         actions: [
-          IconButton(
-            tooltip: context.l10n.coachHelpTooltip,
-            icon: const Icon(Icons.help_outline),
+          HelpButton(
             onPressed: () =>
                 CoachGuide.replay(context, 'categories', _guideSteps),
           ),
@@ -309,51 +314,56 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               itemCount: _categories.length,
               itemBuilder: (context, index) {
                 final category = _categories[index];
-                return AppCard(
-                  key: index == 0 ? _cardKey : null,
-                  margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-                  onTap: () => _editProducts(category),
-                  child: Row(
-                    children: [
-                      const IconBadge(Icons.sell_outlined),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              category.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
+                _motion.sync([for (final c in _categories) c.id]);
+                return _motion.item(
+                  id: category.id,
+                  index: index,
+                  child: AppCard(
+                    key: index == 0 ? _cardKey : null,
+                    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+                    onTap: () => _editProducts(category),
+                    child: Row(
+                      children: [
+                        const IconBadge(Icons.sell_outlined),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                category.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            Text(
-                              context.l10n.categoryProductsCount(
-                                _counts[category.id] ?? 0,
+                              Text(
+                                context.l10n.categoryProductsCount(
+                                  _counts[category.id] ?? 0,
+                                ),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: colors.onSurfaceVariant,
+                                ),
                               ),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: context.l10n.categoryRename,
-                        icon: Icon(
-                          Icons.edit_outlined,
-                          color: colors.onSurfaceVariant,
+                        IconButton(
+                          tooltip: context.l10n.categoryRename,
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          onPressed: () => _rename(category),
                         ),
-                        onPressed: () => _rename(category),
-                      ),
-                      IconButton(
-                        tooltip: context.l10n.categoryDeleteTitle,
-                        icon: Icon(Icons.delete_outline, color: colors.error),
-                        onPressed: () => _delete(category),
-                      ),
-                    ],
+                        IconButton(
+                          tooltip: context.l10n.categoryDeleteTitle,
+                          icon: Icon(Icons.delete_outline, color: colors.error),
+                          onPressed: () => _delete(category),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },

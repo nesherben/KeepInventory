@@ -22,6 +22,8 @@ import 'widgets/partial_refund_dialog.dart';
 import 'widgets/sale_history_group_card.dart';
 import '../../../core/services/feedback_service.dart';
 
+import 'package:keepinventory/core/shared_widgets/list_motion.dart';
+
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -30,6 +32,9 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  // Entrada en cascada de los grupos (CORE-023)
+  final _motion = ListMotion();
+
   // Instanciamos SOLO el repositorio de ventas
   final _saleRepository = SaleRepositoryImpl(SaleLocalDatasource());
 
@@ -280,9 +285,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         appBar: AppBar(
           title: Text(context.l10n.refundTitleHistory),
           actions: [
-            IconButton(
-              tooltip: context.l10n.coachHelpTooltip,
-              icon: const Icon(Icons.help_outline),
+            HelpButton(
               onPressed: () =>
                   CoachGuide.replay(context, 'tickets', _guideSteps),
             ),
@@ -338,12 +341,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         : ListView.builder(
                             padding: const EdgeInsets.all(16),
                             itemCount: groups.length,
-                            itemBuilder: (context, index) =>
-                                SaleHistoryGroupCard(
+                            itemBuilder: (context, index) {
+                              _motion.sync([for (final g in groups) g.key]);
+                              return _motion.item(
+                                id: groups[index].key,
+                                index: index,
+                                child: SaleHistoryGroupCard(
                                   group: groups[index],
                                   onAssignFair: _showAssignFairDialog,
                                   onRefund: _showPartialRefundDialog,
                                 ),
+                              );
+                            },
                           ),
                   ),
                 ],

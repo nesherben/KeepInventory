@@ -12,6 +12,8 @@ import '../../../core/services/local_backup_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/utils/backup_formatters.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 /// Ejecuta una operación de datos bloqueando navegación e interacción.
 Future<T> runWithBlockingProgress<T>(
   BuildContext context, {
@@ -20,7 +22,7 @@ Future<T> runWithBlockingProgress<T>(
 }) async {
   final navigator = Navigator.of(context, rootNavigator: true);
   final progress = ValueNotifier<double?>(null);
-  final dialog = showDialog<void>(
+  final dialog = showAppDialog<void>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: false,
@@ -55,7 +57,7 @@ Future<T> runWithBlockingProgress<T>(
 
 /// Diálogo "datos restaurados": hay que reiniciar para abrir la BD nueva.
 Future<void> showRestoredDialog(BuildContext context) {
-  return showDialog(
+  return showAppDialog(
     context: context,
     barrierDismissible: false,
     builder: (context) => AlertDialog(
@@ -120,7 +122,7 @@ Future<bool> _confirmAndRestore(
     return false;
   }
 
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showAppDialog<bool>(
     context: context,
     builder: (context) {
       final l10n = context.l10n;

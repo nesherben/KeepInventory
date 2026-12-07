@@ -4,6 +4,8 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import 'app_ui.dart';
 import 'select_all_on_focus.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 /// Margen inferior para lo que se pinta pegado al borde de abajo: lo que
 /// ocupe más, el teclado o la barra de navegación de Android (con la app
 /// dibujada de borde a borde, la barra puede tapar los botones).
@@ -105,7 +107,7 @@ abstract final class AdaptiveForm {
           ),
         );
       case AdaptiveFormMode.dialog:
-        return showDialog<T>(context: context, builder: builder);
+        return showAppDialog<T>(context: context, builder: builder);
     }
   }
 }

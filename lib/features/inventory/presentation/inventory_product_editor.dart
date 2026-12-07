@@ -20,8 +20,11 @@ import 'widgets/promotion_picker.dart';
 import 'widgets/product_form_dialog.dart';
 import '../../../core/services/feedback_service.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 class InventoryProductEditor {
   InventoryProductEditor({
+    this.beforeDelete,
     required this.repository,
     required this.promotions,
     required this.categories,
@@ -29,6 +32,8 @@ class InventoryProductEditor {
     required this.discardPendingStock,
   });
 
+  /// Animación de salida de la lista antes de borrar (opcional).
+  final Future<void> Function(List<int> ids)? beforeDelete;
   final ProductRepositoryImpl repository;
   final Map<int, Promotion> Function() promotions;
   final Map<int, String> Function() categories;
@@ -52,6 +57,7 @@ class InventoryProductEditor {
 
   Future<void> deleteProduct(BuildContext context, int id) async {
     discardPendingStock(id);
+    await beforeDelete?.call([id]);
     await repository.deleteProduct(id);
     FeedbackService.delete();
     reloadProducts();
@@ -82,9 +88,10 @@ class InventoryProductEditor {
     // Avisa si el producto forma parte de packs o combos (se quitaría de ellos)
     final usedIn = await _usedIn(id);
     if (!context.mounted) return;
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        icon: const DeleteWarningIcon(),
         title: Text(dialogContext.l10n.deleteProductTitle),
         // Nombra el producto: con la lista llena evita borrar el equivocado
         content: Column(
@@ -161,7 +168,7 @@ class InventoryProductEditor {
       }
     }
 
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.editFieldTitle(title)),

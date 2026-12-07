@@ -17,6 +17,9 @@ import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/theme/app_colors.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 /// Sincronización entre dos móviles mediante QR.
 ///
 /// - "Emitir sin Wi‑Fi": el emisor crea un punto de acceso temporal y el QR
@@ -159,7 +162,7 @@ class _SyncScreenState extends State<SyncScreen> {
     };
 
     if (error == HotspotError.locationOff) {
-      showDialog<void>(
+      showAppDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           icon: const Icon(Icons.location_off_outlined),
@@ -191,7 +194,9 @@ class _SyncScreenState extends State<SyncScreen> {
   /// Un receptor pide copiar los datos: el emisor decide en pantalla.
   Future<void> _onSyncRequest(SyncRequest request) async {
     if (!mounted) return;
-    final allowed = await showDialog<bool>(
+    // Otro móvil pide los datos: aviso con toque y sonido
+    FeedbackService.tap();
+    final allowed = await showAppDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => _ApprovalDialog(request: request),
@@ -288,6 +293,7 @@ class _SyncScreenState extends State<SyncScreen> {
     if (!mounted) return;
     setState(() => _isReceiving = false);
     if (success) {
+      FeedbackService.success();
       _showRestartDialog();
     } else {
       AppAlerts.showError(context, l10n.syncErrorPrefix(_statusMessage));
@@ -311,6 +317,7 @@ class _SyncScreenState extends State<SyncScreen> {
         password: invite.password,
         security: invite.security,
       );
+      FeedbackService.select();
       return gateway ?? '';
     } on HotspotException {
       if (mounted) AppAlerts.showError(context, l10n.syncConnectFailed);
@@ -319,7 +326,7 @@ class _SyncScreenState extends State<SyncScreen> {
   }
 
   Future<bool> _showManualConnectDialog(SyncInvite invite) async {
-    final result = await showDialog<bool>(
+    final result = await showAppDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -349,7 +356,7 @@ class _SyncScreenState extends State<SyncScreen> {
   }
 
   void _showRestartDialog() {
-    showDialog(
+    showAppDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -401,9 +408,7 @@ class _SyncScreenState extends State<SyncScreen> {
         appBar: AppBar(
           title: Text(context.l10n.syncTitle),
           actions: [
-            IconButton(
-              tooltip: context.l10n.coachHelpTooltip,
-              icon: const Icon(Icons.help_outline),
+            HelpButton(
               onPressed: () => CoachGuide.replay(context, 'sync', _guideSteps),
             ),
           ],

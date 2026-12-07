@@ -7,6 +7,8 @@ import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/manual_line_discount.dart';
 
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 /// Resultado de la hoja: [discount] null = quitar el descuento de la línea.
 class LineDiscountResult {
   final ManualLineDiscount? discount;
@@ -239,7 +241,10 @@ class _LineDiscountSheetState extends State<LineDiscountSheet> {
               ),
             ],
             selected: {_mode},
-            onSelectionChanged: (selection) => _setMode(selection.first),
+            onSelectionChanged: (selection) {
+              FeedbackService.select();
+              _setMode(selection.first);
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           TextField(
@@ -270,7 +275,10 @@ class _LineDiscountSheetState extends State<LineDiscountSheet> {
                     label: Text(context.percent(percent.toDouble())),
                     selected: _value == percent.toDouble(),
                     showCheckmark: false,
-                    onSelected: (_) => _setPercent(percent),
+                    onSelected: (_) {
+                      FeedbackService.select();
+                      _setPercent(percent);
+                    },
                   ),
               ],
             ),

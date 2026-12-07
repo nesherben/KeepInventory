@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
 /// Pregunta «¿Descartar cambios?» al salir de un formulario con cambios sin
 /// guardar por atrás, deslizando el panel o tocando fuera (CORE-021).
@@ -38,7 +39,7 @@ class DiscardChangesGuard extends StatelessWidget {
 
 /// Diálogo «¿Descartar cambios?». Devuelve true si se elige descartar.
 Future<bool> confirmDiscardChanges(BuildContext context) async {
-  final discard = await showDialog<bool>(
+  final discard = await showAppDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(dialogContext.l10n.discardChangesTitle),

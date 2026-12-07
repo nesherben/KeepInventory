@@ -226,8 +226,11 @@ class _PackFormDialogState extends State<PackFormDialog> {
         Center(child: _buildImagePickerWidget()),
         const SizedBox(height: 16),
         _buildNameField(),
-        const SizedBox(height: 12),
+        // Hueco para que un error no se pegue a la etiqueta del siguiente
+        const SizedBox(height: 20),
         Row(
+          // Arriba: un error en un campo no baja al de al lado
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(child: _buildPriceField()),
             const SizedBox(width: 10),

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,9 +7,13 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/services/app_preferences.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/shared_widgets/blinking_eye_icon.dart';
 import '../../../../core/shared_widgets/coach_marks.dart';
+import '../../../../core/shared_widgets/privacy_toggle.dart';
 import '../../../sales/domain/payment_method.dart';
 import '../../../sales/presentation/widgets/payment_method_widgets.dart';
+
+import 'package:keepinventory/core/services/feedback_service.dart';
 
 part 'dashboard_chart_painters.dart';
 
@@ -71,7 +74,8 @@ class _Group {
   }
 }
 
-class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
+class _FullScreenChartScreenState extends State<FullScreenChartScreen>
+    with SingleTickerProviderStateMixin {
   static const double _columnWidth = 60;
   static const double _plotHeight = 200;
   static const double _labelHeight = 34;
@@ -81,6 +85,13 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
   final _chartScroll = ScrollController();
   _GroupFilter _filter = _GroupFilter.all;
   String? _selectedKey;
+
+  // Crecimiento de las barras al abrir y al cambiar de filtro: en ola de
+  // izquierda a derecha entre las columnas visibles
+  late final AnimationController _grow = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 950),
+  );
 
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
   final _filterKey = GlobalKey();
@@ -104,6 +115,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
     _groups = _buildGroups();
     _selectedKey = _groups.isEmpty ? null : _groups.last.key;
     _scrollChartToEnd();
+    _replayGrow();
     // Sin datos no hay nada que iluminar: la guía espera a tener alguno
     if (_groups.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -116,6 +128,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
   void dispose() {
     AppPreferences.privacyModeEnabled.removeListener(_onPrivacyModeChanged);
     _chartScroll.dispose();
+    _grow.dispose();
     super.dispose();
   }
 
@@ -125,9 +138,31 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
     }
   }
 
-  void _togglePrivacyMode() {
-    unawaited(AppPreferences.setPrivacyModeEnabled(!_privacyActive));
+  void _replayGrow() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _grow.value = 1;
+      } else {
+        _grow.forward(from: 0);
+      }
+    });
+    // Mientras llega el primer frame, las barras parten de cero
+    if (_grow.value == 1) _grow.value = 0;
   }
+
+  /// Avance (0–1) de la barra [index]: cada columna visible empieza un poco
+  /// después que la de su izquierda.
+  double _growOf(int index, int count, int visibleColumns) {
+    final pos = math.max(0, index - (count - visibleColumns));
+    final start = math.min(pos * 0.05, 0.4);
+    return Curves.easeOutCubic.transform(
+      ((_grow.value - start) / 0.6).clamp(0.0, 1.0),
+    );
+  }
+
+  // El ojo cambia al momento y los importes al cerrarse el párpado
+  void _togglePrivacyMode() => PrivacyToggle.toggle(context);
 
   /// Une los tres mapas en grupos, en orden cronológico (el de dailySales).
   List<_Group> _buildGroups() {
@@ -170,6 +205,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
       }
     });
     _scrollChartToEnd();
+    _replayGrow();
   }
 
   /// Selecciona un grupo y centra su barra en el gráfico.
@@ -228,7 +264,10 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
         ),
       ],
       selected: {_filter},
-      onSelectionChanged: (s) => _setFilter(s.first),
+      onSelectionChanged: (s) {
+        FeedbackService.select();
+        _setFilter(s.first);
+      },
     );
   }
 
@@ -400,23 +439,33 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
                     ),
                   ),
                 ),
-                ListView.builder(
-                  controller: _chartScroll,
-                  scrollDirection: Axis.horizontal,
-                  itemCount: groups.length,
-                  itemExtent: _columnWidth,
-                  itemBuilder: (context, index) {
-                    final group = groups[index];
-                    return _buildColumn(
-                      group,
-                      scale: scale,
-                      methods: methods,
-                      methodColors: methodColors,
-                      surface: surface,
-                      ink: colors.onSurface,
-                      selectedFill: colors.primary.withValues(alpha: 0.08),
-                    );
-                  },
+                LayoutBuilder(
+                  builder: (context, box) => AnimatedBuilder(
+                    animation: _grow,
+                    builder: (context, _) => ListView.builder(
+                      controller: _chartScroll,
+                      scrollDirection: Axis.horizontal,
+                      itemCount: groups.length,
+                      itemExtent: _columnWidth,
+                      itemBuilder: (context, index) {
+                        final group = groups[index];
+                        return _buildColumn(
+                          group,
+                          grow: _growOf(
+                            index,
+                            groups.length,
+                            (box.maxWidth / _columnWidth).ceil(),
+                          ),
+                          scale: scale,
+                          methods: methods,
+                          methodColors: methodColors,
+                          surface: surface,
+                          ink: colors.onSurface,
+                          selectedFill: colors.primary.withValues(alpha: 0.08),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -428,6 +477,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
 
   Widget _buildColumn(
     _Group group, {
+    required double grow,
     required _Scale scale,
     required List<PaymentMethod> methods,
     required Map<PaymentMethod, Color> methodColors,
@@ -447,7 +497,8 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _select(group.key),
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(
             color: selected ? selectedFill : null,
@@ -458,16 +509,24 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
               SizedBox(
                 height: _plotHeight,
                 width: double.infinity,
-                child: CustomPaint(
-                  painter: _BarPainter(
-                    group: group,
-                    scale: scale,
-                    methods: methods,
-                    methodColors: methodColors,
-                    surface: selected
-                        ? Color.alphaBlend(selectedFill, surface)
-                        : surface,
-                    ink: ink,
+                // La barra elegida se ensancha con un pequeño rebote
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: selected ? 1 : 0),
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutBack,
+                  builder: (context, lift, _) => CustomPaint(
+                    painter: _BarPainter(
+                      grow: grow,
+                      lift: lift,
+                      group: group,
+                      scale: scale,
+                      methods: methods,
+                      methodColors: methodColors,
+                      surface: selected
+                          ? Color.alphaBlend(selectedFill, surface)
+                          : surface,
+                      ink: ink,
+                    ),
                   ),
                 ),
               ),
@@ -567,19 +626,22 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
               Expanded(
                 child: _buildDetailValue(
                   context.l10n.chartTotalRevenue,
-                  _formatCurrency(group.revenue),
+                  group.revenue,
+                  _formatCurrency,
                 ),
               ),
               Expanded(
                 child: _buildDetailValue(
                   context.l10n.chartTotalNet,
-                  _formatCurrency(group.net),
+                  group.net,
+                  _formatCurrency,
                 ),
               ),
               Expanded(
                 child: _buildDetailValue(
                   context.l10n.chartMargin,
-                  group.revenue > 0 ? _formatPercent(group.margin) : '—',
+                  group.revenue > 0 ? group.margin : null,
+                  _formatPercent,
                 ),
               ),
             ],
@@ -603,7 +665,14 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
     );
   }
 
-  Widget _buildDetailValue(String label, String value) {
+  /// Cifra del detalle: al cambiar de barra cuenta desde la anterior.
+  /// Sin valor (margen sin ingresos) muestra "—".
+  Widget _buildDetailValue(
+    String label,
+    double? value,
+    String Function(double) format,
+  ) {
+    const style = TextStyle(fontSize: 15, fontWeight: FontWeight.bold);
     final colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -618,10 +687,9 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-          ),
+          child: value == null
+              ? const Text('—', style: style)
+              : CountUpText(value: value, format: format, style: style),
         ),
       ],
     );
@@ -647,8 +715,9 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
-              Text(
-                _formatCurrency(amount),
+              CountUpText(
+                value: amount,
+                format: _formatCurrency,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               SizedBox(
@@ -667,11 +736,18 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
           const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: share.clamp(0.0, 1.0),
-              minHeight: 6,
-              color: method.colorOf(context),
-              backgroundColor: colors.surfaceContainerHighest,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: share.clamp(0.0, 1.0)),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              builder: (context, v, _) => LinearProgressIndicator(
+                value: v,
+                minHeight: 6,
+                color: method.colorOf(context),
+                backgroundColor: colors.surfaceContainerHighest,
+              ),
             ),
           ),
         ],
@@ -728,13 +804,15 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
+              AmountText(
                 _formatCurrency(group.revenue),
+                alignment: AlignmentDirectional.centerEnd,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 2),
-              Text(
+              AmountText(
                 context.l10n.chartNet(_formatCurrency(group.net)),
+                alignment: AlignmentDirectional.centerEnd,
                 style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
               ),
             ],
@@ -800,22 +878,21 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen> {
       appBar: AppBar(
         title: Text(context.l10n.chartDetailsTitle),
         actions: [
-          IconButton(
-            tooltip: context.l10n.coachHelpTooltip,
-            icon: const Icon(Icons.help_outline),
+          HelpButton(
             onPressed: () => CoachGuide.replay(context, 'chart', _guideSteps),
           ),
-          IconButton(
-            icon: Icon(
-              _privacyActive ? Icons.visibility_off : Icons.visibility,
-              color: _privacyActive
-                  ? Theme.of(context).colorScheme.secondary
-                  : null,
+          ValueListenableBuilder<bool>(
+            valueListenable: PrivacyToggle.eyeClosed,
+            builder: (context, closed, _) => IconButton(
+              icon: BlinkingEyeIcon(
+                closed: closed,
+                color: closed ? Theme.of(context).colorScheme.secondary : null,
+              ),
+              onPressed: _togglePrivacyMode,
+              tooltip: closed
+                  ? context.l10n.privacyOffShort
+                  : context.l10n.privacyOnShort,
             ),
-            onPressed: _togglePrivacyMode,
-            tooltip: _privacyActive
-                ? context.l10n.privacyOffShort
-                : context.l10n.privacyOnShort,
           ),
           const SizedBox(width: 8),
         ],

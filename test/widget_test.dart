@@ -1,3 +1,4 @@
+import 'package:keepinventory/core/shared_widgets/blinking_eye_icon.dart';
 // This is a basic Flutter widget test.
 //
 // To perform an interaction with a widget in your test, use the WidgetTester
@@ -12,6 +13,9 @@ import 'package:keepinventory/core/services/app_preferences.dart';
 import 'package:keepinventory/features/dashboard/presentation/widgets/dashboard_chart.dart';
 import 'package:keepinventory/features/sales/domain/payment_method.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
+
+Finder eye({required bool closed}) =>
+    find.byWidgetPredicate((w) => w is BlinkingEyeIcon && w.closed == closed);
 
 void main() {
   testWidgets('chart details toggles privacy mode', (tester) async {
@@ -31,12 +35,12 @@ void main() {
     );
 
     expect(find.text(localizations.chartDetailsTitle), findsOneWidget);
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(eye(closed: false), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.visibility));
-    await tester.pump();
+    await tester.tap(find.byType(BlinkingEyeIcon));
+    await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(eye(closed: true), findsOneWidget);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -50,7 +54,7 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
+    expect(eye(closed: true), findsOneWidget);
     // Con privacidad activa no se ve ningún importe
     expect(find.text('10.00 €'), findsNothing);
     expect(find.textContaining('••••••'), findsWidgets);

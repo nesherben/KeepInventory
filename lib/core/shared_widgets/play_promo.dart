@@ -7,6 +7,8 @@ import 'app_drawer.dart';
 import 'app_ui.dart';
 import 'coach_marks.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 /// Aviso de la versión de Google Play, solo en la versión de GitHub: sale al
 /// abrir la app y desde el botón "Play" del menú.
 abstract final class PlayPromo {
@@ -39,7 +41,7 @@ abstract final class PlayPromo {
 
   static Future<void> show(BuildContext context) {
     if (!AppFlavor.showsCredits) return Future.value();
-    return showDialog<void>(
+    return showAppDialog<void>(
       context: context,
       builder: (_) => const _PlayPromoDialog(),
     );

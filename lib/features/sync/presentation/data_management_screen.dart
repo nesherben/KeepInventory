@@ -24,6 +24,8 @@ import 'widgets/settings_group.dart';
 import 'widgets/auto_backup_section.dart';
 import 'widgets/drive_backup_section.dart';
 
+import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+
 class DataManagementScreen extends StatefulWidget {
   const DataManagementScreen({super.key});
 
@@ -141,7 +143,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
     String message, {
     String? confirmLabel,
   }) async {
-    final result = await showDialog<bool>(
+    final result = await showAppDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -170,7 +172,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
   Future<void> _confirmDatabaseDeletion() async {
     if (_isImporting || _isDeleting) return;
 
-    final firstConfirmation = await showDialog<String>(
+    final firstConfirmation = await showAppDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         icon: Icon(
@@ -223,14 +225,11 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
     }
     if (firstConfirmation != 'continue') return;
 
-    final finalConfirmation = await showDialog<bool>(
+    final finalConfirmation = await showAppDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        icon: Icon(
-          Icons.delete_forever,
-          color: Theme.of(context).colorScheme.error,
-        ),
+        icon: const DeleteWarningIcon(icon: Icons.delete_forever),
         title: Text(context.l10n.databaseDeleteFinalTitle),
         content: Text(context.l10n.databaseDeleteFinalWarning),
         actions: [
@@ -270,7 +269,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
   }
 
   void _showDatabaseDeletedDialog() {
-    showDialog(
+    showAppDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -417,9 +416,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
         appBar: AppBar(
           title: Text(context.l10n.dataManagementTitle),
           actions: [
-            IconButton(
-              tooltip: context.l10n.coachHelpTooltip,
-              icon: const Icon(Icons.help_outline),
+            HelpButton(
               onPressed: () => CoachGuide.replay(context, 'data', _guideSteps),
             ),
           ],

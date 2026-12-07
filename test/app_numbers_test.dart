@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 
@@ -87,6 +88,40 @@ void main() {
           );
         }
       }
+    });
+  });
+
+  // Un 1 con 999 ceros es infinito: ni se guarda como "∞ €" ni rompe parseInt
+  group('AppNumbers límite', () {
+    test('números desorbitados no son válidos', () {
+      final huge = '1${'0' * 999}';
+      expect(AppNumbers.parseDecimal(huge), isNull);
+      expect(AppNumbers.parseInt(huge), isNull);
+      expect(AppNumbers.parseDecimal('-$huge'), isNull);
+      expect(AppNumbers.parseDecimal('10000000'), isNull);
+      expect(AppNumbers.parseInt('10.000.000'), isNull);
+    });
+
+    test('el máximo sí es válido', () {
+      expect(AppNumbers.parseDecimal('9.999.999,99'), 9999999.99);
+      expect(AppNumbers.parseInt('9.999.999'), 9999999);
+      expect(AppNumbers.parseDecimal('-9999999,99'), -9999999.99);
+    });
+
+    test('los campos no dejan escribir de más', () {
+      TextEditingValue run(List<TextInputFormatter> f, String text) => f.fold(
+        TextEditingValue.empty,
+        (old, fmt) => fmt.formatEditUpdate(
+          old,
+          TextEditingValue(
+            text: old == TextEditingValue.empty ? text : old.text,
+          ),
+        ),
+      );
+      final huge = '1${'0' * 999}';
+      expect(run(AppNumbers.decimalInputFormatters, huge).text.length, 14);
+      expect(run(AppNumbers.integerInputFormatters, huge).text.length, 9);
+      expect(run(AppNumbers.decimalInputFormatters, '-5').text, '5');
     });
   });
 }

@@ -4,6 +4,8 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../domain/inventory_view.dart';
 
+import 'package:keepinventory/core/services/feedback_service.dart';
+
 class InventoryFiltersBar extends StatelessWidget {
   const InventoryFiltersBar({
     super.key,
@@ -47,7 +49,10 @@ class InventoryFiltersBar extends StatelessWidget {
 
     return PopupMenuButton<int>(
       tooltip: context.l10n.productCategory,
-      onSelected: (id) => onCategoryChanged(id == -1 ? null : id),
+      onSelected: (id) {
+        FeedbackService.select();
+        onCategoryChanged(id == -1 ? null : id);
+      },
       itemBuilder: (context) => [
         CheckedPopupMenuItem(
           value: -1,
@@ -112,9 +117,12 @@ class InventoryFiltersBar extends StatelessWidget {
 
     return PopupMenuButton<int>(
       tooltip: context.l10n.inventorySortTitle,
-      onSelected: (value) => value == defaultChoice
-          ? onResetSort()
-          : onSort(InventorySort.values[value]),
+      onSelected: (value) {
+        FeedbackService.select();
+        value == defaultChoice
+            ? onResetSort()
+            : onSort(InventorySort.values[value]);
+      },
       itemBuilder: (context) => [
         option(
           defaultChoice,
@@ -176,7 +184,10 @@ class InventoryFiltersBar extends StatelessWidget {
           label: Text(count == null ? label : '$label ($count)'),
           selected: filter == value,
           showCheckmark: false,
-          onSelected: (_) => onFilterChanged(value),
+          onSelected: (_) {
+            FeedbackService.select();
+            onFilterChanged(value);
+          },
         ),
       );
     }
