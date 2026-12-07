@@ -122,6 +122,7 @@ class _SyncScreenState extends State<SyncScreen> {
     if (!mounted) return;
     if (hosts == null) {
       if (useHotspot) await HotspotService.stop();
+      if (!mounted) return;
       setState(() => _isStarting = false);
       return;
     }

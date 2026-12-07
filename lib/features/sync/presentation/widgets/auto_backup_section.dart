@@ -146,6 +146,7 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
         account: account,
         backupAt: backup?.modified.millisecondsSinceEpoch,
       );
+      if (!mounted) return;
       setState(() {
         _driveBackupModified = backup?.modified;
         _driveChecking = false;
@@ -186,7 +187,7 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
     bool quiet = false,
     bool includeDrive = false,
   }) async {
-    if (_busy) return;
+    if (_busy || !mounted) return;
     final l10n = context.l10n;
     setState(() => _busy = true);
     final result = await LocalBackupService.createBackup(force: !quiet);

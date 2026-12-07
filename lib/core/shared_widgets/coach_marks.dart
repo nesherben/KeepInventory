@@ -198,7 +198,7 @@ class _CoachOverlayState extends State<CoachOverlay>
     if (_bubble.isAnimating && _bubble.status == AnimationStatus.reverse) {
       return;
     }
-    FeedbackService.guide();
+    FeedbackService.tap();
     if (_index + 1 >= _steps.length) {
       _close();
     } else {
@@ -454,7 +454,7 @@ class _Bubble extends StatelessWidget {
                       if (!last)
                         TextButton(
                           onPressed: () {
-                            FeedbackService.guide();
+                            FeedbackService.tap();
                             onSkip();
                           },
                           child: Text(context.l10n.coachSkip),
@@ -513,6 +513,9 @@ abstract final class CoachGuide {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     if (!context.mounted || CoachMarks.isShowing) return;
     if (ModalRoute.of(context)?.isCurrent == false) return;
+    // Solo el paso del elemento: si no está a la vista (búsqueda, filtro) se
+    // deja para otra vez en vez de darlo por visto sin enseñarlo
+    if (!full && itemStep().target.currentContext == null) return;
     if (hasItems) await AppPreferences.markCoachSeen(itemId);
     if (!context.mounted) return;
     await replay(context, id, full ? steps : () => [itemStep()]);

@@ -5,7 +5,7 @@ abstract final class CashChange {
   static const List<int> billCents = [500, 1000, 2000, 5000, 10000, 20000];
 
   /// Monedas de euro que se pueden marcar (en céntimos).
-  static const List<int> coinCents = [5, 10, 20, 50, 100, 200];
+  static const List<int> coinCents = [1, 2, 5, 10, 20, 50, 100, 200];
 
   /// Billetes y monedas con los que se devuelven las vueltas, de mayor a menor
   /// (incluye las de 1 y 2 céntimos para poder devolver cualquier importe).

@@ -215,11 +215,11 @@ class _SalesScreenState extends State<SalesScreen>
     }
   }
 
-  /// Pasos de la guía: sin productos invita a crear el primero en Inventario.
   /// Paso del primer producto del catálogo.
   CoachStep _itemStep() =>
       CoachStep(target: _itemKey, text: context.l10n.coachSalesItem);
 
+  /// Pasos de la guía: sin productos invita a crear el primero en Inventario.
   List<CoachStep> _guideSteps() {
     final l10n = context.l10n;
     if (_products.isEmpty) {
@@ -416,6 +416,7 @@ class _SalesScreenState extends State<SalesScreen>
 
   void _removeFromCart(Product product) {
     if (!_cart.containsKey(product)) return;
+    FeedbackService.tap();
 
     var agreedDropped = false;
     setState(() {
@@ -438,6 +439,7 @@ class _SalesScreenState extends State<SalesScreen>
 
   void _removeAllFromCart(Product product) {
     if (!_cart.containsKey(product)) return;
+    FeedbackService.delete();
 
     var agreedDropped = false;
     setState(() {
@@ -482,6 +484,7 @@ class _SalesScreenState extends State<SalesScreen>
 
   void _removePackFromCart(Pack pack) {
     if (!_cartPacks.containsKey(pack)) return;
+    FeedbackService.tap();
 
     var agreedDropped = false;
     setState(() {
@@ -501,6 +504,7 @@ class _SalesScreenState extends State<SalesScreen>
 
   void _removeAllPackFromCart(Pack pack) {
     if (!_cartPacks.containsKey(pack)) return;
+    FeedbackService.delete();
 
     var agreedDropped = false;
     setState(() {

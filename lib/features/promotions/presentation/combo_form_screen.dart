@@ -253,6 +253,7 @@ class _ComboFormScreenState extends State<ComboFormScreen> {
         )) {
       return;
     }
+    if (!mounted) return;
 
     setState(() => _saving = true);
     try {

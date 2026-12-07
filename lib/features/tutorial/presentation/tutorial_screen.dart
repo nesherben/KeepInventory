@@ -136,7 +136,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                       onPressed: isLast
                           ? null
                           : () {
-                              FeedbackService.guide();
+                              FeedbackService.tap();
                               _finish();
                             },
                       child: Text(context.l10n.tutorialSkip),
@@ -149,7 +149,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   controller: _controller,
                   itemCount: steps.length,
                   onPageChanged: (page) {
-                    FeedbackService.guide();
+                    FeedbackService.select();
                     setState(() => _page = page);
                   },
                   itemBuilder: (context, index) => _StepPage(

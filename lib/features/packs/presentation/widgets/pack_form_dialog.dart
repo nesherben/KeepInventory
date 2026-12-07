@@ -254,7 +254,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
                   context,
                   products: availableOptions,
                 );
-                if (product != null) {
+                if (product != null && mounted) {
                   setState(() => selectedItems[product] = 1);
                 }
               },

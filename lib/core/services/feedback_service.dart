@@ -44,7 +44,7 @@ class FeedbackService {
   static void select() =>
       _emit('select', HapticFeedback.selectionClick, soundName: 'toggle');
 
-  /// Botones de las guías y del tutorial: vibración ligera y maracas.
+  /// Botón «?» que repite la guía: vibración ligera y un «shhh» de arena.
   static void guide() =>
       _emit('select', HapticFeedback.selectionClick, soundName: 'guide');
 

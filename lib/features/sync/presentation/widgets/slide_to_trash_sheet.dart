@@ -158,10 +158,8 @@ class _SlideToTrashState extends State<SlideToTrash>
   void _throwAway() {
     _completing = true;
     _throwFrom = _dx;
-    // El golpe suena cuando cae dentro (a mitad del vuelo)
-    Future.delayed(const Duration(milliseconds: 330), () {
-      if (mounted) FeedbackService.limit();
-    });
+    // El «fsss» de borrar acompaña el vuelo hasta la papelera
+    FeedbackService.delete();
     if (MediaQuery.disableAnimationsOf(context)) {
       _throwController.value = 1;
       widget.onCompleted();

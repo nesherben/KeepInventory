@@ -7,6 +7,7 @@ import 'package:shelf/shelf_io.dart' as io;
 import 'package:shelf_router/shelf_router.dart' as shelf_router;
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:http/http.dart' as http;
+import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
 import '../database/database_helper.dart';
@@ -359,7 +360,10 @@ class SyncService {
                     } else {
                       onProgress(
                         l10n.syncDownloadingMegabytes(
-                          (receivedBytes / 1024 / 1024).toStringAsFixed(2),
+                          AppNumbers.amount(
+                            receivedBytes / 1024 / 1024,
+                            locale: l10n.localeName,
+                          ),
                         ),
                         -1.0,
                       );

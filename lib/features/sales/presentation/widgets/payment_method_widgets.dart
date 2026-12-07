@@ -5,6 +5,7 @@ import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/services/app_preferences.dart';
+import '../../../../core/services/feedback_service.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
 import '../../domain/payment_method.dart';
 
@@ -114,7 +115,10 @@ class PaymentMethodSelector extends StatelessWidget {
             ),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => onChanged(method),
+              onTap: () {
+                if (!isSelected) FeedbackService.select();
+                onChanged(method);
+              },
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(

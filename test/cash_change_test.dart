@@ -49,7 +49,7 @@ void main() {
     test('offers the euro bills and coins', () {
       expect(CashChange.billCents.first, 500);
       expect(CashChange.billCents.last, 20000);
-      expect(CashChange.coinCents.first, 5);
+      expect(CashChange.coinCents.first, 1);
       expect(CashChange.coinCents.last, 200);
     });
   });

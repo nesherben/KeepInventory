@@ -302,7 +302,7 @@ class AppMenu extends StatelessWidget {
                     selected: false,
                     collapsed: collapsed,
                     onTap: () {
-                      FeedbackService.guide();
+                      FeedbackService.select();
                       if (inRail) {
                         appNavigatorKey.currentState?.pushNamed('/tutorial');
                         return;
