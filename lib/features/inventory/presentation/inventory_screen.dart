@@ -83,7 +83,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   final _fabKey = GlobalKey();
   final _filtersKey = GlobalKey();
   final _selectKey = GlobalKey();
-  bool _guideTried = false;
+  final _itemKey = GlobalKey();
+  bool? _guideFor;
 
   String _searchQuery = '';
   InventoryFilter _filter = InventoryFilter.all;
@@ -185,11 +186,23 @@ class _InventoryScreenState extends State<InventoryScreen> {
       _selected.retainAll({for (final p in products) p.id});
       _isLoading = false;
     });
-    if (!_guideTried) {
-      _guideTried = true;
-      CoachGuide.showOnce(context, 'inventory', _guideSteps);
+    // Vacía o con elementos: al pasar de una a otra se mira de nuevo
+    final hasItems = _products.isNotEmpty;
+    if (_guideFor != hasItems) {
+      _guideFor = hasItems;
+      CoachGuide.showForContent(
+        context,
+        'inventory',
+        hasItems: hasItems,
+        steps: _guideSteps,
+        itemStep: _itemStep,
+      );
     }
   }
+
+  /// Paso del primer producto de la lista.
+  CoachStep _itemStep() =>
+      CoachStep(target: _itemKey, text: context.l10n.coachInventoryItem);
 
   /// Pasos de la guía: con el inventario vacío invita a crear el primero.
   List<CoachStep> _guideSteps() {
@@ -205,6 +218,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     }
     return [
       CoachStep(target: _fabKey, text: l10n.coachInventoryAdd),
+      _itemStep(),
       CoachStep(target: _filtersKey, text: l10n.coachInventoryFilters),
       CoachStep(target: _selectKey, text: l10n.coachInventorySelect),
     ];
@@ -405,9 +419,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
           onSelectChanged: () => _toggleSelected(product),
           onLongPress: () => _startSelecting(product),
         );
+        final keyed = index == 0
+            ? KeyedSubtree(key: _itemKey, child: card)
+            : card;
         return product.id == null
-            ? card
-            : _motion.item(id: product.id!, index: index, child: card);
+            ? keyed
+            : _motion.item(id: product.id!, index: index, child: keyed);
       },
     );
   }

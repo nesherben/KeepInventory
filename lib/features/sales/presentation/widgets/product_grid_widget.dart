@@ -34,7 +34,11 @@ class ProductGridWidget extends StatefulWidget {
     this.missingProductIds = const {},
     this.focusedProductId,
     this.focusRequest = 0,
+    this.firstItemKey,
   });
+
+  /// Clave del primer producto (para la guía de la pantalla).
+  final GlobalKey? firstItemKey;
 
   /// Productos que forman parte de algún combo (insignia).
   final Set<int> comboProductIds;
@@ -173,6 +177,7 @@ class _ProductGridWidgetState extends State<ProductGridWidget> {
         final product = products[index];
         final qtyInCart = cart[product] ?? 0;
         return CatalogTile(
+          key: index == 0 ? widget.firstItemKey : null,
           image: buildProductImage(product),
           name: product.name,
           price: product.price,

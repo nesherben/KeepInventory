@@ -198,7 +198,7 @@ class _CoachOverlayState extends State<CoachOverlay>
     if (_bubble.isAnimating && _bubble.status == AnimationStatus.reverse) {
       return;
     }
-    FeedbackService.tap();
+    FeedbackService.guide();
     if (_index + 1 >= _steps.length) {
       _close();
     } else {
@@ -453,7 +453,10 @@ class _Bubble extends StatelessWidget {
                     children: [
                       if (!last)
                         TextButton(
-                          onPressed: onSkip,
+                          onPressed: () {
+                            FeedbackService.guide();
+                            onSkip();
+                          },
                           child: Text(context.l10n.coachSkip),
                         ),
                       FilledButton(
@@ -491,6 +494,28 @@ abstract final class CoachGuide {
     if (!context.mounted) return;
     if (ModalRoute.of(context)?.isCurrent == false) return;
     await replay(context, id, steps);
+  }
+
+  /// Guía que depende del contenido: vacía invita a crear el primero y con
+  /// elementos [steps] enseña además el primero. Quien la vio con la pantalla
+  /// vacía verá solo [itemStep] la primera vez que haya algún elemento.
+  static Future<void> showForContent(
+    BuildContext context,
+    String id, {
+    required bool hasItems,
+    required List<CoachStep> Function() steps,
+    required CoachStep Function() itemStep,
+  }) async {
+    if (!AppPreferences.tutorialSeen) return;
+    final itemId = '$id.item';
+    final full = !AppPreferences.isCoachSeen(id);
+    if (!full && (!hasItems || AppPreferences.isCoachSeen(itemId))) return;
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!context.mounted || CoachMarks.isShowing) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    if (hasItems) await AppPreferences.markCoachSeen(itemId);
+    if (!context.mounted) return;
+    await replay(context, id, full ? steps : () => [itemStep()]);
   }
 
   /// Muestra la guía [id] (aunque ya se haya visto) y la da por vista.
@@ -560,6 +585,7 @@ class _HelpButtonState extends State<HelpButton>
   }
 
   void _press() {
+    FeedbackService.guide();
     if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
       _wiggle.forward(from: 0);
     }

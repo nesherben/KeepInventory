@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../../core/services/feedback_service.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../inventory/domain/inventory_view.dart';
@@ -271,7 +272,10 @@ class _SummaryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AppCard(
-      onTap: onTap,
+      onTap: () {
+        FeedbackService.select();
+        onTap();
+      },
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [

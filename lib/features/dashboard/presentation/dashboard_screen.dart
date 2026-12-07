@@ -279,6 +279,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _openFullScreenChart() {
+    FeedbackService.select();
     Navigator.push(
       context,
       MaterialPageRoute(

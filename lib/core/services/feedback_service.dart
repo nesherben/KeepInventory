@@ -44,6 +44,14 @@ class FeedbackService {
   static void select() =>
       _emit('select', HapticFeedback.selectionClick, soundName: 'toggle');
 
+  /// Botones de las guías y del tutorial: vibración ligera y maracas.
+  static void guide() =>
+      _emit('select', HapticFeedback.selectionClick, soundName: 'guide');
+
+  /// Ojo del modo privacidad: vibración de interruptor y burbujas.
+  static void privacy() =>
+      _emit('toggle', HapticFeedback.selectionClick, soundName: 'privacy');
+
   static void _emit(
     String name,
     Future<void> Function() fallback, {

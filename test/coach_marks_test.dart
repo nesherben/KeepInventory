@@ -241,6 +241,81 @@ void main() {
       expect(starts, 1);
     });
 
+    testWidgets(
+      'guía según contenido: vacía, luego solo el paso del primer elemento',
+      (tester) async {
+        var hasItems = false;
+        await tester.pumpWidget(
+          host(
+            (context) => targets(context, () async {
+              await CoachGuide.showForContent(
+                context,
+                'packs',
+                hasItems: hasItems,
+                steps: () => [
+                  CoachStep(target: first, text: hasItems ? 'Crear' : 'Vacía'),
+                  if (hasItems) CoachStep(target: second, text: 'Primero'),
+                ],
+                itemStep: () => CoachStep(target: second, text: 'Primero'),
+              );
+            }),
+          ),
+        );
+
+        // Vacía: solo la invitación a crear
+        await tester.tap(find.text('Empezar'));
+        await settle(tester);
+        expect(find.text('Vacía'), findsOneWidget);
+        expect(find.text('Primero'), findsNothing);
+        await tester.tap(find.text('Entendido'));
+        await settle(tester);
+
+        // Con elementos: sale solo el paso nuevo, una vez
+        hasItems = true;
+        await tester.tap(find.text('Empezar'));
+        await settle(tester);
+        expect(find.text('Crear'), findsNothing);
+        expect(find.text('Primero'), findsOneWidget);
+        await tester.tap(find.text('Entendido'));
+        await settle(tester);
+
+        await tester.tap(find.text('Empezar'));
+        await settle(tester);
+        expect(find.text('Primero'), findsNothing);
+        expect(AppPreferences.isCoachSeen('packs.item'), isTrue);
+      },
+    );
+
+    testWidgets(
+      'guía según contenido: con elementos la primera vez sale entera',
+      (tester) async {
+        await tester.pumpWidget(
+          host(
+            (context) => targets(context, () async {
+              await CoachGuide.showForContent(
+                context,
+                'packs',
+                hasItems: true,
+                steps: () => [
+                  CoachStep(target: first, text: 'Crear'),
+                  CoachStep(target: second, text: 'Primero'),
+                ],
+                itemStep: () => CoachStep(target: second, text: 'Primero'),
+              );
+            }),
+          ),
+        );
+        await tester.tap(find.text('Empezar'));
+        await settle(tester);
+        expect(find.text('Crear'), findsOneWidget);
+        expect(AppPreferences.isCoachSeen('packs'), isTrue);
+        expect(AppPreferences.isCoachSeen('packs.item'), isTrue);
+        await tester.tap(find.text('Saltar'));
+        await settle(tester);
+        expect(CoachMarks.isShowing, isFalse);
+      },
+    );
+
     testWidgets('does not show before the welcome tutorial is seen', (
       tester,
     ) async {

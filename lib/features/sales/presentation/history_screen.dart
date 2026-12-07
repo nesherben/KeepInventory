@@ -56,7 +56,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
   final _targetKey = GlobalKey();
-  bool _guideTried = false;
+  final _itemKey = GlobalKey();
+  bool? _guideFor;
 
   /// Pasos de la guía: sin datos invita a crear el primero.
   List<CoachStep> _guideSteps() {
@@ -69,8 +70,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ? l10n.coachTicketsEmptyText
             : l10n.coachTicketsSearch,
       ),
+      if (_sales.isNotEmpty) _itemStep(),
     ];
   }
+
+  /// Paso del primer día de tickets.
+  CoachStep _itemStep() =>
+      CoachStep(target: _itemKey, text: context.l10n.coachTicketsItem);
 
   @override
   void initState() {
@@ -94,9 +100,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
       _sales = sales;
       _isLoading = false;
     });
-    if (!_guideTried) {
-      _guideTried = true;
-      CoachGuide.showOnce(context, 'tickets', _guideSteps);
+    // Vacía o con elementos: al pasar de una a otra se mira de nuevo
+    final hasItems = _sales.isNotEmpty;
+    if (_guideFor != hasItems) {
+      _guideFor = hasItems;
+      CoachGuide.showForContent(
+        context,
+        'tickets',
+        hasItems: hasItems,
+        steps: _guideSteps,
+        itemStep: _itemStep,
+      );
     }
   }
 
@@ -216,6 +230,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             padding: const EdgeInsets.all(16),
             itemCount: groups.length,
             itemBuilder: (context, index) => SaleHistoryGroupCard(
+              key: index == 0 ? _itemKey : null,
               group: groups[index],
               onAssignFair: _showAssignFairDialog,
               onRefund: _showPartialRefundDialog,
@@ -347,6 +362,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 id: groups[index].key,
                                 index: index,
                                 child: SaleHistoryGroupCard(
+                                  key: index == 0 ? _itemKey : null,
                                   group: groups[index],
                                   onAssignFair: _showAssignFairDialog,
                                   onRefund: _showPartialRefundDialog,

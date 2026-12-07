@@ -5245,6 +5245,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Al tocar, en los límites y al cobrar'**
   String get settingsVibrationHint;
+
+  /// No description provided for @coachInventoryItem.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un producto para editarlo; la foto, la categoría y la oferta se cambian tocándolas. Con − y + ajustas el stock, y si lo mantienes pulsado seleccionas varios.'**
+  String get coachInventoryItem;
+
+  /// No description provided for @coachPacksItem.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un pack para ver qué productos lleva. Con − y + cambias cuántos hay montados; el lápiz lo edita y la papelera lo borra.'**
+  String get coachPacksItem;
+
+  /// No description provided for @coachPromosItem.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una oferta para editarla. En el menú ⋮ la aplicas a productos o a una categoría, o la borras.'**
+  String get coachPromosItem;
+
+  /// No description provided for @coachTicketsItem.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada día agrupa sus tickets con el total. Toca un ticket para ver el detalle, devolver artículos o asignarlo a una feria.'**
+  String get coachTicketsItem;
+
+  /// No description provided for @coachSalesItem.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un producto para añadirlo al carrito; si lo mantienes pulsado ves su ficha. La etiqueta de la esquina es el stock que queda.'**
+  String get coachSalesItem;
 }
 
 class _AppLocalizationsDelegate

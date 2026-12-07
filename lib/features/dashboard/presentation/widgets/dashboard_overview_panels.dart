@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../../core/services/feedback_service.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../inventory/domain/inventory_view.dart';
 import '../../../inventory/domain/product.dart';
@@ -46,7 +47,10 @@ class DashboardOverviewPanels extends StatelessWidget {
       required List<Widget> rows,
       required String emptyText,
     }) => AppCard(
-      onTap: onTap,
+      onTap: () {
+        FeedbackService.select();
+        onTap();
+      },
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -5,6 +5,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import '../../../core/config/app_flavor.dart';
 import '../../../core/services/app_preferences.dart';
 import '../../../core/services/backup_scheduler.dart';
+import '../../../core/services/feedback_service.dart';
 import '../../../core/services/local_backup_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_ui.dart';
@@ -132,7 +133,12 @@ class _TutorialScreenState extends State<TutorialScreen> {
                     opacity: isLast ? 0 : 1,
                     duration: const Duration(milliseconds: 200),
                     child: TextButton(
-                      onPressed: isLast ? null : _finish,
+                      onPressed: isLast
+                          ? null
+                          : () {
+                              FeedbackService.guide();
+                              _finish();
+                            },
                       child: Text(context.l10n.tutorialSkip),
                     ),
                   ),
@@ -142,7 +148,10 @@ class _TutorialScreenState extends State<TutorialScreen> {
                 child: PageView.builder(
                   controller: _controller,
                   itemCount: steps.length,
-                  onPageChanged: (page) => setState(() => _page = page),
+                  onPageChanged: (page) {
+                    FeedbackService.guide();
+                    setState(() => _page = page);
+                  },
                   itemBuilder: (context, index) => _StepPage(
                     step: steps[index],
                     padding: pagePadding,
@@ -187,7 +196,12 @@ class _TutorialScreenState extends State<TutorialScreen> {
                       ),
                     const Spacer(),
                     FilledButton(
-                      onPressed: isLast ? _finish : () => _goTo(_page + 1),
+                      onPressed: isLast
+                          ? () {
+                              FeedbackService.success();
+                              _finish();
+                            }
+                          : () => _goTo(_page + 1),
                       child: Text(
                         isLast
                             ? context.l10n.tutorialStart

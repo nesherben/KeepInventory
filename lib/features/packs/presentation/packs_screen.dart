@@ -62,7 +62,8 @@ class _PacksScreenState extends State<PacksScreen> {
 
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
   final _targetKey = GlobalKey();
-  bool _guideTried = false;
+  final _itemKey = GlobalKey();
+  bool? _guideFor;
 
   /// Pasos de la guía: sin datos invita a crear el primero.
   List<CoachStep> _guideSteps() {
@@ -73,8 +74,13 @@ class _PacksScreenState extends State<PacksScreen> {
         title: _packs.isEmpty ? l10n.coachPacksEmptyTitle : null,
         text: _packs.isEmpty ? l10n.coachPacksEmptyText : l10n.coachPacksAdd,
       ),
+      if (_packs.isNotEmpty) _itemStep(),
     ];
   }
+
+  /// Paso del primer pack de la lista.
+  CoachStep _itemStep() =>
+      CoachStep(target: _itemKey, text: context.l10n.coachPacksItem);
 
   @override
   void initState() {
@@ -100,9 +106,17 @@ class _PacksScreenState extends State<PacksScreen> {
       _availableProducts = products;
       _isLoading = false;
     });
-    if (!_guideTried) {
-      _guideTried = true;
-      CoachGuide.showOnce(context, 'packs', _guideSteps);
+    // Vacía o con elementos: al pasar de una a otra se mira de nuevo
+    final hasItems = _packs.isNotEmpty;
+    if (_guideFor != hasItems) {
+      _guideFor = hasItems;
+      CoachGuide.showForContent(
+        context,
+        'packs',
+        hasItems: hasItems,
+        steps: _guideSteps,
+        itemStep: _itemStep,
+      );
     }
   }
 
@@ -338,12 +352,15 @@ class _PacksScreenState extends State<PacksScreen> {
                                     if (p.id != null) p.id!: p,
                                 },
                               );
+                              final keyed = index == 0
+                                  ? KeyedSubtree(key: _itemKey, child: item)
+                                  : item;
                               return pack.id == null
-                                  ? item
+                                  ? keyed
                                   : _motion.item(
                                       id: pack.id!,
                                       index: index,
-                                      child: item,
+                                      child: keyed,
                                     );
                             },
                           ),

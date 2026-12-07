@@ -3213,4 +3213,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsVibrationHint => 'Al tocar, en los límites y al cobrar';
+
+  @override
+  String get coachInventoryItem =>
+      'Toca un producto para editarlo; la foto, la categoría y la oferta se cambian tocándolas. Con − y + ajustas el stock, y si lo mantienes pulsado seleccionas varios.';
+
+  @override
+  String get coachPacksItem =>
+      'Toca un pack para ver qué productos lleva. Con − y + cambias cuántos hay montados; el lápiz lo edita y la papelera lo borra.';
+
+  @override
+  String get coachPromosItem =>
+      'Toca una oferta para editarla. En el menú ⋮ la aplicas a productos o a una categoría, o la borras.';
+
+  @override
+  String get coachTicketsItem =>
+      'Cada día agrupa sus tickets con el total. Toca un ticket para ver el detalle, devolver artículos o asignarlo a una feria.';
+
+  @override
+  String get coachSalesItem =>
+      'Toca un producto para añadirlo al carrito; si lo mantienes pulsado ves su ficha. La etiqueta de la esquina es el stock que queda.';
 }

@@ -255,7 +255,12 @@ class AppMenu extends StatelessWidget {
                           selected: currentRoute == '/inventory',
                           padded: false,
                           collapsed: collapsed,
-                          onTap: () => go('/inventory'),
+                          onTap: () {
+                            if (currentRoute != '/inventory') {
+                              FeedbackService.select();
+                            }
+                            go('/inventory');
+                          },
                         ),
                       );
                     },
@@ -297,6 +302,7 @@ class AppMenu extends StatelessWidget {
                     selected: false,
                     collapsed: collapsed,
                     onTap: () {
+                      FeedbackService.guide();
                       if (inRail) {
                         appNavigatorKey.currentState?.pushNamed('/tutorial');
                         return;

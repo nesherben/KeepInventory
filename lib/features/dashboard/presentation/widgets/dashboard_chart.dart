@@ -210,6 +210,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
 
   /// Selecciona un grupo y centra su barra en el gráfico.
   void _select(String key, {bool scrollChart = false}) {
+    FeedbackService.select();
     setState(() => _selectedKey = key);
     if (!scrollChart || !_chartScroll.hasClients) return;
     final index = _visibleGroups.indexWhere((g) => g.key == key);

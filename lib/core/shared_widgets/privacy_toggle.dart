@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../services/app_preferences.dart';
+import '../services/feedback_service.dart';
 
 /// Coordina el cambio del modo privacidad con el gesto del ojo
 /// ([BlinkingEyeIcon], DASH-005): el ojo reacciona al toque ([eyeClosed]) y
@@ -34,6 +35,7 @@ abstract final class PrivacyToggle {
   /// Alterna la privacidad: el ojo al momento y los importes a su tiempo.
   static void toggle(BuildContext context) {
     final target = !eyeClosed.value;
+    FeedbackService.privacy();
     eyeClosed.value = target;
     _pending?.cancel();
     _pending = null;

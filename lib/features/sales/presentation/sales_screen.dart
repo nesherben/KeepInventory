@@ -116,7 +116,8 @@ class _SalesScreenState extends State<SalesScreen>
   final _tabsKey = GlobalKey();
   final _headerKey = GlobalKey();
   final _totalKey = GlobalKey();
-  bool _guideTried = false;
+  final _itemKey = GlobalKey();
+  bool? _guideFor;
 
   final Map<Product, int> _cart = {};
   final Map<Pack, int> _cartPacks = {};
@@ -200,13 +201,25 @@ class _SalesScreenState extends State<SalesScreen>
       _remapCart();
       _isLoading = false;
     });
-    if (!_guideTried) {
-      _guideTried = true;
-      CoachGuide.showOnce(context, 'sales', _guideSteps);
+    // Vacía o con elementos: al pasar de una a otra se mira de nuevo
+    final hasItems = _products.isNotEmpty;
+    if (_guideFor != hasItems) {
+      _guideFor = hasItems;
+      CoachGuide.showForContent(
+        context,
+        'sales',
+        hasItems: hasItems,
+        steps: _guideSteps,
+        itemStep: _itemStep,
+      );
     }
   }
 
   /// Pasos de la guía: sin productos invita a crear el primero en Inventario.
+  /// Paso del primer producto del catálogo.
+  CoachStep _itemStep() =>
+      CoachStep(target: _itemKey, text: context.l10n.coachSalesItem);
+
   List<CoachStep> _guideSteps() {
     final l10n = context.l10n;
     if (_products.isEmpty) {
@@ -221,6 +234,7 @@ class _SalesScreenState extends State<SalesScreen>
     return [
       CoachStep(target: _tabsKey, text: l10n.coachSalesTabs),
       CoachStep(target: _headerKey, text: l10n.coachSalesCatalog),
+      _itemStep(),
       CoachStep(target: _totalKey, text: l10n.coachSalesTotal),
     ];
   }
@@ -854,6 +868,7 @@ class _SalesScreenState extends State<SalesScreen>
       controller: _tabController,
       children: [
         ProductGridWidget(
+          firstItemKey: _itemKey,
           products: filteredProducts,
           cart: _cart,
           comboProductIds: {for (final c in _combos) ...c.productIds},

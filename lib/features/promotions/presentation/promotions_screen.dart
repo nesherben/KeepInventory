@@ -71,7 +71,8 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
 
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
   final _targetKey = GlobalKey();
-  bool _guideTried = false;
+  final _itemKey = GlobalKey();
+  bool? _guideFor;
 
   /// Pasos de la guía: sin datos invita a crear el primero.
   List<CoachStep> _guideSteps() {
@@ -86,8 +87,13 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
             ? l10n.coachPromosEmptyText
             : l10n.coachPromosAdd,
       ),
+      if (_promotions.isNotEmpty || _combos.isNotEmpty) _itemStep(),
     ];
   }
+
+  /// Paso de la primera oferta de la lista.
+  CoachStep _itemStep() =>
+      CoachStep(target: _itemKey, text: context.l10n.coachPromosItem);
 
   @override
   void initState() {
@@ -116,9 +122,17 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
       _categories = categories;
       _isLoading = false;
     });
-    if (!_guideTried) {
-      _guideTried = true;
-      CoachGuide.showOnce(context, 'promos', _guideSteps);
+    // Vacía o con elementos: al pasar de una a otra se mira de nuevo
+    final hasItems = _promotions.isNotEmpty || _combos.isNotEmpty;
+    if (_guideFor != hasItems) {
+      _guideFor = hasItems;
+      CoachGuide.showForContent(
+        context,
+        'promos',
+        hasItems: hasItems,
+        steps: _guideSteps,
+        itemStep: _itemStep,
+      );
     }
   }
 
@@ -565,12 +579,15 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                                 _promoMotion.sync([
                                   for (final p in filteredPromotions) ?p.id,
                                 ]);
+                                final keyed = index == 0
+                                    ? KeyedSubtree(key: _itemKey, child: card)
+                                    : card;
                                 return promo.id == null
-                                    ? card
+                                    ? keyed
                                     : _promoMotion.item(
                                         id: promo.id!,
                                         index: index,
-                                        child: card,
+                                        child: keyed,
                                       );
                               },
                             ),
