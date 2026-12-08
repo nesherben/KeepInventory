@@ -915,7 +915,10 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
                 Expanded(
                   flex: 3,
                   child: ListView(
-                    padding: const EdgeInsets.all(20),
+                    padding: AppSpacing.navSafe(
+                      context,
+                      const EdgeInsets.all(20),
+                    ),
                     children: overview,
                   ),
                 ),
@@ -923,14 +926,17 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
                 Expanded(
                   flex: 2,
                   child: ListView(
-                    padding: const EdgeInsets.all(20),
+                    padding: AppSpacing.navSafe(
+                      context,
+                      const EdgeInsets.all(20),
+                    ),
                     children: historyItems,
                   ),
                 ),
               ],
             )
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: AppSpacing.navSafe(context, const EdgeInsets.all(16)),
               children: [
                 ...overview,
                 const SizedBox(height: 16),

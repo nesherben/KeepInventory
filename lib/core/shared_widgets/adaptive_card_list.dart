@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_ui.dart';
+
 /// Lista de tarjetas que en pantallas anchas (tablet) se reparte en varias
 /// columnas en vez de estirar cada tarjeta a todo el ancho. En móvil es una
 /// lista normal. Las tarjetas se alinean arriba, cada una con su altura.
@@ -48,14 +50,14 @@ class AdaptiveCardList extends StatelessWidget {
         );
         if (columns == 1) {
           return ListView.builder(
-            padding: padding,
+            padding: AppSpacing.navSafe(context, padding),
             itemCount: itemCount,
             itemBuilder: itemBuilder,
           );
         }
         final rows = (itemCount / columns).ceil();
         return ListView.builder(
-          padding: padding,
+          padding: AppSpacing.navSafe(context, padding),
           itemCount: rows,
           itemBuilder: (context, row) => Row(
             crossAxisAlignment: CrossAxisAlignment.start,

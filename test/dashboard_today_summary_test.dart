@@ -95,4 +95,94 @@ void main() {
     ]);
     expect(r.outCount, 2);
   });
+
+  group('comparación, ticket medio y devueltos', () {
+    test('última fecha anterior con ventas, sumando sus tickets', () {
+      final r = DashboardTodaySummary.from(
+        [
+          _s(DateTime(2026, 11, 21, 10), 30),
+          _s(DateTime(2026, 10, 20, 11), 12),
+          _s(DateTime(2026, 10, 20, 18), 8),
+          _s(DateTime(2026, 9, 2, 12), 99),
+        ],
+        [],
+        now,
+      );
+      expect(r.previousDay!.date, DateTime(2026, 10, 20));
+      expect(r.previousDay!.total, 20);
+    });
+
+    test('sin fechas anteriores: sin comparación', () {
+      final r = DashboardTodaySummary.from(
+        [_s(DateTime(2026, 11, 21, 10), 30)],
+        [],
+        now,
+      );
+      expect(r.previousDay, isNull);
+    });
+
+    test('ticket medio sin contar los devueltos enteros', () {
+      final refunded = Sale(
+        date: DateTime(2026, 11, 21, 12),
+        totalAmount: 0,
+        items: const [],
+        paymentMethod: PaymentMethod.cash,
+        refunds: [
+          SaleRefund(date: DateTime(2026, 11, 21, 13), amount: 5, summary: ''),
+        ],
+      );
+      final r = DashboardTodaySummary.from(
+        [
+          _s(DateTime(2026, 11, 21, 10), 4),
+          _s(DateTime(2026, 11, 21, 11), 9),
+          refunded,
+        ],
+        [],
+        now,
+      );
+      expect(r.ticketCount, 3);
+      expect(r.averageTicket, 6.5);
+      expect(r.lastTicket!.refunded, isTrue);
+      expect(r.latestTickets.last.refunded, isFalse);
+    });
+
+    test('sin tickets: media 0', () {
+      final r = DashboardTodaySummary.from([], [], now);
+      expect(r.averageTicket, 0);
+    });
+  });
+
+  test('devolución parcial: queda lo cobrado y se sabe lo devuelto', () {
+    final partial = Sale(
+      date: DateTime(2026, 11, 21, 12),
+      totalAmount: 8,
+      items: const [],
+      paymentMethod: PaymentMethod.card,
+      refunds: [
+        SaleRefund(date: DateTime(2026, 11, 21, 13), amount: 4, summary: ''),
+      ],
+    );
+    final r = DashboardTodaySummary.from([partial], [], now);
+    final t = r.lastTicket!;
+    expect(t.amount, 8);
+    expect(t.refunded, isFalse);
+    expect(t.partiallyRefunded, isTrue);
+    expect(t.refundedAmount, 4);
+    expect(t.method, PaymentMethod.card);
+    expect(r.averageTicket, 8);
+  });
+
+  test('almacén: unidades y productos con stock; poco stock sin agotados', () {
+    final r = DashboardTodaySummary.from(
+      [],
+      [_p('a', 10), _p('b', 2), _p('c', 0), _p('d', 30)],
+      now,
+    );
+    expect(r.stockUnits, 42);
+    expect(r.stockProducts, 3);
+    expect(r.outCount, 1);
+    expect(r.lowCount, r.restock.length - 1);
+    // coste 2 × unidades: d (60) > a (20) > b (4); c sin stock no sale
+    expect(r.topStock.map((p) => p.name), ['d', 'a', 'b']);
+  });
 }

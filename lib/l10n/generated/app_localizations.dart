@@ -4901,7 +4901,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashOutCount.
   ///
   /// In es, this message translates to:
-  /// **'{count} agotados'**
+  /// **'{count, plural, =1{1 agotado} other{{count} agotados}}'**
   String dashOutCount(int count);
 
   /// No description provided for @dashAllInStock.
@@ -4909,12 +4909,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todo en stock'**
   String get dashAllInStock;
-
-  /// No description provided for @dashLastTicketAt.
-  ///
-  /// In es, this message translates to:
-  /// **'Último {time} · {amount}'**
-  String dashLastTicketAt(String time, String amount);
 
   /// No description provided for @dashSalesTodayInfo.
   ///
@@ -5275,6 +5269,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Toca un producto para añadirlo al carrito; si lo mantienes pulsado ves su ficha. La etiqueta de la esquina es el stock que queda.'**
   String get coachSalesItem;
+
+  /// No description provided for @cashLastDateDelta.
+  ///
+  /// In es, this message translates to:
+  /// **'+{amount} € desde la última fecha'**
+  String cashLastDateDelta(String amount);
+
+  /// No description provided for @dashAvgTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Media {amount} €'**
+  String dashAvgTicket(String amount);
+
+  /// No description provided for @dashLastAgo.
+  ///
+  /// In es, this message translates to:
+  /// **'Último hace {minutes} min'**
+  String dashLastAgo(int minutes);
+
+  /// No description provided for @dashLastJustNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Último ahora mismo'**
+  String get dashLastJustNow;
+
+  /// No description provided for @dashLastAtTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Último a las {time}'**
+  String dashLastAtTime(String time);
+
+  /// No description provided for @dashLastRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Último devuelto'**
+  String get dashLastRefunded;
+
+  /// No description provided for @dashVsDay.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} € frente al {date} ({dayAmount} €)'**
+  String dashVsDay(String amount, String date, String dayAmount);
+
+  /// No description provided for @dashTicketRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Devuelto'**
+  String get dashTicketRefunded;
+
+  /// No description provided for @dashUnitsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
+  String dashUnitsCount(int count);
+
+  /// No description provided for @dashInProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'en {count, plural, =1{1 producto} other{{count} productos}}'**
+  String dashInProducts(int count);
+
+  /// No description provided for @dashMarginAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} € de margen'**
+  String dashMarginAmount(String amount);
+
+  /// No description provided for @dashMarginPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen {percent} %'**
+  String dashMarginPercent(String percent);
+
+  /// No description provided for @dashLowCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} con poco stock'**
+  String dashLowCount(int count);
+
+  /// No description provided for @dashLowShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 bajo} other{{count} bajos}}'**
+  String dashLowShort(int count);
+
+  /// No description provided for @dashTopCostTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que más vale en el almacén'**
+  String get dashTopCostTitle;
+
+  /// No description provided for @dashCostLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste'**
+  String get dashCostLabel;
+
+  /// No description provided for @dashMarginLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen'**
+  String get dashMarginLabel;
+
+  /// No description provided for @dashCollectedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado'**
+  String get dashCollectedLabel;
+
+  /// No description provided for @dashSoldCostLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste de lo vendido'**
+  String get dashSoldCostLabel;
+
+  /// No description provided for @dashProfitLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Beneficio'**
+  String get dashProfitLabel;
+
+  /// No description provided for @dashMarginBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} € de margen ({percent} %)'**
+  String dashMarginBoth(String amount, String percent);
+
+  /// No description provided for @dashMarginOver.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen {percent} % sobre {amount} € cobrados'**
+  String dashMarginOver(String percent, String amount);
+
+  /// No description provided for @dashFirstSalesDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Primer día de ventas'**
+  String get dashFirstSalesDay;
+
+  /// No description provided for @dashNoTicketsShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tickets hoy'**
+  String get dashNoTicketsShort;
 }
 
 class _AppLocalizationsDelegate

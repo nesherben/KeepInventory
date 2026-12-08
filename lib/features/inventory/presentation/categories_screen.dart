@@ -257,11 +257,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             : null;
                         return CheckboxListTile(
                           value: selected.contains(p.id),
-                          onChanged: (v) => setSheet(
-                            () => v == true
-                                ? selected.add(p.id!)
-                                : selected.remove(p.id!),
-                          ),
+                          onChanged: (v) {
+                            FeedbackService.select();
+                            setSheet(
+                              () => v == true
+                                  ? selected.add(p.id!)
+                                  : selected.remove(p.id!),
+                            );
+                          },
                           title: Text(p.name),
                           // Marcarlo lo cambia de categoría
                           subtitle: other == null
@@ -310,7 +313,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               title: context.l10n.categoriesEmpty,
             )
           : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              padding: AppSpacing.navSafe(
+                context,
+                const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              ),
               itemCount: _categories.length,
               itemBuilder: (context, index) {
                 final category = _categories[index];

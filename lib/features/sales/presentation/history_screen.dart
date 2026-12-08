@@ -227,7 +227,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         Expanded(
           flex: 5,
           child: ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.navSafe(context, const EdgeInsets.all(16)),
             itemCount: groups.length,
             itemBuilder: (context, index) => SaleHistoryGroupCard(
               key: index == 0 ? _itemKey : null,
@@ -243,7 +243,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         Expanded(
           flex: 6,
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
+            padding: AppSpacing.navSafe(
+              context,
+              const EdgeInsets.all(AppSpacing.xl),
+            ),
             children: [
               Text(
                 context.l10n.ticketTitle(selected.id.toString()),
@@ -354,7 +357,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         : MediaQuery.sizeOf(context).width >= _twoPaneMinWidth
                         ? _buildTwoPanes(groups)
                         : ListView.builder(
-                            padding: const EdgeInsets.all(16),
+                            padding: AppSpacing.navSafe(
+                              context,
+                              const EdgeInsets.all(16),
+                            ),
                             itemCount: groups.length,
                             itemBuilder: (context, index) {
                               _motion.sync([for (final g in groups) g.key]);

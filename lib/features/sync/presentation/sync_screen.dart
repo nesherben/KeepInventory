@@ -417,7 +417,10 @@ class _SyncScreenState extends State<SyncScreen> {
         drawer: appDrawer(context),
         body: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
+            padding: AppSpacing.navSafe(
+              context,
+              const EdgeInsets.all(AppSpacing.xl),
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(

@@ -8,11 +8,35 @@ class TodayTicket {
     required this.id,
     required this.date,
     required this.amount,
+    this.refunded = false,
+    this.method = PaymentMethod.defaultMethod,
+    this.refundedAmount = 0,
   });
+
+  /// Lo devuelto de este ticket (> 0 en devoluciones parciales o totales).
+  final double refundedAmount;
+
+  /// Devolución parcial: se devolvió algo pero aún queda importe cobrado.
+  bool get partiallyRefunded => !refunded && refundedAmount > 0.004;
+
+  /// Forma de pago del ticket.
+  final PaymentMethod method;
 
   final int? id;
   final DateTime date;
   final double amount;
+
+  /// Devuelto entero: queda a 0 € y tiene devoluciones.
+  final bool refunded;
+}
+
+/// Lo cobrado en la última fecha con ventas anterior a hoy.
+class PreviousSalesDay {
+  const PreviousSalesDay(this.date, this.total);
+
+  /// Día (año, mes, día; sin hora).
+  final DateTime date;
+  final double total;
 }
 
 /// Cifras de "hoy" y lista de productos por reponer para el Inicio del móvil.
@@ -25,7 +49,31 @@ class DashboardTodaySummary {
     required this.latestTickets,
     required this.restock,
     required this.outCount,
+    required this.averageTicket,
+    this.previousDay,
+    this.stockUnits = 0,
+    this.stockProducts = 0,
+    this.topStock = const [],
   });
+
+  /// Unidades sueltas en el almacén y productos con stock (DASH-009).
+  final int stockUnits;
+  final int stockProducts;
+
+  /// Productos con stock que más valen a coste (coste × unidades), de
+  /// mayor a menor, máximo [maxTopStock].
+  final List<Product> topStock;
+
+  static const int maxTopStock = 5;
+
+  /// Productos con poco stock (sin contar los agotados).
+  int get lowCount => restock.length - outCount;
+
+  /// Ticket medio de hoy: los tickets devueltos enteros no cuentan.
+  final double averageTicket;
+
+  /// Última fecha con ventas antes de hoy, para comparar (null si no hay).
+  final PreviousSalesDay? previousDay;
 
   /// Total cobrado hoy (las devoluciones ya están descontadas en el total).
   final double total;
@@ -50,6 +98,9 @@ class DashboardTodaySummary {
   static bool isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
+  static bool _isRefunded(Sale s) =>
+      s.totalAmount.abs() < 0.005 && s.refundedAmount > 0;
+
   factory DashboardTodaySummary.from(
     List<Sale> sales,
     List<Product> products,
@@ -69,13 +120,46 @@ class DashboardTodaySummary {
                 ? byUnits
                 : a.name.toLowerCase().compareTo(b.name.toLowerCase());
           });
+    final total = today.fold(0.0, (t, s) => t + s.totalAmount);
+    final paid = today.where((s) => !_isRefunded(s)).length;
+    // Última fecha anterior a hoy con ventas
+    final todayStart = DateTime(now.year, now.month, now.day);
+    DateTime? prevDay;
+    var prevTotal = 0.0;
+    for (final s in sales) {
+      final day = DateTime(s.date.year, s.date.month, s.date.day);
+      if (!day.isBefore(todayStart)) continue;
+      if (prevDay == null || day.isAfter(prevDay)) {
+        prevDay = day;
+        prevTotal = 0;
+      }
+      if (day == prevDay) prevTotal += s.totalAmount;
+    }
+    final inStock = products.where((p) => p.units > 0);
     return DashboardTodaySummary._(
-      total: today.fold(0.0, (t, s) => t + s.totalAmount),
+      total: total,
+      stockUnits: inStock.fold(0, (t, p) => t + p.units),
+      stockProducts: inStock.length,
+      topStock: (inStock.toList()
+            ..sort((a, b) => (b.cost * b.units).compareTo(a.cost * a.units)))
+          .take(maxTopStock)
+          .toList(),
+      averageTicket: paid == 0 ? 0 : total / paid,
+      previousDay: prevDay == null
+          ? null
+          : PreviousSalesDay(prevDay, prevTotal),
       ticketCount: today.length,
       byMethod: byMethod,
       latestTickets: [
         for (final s in today.take(maxTickets))
-          TodayTicket(id: s.id, date: s.date, amount: s.totalAmount),
+          TodayTicket(
+            id: s.id,
+            date: s.date,
+            amount: s.totalAmount,
+            refunded: _isRefunded(s),
+            method: s.paymentMethod,
+            refundedAmount: s.refundedAmount,
+          ),
       ],
       restock: restock,
       outCount: restock

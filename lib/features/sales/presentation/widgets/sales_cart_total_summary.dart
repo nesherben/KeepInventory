@@ -1,3 +1,5 @@
+import '../../../../core/services/feedback_service.dart';
+
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
@@ -118,6 +120,7 @@ class SalesCartTotalSummary extends StatelessWidget {
     // PopupMenuButton se aplica al MENÚ y lo dejaba de 40 px de ancho
     iconSize: 20,
     onSelected: (action) {
+      FeedbackService.select();
       switch (action) {
         case _CartTotalAction.adjust:
           _adjustTotal(context);

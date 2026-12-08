@@ -1,3 +1,5 @@
+import '../../../../core/services/feedback_service.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
@@ -94,7 +96,10 @@ class OfferCard extends StatelessWidget {
           ),
           PopupMenuButton<int>(
             icon: Icon(Icons.more_vert, color: colors.onSurfaceVariant),
-            onSelected: (i) => actions[i].onTap(),
+            onSelected: (i) {
+              FeedbackService.select();
+              actions[i].onTap();
+            },
             itemBuilder: (context) => [
               for (var i = 0; i < actions.length; i++)
                 PopupMenuItem(

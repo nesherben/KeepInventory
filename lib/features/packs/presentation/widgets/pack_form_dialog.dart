@@ -1,4 +1,5 @@
 import '../../../../core/shared_widgets/adaptive_form.dart';
+import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
 
 import 'package:keepinventory/core/shared_widgets/pick_photo.dart';
 
@@ -118,6 +119,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
         _autovalidate = AutovalidateMode.onUserInteraction;
         _showComponentErrors = true;
       });
+      scrollToFirstFormError(_formKey);
       return;
     }
     _formKey.currentState!.save();
@@ -318,13 +320,15 @@ class _PackFormDialogState extends State<PackFormDialog> {
         const SizedBox(height: 8),
         _buildProductSelector(availableOptions),
         if (_showComponentErrors && _componentsError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              _componentsError!,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.error,
-                fontSize: 12,
+          FormErrorAnchor(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                _componentsError!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 12,
+                ),
               ),
             ),
           ),

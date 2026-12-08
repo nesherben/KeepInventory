@@ -1,4 +1,5 @@
 import '../../../core/shared_widgets/adaptive_form.dart';
+import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
 
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
@@ -140,6 +141,7 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
     if (!_formKey.currentState!.validate()) {
       // Tras el primer intento, los errores se recalculan al corregir
       setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
+      scrollToFirstFormError(_formKey);
       return;
     }
     setState(() => _saving = true);

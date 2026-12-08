@@ -1,3 +1,5 @@
+import '../../../../core/services/feedback_service.dart';
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -102,6 +104,7 @@ class InventoryActionMenu extends StatelessWidget {
     return PopupMenuButton<String>(
       icon: Icon(Icons.more_vert, color: colors.onSurfaceVariant),
       onSelected: (value) {
+        FeedbackService.select();
         if (value == 'edit') actions.onEditProduct(product);
         if (value == 'delete') actions.onDeleteProduct(product);
       },

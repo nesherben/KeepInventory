@@ -1,3 +1,6 @@
+import '../../../../core/services/feedback_service.dart';
+import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
+
 import 'dart:io';
 
 import 'package:keepinventory/core/shared_widgets/pick_photo.dart';
@@ -167,6 +170,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     final form = _formKey.currentState!;
     if (!form.validate()) {
       setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
+      scrollToFirstFormError(_formKey);
       return;
     }
     form.save();
@@ -414,7 +418,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       (p) => DropdownMenuItem(value: p.id, child: Text(p.name)),
                     ),
                   ],
-                  onChanged: (v) => setState(() => _selectedPromotionId = v),
+                  onChanged: (v) {
+                    FeedbackService.select();
+                    setState(() => _selectedPromotionId = v);
+                  },
                 ),
               ),
             ],

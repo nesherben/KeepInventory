@@ -1,3 +1,4 @@
+import '../../../../core/services/feedback_service.dart';
 import '../../../../core/shared_widgets/adaptive_form.dart';
 
 import 'package:flutter/material.dart';
@@ -294,11 +295,14 @@ Future<Set<int>?> showProductMultiPicker(
                       final p = visible[index];
                       return CheckboxListTile(
                         value: selected.contains(p.id),
-                        onChanged: (v) => setSheet(
-                          () => v == true
-                              ? selected.add(p.id!)
-                              : selected.remove(p.id!),
-                        ),
+                        onChanged: (v) {
+                          FeedbackService.select();
+                          setSheet(
+                            () => v == true
+                                ? selected.add(p.id!)
+                                : selected.remove(p.id!),
+                          );
+                        },
                         title: Text(p.name),
                         subtitle: Text(context.money(p.price)),
                       );

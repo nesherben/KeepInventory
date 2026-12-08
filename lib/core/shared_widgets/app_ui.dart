@@ -33,6 +33,14 @@ abstract final class AppSpacing {
   /// Margen exterior de pantalla según el ancho.
   static double page(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= 600 ? 24 : 16;
+
+  /// [padding] más el hueco de la barra de navegación del sistema: la app se
+  /// dibuja por debajo de ella (edge-to-edge) y una lista con margen propio
+  /// no lo suma sola, así que lo último quedaría tapado por los botones.
+  static EdgeInsets navSafe(BuildContext context, EdgeInsets padding) =>
+      padding.copyWith(
+        bottom: padding.bottom + MediaQuery.viewPaddingOf(context).bottom,
+      );
 }
 
 /// Tarjeta plana con borde fino (sin sombra). Opcionalmente pulsable y con

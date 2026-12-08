@@ -1726,7 +1726,7 @@
   "dashSalesValue": "Valor de venta",
   "dashNetProfit": "Beneficio neto real",
   "dashRestock": "Por reponer",
-  "dashOutCount": "{count} agotados",
+  "dashOutCount": "{count, plural, =1{1 agotado} other{{count} agotados}}",
   "@dashOutCount": {
     "placeholders": {
       "count": {
@@ -1735,17 +1735,6 @@
     }
   },
   "dashAllInStock": "Todo en stock",
-  "dashLastTicketAt": "Último {time} · {amount}",
-  "@dashLastTicketAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "dashSalesTodayInfo": "Lo cobrado hoy en todos los tickets, con las devoluciones ya descontadas.",
   "dashTicketsTodayInfo": "Tickets cobrados hoy, del más reciente al más antiguo.",
   "dashNetProfitInfo": "Es el total acumulado de todas las ventas, no solo de hoy: lo cobrado menos lo que costó lo vendido, con las devoluciones descontadas.",
@@ -1805,5 +1794,132 @@
   "coachPacksItem": "Toca un pack para ver qué productos lleva. Con − y + cambias cuántos hay montados; el lápiz lo edita y la papelera lo borra.",
   "coachPromosItem": "Toca una oferta para editarla. En el menú ⋮ la aplicas a productos o a una categoría, o la borras.",
   "coachTicketsItem": "Cada día agrupa sus tickets con el total. Toca un ticket para ver el detalle, devolver artículos o asignarlo a una feria.",
-  "coachSalesItem": "Toca un producto para añadirlo al carrito; si lo mantienes pulsado ves su ficha. La etiqueta de la esquina es el stock que queda."
+  "coachSalesItem": "Toca un producto para añadirlo al carrito; si lo mantienes pulsado ves su ficha. La etiqueta de la esquina es el stock que queda.",
+  "cashLastDateDelta": "+{amount} € desde la última fecha",
+  "@cashLastDateDelta": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashAvgTicket": "Media {amount} €",
+  "@dashAvgTicket": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashLastAgo": "Último hace {minutes} min",
+  "@dashLastAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "dashLastJustNow": "Último ahora mismo",
+  "dashLastAtTime": "Último a las {time}",
+  "@dashLastAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashLastRefunded": "Último devuelto",
+  "dashVsDay": "{amount} € frente al {date} ({dayAmount} €)",
+  "@dashVsDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "dayAmount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashTicketRefunded": "Devuelto",
+  "dashUnitsCount": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "@dashUnitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashInProducts": "en {count, plural, =1{1 producto} other{{count} productos}}",
+  "@dashInProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashMarginAmount": "{amount} € de margen",
+  "@dashMarginAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMarginPercent": "Margen {percent} %",
+  "@dashMarginPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "dashLowCount": "{count} con poco stock",
+  "@dashLowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashLowShort": "{count, plural, =1{1 bajo} other{{count} bajos}}",
+  "@dashLowShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashTopCostTitle": "Lo que más vale en el almacén",
+  "dashCostLabel": "Coste",
+  "dashMarginLabel": "Margen",
+  "dashCollectedLabel": "Cobrado",
+  "dashSoldCostLabel": "Coste de lo vendido",
+  "dashProfitLabel": "Beneficio",
+  "dashMarginBoth": "{amount} € de margen ({percent} %)",
+  "@dashMarginBoth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMarginOver": "Margen {percent} % sobre {amount} € cobrados",
+  "@dashMarginOver": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashFirstSalesDay": "Primer día de ventas",
+  "dashNoTicketsShort": "Sin tickets hoy"
 }

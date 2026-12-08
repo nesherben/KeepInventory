@@ -3012,11 +3012,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashAllInStock => 'All in stock';
 
   @override
-  String dashLastTicketAt(String time, String amount) {
-    return 'Last $time · $amount';
-  }
-
-  @override
   String get dashSalesTodayInfo =>
       'What you took today across all tickets, with refunds already deducted.';
 
@@ -3217,4 +3212,114 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachSalesItem =>
       'Tap a product to add it to the cart; long-press it to see its details. The corner badge shows the stock left.';
+
+  @override
+  String cashLastDateDelta(String amount) {
+    return '+$amount € since the last date';
+  }
+
+  @override
+  String dashAvgTicket(String amount) {
+    return 'Average $amount €';
+  }
+
+  @override
+  String dashLastAgo(int minutes) {
+    return 'Last $minutes min ago';
+  }
+
+  @override
+  String get dashLastJustNow => 'Last just now';
+
+  @override
+  String dashLastAtTime(String time) {
+    return 'Last at $time';
+  }
+
+  @override
+  String get dashLastRefunded => 'Last one refunded';
+
+  @override
+  String dashVsDay(String amount, String date, String dayAmount) {
+    return '$amount € vs $date ($dayAmount €)';
+  }
+
+  @override
+  String get dashTicketRefunded => 'Refunded';
+
+  @override
+  String dashUnitsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count units',
+      one: '1 unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashInProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return 'in $_temp0';
+  }
+
+  @override
+  String dashMarginAmount(String amount) {
+    return '$amount € margin';
+  }
+
+  @override
+  String dashMarginPercent(String percent) {
+    return 'Margin $percent%';
+  }
+
+  @override
+  String dashLowCount(int count) {
+    return '$count low on stock';
+  }
+
+  @override
+  String dashLowShort(int count) {
+    return '$count low';
+  }
+
+  @override
+  String get dashTopCostTitle => 'Most valuable stock';
+
+  @override
+  String get dashCostLabel => 'Cost';
+
+  @override
+  String get dashMarginLabel => 'Margin';
+
+  @override
+  String get dashCollectedLabel => 'Collected';
+
+  @override
+  String get dashSoldCostLabel => 'Cost of goods sold';
+
+  @override
+  String get dashProfitLabel => 'Profit';
+
+  @override
+  String dashMarginBoth(String amount, String percent) {
+    return '$amount € margin ($percent%)';
+  }
+
+  @override
+  String dashMarginOver(String percent, String amount) {
+    return '$percent% margin on $amount € collected';
+  }
+
+  @override
+  String get dashFirstSalesDay => 'First day of sales';
+
+  @override
+  String get dashNoTicketsShort => 'No tickets today';
 }

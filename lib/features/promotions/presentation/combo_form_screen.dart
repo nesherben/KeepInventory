@@ -1,4 +1,5 @@
 import '../../../core/shared_widgets/adaptive_form.dart';
+import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
 
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
@@ -222,6 +223,7 @@ class _ComboFormScreenState extends State<ComboFormScreen> {
     final fieldsOk = _formKey.currentState!.validate();
     if (!fieldsOk || _slotsError != null || price == null) {
       setState(() => _showErrors = true);
+      scrollToFirstFormError(_formKey);
       return;
     }
 
@@ -430,14 +432,16 @@ class _ComboFormScreenState extends State<ComboFormScreen> {
                 ),
                 for (var i = 0; i < _slots.length; i++) _buildSlot(i),
                 if (_showErrors && _slotsError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(
-                      left: AppSpacing.md,
-                      bottom: AppSpacing.xs,
-                    ),
-                    child: Text(
-                      _slotsError!,
-                      style: TextStyle(color: colors.error, fontSize: 12),
+                  FormErrorAnchor(
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: AppSpacing.md,
+                        bottom: AppSpacing.xs,
+                      ),
+                      child: Text(
+                        _slotsError!,
+                        style: TextStyle(color: colors.error, fontSize: 12),
+                      ),
                     ),
                   ),
                 Align(

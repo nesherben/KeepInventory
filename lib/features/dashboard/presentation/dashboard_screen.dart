@@ -4,6 +4,10 @@ import '../../../core/shared_widgets/app_side_rail.dart';
 import 'widgets/dashboard_overview_panels.dart';
 import 'widgets/dashboard_summary_grid.dart';
 import '../domain/dashboard_today_summary.dart';
+import '../domain/dashboard_cash_trend.dart';
+import 'widgets/cash_trend_curve.dart';
+import 'widgets/payment_share_row.dart';
+
 import '../../inventory/domain/inventory_view.dart';
 import '../../inventory/domain/product.dart';
 import '../../sales/data/datasources/sale_local_datasource.dart';
@@ -34,7 +38,6 @@ import '../../../../core/services/github_update_service.dart';
 // Importa tu paleta de colores
 import 'widgets/dashboard_chart.dart'; // Ajusta esta ruta si es distinta
 import 'widgets/update_available_dialog.dart';
-import '../../sales/presentation/widgets/payment_method_widgets.dart';
 
 import 'package:keepinventory/core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
@@ -81,6 +84,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   List<Product> _lowStock = [];
   // Cifras de hoy y stock por reponer (móvil)
+  Timer? _minuteTimer;
+
+  // Últimas fechas con ventas de la tarjeta de caja (DASH-015)
+  DashboardCashTrend _cashTrend = DashboardCashTrend.empty;
   DashboardTodaySummary _today = DashboardTodaySummary.from(
     const [],
     const [],
@@ -105,6 +112,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     AppPreferences.privacyModeEnabled.addListener(_onPrivacyModeChanged);
     _loadMetrics();
+    // «Último hace N min» de Tickets de hoy: se refresca cada minuto
+    _minuteTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted && _today.lastTicket != null) setState(() {});
+    });
 
     if (AppFlavor.hasSelfUpdater && !_hasCheckedForUpdate) {
       _hasCheckedForUpdate = true;
@@ -117,6 +128,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     AppPreferences.privacyModeEnabled.removeListener(_onPrivacyModeChanged);
+    _minuteTimer?.cancel();
     super.dispose();
   }
 
@@ -231,6 +243,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _recentSales = sales.take(5).toList();
         _lowStock = low.take(5).toList();
         _today = DashboardTodaySummary.from(sales, products, DateTime.now());
+        _cashTrend = DashboardCashTrend.from(sales);
         _isLoading = false;
       });
       _checkFirstSteps();
@@ -370,42 +383,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 8),
                   // Métodos de la caja más los que tengan importe (SALES-005)
                   for (final method in PaymentMethod.shownIn(_revenueByMethod))
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: method
-                                  .colorOf(context)
-                                  .withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(
-                              method.icon,
-                              color: method.colorOf(context),
-                              size: 20,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              method.label(context),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          AmountText(
-                            _formatCurrency(_revenueByMethod[method] ?? 0),
-                            alignment: AlignmentDirectional.centerEnd,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                    PaymentShareRow(
+                      method: method,
+                      amount: _revenueByMethod[method] ?? 0,
+                      total: PaymentShareRow.totalOf(_revenueByMethod),
+                      amountText: _formatCurrency(
+                        _revenueByMethod[method] ?? 0,
                       ),
                     ),
                 ],
@@ -433,6 +416,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     inventoryCost: _inventoryCost,
     expectedRevenue: _expectedRevenue,
     netProfit: _actualNetProfit,
+    totalRevenue: _totalRevenue,
     hideAmounts: _isPrivacyModeEnabled,
     onOpenTickets: () =>
         Navigator.pushNamedAndRemoveUntil(context, '/history', (_) => false),
@@ -468,15 +452,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 setState(() => _showPaymentBreakdown = !_showPaymentBreakdown),
             child: Stack(
               children: [
-                Positioned(
-                  right: -25,
-                  bottom: -25,
-                  child: Icon(
-                    Icons.point_of_sale,
-                    size: 130,
-                    color: Colors.white.withValues(alpha: 0.07),
+                // Dibujo de fondo solo sin mini gráfico (no se pisan)
+                if (_cashTrend.isEmpty)
+                  Positioned(
+                    right: -25,
+                    bottom: -25,
+                    child: Icon(
+                      Icons.point_of_sale,
+                      size: 130,
+                      color: Colors.white.withValues(alpha: 0.07),
+                    ),
                   ),
-                ),
                 Padding(
                   padding: EdgeInsets.all(isWideScreen ? 28 : 24),
                   child: Column(
@@ -532,36 +518,71 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 18),
                       // Cuenta hasta la cifra al abrir Inicio (SALES-019)
-                      CountUpText(
-                        value: _totalRevenue,
-                        format: _formatCurrency,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: isWideScreen ? 40 : 36,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.5,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: CountUpText(
+                                value: _totalRevenue,
+                                format: _formatCurrency,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: isWideScreen ? 40 : 36,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Curva del acumulado en las 5 últimas fechas (DASH-015)
+                          if (!_cashTrend.isEmpty) ...[
+                            const SizedBox(width: 12),
+                            // Cómo ha crecido la caja en las 5 últimas
+                            // fechas: centrada con la cifra
+                            CashTrendCurve(values: _cashTrend.cumulative),
+                          ],
+                        ],
                       ),
                       const SizedBox(height: 10),
                       Row(
                         children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: Colors.white60,
-                            size: 13,
-                          ),
-                          SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              context.l10n.cumulativeBalance,
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
+                          if (_cashTrend.last case final last?)
+                            // Lo cobrado en la última fecha con ventas
+                            Expanded(
+                              child: AmountText(
+                                context.l10n.cashLastDateDelta(
+                                  _isPrivacyModeEnabled
+                                      ? '••••••'
+                                      : context.amount(last.total),
+                                ),
+                                style: const TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 11,
+                                ),
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            )
+                          else ...[
+                            Icon(
+                              Icons.info_outline,
+                              color: Colors.white60,
+                              size: 13,
                             ),
-                          ),
+                            SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                context.l10n.cumulativeBalance,
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                           // Pista visual: toca la tarjeta para ver el desglose
                           AnimatedRotation(
                             turns: _showPaymentBreakdown ? 0.5 : 0,
@@ -657,7 +678,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   return _loadMetrics();
                 },
                 child: ListView(
-                  padding: EdgeInsets.all(isWideScreen ? 24.0 : 16.0),
+                  padding: AppSpacing.navSafe(
+                    context,
+                    EdgeInsets.all(isWideScreen ? 24.0 : 16.0),
+                  ),
                   children: [
                     const BackupReminderBanner(),
                     if (isWideScreen) ...[
