@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/feedback_service.dart';
+
 /// Marca un error que no es de un campo (p. ej. «Añade al menos 1 producto»
 /// bajo una lista) para que [scrollToFirstFormError] también lo encuentre.
 class FormErrorAnchor extends StatelessWidget {
@@ -13,9 +15,11 @@ class FormErrorAnchor extends StatelessWidget {
 
 /// Tras un guardado fallido (CORE-013): desplaza el formulario hasta el
 /// primer error, en el orden en que aparecen (campos con error o
-/// [FormErrorAnchor]), para que se vea aunque esté fuera de pantalla.
-/// Espera al siguiente frame, cuando los errores ya están pintados.
+/// [FormErrorAnchor]), para que se vea aunque esté fuera de pantalla, y si
+/// es un campo de texto lo enfoca para escribir en él. Suena el aviso de
+/// error. Espera al siguiente frame, cuando los errores ya están pintados.
 void scrollToFirstFormError(GlobalKey<FormState> formKey) {
+  FeedbackService.error();
   WidgetsBinding.instance.addPostFrameCallback((_) {
     final root = formKey.currentContext;
     if (root == null || !root.mounted) return;
@@ -44,5 +48,25 @@ void scrollToFirstFormError(GlobalKey<FormState> formKey) {
       duration: animate ? const Duration(milliseconds: 300) : Duration.zero,
       curve: Curves.easeOutCubic,
     );
+    // Los errores de lista (FormErrorAnchor) no tienen dónde escribir
+    if (target.widget is! FormErrorAnchor) _editableIn(target)?.requestFocus();
   });
+}
+
+/// Primer campo de texto editable dentro de [root], o null (p. ej. un
+/// desplegable).
+FocusNode? _editableIn(Element root) {
+  FocusNode? found;
+  void visit(Element e) {
+    if (found != null) return;
+    final widget = e.widget;
+    if (widget is EditableText && !widget.readOnly) {
+      found = widget.focusNode;
+      return;
+    }
+    e.visitChildren(visit);
+  }
+
+  visit(root);
+  return found;
 }

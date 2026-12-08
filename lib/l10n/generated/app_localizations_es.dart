@@ -3350,4 +3350,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashNoTicketsShort => 'Sin tickets hoy';
+
+  @override
+  String get dashNoStockItems => 'Sin artículos en stock';
 }

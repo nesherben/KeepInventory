@@ -352,6 +352,8 @@ class DashboardSummaryGrid extends StatelessWidget {
     );
 
     final margin = expectedRevenue - inventoryCost;
+    // Sin stock, un «+0,00 € de margen» no dice nada: se avisa de que no hay
+    final noStock = today.stockUnits <= 0;
     final worthValue = _money(context, expectedRevenue);
     final worthTile = _SummaryTile(
       icon: Icons.trending_up,
@@ -361,7 +363,9 @@ class DashboardSummaryGrid extends StatelessWidget {
       number: expectedRevenue,
       format: moneyFmt,
       // Lo que ganarías si lo vendes todo: valor de venta − coste
-      valueNote: l10n.dashMarginAmount(_signed(context, margin)),
+      valueNote: noStock
+          ? l10n.dashNoStockItems
+          : l10n.dashMarginAmount(_signed(context, margin)),
       onTap: () => showSummarySheet(
         context,
         icon: Icons.trending_up,
@@ -369,7 +373,9 @@ class DashboardSummaryGrid extends StatelessWidget {
         title: l10n.dashSalesValue,
         value: worthValue,
         valueNote: Text(
-          expectedRevenue > 0.004
+          noStock
+              ? l10n.dashNoStockItems
+              : expectedRevenue > 0.004
               ? l10n.dashMarginBoth(
                   _signed(context, margin),
                   _percent(margin, expectedRevenue),
@@ -400,7 +406,7 @@ class DashboardSummaryGrid extends StatelessWidget {
       // Margen sobre lo cobrado (con el ojo cerrado, «Margen •• %»)
       valueNote: hasRevenue
           ? l10n.dashMarginPercent(_percent(netProfit, totalRevenue))
-          : null,
+          : l10n.dashboardNoTicketsYet,
       onTap: () => showSummarySheet(
         context,
         icon: Icons.savings_outlined,

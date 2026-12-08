@@ -1921,5 +1921,6 @@
     }
   },
   "dashFirstSalesDay": "Primer día de ventas",
-  "dashNoTicketsShort": "Sin tickets hoy"
+  "dashNoTicketsShort": "Sin tickets hoy",
+  "dashNoStockItems": "Sin artículos en stock"
 }

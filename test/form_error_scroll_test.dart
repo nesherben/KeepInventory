@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepinventory/core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
 
 void main() {
@@ -47,6 +48,25 @@ void main() {
     scrollToFirstFormError(key);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('f15')).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('enfoca el campo con error y suena el aviso de error', (
+    tester,
+  ) async {
+    FeedbackService.debugEvents = [];
+    addTearDown(() => FeedbackService.debugEvents = null);
+    final key = await pumpForm(tester, fieldError: true, listError: true);
+    key.currentState!.validate();
+    scrollToFirstFormError(key);
+    await tester.pumpAndSettle();
+    final field = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(const ValueKey('f15')),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(field.focusNode.hasFocus, isTrue);
+    expect(FeedbackService.debugEvents, contains('error:haptic'));
   });
 
   testWidgets('también hasta un error de lista (FormErrorAnchor)', (

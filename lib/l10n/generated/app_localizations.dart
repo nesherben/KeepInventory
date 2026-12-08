@@ -5413,6 +5413,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin tickets hoy'**
   String get dashNoTicketsShort;
+
+  /// No description provided for @dashNoStockItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin artículos en stock'**
+  String get dashNoStockItems;
 }
 
 class _AppLocalizationsDelegate

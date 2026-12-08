@@ -1096,5 +1096,6 @@
   "dashMarginBoth": "{amount} € margin ({percent}%)",
   "dashMarginOver": "{percent}% margin on {amount} € collected",
   "dashFirstSalesDay": "First day of sales",
-  "dashNoTicketsShort": "No tickets today"
+  "dashNoTicketsShort": "No tickets today",
+  "dashNoStockItems": "No items in stock"
 }
