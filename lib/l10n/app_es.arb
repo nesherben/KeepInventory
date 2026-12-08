@@ -1922,5 +1922,7 @@
   },
   "dashFirstSalesDay": "Primer día de ventas",
   "dashNoTicketsShort": "Sin tickets hoy",
-  "dashNoStockItems": "Sin artículos en stock"
+  "dashNoStockItems": "Sin artículos en stock",
+  "appExitTitle": "¿Salir de la app?",
+  "appExitBody": "Se cerrará KeepInventory."
 }

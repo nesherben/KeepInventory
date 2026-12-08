@@ -186,6 +186,42 @@ void main() {
     expect(pressed, 1);
   });
 
+  testWidgets('el hueco deja tocar pero no desplazar', (tester) async {
+    final scroll = ScrollController();
+    var taps = 0;
+    late BuildContext screen;
+    await tester.pumpWidget(
+      host((context) {
+        screen = context;
+        return ListView(
+          controller: scroll,
+          children: [
+            GestureDetector(
+              key: first,
+              onTap: () => taps++,
+              child: Container(height: 200, color: Colors.blue),
+            ),
+            const SizedBox(height: 2000),
+          ],
+        );
+      }),
+    );
+    CoachMarks.show(
+      screen,
+      steps: [CoachStep(target: first, text: 'Guía')],
+    );
+    await settle(tester);
+
+    await tester.dragFrom(const Offset(50, 150), const Offset(0, -120));
+    await settle(tester);
+    expect(scroll.offset, 0);
+
+    await tester.tapAt(const Offset(50, 100));
+    await settle(tester);
+    expect(taps, 1);
+    CoachMarks.dismissAll();
+  });
+
   testWidgets('dismissAll closes an open guide', (tester) async {
     var finished = false;
     await tester.pumpWidget(

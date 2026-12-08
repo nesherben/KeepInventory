@@ -621,7 +621,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final dx = event.position.dx - _startX!;
         final dy = event.position.dy - _startY!;
 
-        if (dx > 50 && dy.abs() < 30) {
+        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
           _startX = null;
           _startY = null;
           _scaffoldKey.currentState?.openDrawer();

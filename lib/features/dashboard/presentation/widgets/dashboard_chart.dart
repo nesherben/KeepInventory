@@ -208,6 +208,29 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
     _replayGrow();
   }
 
+  /// Recorrido horizontal del gesto en curso; null cuando ya cambió el filtro.
+  double? _swipe;
+
+  /// Deslizar cambia de filtro sin esperar a soltar (DASH-016): a la izquierda
+  /// el siguiente, a la derecha el anterior. Las barras, si tienen recorrido,
+  /// se quedan con el gesto para desplazarse.
+  void _onSwipeUpdate(DragUpdateDetails details) {
+    final total = _swipe;
+    if (total == null) return;
+    final next = total + details.delta.dx;
+    if (next.abs() < _swipeDistance) {
+      _swipe = next;
+      return;
+    }
+    _swipe = null;
+    final index = _filter.index + (next < 0 ? 1 : -1);
+    if (index < 0 || index >= _GroupFilter.values.length) return;
+    FeedbackService.select();
+    _setFilter(_GroupFilter.values[index]);
+  }
+
+  static const _swipeDistance = 60.0;
+
   /// Selecciona un grupo y centra su barra en el gráfico.
   void _select(String key, {bool scrollChart = false}) {
     FeedbackService.select();
@@ -875,7 +898,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
       for (final g in history) _buildHistoryRow(g),
     ];
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.chartDetailsTitle),
         actions: [
@@ -943,6 +966,11 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
                 ...historyItems,
               ],
             ),
+    );
+    return GestureDetector(
+      onHorizontalDragStart: (_) => _swipe = 0,
+      onHorizontalDragUpdate: _onSwipeUpdate,
+      child: scaffold,
     );
   }
 }

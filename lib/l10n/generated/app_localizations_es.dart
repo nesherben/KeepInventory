@@ -3353,4 +3353,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashNoStockItems => 'Sin artículos en stock';
+
+  @override
+  String get appExitTitle => '¿Salir de la app?';
+
+  @override
+  String get appExitBody => 'Se cerrará KeepInventory.';
 }

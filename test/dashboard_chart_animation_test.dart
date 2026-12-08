@@ -51,6 +51,69 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('deslizar cambia de filtro, sin pasar de los extremos', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(reduceMotion: true));
+    await tester.pumpAndSettle();
+    String filter() => tester
+        .widget<SegmentedButton<Object?>>(
+          find.byWidgetPredicate((w) => w is SegmentedButton),
+        )
+        .selected
+        .single
+        .toString()
+        .split('.')
+        .last;
+    Future<void> swipe(double dx) async {
+      await tester.dragFrom(const Offset(400, 120), Offset(dx, 0));
+      await tester.pumpAndSettle();
+    }
+
+    await swipe(200);
+    expect(filter(), 'all');
+    await swipe(-200);
+    expect(filter(), 'fairs');
+    await swipe(-200);
+    await swipe(-200);
+    expect(filter(), 'days');
+    await swipe(200);
+    expect(filter(), 'fairs');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('con muchas barras, deslizar sobre ellas no cambia el filtro', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: FullScreenChartScreen(
+          dailySales: {for (var i = 1; i <= 30; i++) 'Feria $i': 10},
+          dailyNetProfits: {for (var i = 1; i <= 30; i++) 'Feria $i': 4},
+          revenueByMethodPerGroup: const {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final bars = find.byWidgetPredicate(
+      (w) => w is ListView && w.scrollDirection == Axis.horizontal,
+    );
+    final scroll = tester.widget<ListView>(bars).controller!;
+    final before = scroll.offset;
+
+    await tester.drag(bars, const Offset(200, 0));
+    await tester.pumpAndSettle();
+
+    expect(scroll.offset, lessThan(before));
+    final filter = tester.widget(
+      find.byWidgetPredicate((w) => w is SegmentedButton),
+    ) as SegmentedButton;
+    expect(filter.selected.single.toString(), endsWith('all'));
+  });
+
   testWidgets('sin animaciones del sistema sale al momento', (tester) async {
     await tester.pumpWidget(app(reduceMotion: true));
     await tester.pump();

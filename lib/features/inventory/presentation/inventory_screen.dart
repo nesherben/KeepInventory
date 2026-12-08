@@ -1,3 +1,5 @@
+import 'package:keepinventory/core/shared_widgets/app_back_scope.dart';
+
 import '../../../core/shared_widgets/app_side_rail.dart';
 import 'categories_screen.dart';
 import '../data/datasources/category_local_datasource.dart';
@@ -485,11 +487,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
       categoryId: _categoryFilter,
     );
 
-    return PopScope(
+    return AppBackScope(
       // Con la selección activa, "atrás" la cierra en vez de salir
-      canPop: !_selecting,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _exitSelecting();
+      onBack: () {
+        if (!_selecting) return false;
+        _exitSelecting();
+        return true;
       },
       child: Listener(
         onPointerDown: (event) {
@@ -505,7 +508,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
               !_horizontalScrollController.hasClients ||
               _horizontalScrollController.offset <= 0;
 
-          if (isAtStartOfTable && dx > 50 && dy.abs() < 30) {
+          if (!CoachMarks.isShowing &&
+              isAtStartOfTable &&
+              dx > 50 &&
+              dy.abs() < 30) {
             _startX = null;
             _startY = null;
             _scaffoldKey.currentState?.openDrawer();

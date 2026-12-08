@@ -5419,6 +5419,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin artículos en stock'**
   String get dashNoStockItems;
+
+  /// No description provided for @appExitTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Salir de la app?'**
+  String get appExitTitle;
+
+  /// No description provided for @appExitBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cerrará KeepInventory.'**
+  String get appExitBody;
 }
 
 class _AppLocalizationsDelegate

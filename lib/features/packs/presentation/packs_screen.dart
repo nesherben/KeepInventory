@@ -268,7 +268,7 @@ class _PacksScreenState extends State<PacksScreen> {
         if (_startX == null || _startY == null) return;
         final dx = event.position.dx - _startX!;
         final dy = event.position.dy - _startY!;
-        if (dx > 50 && dy.abs() < 30) {
+        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
           _startX = null;
           _startY = null;
           _scaffoldKey.currentState?.openDrawer();

@@ -420,7 +420,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
         final dy = event.position.dy - _startY!;
 
         // Gesto horizontal hacia la derecha de más de 50px sin desviación vertical excesiva
-        if (dx > 50 && dy.abs() < 30) {
+        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
           _startX = null;
           _startY = null;
           _scaffoldKey.currentState?.openDrawer();

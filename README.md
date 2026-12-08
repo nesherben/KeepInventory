@@ -76,6 +76,8 @@ El menú lateral (desliza desde el borde izquierdo o pulsa ☰) da acceso a toda
 >
 > 💡 Además, cada pantalla (Inicio, Inventario, Categorías, Caja, Ofertas, Packs, Tickets, Historial de cambios, Copias, Sincronización por QR y Balance detallado) te enseña lo esencial **la primera vez que la abres**: oscurece la pantalla, ilumina un elemento y lo explica en una burbuja corta. Si aún no tienes datos, te invita a crear los tuyos propios (un producto, una oferta…) para practicar. Cuando ya tienes alguno, ilumina el primero de la lista y explica qué puedes hacer con él (también si viste la guía cuando la pantalla estaba vacía). Repite la guía de la pantalla con el icono **?** de la barra superior.
 
+El botón o gesto **Atrás** vuelve a la pantalla anterior o a Inicio; desde Inicio pide confirmación antes de cerrar la app. En Caja (Productos/Packs) y en el gráfico de balance (Todos/Ferias/Días) se cambia de vista deslizando.
+
 ### 1. Da de alta tu inventario
 1. Abre **Inventario** y pulsa **＋**.
 2. Rellena nombre, precio de venta, coste y unidades (el botón *Siguiente* del teclado salta de campo). Bajo el coste verás el **margen por unidad** en vivo, en rojo si vendes a pérdidas. Añade una foto si quieres; se comprime automáticamente.

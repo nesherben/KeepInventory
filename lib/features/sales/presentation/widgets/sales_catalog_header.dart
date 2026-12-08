@@ -72,15 +72,28 @@ class SalesCatalogHeader extends StatelessWidget {
 
     Widget chip(int? id, String label) => Padding(
       padding: const EdgeInsets.only(right: AppSpacing.sm),
-      // Marco que pulsa al elegir la categoría (CORE-023)
-      child: SelectionGlow(
-        selected: categoryFilter == id,
-        borderRadius: AppRadius.sm,
-        child: ChoiceChip(
-          label: Text(label),
-          selected: categoryFilter == id,
-          showCheckmark: false,
-          onSelected: (_) => onCategoryChanged(id),
+      // El margen vertical también se puede tocar: el chip va ajustado para
+      // que el marco siga su contorno (SALES-020)
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onCategoryChanged(id),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          // Marco que pulsa al elegir la categoría (CORE-023)
+          child: SelectionGlow(
+            selected: categoryFilter == id,
+            borderRadius: AppRadius.sm,
+            child: ChoiceChip(
+              label: Text(label),
+              selected: categoryFilter == id,
+              showCheckmark: false,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              side: categoryFilter == id
+                  ? const BorderSide(color: Colors.transparent)
+                  : null,
+              onSelected: (_) => onCategoryChanged(id),
+            ),
+          ),
         ),
       ),
     );

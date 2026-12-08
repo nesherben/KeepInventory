@@ -5,7 +5,6 @@ import '../../../core/shared_widgets/app_side_rail.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
@@ -46,10 +45,12 @@ import '../../promotions/data/repositories/combo_repository_impl.dart';
 import '../../promotions/domain/combo.dart';
 
 // Widget Composition
+import 'shown_tab_listener.dart';
 import 'widgets/product_grid_widget.dart';
 import 'widgets/packs_grid_widget.dart';
 import 'widgets/cart_items_list_widget.dart';
 import 'widgets/payment_method_widgets.dart';
+import '../../../core/shared_widgets/app_back_scope.dart';
 import '../../../core/shared_widgets/coach_marks.dart';
 import 'widgets/cash_change_sheet.dart';
 import 'widgets/sales_cart_sheet.dart';
@@ -70,6 +71,9 @@ class SalesScreen extends StatefulWidget {
 class _SalesScreenState extends State<SalesScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+
+  /// Pestaña que ocupa más de media pantalla.
+  int _shownTab = 0;
 
   /// Carrito desplegable (móvil): se recoge al ir a un producto.
   final _cartSheetController = DraggableScrollableController();
@@ -151,14 +155,15 @@ class _SalesScreenState extends State<SalesScreen>
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
 
-    var lastTab = _tabController.index;
     _tabController.addListener(() {
-      // Cambio de pestaña Productos/Packs: vibración breve (CORE-023)
-      if (_tabController.index != lastTab) {
-        lastTab = _tabController.index;
-        FeedbackService.select();
-      }
       if (mounted) setState(() {});
+    });
+    // La cabecera cambia al pasar la mitad del deslizamiento, sin esperar a
+    // que la animación termine (SALES-020), con vibración breve (CORE-023)
+    listenShownTab(_tabController, (tab) {
+      if (!mounted) return;
+      FeedbackService.select();
+      setState(() => _shownTab = tab);
     });
 
     _loadData();
@@ -681,18 +686,25 @@ class _SalesScreenState extends State<SalesScreen>
       _focusRequest++;
     });
     if (_tabController.index != 0) _tabController.animateTo(0);
-    if (_cartSheetController.isAttached &&
-        _cartSheetController.size > _cartMinSize + 0.01) {
-      _cartSheetController.animateTo(
-        _cartMinSize,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
+    _collapseCart();
     _focusTimer?.cancel();
     _focusTimer = Timer(const Duration(seconds: 3), () {
       if (mounted) setState(() => _focusedProductId = null);
     });
+  }
+
+  /// Recoge el carrito desplegable; false si ya estaba recogido (CORE-025).
+  bool _collapseCart() {
+    if (!_cartSheetController.isAttached ||
+        _cartSheetController.size <= _cartMinSize + 0.01) {
+      return false;
+    }
+    _cartSheetController.animateTo(
+      _cartMinSize,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+    return true;
   }
 
   int get _cartItemCount =>
@@ -785,7 +797,7 @@ class _SalesScreenState extends State<SalesScreen>
     return KeyedSubtree(
       key: _headerKey,
       child: SalesCatalogHeader(
-        isProductTab: _tabController.index == 0,
+        isProductTab: _shownTab == 0,
         productSearchController: _productSearchController,
         packSearchController: _packSearchController,
         productSearchQuery: _productSearchQuery,
@@ -929,23 +941,8 @@ class _SalesScreenState extends State<SalesScreen>
 
     // El carrito vive en memoria (CartSession): se recupera al volver a la caja
     _saveCartSession();
-    final hasCart = _cart.isNotEmpty || _cartPacks.isNotEmpty;
-    return PopScope(
-      // "Atrás" solo pide confirmar si cierra la app (única pantalla): si hay
-      // pantalla debajo, el carrito se conserva al volver
-      canPop: !hasCart || Navigator.of(context).canPop(),
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        final navigator = Navigator.of(context);
-        final leave = await _confirmLeaveWithCart();
-        if (!leave) return;
-        // pop() directo no vuelve a pasar por este PopScope
-        if (navigator.canPop()) {
-          navigator.pop();
-        } else {
-          await SystemNavigator.pop();
-        }
-      },
+    return AppBackScope(
+      onBack: _collapseCart,
       child: Listener(
         onPointerDown: (event) {
           _startX = event.position.dx;
@@ -956,7 +953,10 @@ class _SalesScreenState extends State<SalesScreen>
           final dx = event.position.dx - _startX!;
           final dy = event.position.dy - _startY!;
 
-          if (_tabController.index == 0 && dx > 50 && dy.abs() < 30) {
+          if (!CoachMarks.isShowing &&
+              _tabController.index == 0 &&
+              dx > 50 &&
+              dy.abs() < 30) {
             _startX = null;
             _startY = null;
             _scaffoldKey.currentState?.openDrawer();
@@ -1130,27 +1130,5 @@ class _SalesScreenState extends State<SalesScreen>
         ),
       ),
     );
-  }
-
-  /// Pregunta si se descarta el carrito al salir de Ventas.
-  Future<bool> _confirmLeaveWithCart() async {
-    final leave = await showAppDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.salesLeaveCartTitle),
-        content: Text(dialogContext.l10n.salesLeaveCartBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(dialogContext.l10n.salesLeaveCartStay),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(dialogContext.l10n.salesLeaveCartExit),
-          ),
-        ],
-      ),
-    );
-    return leave ?? false;
   }
 }

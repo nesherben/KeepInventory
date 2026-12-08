@@ -1,3 +1,5 @@
+import 'package:keepinventory/core/shared_widgets/coach_marks.dart';
+import 'package:keepinventory/core/shared_widgets/app_back_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
@@ -75,6 +77,15 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
     super.dispose();
   }
 
+  // Con una guía abierta, Atrás la cierra (CORE-025). Este observador se
+  // registra antes que el de MaterialApp, así que se consulta primero
+  @override
+  Future<bool> didPopRoute() async {
+    if (!CoachMarks.isShowing) return false;
+    CoachMarks.dismissAll();
+    return true;
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Copia silenciosa al pasar a segundo plano; al volver, se relee el estado
@@ -140,14 +151,22 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
                     ? '/'
                     : '/tutorial',
                 routes: {
-                  '/': (context) => const DashboardScreen(),
+                  '/': (context) => const AppBackScope(
+                    isHome: true,
+                    child: DashboardScreen(),
+                  ),
                   '/inventory': (context) => const InventoryScreen(),
                   '/sales': (context) => const SalesScreen(),
-                  '/history': (context) => const HistoryScreen(),
-                  '/changes': (context) => const HistoryChangesScreen(),
-                  '/promotions': (context) => const PromotionsScreen(),
-                  '/packs': (context) => const PacksScreen(),
-                  '/data-management': (context) => const DataManagementScreen(),
+                  '/history': (context) =>
+                      const AppBackScope(child: HistoryScreen()),
+                  '/changes': (context) =>
+                      const AppBackScope(child: HistoryChangesScreen()),
+                  '/promotions': (context) =>
+                      const AppBackScope(child: PromotionsScreen()),
+                  '/packs': (context) =>
+                      const AppBackScope(child: PacksScreen()),
+                  '/data-management': (context) =>
+                      const AppBackScope(child: DataManagementScreen()),
                   '/tutorial': (context) => const TutorialScreen(),
                   '/first-run': (context) => const FirstRunRestoreScreen(),
                 },

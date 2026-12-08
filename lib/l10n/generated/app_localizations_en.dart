@@ -3325,4 +3325,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashNoStockItems => 'No items in stock';
+
+  @override
+  String get appExitTitle => 'Exit the app?';
+
+  @override
+  String get appExitBody => 'KeepInventory will close.';
 }

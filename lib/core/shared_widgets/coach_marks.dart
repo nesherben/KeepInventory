@@ -283,6 +283,17 @@ class _CoachOverlayState extends State<CoachOverlay>
             ),
           ),
         ),
+        // En el hueco los toques pasan, pero los arrastres se quedan aquí:
+        // solo la guía mueve la pantalla (CORE-026)
+        Positioned.fromRect(
+          rect: hole,
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onVerticalDragUpdate: (_) {},
+            onHorizontalDragUpdate: (_) {},
+            child: const SizedBox.expand(),
+          ),
+        ),
         // Cuatro bandas que absorben los toques alrededor del hueco; el hueco
         // queda libre para tocar el elemento de verdad
         absorber(Rect.fromLTRB(0, 0, screen.width, hole.top)),
