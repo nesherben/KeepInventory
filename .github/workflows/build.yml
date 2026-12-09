@@ -1,10 +1,7 @@
 name: Build KeepInventory APK
 
 on:
-  push:
-    branches:
-      - main
-      - master # Por si tu rama principal se llama master
+  workflow_dispatch:
 
 jobs:
   build:
