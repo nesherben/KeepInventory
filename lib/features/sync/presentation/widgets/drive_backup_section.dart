@@ -25,6 +25,24 @@ class DriveBackupSection extends StatefulWidget {
 class _DriveBackupSectionState extends State<DriveBackupSection> {
   bool _busy = false;
 
+  // La cuenta también puede conectarse desde el recuadro «En Drive» de la
+  // tarjeta de estado: se redibuja al cambiar
+  @override
+  void initState() {
+    super.initState();
+    AppPreferences.driveEmailNotifier.addListener(_onAccountChanged);
+  }
+
+  @override
+  void dispose() {
+    AppPreferences.driveEmailNotifier.removeListener(_onAccountChanged);
+    super.dispose();
+  }
+
+  void _onAccountChanged() {
+    if (mounted) setState(() {});
+  }
+
   Future<void> _signIn() async {
     if (_busy) return;
     setState(() => _busy = true);

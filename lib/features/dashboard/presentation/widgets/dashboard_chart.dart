@@ -75,7 +75,7 @@ class _Group {
 }
 
 class _FullScreenChartScreenState extends State<FullScreenChartScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const double _columnWidth = 60;
   static const double _plotHeight = 200;
   static const double _labelHeight = 34;
@@ -92,6 +92,15 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
     vsync: this,
     duration: const Duration(milliseconds: 950),
   );
+
+  // Cambio de filtro: el contenido entra deslizándose desde el lado del
+  // filtro nuevo (derecha si va hacia Días, izquierda si vuelve a Todos)
+  late final AnimationController _shift = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: 1,
+  );
+  int _shiftDirection = 1;
 
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
   final _filterKey = GlobalKey();
@@ -129,6 +138,8 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
     AppPreferences.privacyModeEnabled.removeListener(_onPrivacyModeChanged);
     _chartScroll.dispose();
     _grow.dispose();
+    _shift.dispose();
+    _scrollEdges.dispose();
     super.dispose();
   }
 
@@ -197,6 +208,13 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
   }
 
   void _setFilter(_GroupFilter filter) {
+    if (filter == _filter) return;
+    _shiftDirection = filter.index > _filter.index ? 1 : -1;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _shift.value = 1;
+    } else {
+      _shift.forward(from: 0);
+    }
     setState(() {
       _filter = filter;
       final visible = _visibleGroups;
@@ -231,6 +249,23 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
 
   static const _swipeDistance = 60.0;
 
+  /// Envuelve un bloque para que entre deslizándose y apareciendo al cambiar
+  /// de filtro.
+  Widget _shifting(Widget child) => AnimatedBuilder(
+    animation: _shift,
+    builder: (context, child) {
+      final t = Curves.easeOutCubic.transform(_shift.value);
+      return Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(_shiftDirection * 56 * (1 - t), 0),
+          child: child,
+        ),
+      );
+    },
+    child: child,
+  );
+
   /// Selecciona un grupo y centra su barra en el gráfico.
   void _select(String key, {bool scrollChart = false}) {
     FeedbackService.select();
@@ -257,6 +292,11 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
 
   /// "68,6 %" (es) / "68.6 %" (en), con el separador decimal del idioma.
   String _formatPercent(double value) => context.percent(value, maxDecimals: 1);
+
+  /// Margen de beneficio: con el ojo cerrado también se oculta (dice cuánto
+  /// se gana), igual que en el Inicio.
+  String _formatMargin(double value) =>
+      _privacyActive ? '•• %' : _formatPercent(value);
 
   /// Métodos que aparecen en el gráfico (orden fijo): los de la caja más
   /// cualquier otro que tenga importe en alguna barra visible.
@@ -318,7 +358,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
         Expanded(
           child: _buildStatTile(
             context.l10n.chartMargin,
-            revenue > 0 ? _formatPercent(margin) : '—',
+            revenue > 0 ? _formatMargin(margin) : '—',
           ),
         ),
       ],
@@ -426,7 +466,6 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
 
     final methods = _methodsInUse(groups);
     final methodColors = {for (final m in methods) m: m.colorOf(context)};
-    final surface = theme.cardColor;
 
     return SizedBox(
       height: _plotHeight + _labelHeight,
@@ -463,31 +502,47 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
                     ),
                   ),
                 ),
-                LayoutBuilder(
-                  builder: (context, box) => AnimatedBuilder(
-                    animation: _grow,
-                    builder: (context, _) => ListView.builder(
-                      controller: _chartScroll,
-                      scrollDirection: Axis.horizontal,
-                      itemCount: groups.length,
-                      itemExtent: _columnWidth,
-                      itemBuilder: (context, index) {
-                        final group = groups[index];
-                        return _buildColumn(
-                          group,
-                          grow: _growOf(
-                            index,
-                            groups.length,
-                            (box.maxWidth / _columnWidth).ceil(),
+                NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (n) {
+                    _updateScrollEdges(n.metrics);
+                    return false;
+                  },
+                  child: NotificationListener<ScrollUpdateNotification>(
+                    onNotification: (n) {
+                      _updateScrollEdges(n.metrics);
+                      return false;
+                    },
+                    child: ValueListenableBuilder<(bool, bool)>(
+                      valueListenable: _scrollEdges,
+                      builder: (context, edges, list) => ShaderMask(
+                        blendMode: BlendMode.dstIn,
+                        shaderCallback: (rect) =>
+                            _edgeFade(rect, edges.$1, edges.$2),
+                        child: list,
+                      ),
+                      child: _buildBars(groups, scale, methods, methodColors),
+                    ),
+                  ),
+                ),
+                // Flechas que avisan de que hay más barras por ese lado
+                ValueListenableBuilder<(bool, bool)>(
+                  valueListenable: _scrollEdges,
+                  builder: (context, edges, _) => Positioned.fill(
+                    bottom: _labelHeight,
+                    child: IgnorePointer(
+                      child: Row(
+                        children: [
+                          _ScrollHint(
+                            visible: edges.$1,
+                            icon: Icons.chevron_left,
                           ),
-                          scale: scale,
-                          methods: methods,
-                          methodColors: methodColors,
-                          surface: surface,
-                          ink: colors.onSurface,
-                          selectedFill: colors.primary.withValues(alpha: 0.08),
-                        );
-                      },
+                          const Spacer(),
+                          _ScrollHint(
+                            visible: edges.$2,
+                            icon: Icons.chevron_right,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -495,6 +550,67 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Hay barras ocultas a la izquierda / a la derecha del gráfico.
+  final _scrollEdges = ValueNotifier<(bool, bool)>((false, false));
+
+  void _updateScrollEdges(ScrollMetrics m) {
+    if (m.axis != Axis.horizontal) return;
+    _scrollEdges.value = (m.extentBefore > 1, m.extentAfter > 1);
+  }
+
+  /// Máscara que difumina los bordes con más barras detrás.
+  Shader _edgeFade(Rect rect, bool before, bool after) {
+    const fade = 28.0;
+    final stop = (fade / rect.width).clamp(0.0, 0.5);
+    return LinearGradient(
+      colors: [
+        before ? Colors.transparent : Colors.black,
+        Colors.black,
+        Colors.black,
+        after ? Colors.transparent : Colors.black,
+      ],
+      stops: [0, stop, 1 - stop, 1],
+    ).createShader(rect);
+  }
+
+  Widget _buildBars(
+    List<_Group> groups,
+    _Scale scale,
+    List<PaymentMethod> methods,
+    Map<PaymentMethod, Color> methodColors,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+    final surface = Theme.of(context).cardColor;
+    return LayoutBuilder(
+      builder: (context, box) => AnimatedBuilder(
+        animation: _grow,
+        builder: (context, _) => ListView.builder(
+          controller: _chartScroll,
+          scrollDirection: Axis.horizontal,
+          itemCount: groups.length,
+          itemExtent: _columnWidth,
+          itemBuilder: (context, index) {
+            final group = groups[index];
+            return _buildColumn(
+              group,
+              grow: _growOf(
+                index,
+                groups.length,
+                (box.maxWidth / _columnWidth).ceil(),
+              ),
+              scale: scale,
+              methods: methods,
+              methodColors: methodColors,
+              surface: surface,
+              ink: colors.onSurface,
+              selectedFill: colors.primary.withValues(alpha: 0.08),
+            );
+          },
+        ),
       ),
     );
   }
@@ -665,7 +781,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
                 child: _buildDetailValue(
                   context.l10n.chartMargin,
                   group.revenue > 0 ? group.margin : null,
-                  _formatPercent,
+                  _formatMargin,
                 ),
               ),
             ],
@@ -885,17 +1001,20 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
     final overview = <Widget>[
       KeyedSubtree(key: _filterKey, child: _buildFilter()),
       const SizedBox(height: 16),
-      _buildSummary(visible),
+      _shifting(_buildSummary(visible)),
       const SizedBox(height: 16),
-      KeyedSubtree(key: _barsKey, child: _buildChartCard(visible)),
+      KeyedSubtree(key: _barsKey, child: _shifting(_buildChartCard(visible))),
       if (selected != null) ...[
         const SizedBox(height: 16),
-        KeyedSubtree(key: _detailKey, child: _buildDetailCard(selected)),
+        KeyedSubtree(
+          key: _detailKey,
+          child: _shifting(_buildDetailCard(selected)),
+        ),
       ],
     ];
     final historyItems = <Widget>[
       if (history.isNotEmpty) _buildHistoryHeader(),
-      for (final g in history) _buildHistoryRow(g),
+      for (final g in history) _shifting(_buildHistoryRow(g)),
     ];
 
     final scaffold = Scaffold(
@@ -971,6 +1090,34 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
       onHorizontalDragStart: (_) => _swipe = 0,
       onHorizontalDragUpdate: _onSwipeUpdate,
       child: scaffold,
+    );
+  }
+}
+
+/// Flecha pequeña en el borde del gráfico cuando hay más barras por ese lado;
+/// aparece y desaparece con un fundido.
+class _ScrollHint extends StatelessWidget {
+  const _ScrollHint({required this.visible, required this.icon});
+
+  final bool visible;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return AnimatedOpacity(
+      opacity: visible ? 1 : 0,
+      duration: const Duration(milliseconds: 200),
+      child: Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          color: colors.surface.withValues(alpha: 0.9),
+          shape: BoxShape.circle,
+          border: Border.all(color: colors.outlineVariant),
+        ),
+        child: Icon(icon, size: 18, color: colors.onSurfaceVariant),
+      ),
     );
   }
 }

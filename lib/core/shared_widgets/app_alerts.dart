@@ -11,6 +11,7 @@ enum AlertSound { save, delete, error, none }
 abstract final class AppAlerts {
   static final Queue<_AlertTask> _queue = Queue<_AlertTask>();
   static bool _isShowing = false;
+  static String? _showingMessage;
 
   /// Naranja oscuro: legible con texto blanco (el ámbar de stock no lo es).
   static const Color _warningBackground = Color(0xFFC25E00);
@@ -96,6 +97,10 @@ abstract final class AppAlerts {
     required Color textColor,
     required Duration duration,
   }) {
+    // Mismo aviso ya visible o esperando: no se apila otro igual
+    if (_showingMessage == message || _queue.any((t) => t.message == message)) {
+      return;
+    }
     _queue.add(
       _AlertTask(
         context: context,
@@ -115,6 +120,7 @@ abstract final class AppAlerts {
 
     _isShowing = true;
     final task = _queue.removeFirst();
+    _showingMessage = task.message;
 
     // Siempre en la capa superior: igual por encima de una hoja, un diálogo
     // o la pantalla, sin tapar el teclado ni los botones flotantes de abajo
@@ -123,6 +129,7 @@ abstract final class AppAlerts {
         : null;
     if (overlay != null) await _showToast(overlay, task);
 
+    _showingMessage = null;
     _isShowing = false;
     _processQueue();
   }

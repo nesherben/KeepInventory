@@ -804,7 +804,7 @@
   "backupDriveChecking": "Checking Drive backup…",
   "backupDriveStatusUnavailable": "Could not check Drive",
   "backupDriveNoBackup": "No backup in Drive",
-  "backupDriveNotConnected": "Connect your Google account to check Drive",
+  "backupDriveNotConnected": "Not connected",
   "saleFailed": "The sale could not be saved. The cart was kept; please try again.",
   "deleteProductConfirmNamed": "Delete “{name}”? Its stock will be set to 0 and it will disappear from the inventory; past sales are kept.",
   "salesAgreedTotalTooHigh": "The agreed total can't be more than double the cart. Check the amount.",

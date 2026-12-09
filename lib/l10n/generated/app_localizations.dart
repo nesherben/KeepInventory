@@ -3659,7 +3659,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupDriveNotConnected.
   ///
   /// In es, this message translates to:
-  /// **'Conecta tu cuenta de Google para consultar Drive'**
+  /// **'Sin conectar'**
   String get backupDriveNotConnected;
 
   /// No description provided for @saleFailed.

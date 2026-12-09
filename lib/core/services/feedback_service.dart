@@ -22,7 +22,9 @@ class FeedbackService {
   static void tap() => _emit('tap', HapticFeedback.selectionClick);
 
   /// Pulsar más allá del límite (stock 0, cantidad mínima…).
-  static void limit() => _emit('limit', HapticFeedback.lightImpact);
+  /// Suena igual que el error (el «bzz bzz» grave).
+  static void limit() =>
+      _emit('limit', HapticFeedback.lightImpact, soundName: 'error');
 
   /// Acción completada (venta registrada).
   static void success() => _emit('success', HapticFeedback.mediumImpact);

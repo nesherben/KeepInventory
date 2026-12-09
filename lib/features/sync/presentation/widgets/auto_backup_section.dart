@@ -55,6 +55,23 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
   int _refreshGeneration = 0;
   int _driveRefreshGeneration = 0;
   bool _driveChecking = false;
+  bool _driveSigningIn = false;
+
+  /// Tocar el recuadro «En Drive» sin cuenta conectada abre el inicio de
+  /// sesión de Google (el mismo que la fila de la sección Google Drive).
+  Future<void> _signInDrive() async {
+    if (_driveSigningIn) return;
+    FeedbackService.tap();
+    setState(() => _driveSigningIn = true);
+    try {
+      await DriveBackupService.signIn();
+    } catch (error) {
+      if (mounted) showDriveError(context, error);
+    } finally {
+      if (mounted) setState(() => _driveSigningIn = false);
+    }
+  }
+
   bool _driveUnavailable = false;
   DateTime? _driveBackupModified;
 
@@ -332,7 +349,14 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
             unsaved: _unsaved,
             busy: _busy,
             driveStatus: driveStatus,
-            driveChecking: _driveChecking,
+            driveChecking: _driveChecking || _driveSigningIn,
+            onConnectDrive:
+                DriveBackupService.isConfigured &&
+                    AppPreferences.driveEmail == null &&
+                    canAct &&
+                    !_driveSigningIn
+                ? () => unawaited(_signInDrive())
+                : null,
             onRefreshDrive:
                 AppPreferences.driveEmail == null ||
                     !DriveBackupService.isConfigured
@@ -405,6 +429,7 @@ class _StatusCard extends StatelessWidget {
     required this.busy,
     required this.driveStatus,
     required this.driveChecking,
+    required this.onConnectDrive,
     required this.onRefreshDrive,
     required this.onBackup,
   });
@@ -413,6 +438,7 @@ class _StatusCard extends StatelessWidget {
   final bool busy;
   final String driveStatus;
   final bool driveChecking;
+  final VoidCallback? onConnectDrive;
   final VoidCallback? onRefreshDrive;
   final VoidCallback? onBackup;
 
@@ -486,29 +512,34 @@ class _StatusCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              Expanded(
-                child: _LastCopy(
-                  icon: Icons.smartphone,
-                  label: l10n.backupStatusPhone,
-                  value: when(lastLocal),
-                ),
-              ),
-              if (AppFlavor.hasDrive) ...[
-                const SizedBox(width: AppSpacing.sm),
+          // Los dos recuadros (móvil y Drive) siempre a la misma altura
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Expanded(
                   child: _LastCopy(
-                    icon: Icons.cloud_outlined,
-                    label: l10n.backupStatusDrive,
-                    value: driveStatus,
-                    onRefresh: onRefreshDrive,
-                    refreshing: driveChecking,
-                    refreshTooltip: l10n.update,
+                    icon: Icons.smartphone,
+                    label: l10n.backupStatusPhone,
+                    value: when(lastLocal),
                   ),
                 ),
+                if (AppFlavor.hasDrive) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: _LastCopy(
+                      icon: Icons.cloud_outlined,
+                      label: l10n.backupStatusDrive,
+                      value: driveStatus,
+                      onTap: onConnectDrive,
+                      onRefresh: onRefreshDrive,
+                      refreshing: driveChecking,
+                      refreshTooltip: l10n.update,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           SizedBox(
@@ -540,6 +571,7 @@ class _LastCopy extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.onTap,
     this.onRefresh,
     this.refreshing = false,
     this.refreshTooltip,
@@ -548,6 +580,10 @@ class _LastCopy extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
+
+  /// Si no es nulo, el recuadro entero se puede tocar (p. ej. conectar
+  /// Drive) y muestra una flecha junto a la etiqueta.
+  final VoidCallback? onTap;
   final VoidCallback? onRefresh;
   final bool refreshing;
   final String? refreshTooltip;
@@ -555,16 +591,29 @@ class _LastCopy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(AppRadius.md),
+    return Material(
+      color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: _content(colors),
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    );
+  }
+
+  Widget _content(ColorScheme colors) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Altura fija (la de la flecha o el botón de refrescar) para que la
+        // etiqueta y la fecha queden a la misma altura en ambos recuadros
+        SizedBox(
+          height: 20,
+          child: Row(
             children: [
               Icon(icon, size: 14, color: colors.onSurfaceVariant),
               const SizedBox(width: AppSpacing.xs),
@@ -580,13 +629,19 @@ class _LastCopy extends StatelessWidget {
                   ),
                 ),
               ),
-              if (onRefresh != null) ...[
+              if (refreshing || onRefresh != null || onTap != null) ...[
                 const SizedBox(width: AppSpacing.xs),
                 SizedBox(
                   width: 20,
                   height: 20,
                   child: refreshing
                       ? const CircularProgressIndicator(strokeWidth: 1.5)
+                      : onRefresh == null
+                      ? Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: colors.onSurfaceVariant,
+                        )
                       : IconButton(
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints.tightFor(
@@ -601,17 +656,17 @@ class _LastCopy extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        // Hasta tres líneas a tamaño normal (encoger un aviso largo lo
+        // dejaba diminuto y el recuadro más bajo que el de al lado)
+        Text(
+          value,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+      ],
     );
   }
 }

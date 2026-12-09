@@ -249,6 +249,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
     });
   }
 
+  bool _allSelected(List<Product> visible) =>
+      visible.isNotEmpty && visible.every((p) => _selected.contains(p.id));
+
   void _selectAll(List<Product> visible, bool select) => setState(() {
     final ids = {for (final p in visible) ?p.id};
     select ? _selected.addAll(ids) : _selected.removeAll(ids);
@@ -537,7 +540,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     IconButton(
                       tooltip: context.l10n.inventorySelectAll,
                       icon: const Icon(Icons.select_all),
-                      onPressed: () => _selectAll(filteredProducts, true),
+                      // Si ya está todo seleccionado, volver a pulsar quita todo
+                      onPressed: () => _selectAll(
+                        filteredProducts,
+                        !_allSelected(filteredProducts),
+                      ),
                     ),
                     IconButton(
                       tooltip: context.l10n.inventoryBulkEdit,

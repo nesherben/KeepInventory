@@ -1339,7 +1339,7 @@
   "backupDriveChecking": "Comprobando copia de Drive…",
   "backupDriveStatusUnavailable": "No se pudo consultar Drive",
   "backupDriveNoBackup": "No hay ninguna copia en Drive",
-  "backupDriveNotConnected": "Conecta tu cuenta de Google para consultar Drive",
+  "backupDriveNotConnected": "Sin conectar",
   "saleFailed": "No se pudo registrar la venta. El carrito se ha conservado; inténtalo de nuevo.",
   "deleteProductConfirmNamed": "¿Eliminar «{name}»? Su stock pasará a 0 y dejará de aparecer en el inventario; las ventas ya hechas se conservan.",
   "@deleteProductConfirmNamed": {

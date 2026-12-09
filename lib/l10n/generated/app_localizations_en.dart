@@ -2227,8 +2227,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupDriveNoBackup => 'No backup in Drive';
 
   @override
-  String get backupDriveNotConnected =>
-      'Connect your Google account to check Drive';
+  String get backupDriveNotConnected => 'Not connected';
 
   @override
   String get saleFailed =>
