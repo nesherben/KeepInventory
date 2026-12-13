@@ -34,45 +34,6 @@ class OriginDialogRoute<T> extends RawDialogRoute<T> {
       _reduce ? Duration.zero : const Duration(milliseconds: 220);
 }
 
-/// Pantalla modal que crece desde la tarjeta [origin] y, al volver, se
-/// encoge hasta ella (DASH-017).
-class OriginPageRoute<T> extends PageRouteBuilder<T> {
-  OriginPageRoute({
-    required BuildContext context,
-    required GlobalKey origin,
-    required WidgetBuilder builder,
-  }) : _reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false,
-       super(
-         // Es modal: detrás se sigue viendo la pantalla de la tarjeta
-         opaque: false,
-         barrierColor: Colors.black54,
-         pageBuilder: (context, _, _) => builder(context),
-         transitionsBuilder: (context, animation, _, child) => FadeTransition(
-           // Pegada a la tarjeta se funde con ella: no aparece ni desaparece
-           // de golpe
-           opacity: _blend.animate(animation),
-           child: OriginReveal(
-             animation: animation,
-             origin: origin,
-             fromCard: true,
-             child: child,
-           ),
-         ),
-       );
-
-  static final _blend = CurveTween(curve: const Interval(0, 0.25));
-
-  final bool _reduce;
-
-  @override
-  Duration get transitionDuration =>
-      _reduce ? Duration.zero : const Duration(milliseconds: 350);
-
-  @override
-  Duration get reverseTransitionDuration =>
-      _reduce ? Duration.zero : const Duration(milliseconds: 280);
-}
-
 /// Recorta [child] entre el rectángulo de [origin] y el de su panel (el primer
 /// [Material] que contiene) según [animation].
 class OriginReveal extends StatefulWidget {
@@ -81,14 +42,10 @@ class OriginReveal extends StatefulWidget {
     required this.animation,
     required this.origin,
     required this.child,
-    this.fromCard = false,
   });
 
   final Animation<double> animation;
   final GlobalKey origin;
-
-  /// El origen es una tarjeta: se usa su color y no se dibuja el «+».
-  final bool fromCard;
   final Widget child;
 
   @override
@@ -144,15 +101,11 @@ class _OriginRevealState extends State<OriginReveal> {
       panelBox: _panelBox,
       originBox: _originBox,
       // En oscuro el color del botón es translúcido: se asienta sobre el fondo
-      color: widget.fromCard
-          ? theme.cardColor
-          : Color.alphaBlend(
-              fab.backgroundColor ?? theme.colorScheme.primaryContainer,
-              theme.colorScheme.surface,
-            ),
-      iconColor: widget.fromCard
-          ? null
-          : fab.foregroundColor ?? theme.colorScheme.onPrimaryContainer,
+      color: Color.alphaBlend(
+        fab.backgroundColor ?? theme.colorScheme.primaryContainer,
+        theme.colorScheme.surface,
+      ),
+      iconColor: fab.foregroundColor ?? theme.colorScheme.onPrimaryContainer,
       child: RepaintBoundary(child: widget.child),
     );
   }
@@ -172,7 +125,7 @@ class _RevealBox extends SingleChildRenderObjectWidget {
   final ValueGetter<RenderBox?> panelBox;
   final ValueGetter<RenderBox?> originBox;
   final Color color;
-  final Color? iconColor;
+  final Color iconColor;
 
   @override
   RenderOriginReveal createRenderObject(BuildContext context) =>
@@ -212,8 +165,8 @@ class RenderOriginReveal extends RenderProxyBox {
   final ValueGetter<RenderBox?> _originBox;
   Color color;
 
-  /// Color del «+»; null = sin él.
-  Color? iconColor;
+  /// Color del «+».
+  Color iconColor;
 
   final _clipLayer = LayerHandle<ClipRRectLayer>();
   final _opacityLayer = LayerHandle<OpacityLayer>();
@@ -300,10 +253,8 @@ class RenderOriginReveal extends RenderProxyBox {
           area,
           Paint()..color = color.withValues(alpha: alpha),
         );
-        final icon = iconColor;
-        if (icon == null) return;
         final plus = Paint()
-          ..color = icon.withValues(alpha: alpha)
+          ..color = iconColor.withValues(alpha: alpha)
           ..strokeWidth = 2;
         final c = area.center;
         context.canvas

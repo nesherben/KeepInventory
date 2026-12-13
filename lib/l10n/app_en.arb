@@ -1092,5 +1092,7 @@
   "saveAndAddAnother": "Save & add more",
   "salesPreviewPromoMissing": "{count, plural, =1{1 more unit} other{{count} more units}}",
   "salesPreviewRemoveAll": "Remove all",
-  "salesPreviewViewPhoto": "View photo"
+  "salesPreviewViewPhoto": "View photo",
+  "dashCash": "Total register",
+  "dashCashInfo": "It is everything collected at all fairs and direct sales, not just today, with refunds deducted."
 }

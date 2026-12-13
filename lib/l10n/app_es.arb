@@ -1924,5 +1924,7 @@
     }
   },
   "salesPreviewRemoveAll": "Quitar todas",
-  "salesPreviewViewPhoto": "Ver foto"
+  "salesPreviewViewPhoto": "Ver foto",
+  "dashCash": "Caja general",
+  "dashCashInfo": "Es lo cobrado en todas las ferias y ventas directas, no solo hoy, con las devoluciones descontadas."
 }

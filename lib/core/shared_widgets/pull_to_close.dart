@@ -4,6 +4,38 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+/// Ruta de [PullToCloseScreen]: sube desde abajo y baja al cerrar, con los
+/// tiempos y la curva de las hojas de las demás tarjetas (DASH-017).
+class PullToCloseRoute<T> extends PageRouteBuilder<T> {
+  PullToCloseRoute({
+    required BuildContext context,
+    required WidgetBuilder builder,
+  }) : _reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+       super(
+         // Es modal: detrás se sigue viendo la pantalla anterior
+         opaque: false,
+         barrierColor: Colors.black54,
+         pageBuilder: (context, _, _) => builder(context),
+         transitionsBuilder: (context, animation, _, child) =>
+             SlideTransition(position: _slide.animate(animation), child: child),
+       );
+
+  static final _slide = Tween(
+    begin: const Offset(0, 1),
+    end: Offset.zero,
+  ).chain(CurveTween(curve: Easing.legacyDecelerate));
+
+  final bool _reduce;
+
+  @override
+  Duration get transitionDuration =>
+      _reduce ? Duration.zero : const Duration(milliseconds: 250);
+
+  @override
+  Duration get reverseTransitionDuration =>
+      _reduce ? Duration.zero : const Duration(milliseconds: 200);
+}
+
 /// Pantalla modal que se cierra tirando hacia abajo (DASH-017): desde la
 /// cabecera, o desde cualquier punto si la lista está arriba del todo (las
 /// listas de dentro deben usar [physicsOf]). Deja ver un poco de la pantalla

@@ -7,7 +7,7 @@ import 'package:keepinventory/l10n/generated/app_localizations.dart';
 void main() {
   late ScrollController scroll;
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {bool reduce = false}) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 800);
     addTearDown(tester.view.reset);
@@ -18,11 +18,16 @@ void main() {
         locale: const Locale('es'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
+          child: child!,
+        ),
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute<void>(
+              PullToCloseRoute<void>(
+                context: context,
                 builder: (_) => PullToCloseScreen(
                   title: const Text('Modal'),
                   body: Builder(
@@ -114,5 +119,35 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(isOpen(), isTrue);
+  });
+
+  testWidgets('sube desde abajo y baja al cerrar', (tester) async {
+    await open(tester);
+    double top() => tester.getTopLeft(find.byType(PullToCloseScreen)).dy;
+    expect(top(), 0);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(top(), inExclusiveRange(0, 800));
+    // La pantalla anterior se ve detrás mientras tanto
+    expect(find.text('abrir'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(isOpen(), isFalse);
+
+    await tester.tap(find.text('abrir'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(top(), inExclusiveRange(0, 800));
+    await tester.pumpAndSettle();
+    expect(top(), 0);
+  });
+
+  testWidgets('sin animaciones es inmediata', (tester) async {
+    await open(tester, reduce: true);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    await tester.pump();
+    expect(isOpen(), isFalse);
   });
 }

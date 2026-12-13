@@ -5425,6 +5425,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver foto'**
   String get salesPreviewViewPhoto;
+
+  /// No description provided for @dashCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja general'**
+  String get dashCash;
+
+  /// No description provided for @dashCashInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'Es lo cobrado en todas las ferias y ventas directas, no solo hoy, con las devoluciones descontadas.'**
+  String get dashCashInfo;
 }
 
 class _AppLocalizationsDelegate

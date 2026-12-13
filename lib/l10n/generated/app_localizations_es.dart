@@ -3361,4 +3361,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get salesPreviewViewPhoto => 'Ver foto';
+
+  @override
+  String get dashCash => 'Caja general';
+
+  @override
+  String get dashCashInfo =>
+      'Es lo cobrado en todas las ferias y ventas directas, no solo hoy, con las devoluciones descontadas.';
 }

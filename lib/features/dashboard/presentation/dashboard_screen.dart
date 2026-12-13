@@ -2,6 +2,7 @@ import '../../../core/shared_widgets/coach_marks.dart';
 import 'widgets/backup_reminder_banner.dart';
 import '../../../core/shared_widgets/app_side_rail.dart';
 import 'widgets/dashboard_overview_panels.dart';
+import 'widgets/dashboard_summary_sheets.dart';
 import 'widgets/dashboard_summary_grid.dart';
 import '../domain/dashboard_today_summary.dart';
 import '../domain/dashboard_cash_trend.dart';
@@ -36,7 +37,7 @@ import '../data/repositories/dashboard_repository_impl.dart';
 import '../../../../core/services/github_update_service.dart';
 
 // Importa tu paleta de colores
-import 'package:keepinventory/core/shared_widgets/origin_transition.dart';
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 import 'widgets/dashboard_chart.dart'; // Ajusta esta ruta si es distinta
 import 'widgets/update_available_dialog.dart';
@@ -63,8 +64,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   double? _startY;
 
   bool _isLoading = true;
-  // Desglose de la tarjeta de ingresos totales, plegado por defecto
-  bool _showPaymentBreakdown = false;
   List<Sale> _recentSales = [];
 
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
@@ -297,9 +296,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     FeedbackService.select();
     Navigator.push(
       context,
-      OriginPageRoute<void>(
+      PullToCloseRoute<void>(
         context: context,
-        origin: _chartKey,
         builder: (context) => FullScreenChartScreen(
           dailySales: _dailySales,
           dailyNetProfits: _dailyNetProfits,
@@ -358,48 +356,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  /// Desglose de los ingresos totales por método (efectivo, PayPal, Bizum),
-  /// para cuadrar caja. Se despliega/pliega al tocar la tarjeta de ingresos.
-  Widget _buildPaymentBreakdownPanel() {
-    final theme = Theme.of(context);
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeInOut,
-      alignment: Alignment.topCenter,
-      child: !_showPaymentBreakdown
-          ? const SizedBox(width: double.infinity)
-          : AppCard(
-              margin: const EdgeInsets.only(top: 10),
-              borderColor: Theme.of(context).colorScheme.primary
-                  .withValues(alpha: 0.3),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.l10n.revenueByPaymentMethod,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  // Métodos de la caja más los que tengan importe (SALES-005)
-                  for (final method in PaymentMethod.shownIn(_revenueByMethod))
-                    PaymentShareRow(
-                      method: method,
-                      amount: _revenueByMethod[method] ?? 0,
-                      total: PaymentShareRow.totalOf(_revenueByMethod),
-                      amountText: _formatCurrency(
-                        _revenueByMethod[method] ?? 0,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+  /// Ficha de la caja con lo cobrado por cada método, para cuadrar caja; igual
+  /// que las de las demás tarjetas (DASH-002).
+  void _openCashSheet() {
+    FeedbackService.select();
+    final l10n = context.l10n;
+    final last = _cashTrend.last;
+    showSummarySheet(
+      context,
+      icon: Icons.account_balance_wallet_outlined,
+      color: Theme.of(context).colorScheme.primary,
+      title: l10n.dashCash,
+      value: _formatCurrency(_totalRevenue),
+      info: l10n.dashCashInfo,
+      valueNote: last == null ? null : Text(_lastDateDelta(last.total)),
+      details: [
+        SectionLabel(
+          l10n.revenueByPaymentMethod,
+          padding: const EdgeInsets.only(top: 4, bottom: 4),
+        ),
+        // Métodos de la caja más los que tengan importe (SALES-005)
+        for (final method in PaymentMethod.shownIn(_revenueByMethod))
+          PaymentShareRow(
+            method: method,
+            amount: _revenueByMethod[method] ?? 0,
+            total: PaymentShareRow.totalOf(_revenueByMethod),
+            amountText: _formatCurrency(_revenueByMethod[method] ?? 0),
+          ),
+      ],
+      actionLabel: l10n.summaryOpenTickets,
+      onAction: () =>
+          Navigator.pushNamedAndRemoveUntil(context, '/history', (_) => false),
     );
   }
+
+  String _lastDateDelta(double total) => context.l10n.cashLastDateDelta(
+    _isPrivacyModeEnabled ? '••••••' : context.amount(total),
+  );
 
   /// Últimos tickets y stock bajo, en dos columnas (tablet).
   Widget _buildOverviewPanels(OverviewPart part) => DashboardOverviewPanels(
@@ -452,8 +445,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            onTap: () =>
-                setState(() => _showPaymentBreakdown = !_showPaymentBreakdown),
+            onTap: _openCashSheet,
             child: Stack(
               children: [
                 // Dibujo de fondo solo sin mini gráfico (no se pisan)
@@ -557,11 +549,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             // Lo cobrado en la última fecha con ventas
                             Expanded(
                               child: AmountText(
-                                context.l10n.cashLastDateDelta(
-                                  _isPrivacyModeEnabled
-                                      ? '••••••'
-                                      : context.amount(last.total),
-                                ),
+                                _lastDateDelta(last.total),
                                 style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 11,
@@ -588,14 +576,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                           ],
                           // Pista visual: toca la tarjeta para ver el desglose
-                          AnimatedRotation(
-                            turns: _showPaymentBreakdown ? 0.5 : 0,
-                            duration: const Duration(milliseconds: 200),
-                            child: const Icon(
-                              Icons.expand_more,
-                              color: Colors.white70,
-                              size: 18,
-                            ),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white70,
+                            size: 18,
                           ),
                         ],
                       ),
@@ -689,8 +673,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     const BackupReminderBanner(),
                     if (isWideScreen) ...[
-                      // Dos columnas independientes, cada una con su flujo (sin
-                      // IntrinsicHeight, que rompería la animación del desglose)
+                      // Dos columnas independientes, cada una con su flujo
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -702,8 +685,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   key: _mainKey,
                                   child: _buildMainCard(true),
                                 ),
-                                // El desglose por método se abre pegado al hero
-                                _buildPaymentBreakdownPanel(),
                                 const SizedBox(height: 12),
                                 _buildChartButton(),
                                 const SizedBox(height: 20),
@@ -726,7 +707,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ] else ...[
                       KeyedSubtree(key: _mainKey, child: _buildMainCard(false)),
-                      _buildPaymentBreakdownPanel(),
                       const SizedBox(height: 16),
                       _buildChartButton(),
                       const SizedBox(height: 12),

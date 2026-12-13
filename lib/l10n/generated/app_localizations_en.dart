@@ -3333,4 +3333,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salesPreviewViewPhoto => 'View photo';
+
+  @override
+  String get dashCash => 'Total register';
+
+  @override
+  String get dashCashInfo =>
+      'It is everything collected at all fairs and direct sales, not just today, with refunds deducted.';
 }
