@@ -321,7 +321,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salePrice => 'Sale price';
 
   @override
-  String get acquisitionCost => 'Purchase cost';
+  String get acquisitionCost => 'Cost';
 
   @override
   String get promotionFormEditTitle => 'Edit promotion';
@@ -339,10 +339,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validNumberRequired => 'Enter a valid number';
 
   @override
-  String get bundleTotalPrice => 'Total bundle price (€)';
+  String get bundleTotalPrice => 'Total bundle price';
 
   @override
-  String get discountPercentage => 'Discount percentage (%)';
+  String get discountPercentage => 'Discount percentage';
 
   @override
   String get validValueRequired => 'Enter a valid value';
@@ -448,7 +448,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editPackTitle => 'Edit pack';
 
   @override
-  String get packComponents => 'Pack components:';
+  String get packComponents => 'Pack components';
 
   @override
   String get packEmpty => 'There are no products in this pack.';
@@ -571,9 +571,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get stockAvailable => 'Available stock';
-
-  @override
   String get outOfStock => 'Out of stock';
 
   @override
@@ -588,9 +585,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get inCart => 'In cart';
-
-  @override
   String unitCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -602,36 +596,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get packContents => 'Contents';
-
-  @override
-  String get promotion => 'Promotion';
-
-  @override
-  String get status => 'Status';
-
-  @override
   String get offerApplied => 'Offer applied';
-
-  @override
-  String get promotionShortfall => 'More units needed to activate';
-
-  @override
-  String promotionShortfallCombined(Object count, Object other) {
-    return 'More units needed (combined $count + $other)';
-  }
-
-  @override
-  String get totalAccumulated => 'Accumulated total';
-
-  @override
-  String get added => 'Added!';
-
-  @override
-  String get addAnotherUnit => 'Add another unit';
-
-  @override
-  String get addAnotherPack => 'Add another pack';
 
   @override
   String get addToCart => 'Add to cart';
@@ -1038,7 +1003,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inventoryCostMargin(String cost, String margin) {
-    return 'Cost $cost · margin $margin';
+    return 'Cost $cost · $margin';
   }
 
   @override
@@ -1385,7 +1350,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promotionTypeBundle => 'Fixed-price bundle';
 
   @override
-  String get promotionTypePercent => '% discount';
+  String get promotionTypePercent => 'Discount';
 
   @override
   String promotionPreviewBundle(int count, String price) {
@@ -1782,9 +1747,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get unitsShortLabel => 'units';
-
-  @override
   String comboSavingUpTo(String amount) {
     return 'Save up to $amount €';
   }
@@ -1799,7 +1761,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get salesAdjustTotal => 'Adjust total';
 
   @override
-  String get salesAgreedTotal => 'Agreed total (€)';
+  String get salesAgreedTotal => 'Agreed total';
 
   @override
   String get salesCartAdjustmentHint =>
@@ -2287,13 +2249,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lineDiscountModeFinal => 'Final price';
 
   @override
-  String get lineDiscountPercentLabel => 'Discount (%)';
+  String get lineDiscountPercentLabel => 'Discount';
 
   @override
-  String get lineDiscountAmountLabel => 'Discount (€)';
+  String get lineDiscountAmountLabel => 'Discount';
 
   @override
-  String get lineDiscountFinalLabel => 'Final line price (€)';
+  String get lineDiscountFinalLabel => 'Final line price';
 
   @override
   String lineDiscountLineInfo(int qty, String total) {
@@ -3330,4 +3292,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appExitBody => 'KeepInventory will close.';
+
+  @override
+  String get themeNameSky => 'Sky';
+
+  @override
+  String get themeNameLeaf => 'Green';
+
+  @override
+  String get themeNameYellow => 'Yellow';
+
+  @override
+  String get themeNameBrown => 'Brown';
+
+  @override
+  String get themeNamePink => 'Pink';
+
+  @override
+  String get themeNameGray => 'Gray';
+
+  @override
+  String get inventoryPromotionLabel => 'Promotion';
+
+  @override
+  String get saveAndAddAnother => 'Save & add more';
+
+  @override
+  String salesPreviewPromoMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more units',
+      one: '1 more unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesPreviewRemoveAll => 'Remove all';
+
+  @override
+  String get salesPreviewViewPhoto => 'View photo';
 }

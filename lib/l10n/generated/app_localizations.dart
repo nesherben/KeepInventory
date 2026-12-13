@@ -683,7 +683,7 @@ abstract class AppLocalizations {
   /// No description provided for @acquisitionCost.
   ///
   /// In es, this message translates to:
-  /// **'Coste de adquisición'**
+  /// **'Coste'**
   String get acquisitionCost;
 
   /// No description provided for @promotionFormEditTitle.
@@ -719,13 +719,13 @@ abstract class AppLocalizations {
   /// No description provided for @bundleTotalPrice.
   ///
   /// In es, this message translates to:
-  /// **'Precio total del lote (€)'**
+  /// **'Precio total del lote'**
   String get bundleTotalPrice;
 
   /// No description provided for @discountPercentage.
   ///
   /// In es, this message translates to:
-  /// **'Porcentaje de descuento (%)'**
+  /// **'Porcentaje de descuento'**
   String get discountPercentage;
 
   /// No description provided for @validValueRequired.
@@ -887,7 +887,7 @@ abstract class AppLocalizations {
   /// No description provided for @packComponents.
   ///
   /// In es, this message translates to:
-  /// **'Componentes del pack:'**
+  /// **'Componentes del pack'**
   String get packComponents;
 
   /// No description provided for @packEmpty.
@@ -1058,12 +1058,6 @@ abstract class AppLocalizations {
   /// **'{amount} €/pack'**
   String pricePerPack(Object amount);
 
-  /// No description provided for @stockAvailable.
-  ///
-  /// In es, this message translates to:
-  /// **'Stock disponible'**
-  String get stockAvailable;
-
   /// No description provided for @outOfStock.
   ///
   /// In es, this message translates to:
@@ -1076,77 +1070,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Queda 1 ud.} other{Quedan {count} uds.}}'**
   String unitsRemaining(int count);
 
-  /// No description provided for @inCart.
-  ///
-  /// In es, this message translates to:
-  /// **'En el carrito'**
-  String get inCart;
-
   /// No description provided for @unitCount.
   ///
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 ud.} other{{count} uds.}}'**
   String unitCount(int count);
 
-  /// No description provided for @packContents.
-  ///
-  /// In es, this message translates to:
-  /// **'Contenido'**
-  String get packContents;
-
-  /// No description provided for @promotion.
-  ///
-  /// In es, this message translates to:
-  /// **'Promoción'**
-  String get promotion;
-
-  /// No description provided for @status.
-  ///
-  /// In es, this message translates to:
-  /// **'Estado'**
-  String get status;
-
   /// No description provided for @offerApplied.
   ///
   /// In es, this message translates to:
   /// **'Oferta aplicada'**
   String get offerApplied;
-
-  /// No description provided for @promotionShortfall.
-  ///
-  /// In es, this message translates to:
-  /// **'Faltan uds para activar'**
-  String get promotionShortfall;
-
-  /// No description provided for @promotionShortfallCombined.
-  ///
-  /// In es, this message translates to:
-  /// **'Faltan uds (combinando {count} + {other})'**
-  String promotionShortfallCombined(Object count, Object other);
-
-  /// No description provided for @totalAccumulated.
-  ///
-  /// In es, this message translates to:
-  /// **'Total acumulado'**
-  String get totalAccumulated;
-
-  /// No description provided for @added.
-  ///
-  /// In es, this message translates to:
-  /// **'¡Añadido!'**
-  String get added;
-
-  /// No description provided for @addAnotherUnit.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir otra unidad'**
-  String get addAnotherUnit;
-
-  /// No description provided for @addAnotherPack.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir otro pack'**
-  String get addAnotherPack;
 
   /// No description provided for @addToCart.
   ///
@@ -1811,7 +1745,7 @@ abstract class AppLocalizations {
   /// No description provided for @inventoryCostMargin.
   ///
   /// In es, this message translates to:
-  /// **'Coste {cost} · margen {margin}'**
+  /// **'Coste {cost} · {margin}'**
   String inventoryCostMargin(String cost, String margin);
 
   /// No description provided for @invalidNumber.
@@ -2387,7 +2321,7 @@ abstract class AppLocalizations {
   /// No description provided for @promotionTypePercent.
   ///
   /// In es, this message translates to:
-  /// **'% de descuento'**
+  /// **'Descuento'**
   String get promotionTypePercent;
 
   /// No description provided for @promotionPreviewBundle.
@@ -2924,12 +2858,6 @@ abstract class AppLocalizations {
   /// **'Devuelto {amount} € · {when}'**
   String ticketRefundLine(String amount, String when);
 
-  /// No description provided for @unitsShortLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'uds.'**
-  String get unitsShortLabel;
-
   /// No description provided for @comboSavingUpTo.
   ///
   /// In es, this message translates to:
@@ -2957,7 +2885,7 @@ abstract class AppLocalizations {
   /// No description provided for @salesAgreedTotal.
   ///
   /// In es, this message translates to:
-  /// **'Total acordado (€)'**
+  /// **'Total acordado'**
   String get salesAgreedTotal;
 
   /// No description provided for @salesCartAdjustmentHint.
@@ -3761,19 +3689,19 @@ abstract class AppLocalizations {
   /// No description provided for @lineDiscountPercentLabel.
   ///
   /// In es, this message translates to:
-  /// **'Descuento (%)'**
+  /// **'Descuento'**
   String get lineDiscountPercentLabel;
 
   /// No description provided for @lineDiscountAmountLabel.
   ///
   /// In es, this message translates to:
-  /// **'Descuento (€)'**
+  /// **'Descuento'**
   String get lineDiscountAmountLabel;
 
   /// No description provided for @lineDiscountFinalLabel.
   ///
   /// In es, this message translates to:
-  /// **'Precio final de la línea (€)'**
+  /// **'Precio final de la línea'**
   String get lineDiscountFinalLabel;
 
   /// No description provided for @lineDiscountLineInfo.
@@ -5431,6 +5359,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Se cerrará KeepInventory.'**
   String get appExitBody;
+
+  /// No description provided for @themeNameSky.
+  ///
+  /// In es, this message translates to:
+  /// **'Celeste'**
+  String get themeNameSky;
+
+  /// No description provided for @themeNameLeaf.
+  ///
+  /// In es, this message translates to:
+  /// **'Verde'**
+  String get themeNameLeaf;
+
+  /// No description provided for @themeNameYellow.
+  ///
+  /// In es, this message translates to:
+  /// **'Amarillo'**
+  String get themeNameYellow;
+
+  /// No description provided for @themeNameBrown.
+  ///
+  /// In es, this message translates to:
+  /// **'Marrón'**
+  String get themeNameBrown;
+
+  /// No description provided for @themeNamePink.
+  ///
+  /// In es, this message translates to:
+  /// **'Rosa'**
+  String get themeNamePink;
+
+  /// No description provided for @themeNameGray.
+  ///
+  /// In es, this message translates to:
+  /// **'Gris'**
+  String get themeNameGray;
+
+  /// No description provided for @inventoryPromotionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Promoción'**
+  String get inventoryPromotionLabel;
+
+  /// No description provided for @saveAndAddAnother.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y otro'**
+  String get saveAndAddAnother;
+
+  /// No description provided for @salesPreviewPromoMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Falta 1 ud.} other{Faltan {count} uds.}}'**
+  String salesPreviewPromoMissing(int count);
+
+  /// No description provided for @salesPreviewRemoveAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar todas'**
+  String get salesPreviewRemoveAll;
+
+  /// No description provided for @salesPreviewViewPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver foto'**
+  String get salesPreviewViewPhoto;
 }
 
 class _AppLocalizationsDelegate

@@ -89,6 +89,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     String title, {
     String initial = '',
     int? renamingId,
+    GlobalKey? origin,
   }) async {
     final controller = TextEditingController(text: initial)
       ..selection = TextSelection(baseOffset: 0, extentOffset: initial.length);
@@ -109,6 +110,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
     final name = await showAppDialog<String>(
       context: context,
+      origin: origin,
       builder: (context) => AlertDialog(
         title: Text(title),
         content: ValueListenableBuilder<String?>(
@@ -136,13 +138,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         ],
       ),
     );
-    controller.dispose();
+    // `controller` no se libera aquí: el diálogo lo sigue usando mientras se
+    // cierra. Sin nadie que lo escuche, se recoge solo.
     final clean = name?.trim();
     return clean == null || clean.isEmpty ? null : clean;
   }
 
   Future<void> _create() async {
-    final name = await _askName(context.l10n.categoryNew);
+    final name = await _askName(context.l10n.categoryNew, origin: _fabKey);
     if (name == null) return;
     await _repository.getOrCreate(name);
     _load();

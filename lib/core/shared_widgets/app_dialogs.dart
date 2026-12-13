@@ -2,17 +2,32 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'origin_transition.dart';
+
 /// Como `showDialog`, pero el diálogo entra fundido y creciendo un poco
 /// (CORE-023) en vez de solo fundido. Sin animaciones del sistema, al momento.
+/// Con [origin] (la clave de un botón de añadir), crece desde él (CORE-027).
 Future<T?> showAppDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool barrierDismissible = true,
   bool useRootNavigator = true,
+  GlobalKey? origin,
 }) {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   // Igual que showDialog: el diálogo hereda los temas de donde se abre
   final themes = InheritedTheme.capture(from: context, to: navigator.context);
+  if (origin != null) {
+    return navigator.push<T>(
+      OriginDialogRoute<T>(
+        context: context,
+        origin: origin,
+        barrierDismissible: barrierDismissible,
+        pageBuilder: (context) =>
+            themes.wrap(SafeArea(child: Builder(builder: builder))),
+      ),
+    );
+  }
   final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   return navigator.push<T>(
     RawDialogRoute<T>(

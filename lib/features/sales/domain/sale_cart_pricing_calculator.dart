@@ -106,11 +106,26 @@ class SaleCartPricingCalculator {
   ) {
     final promotionId = product.promotionId;
     final promotion = promotionId == null ? null : promotions[promotionId];
-    if (promotion == null) return false;
+    return promotion != null &&
+        missingForPromotion(product, loose, promotions) == 0;
+  }
+
+  /// Unidades sueltas que faltan para activar la promoción de [product],
+  /// contando las de otros productos con la misma. 0 si ya está activa o no
+  /// tiene.
+  static int missingForPromotion(
+    Product product,
+    Map<Product, int> loose,
+    Map<int, Promotion> promotions,
+  ) {
+    final promotionId = product.promotionId;
+    final promotion = promotionId == null ? null : promotions[promotionId];
+    if (promotion == null) return 0;
     final combined = loose.entries
         .where((e) => e.key.promotionId == promotionId)
         .fold<int>(0, (total, e) => total + e.value);
-    return combined >= promotion.threshold;
+    final missing = promotion.threshold - combined;
+    return missing > 0 ? missing : 0;
   }
 
   /// Unidades sueltas de [product] que NO cubre su promoción: todas si la

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../../../core/shared_widgets/app_side_rail.dart';
 
 import 'dart:async';
@@ -43,6 +41,7 @@ import '../../promotions/data/datasources/promotion_local_datasource.dart';
 import '../../promotions/data/datasources/combo_local_datasource.dart';
 import '../../promotions/data/repositories/combo_repository_impl.dart';
 import '../../promotions/domain/combo.dart';
+import '../../promotions/domain/combo_marks.dart';
 
 // Widget Composition
 import 'shown_tab_listener.dart';
@@ -57,6 +56,9 @@ import 'widgets/sales_cart_sheet.dart';
 import 'widgets/sales_cart_total_summary.dart';
 import 'widgets/sales_catalog_header.dart';
 import 'widgets/sales_landscape_cart_panel.dart';
+import 'widgets/cart_fly.dart';
+import 'widgets/item_preview_info.dart';
+import 'widgets/sales_ui_utils.dart';
 import '../domain/payment_method.dart';
 
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
@@ -107,6 +109,9 @@ class _SalesScreenState extends State<SalesScreen>
   List<Pack> _packs = [];
   Map<int, Promotion> _promotionsMap = {};
   List<Combo> _combos = [];
+
+  /// Letra de los combos de cada producto, la misma que en Ofertas.
+  Map<int, List<ComboMark>> _comboMarks = {};
 
   /// Categorías del catálogo y filtro elegido (null = todas).
   List<ProductCategory> _categories = [];
@@ -197,6 +202,7 @@ class _SalesScreenState extends State<SalesScreen>
       _packs = packs;
       _promotionsMap = promoMap;
       _combos = combos.where((c) => c.isComplete).toList();
+      _comboMarks = comboMarksByProduct(combos, onlyComplete: true);
       // Solo categorías con algún producto a la venta
       final used = {for (final p in products) p.categoryId};
       _categories = categories.where((c) => used.contains(c.id)).toList();
@@ -361,8 +367,8 @@ class _SalesScreenState extends State<SalesScreen>
     }
   }
 
-  /// Una miniatura vuela del último toque al contador del carrito, que bota
-  /// al llegar. Solo visual: la unidad ya se añadió (SALES-019).
+  /// Una ficha vuela del último toque al icono del carrito, que bota al
+  /// llegar. Solo visual: la unidad ya se añadió (SALES-019).
   void _flyToCart() {
     final from = _lastPointer;
     final box = _cartCountKey.currentContext?.findRenderObject() as RenderBox?;
@@ -375,48 +381,14 @@ class _SalesScreenState extends State<SalesScreen>
       setState(() => _cartBounce++);
       return;
     }
-    final to = box.localToGlobal(box.size.center(Offset.zero));
-    final color = Theme.of(context).colorScheme.primary;
-    final onColor = Theme.of(context).colorScheme.onPrimary;
-    late final OverlayEntry entry;
-    entry = OverlayEntry(
-      builder: (_) => IgnorePointer(
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 420),
-          curve: Curves.easeInCubic,
-          onEnd: () {
-            entry.remove();
-            if (mounted) setState(() => _cartBounce++);
-          },
-          builder: (context, t, _) {
-            // Arco: sube un poco antes de caer en el carrito
-            final x = from.dx + (to.dx - from.dx) * t;
-            final y =
-                from.dy + (to.dy - from.dy) * t - 90 * math.sin(math.pi * t);
-            final size = 40 * (1 - 0.55 * t);
-            return Stack(
-              children: [
-                Positioned(
-                  left: x - size / 2,
-                  top: y - size / 2,
-                  child: Container(
-                    width: size,
-                    height: size,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.add, color: onColor, size: size * 0.6),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
+    flyToCart(
+      overlay,
+      from: from,
+      to: box.localToGlobal(box.size.center(Offset.zero)),
+      onArrive: () {
+        if (mounted) setState(() => _cartBounce++);
+      },
     );
-    overlay.insert(entry);
   }
 
   void _removeFromCart(Product product) {
@@ -523,6 +495,73 @@ class _SalesScreenState extends State<SalesScreen>
 
     AppAlerts.showInfo(context, context.l10n.packRemovedFromCart(pack.name));
     if (agreedDropped) _notifyAgreedTotalDropped();
+  }
+
+  /// Vista previa de un producto, desde el catálogo o el carrito. Lee el
+  /// carrito real: total con ofertas, combos y descuentos (SALES-021).
+  void _showProductPreview(Product product) {
+    // Dentro del panel no vuela nada al carrito: solo bota el contador
+    _lastPointer = null;
+    showItemPreview(
+      context,
+      icon: Icons.inventory_2_outlined,
+      image: product.imageBytes == null && product.imagePath == null
+          ? null
+          : buildProductImage(product),
+      fullImage: buildProductImage(product, fit: BoxFit.contain),
+      onAdd: () => _addToCart(product),
+      onRemove: () => _removeFromCart(product),
+      onRemoveAll: () => _removeAllFromCart(product),
+      read: () {
+        final pricing = _pricing;
+        return ItemPreviewData(
+          title: product.name,
+          price: product.price,
+          stock: product.units,
+          quantity: _cart[product] ?? 0,
+          total: pricing.totalOf(product),
+          promoName: _promotionsMap[product.promotionId]?.name,
+          promoMissing: SaleCartPricingCalculator.missingForPromotion(
+            product,
+            pricing.loose,
+            _promotionsMap,
+          ),
+          combos: _comboMarks[product.id] ?? const [],
+        );
+      },
+    );
+  }
+
+  void _showPackPreview(Pack pack) {
+    _lastPointer = null;
+    showItemPreview(
+      context,
+      icon: Icons.card_giftcard,
+      image: pack.imageBytes == null && pack.imagePath == null
+          ? null
+          : buildPackImage(pack),
+      fullImage: buildPackImage(pack, fit: BoxFit.contain),
+      onAdd: () => _addPackToCart(pack),
+      onRemove: () => _removePackFromCart(pack),
+      onRemoveAll: () => _removeAllPackFromCart(pack),
+      read: () {
+        final quantity = _cartPacks[pack] ?? 0;
+        return ItemPreviewData(
+          title: pack.name,
+          price: pack.price,
+          stock: pack.units,
+          quantity: quantity,
+          total: pack.price * quantity,
+          contents: [
+            for (final item in pack.items)
+              (
+                name: item.productName ?? context.l10n.unknownDeleted,
+                quantity: item.quantity,
+              ),
+          ],
+        );
+      },
+    );
   }
 
   CartPricing _priceCart({bool withDiscounts = true}) =>
@@ -887,7 +926,7 @@ class _SalesScreenState extends State<SalesScreen>
           firstItemKey: _itemKey,
           products: filteredProducts,
           cart: _cart,
-          comboProductIds: {for (final c in _combos) ...c.productIds},
+          comboMarks: _comboMarks,
           focusedProductId: _focusedProductId,
           focusRequest: _focusRequest,
           missingProductIds: {
@@ -899,6 +938,7 @@ class _SalesScreenState extends State<SalesScreen>
           onAddToCart: _addToCart,
           onRemoveFromCart: _removeFromCart,
           onRemoveAllFromCart: _removeAllFromCart,
+          onShowPreview: _showProductPreview,
         ),
         filteredPacks.isEmpty
             ? Center(
@@ -919,6 +959,7 @@ class _SalesScreenState extends State<SalesScreen>
                 onAddToCart: _addPackToCart,
                 onRemoveFromCart: _removePackFromCart,
                 onRemoveAllFromCart: _removeAllPackFromCart,
+                onShowPreview: _showPackPreview,
               ),
       ],
     );
@@ -1031,6 +1072,7 @@ class _SalesScreenState extends State<SalesScreen>
                         itemCountLabel: context.l10n.cartItemsCount(
                           _cartItemCount.toString(),
                         ),
+                        itemCount: _cartItemCount,
                         itemCountKey: _cartCountKey,
                         itemCountBounce: _cartBounce,
                         totalSummary: _buildCartTotalSummary(fontSize: 22),
@@ -1039,6 +1081,8 @@ class _SalesScreenState extends State<SalesScreen>
                           catalog: _products,
                           onAddToCart: _addToCart,
                           onLocateProduct: _locateProduct,
+                          onShowProduct: _showProductPreview,
+                          onShowPack: _showPackPreview,
                           cartPacks: _cartPacks,
                           promotionsMap: _promotionsMap,
                           pricing: _pricing,
@@ -1094,6 +1138,7 @@ class _SalesScreenState extends State<SalesScreen>
                             itemCountLabel: context.l10n.cartItemsCount(
                               _cartItemCount.toString(),
                             ),
+                            itemCount: _cartItemCount,
                             itemCountKey: _cartCountKey,
                             itemCountBounce: _cartBounce,
                             hasExtraLine:
@@ -1108,6 +1153,8 @@ class _SalesScreenState extends State<SalesScreen>
                               catalog: _products,
                               onAddToCart: _addToCart,
                               onLocateProduct: _locateProduct,
+                              onShowProduct: _showProductPreview,
+                              onShowPack: _showPackPreview,
                               cartPacks: _cartPacks,
                               promotionsMap: _promotionsMap,
                               pricing: _pricing,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:keepinventory/core/utils/app_numbers.dart';
 
 import 'catalog_tile.dart';
 
@@ -19,6 +18,9 @@ class PacksGridWidget extends StatelessWidget {
   final Function(Pack) onRemoveFromCart;
   final Function(Pack) onRemoveAllFromCart;
 
+  /// Mantener pulsada una tarjeta: vista previa (SALES-021).
+  final ValueChanged<Pack> onShowPreview;
+
   const PacksGridWidget({
     super.key,
     required this.packs,
@@ -28,35 +30,8 @@ class PacksGridWidget extends StatelessWidget {
     required this.onAddToCart,
     required this.onRemoveFromCart,
     required this.onRemoveAllFromCart,
+    required this.onShowPreview,
   });
-
-  /// Mantener pulsada la tarjeta => se amplía con todos los datos.
-  void _showPreview(BuildContext context, Pack pack, int qtyInCart) {
-    final contents = pack.items
-        .map((item) => item.productName ?? context.l10n.unknownDeleted)
-        .join(', ');
-
-    showItemPreview(
-      context,
-      image: buildPackImage(pack),
-      title: pack.name,
-      unitPrice: context.money(pack.price),
-      stock: pack.units,
-      cartQty: qtyInCart, // El popup ocultará el chip automáticamente si es 0
-      packContents: contents.isNotEmpty ? contents : null,
-
-      // 💡 Configuramos el botón de acción
-      actionLabel: qtyInCart > 0
-          ? context.l10n.addAnotherPack
-          : context.l10n.addToCart,
-      actionIcon: Icons.library_add_outlined,
-      onAction: () {
-        onAddToCart(pack);
-      },
-      onRemoveAction: () => onRemoveFromCart(pack),
-      onRemoveAllAction: () => onRemoveAllFromCart(pack),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +56,7 @@ class PacksGridWidget extends StatelessWidget {
           onTap: pack.units > 0
               ? () => onAddToCart(pack)
               : () => AppAlerts.showError(context, context.l10n.packOutOfStock),
-          onLongPress: () => _showPreview(context, pack, qtyInCart),
+          onLongPress: () => onShowPreview(pack),
           onRemove: () => onRemoveFromCart(pack),
           onRemoveAll: () => onRemoveAllFromCart(pack),
         );

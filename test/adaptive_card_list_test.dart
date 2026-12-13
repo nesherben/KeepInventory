@@ -1,8 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/shared_widgets/adaptive_card_list.dart';
+import 'package:keepinventory/features/inventory/presentation/widgets/inventory_product_widgets.dart';
 
 void main() {
+  testWidgets('inventario: con letra grande la tarjeta pide más ancho', (
+    tester,
+  ) async {
+    late double width;
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: _AndroidScaler()),
+        child: Builder(
+          builder: (context) {
+            width = InventoryProductCard.minWidthOf(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(width, closeTo(390, 0.01));
+  });
+
+  // INV-009: el relleno de la lista es de 32 px
+  test('inventario: dos columnas solo con sitio para dos tarjetas', () {
+    int columns(double screen) => AdaptiveCardList.columnsFor(
+      screen - 32,
+      minColumnWidth: InventoryProductCard.minWidth,
+      gap: 8,
+      maxColumns: 2,
+    );
+    expect([360, 411, 480, 600].map((w) => columns(w.toDouble())), [
+      1,
+      1,
+      1,
+      1,
+    ]);
+    expect([640, 690, 699].map((w) => columns(w.toDouble())), [2, 2, 2]);
+  });
+
   test('columns grow with the available width', () {
     expect(AdaptiveCardList.columnsFor(360), 1);
     expect(AdaptiveCardList.columnsFor(800), 1);
@@ -47,4 +83,15 @@ void main() {
       greaterThan(tester.getTopLeft(find.text('c0')).dy),
     );
   });
+}
+
+/// Como Android 14+: agranda el texto normal y casi nada los tamaños altos.
+class _AndroidScaler extends TextScaler {
+  const _AndroidScaler();
+
+  @override
+  double scale(double fontSize) => fontSize < 30 ? fontSize * 1.3 : fontSize;
+
+  @override
+  double get textScaleFactor => 1.3;
 }

@@ -137,14 +137,14 @@
   "productName": "Nombre del producto",
   "unitsInStock": "Unidades en stock",
   "salePrice": "Precio de venta",
-  "acquisitionCost": "Coste de adquisición",
+  "acquisitionCost": "Coste",
   "promotionFormEditTitle": "Editar promoción",
   "promotionFormNewTitle": "Nueva promoción",
   "offerName": "Nombre de la oferta",
   "minimumQuantity": "Cantidad mínima",
   "validNumberRequired": "Número válido requerido",
-  "bundleTotalPrice": "Precio total del lote (€)",
-  "discountPercentage": "Porcentaje de descuento (%)",
+  "bundleTotalPrice": "Precio total del lote",
+  "discountPercentage": "Porcentaje de descuento",
   "validValueRequired": "Valor válido requerido",
   "promotionCreated": "🎉 ¡Promoción creada con éxito!",
   "deletePromotionTitle": "Eliminar promoción",
@@ -210,7 +210,7 @@
   "packDeleted": "Pack eliminado y componentes devueltos al almacén.",
   "createPackTitle": "Nuevo pack",
   "editPackTitle": "Editar pack",
-  "packComponents": "Componentes del pack:",
+  "packComponents": "Componentes del pack",
   "packEmpty": "No hay productos en este pack.",
   "packName": "Nombre del pack",
   "packPrice": "Precio del pack",
@@ -297,7 +297,6 @@
       "amount": {}
     }
   },
-  "stockAvailable": "Stock disponible",
   "outOfStock": "Agotado",
   "unitsRemaining": "{count, plural, =1{Queda 1 ud.} other{Quedan {count} uds.}}",
   "@unitsRemaining": {
@@ -307,7 +306,6 @@
       }
     }
   },
-  "inCart": "En el carrito",
   "unitCount": "{count, plural, =1{1 ud.} other{{count} uds.}}",
   "@unitCount": {
     "placeholders": {
@@ -316,22 +314,7 @@
       }
     }
   },
-  "packContents": "Contenido",
-  "promotion": "Promoción",
-  "status": "Estado",
   "offerApplied": "Oferta aplicada",
-  "promotionShortfall": "Faltan uds para activar",
-  "promotionShortfallCombined": "Faltan uds (combinando {count} + {other})",
-  "@promotionShortfallCombined": {
-    "placeholders": {
-      "count": {},
-      "other": {}
-    }
-  },
-  "totalAccumulated": "Total acumulado",
-  "added": "¡Añadido!",
-  "addAnotherUnit": "Añadir otra unidad",
-  "addAnotherPack": "Añadir otro pack",
   "addToCart": "Añadir al carrito",
   "closePreview": "Cerrar vista previa",
   "refundTitle": "Devolución del ticket #{ticket}",
@@ -544,7 +527,7 @@
     }
   },
   "inventoryMargin": "Margen",
-  "inventoryCostMargin": "Coste {cost} · margen {margin}",
+  "inventoryCostMargin": "Coste {cost} · {margin}",
   "@inventoryCostMargin": {
     "placeholders": {
       "cost": {
@@ -765,7 +748,7 @@
     }
   },
   "promotionTypeBundle": "Lote a precio fijo",
-  "promotionTypePercent": "% de descuento",
+  "promotionTypePercent": "Descuento",
   "promotionPreviewBundle": "Llevando {count} unidades, pagan {price} € en total",
   "@promotionPreviewBundle": {
     "placeholders": {
@@ -1121,7 +1104,6 @@
       }
     }
   },
-  "unitsShortLabel": "uds.",
   "comboSavingUpTo": "Ahorras hasta {amount} €",
   "@comboSavingUpTo": {
     "placeholders": {
@@ -1133,7 +1115,7 @@
   "categoryChooseTitle": "Elige una categoría",
   "databaseExportFirst": "Hacer una copia antes",
   "salesAdjustTotal": "Ajustar total",
-  "salesAgreedTotal": "Total acordado (€)",
+  "salesAgreedTotal": "Total acordado",
   "salesCartAdjustmentHint": "El ajuste se reparte entre todos los artículos. Si cambias lo que hay en el carrito, el total acordado se quita.",
   "salesResetTotalAdjustment": "Quitar ajuste",
   "salesInvalidAgreedTotal": "Introduce un total válido igual o superior a cero.",
@@ -1370,9 +1352,9 @@
   "lineDiscountModePercent": "%",
   "lineDiscountModeAmount": "€",
   "lineDiscountModeFinal": "Precio final",
-  "lineDiscountPercentLabel": "Descuento (%)",
-  "lineDiscountAmountLabel": "Descuento (€)",
-  "lineDiscountFinalLabel": "Precio final de la línea (€)",
+  "lineDiscountPercentLabel": "Descuento",
+  "lineDiscountAmountLabel": "Descuento",
+  "lineDiscountFinalLabel": "Precio final de la línea",
   "lineDiscountLineInfo": "Se aplica al total de la línea ({qty, plural, =1{1 ud.} other{{qty} uds.}}): {total} €",
   "@lineDiscountLineInfo": {
     "placeholders": {
@@ -1924,5 +1906,23 @@
   "dashNoTicketsShort": "Sin tickets hoy",
   "dashNoStockItems": "Sin artículos en stock",
   "appExitTitle": "¿Salir de la app?",
-  "appExitBody": "Se cerrará KeepInventory."
+  "appExitBody": "Se cerrará KeepInventory.",
+  "themeNameSky": "Celeste",
+  "themeNameLeaf": "Verde",
+  "themeNameYellow": "Amarillo",
+  "themeNameBrown": "Marrón",
+  "themeNamePink": "Rosa",
+  "themeNameGray": "Gris",
+  "inventoryPromotionLabel": "Promoción",
+  "saveAndAddAnother": "Guardar y otro",
+  "salesPreviewPromoMissing": "{count, plural, =1{Falta 1 ud.} other{Faltan {count} uds.}}",
+  "@salesPreviewPromoMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesPreviewRemoveAll": "Quitar todas",
+  "salesPreviewViewPhoto": "Ver foto"
 }

@@ -16,6 +16,7 @@ import 'widgets/inventory_filters_bar.dart';
 import '../domain/inventory_view.dart';
 
 import '../../../core/shared_widgets/app_alerts.dart';
+import '../../../core/shared_widgets/adaptive_card_list.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
@@ -33,6 +34,7 @@ import '../data/datasources/product_local_datasource.dart';
 
 // Imports de la feature PROMOTIONS
 import '../../promotions/domain/promotion.dart';
+import '../../promotions/domain/combo_marks.dart';
 import '../../promotions/data/datasources/promotion_local_datasource.dart';
 import '../../promotions/data/datasources/combo_local_datasource.dart';
 import '../../promotions/data/repositories/combo_repository_impl.dart';
@@ -72,8 +74,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
   List<Product> _products = [];
   Map<int, Promotion> _promotionsMap = {};
 
-  /// Nombre del combo de cada producto (informativo).
-  Map<int, String> _comboNames = {};
+  /// Combos de cada producto, con su letra (informativo).
+  Map<int, List<ComboMark>> _comboMarks = {};
   Map<int, int> _packedUnits = {};
 
   /// Categorías (id -> nombre) y filtro por categoría (null = todas).
@@ -180,10 +182,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       _categoryNames = {for (final c in categories) c.id: c.name};
       // Si se borró la categoría filtrada, se quita el filtro
       if (!_categoryNames.containsKey(_categoryFilter)) _categoryFilter = null;
-      _comboNames = {
-        for (final combo in combos)
-          for (final id in combo.productIds) id: combo.name,
-      };
+      _comboMarks = comboMarksByProduct(combos);
       _packedUnits = packedUnits;
       _selected.retainAll({for (final p in products) p.id});
       _isLoading = false;
@@ -399,14 +398,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
       onEditCategory: (product) => editor.editCategory(context, product),
     );
     _motion.sync([for (final p in products) ?p.id]);
-    return ListView.builder(
-      // Hueco para el botón ＋ y la barra de navegación
-      padding: EdgeInsets.fromLTRB(
-        16,
-        8,
-        16,
-        96 + MediaQuery.viewPaddingOf(context).bottom,
-      ),
+    return AdaptiveCardList(
+      // Hueco para el botón ＋ (el de la barra de navegación lo añade la lista)
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      // Dos columnas en plegables abiertos y tablets pequeñas en vertical; con
+      // más ancho ya se muestra la tabla
+      minColumnWidth: InventoryProductCard.minWidthOf(context),
+      maxColumns: 2,
+      gap: AppSpacing.sm,
       itemCount: products.length,
       itemBuilder: (context, index) {
         final product = products[index];
@@ -416,7 +415,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ? null
               : _promotionsMap[product.promotionId],
           actions: actions,
-          comboName: _comboNames[product.id],
+          combos: _comboMarks[product.id] ?? const [],
           packedUnits: _packedUnits[product.id] ?? 0,
           categoryName: _categoryNames[product.categoryId],
           selectionMode: _selecting,
@@ -450,7 +449,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           minWidth: constraints.maxWidth,
           products: products,
           promotions: _promotionsMap,
-          comboNames: _comboNames,
+          combos: _comboMarks,
           packedUnits: _packedUnits,
           categoryNames: _categoryNames,
           onEditCategory: (product) => editor.editCategory(context, product),
@@ -677,8 +676,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   key: _fabKey,
                   // Sin texto visible: TalkBack lee el tooltip
                   tooltip: context.l10n.productFormNewTitle,
-                  onPressed: () =>
-                      _productEditor.showProductFormDialog(context),
+                  onPressed: () => _productEditor.showProductFormDialog(
+                    context,
+                    origin: _fabKey,
+                  ),
                   child: const Icon(Icons.add),
                 ),
         ),

@@ -1,3 +1,4 @@
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
 import 'package:keepinventory/core/shared_widgets/pick_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -139,7 +140,7 @@ class InventoryProductEditor {
     required TextInputType keyboardType,
     required Future<void> Function(String) onSave,
     List<TextInputFormatter>? inputFormatters,
-    String? suffixText,
+    String? symbol,
     String? Function(String value)? validator,
   }) {
     final controller = TextEditingController(text: initialValue)
@@ -168,6 +169,12 @@ class InventoryProductEditor {
       }
     }
 
+    InputDecoration decoration(String? errorText) => InputDecoration(
+      labelText: context.l10n.newValue,
+      errorText: errorText,
+      errorMaxLines: 2,
+    );
+
     showAppDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -178,12 +185,9 @@ class InventoryProductEditor {
             controller: controller,
             keyboardType: keyboardType,
             inputFormatters: inputFormatters,
-            decoration: InputDecoration(
-              labelText: dialogContext.l10n.newValue,
-              suffixText: suffixText,
-              errorText: errorText,
-              errorMaxLines: 2,
-            ),
+            decoration: symbol == null
+                ? decoration(errorText)
+                : decoration(errorText).withSymbol(symbol),
             autofocus: true,
             onSubmitted: (_) => save(),
           ),
@@ -260,9 +264,14 @@ class InventoryProductEditor {
     );
   }
 
-  void showProductFormDialog(BuildContext context, {Product? productToEdit}) {
+  void showProductFormDialog(
+    BuildContext context, {
+    Product? productToEdit,
+    GlobalKey? origin,
+  }) {
     AdaptiveForm.show(
       context,
+      origin: origin,
       builder: (dialogContext) => ProductFormDialog(
         productToEdit: productToEdit,
         promotionsMap: promotions(),
@@ -328,7 +337,7 @@ class InventoryProductEditor {
       initialValue: initialValue,
       keyboardType: keyboardType,
       inputFormatters: formatters,
-      suffixText: suffix,
+      symbol: suffix,
       validator: (value) => _validateField(context, field, value),
       onSave: (value) => saveProductField(context, product, field, value),
     );

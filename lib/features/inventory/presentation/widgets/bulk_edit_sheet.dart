@@ -1,3 +1,4 @@
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
@@ -297,8 +298,8 @@ class _NumberEditor extends StatelessWidget {
             inputFormatters: signed
                 ? AppNumbers.signedDecimalInputFormatters
                 : AppNumbers.decimalInputFormatters,
-            decoration: InputDecoration(
-              suffixText: mode == BulkNumberMode.percent ? '%' : '€',
+            decoration: const InputDecoration().withSymbol(
+              mode == BulkNumberMode.percent ? '%' : '€',
             ),
             onChanged: (_) => onChanged(),
           ),

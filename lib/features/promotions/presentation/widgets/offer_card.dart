@@ -1,23 +1,7 @@
-import '../../../../core/services/feedback_service.dart';
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
-
-/// Acción del menú ⋮ de una tarjeta de oferta.
-class OfferAction {
-  const OfferAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.destructive = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool destructive;
-}
+import '../../../../core/shared_widgets/kebab_menu_button.dart';
 
 /// Tarjeta de promoción o combo, con el mismo patrón que el inventario:
 /// tocar la tarjeta = editar; ⋮ = resto de acciones.
@@ -31,9 +15,13 @@ class OfferCard extends StatelessWidget {
     required this.actions,
     this.iconColor,
     this.highlight,
+    this.mark,
   });
 
   final IconData icon;
+
+  /// Letra junto al icono, para distinguirla (combos).
+  final String? mark;
   final Color? iconColor;
   final String title;
 
@@ -43,7 +31,7 @@ class OfferCard extends StatelessWidget {
   /// Línea opcional destacada (p. ej. el ahorro).
   final String? highlight;
   final VoidCallback onTap;
-  final List<OfferAction> actions;
+  final List<KebabAction> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +42,7 @@ class OfferCard extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          IconBadge(icon, color: iconColor),
+          IconBadge(icon, color: iconColor, text: mark),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -94,32 +82,7 @@ class OfferCard extends StatelessWidget {
               ],
             ),
           ),
-          PopupMenuButton<int>(
-            icon: Icon(Icons.more_vert, color: colors.onSurfaceVariant),
-            onSelected: (i) {
-              FeedbackService.select();
-              actions[i].onTap();
-            },
-            itemBuilder: (context) => [
-              for (var i = 0; i < actions.length; i++)
-                PopupMenuItem(
-                  value: i,
-                  child: Row(
-                    children: [
-                      Icon(
-                        actions[i].icon,
-                        size: 20,
-                        color: actions[i].destructive
-                            ? colors.error
-                            : colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(actions[i].label),
-                    ],
-                  ),
-                ),
-            ],
-          ),
+          KebabMenuButton(actions: actions),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import 'app_ui.dart';
+import 'origin_transition.dart';
 import 'select_all_on_focus.dart';
 
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
@@ -53,13 +54,17 @@ abstract final class AdaptiveForm {
   static bool isSingleColumn(BuildContext context) =>
       modeOf(context) != AdaptiveFormMode.dialog;
 
-  /// Abre [builder] como panel inferior, panel lateral o diálogo.
+  /// Abre [builder] como panel inferior, panel lateral o diálogo. Con
+  /// [origin] (la clave del botón de añadir) crece desde ese botón (CORE-027);
+  /// el resultado final es el mismo.
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
+    GlobalKey? origin,
   }) {
     switch (modeOf(context)) {
       case AdaptiveFormMode.sheet:
+        if (origin != null) return _showSheetFrom<T>(context, origin, builder);
         return showModalBottomSheet<T>(
           context: context,
           isScrollControlled: true,
@@ -71,6 +76,16 @@ abstract final class AdaptiveForm {
           builder: builder,
         );
       case AdaptiveFormMode.side:
+        if (origin != null) {
+          return Navigator.of(context, rootNavigator: true).push<T>(
+            OriginDialogRoute<T>(
+              context: context,
+              origin: origin,
+              barrierColor: Colors.black26,
+              pageBuilder: (context) => _sidePanel(context, builder),
+            ),
+          );
+        }
         return showGeneralDialog<T>(
           context: context,
           barrierDismissible: true,
@@ -78,23 +93,7 @@ abstract final class AdaptiveForm {
               .modalBarrierDismissLabel,
           barrierColor: Colors.black26,
           transitionDuration: const Duration(milliseconds: 250),
-          pageBuilder: (context, _, _) => Align(
-            alignment: Alignment.centerRight,
-            child: SizedBox(
-              width: sideWidth,
-              height: double.infinity,
-              child: Material(
-                color: Theme.of(context).colorScheme.surface,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.horizontal(
-                    left: Radius.circular(AppRadius.xl),
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: SafeArea(left: false, child: builder(context)),
-              ),
-            ),
-          ),
+          pageBuilder: (context, _, _) => _sidePanel(context, builder),
           transitionBuilder: (context, animation, _, child) => SlideTransition(
             position: Tween(begin: const Offset(1, 0), end: Offset.zero)
                 .animate(
@@ -107,8 +106,69 @@ abstract final class AdaptiveForm {
           ),
         );
       case AdaptiveFormMode.dialog:
-        return showAppDialog<T>(context: context, builder: builder);
+        return showAppDialog<T>(
+          context: context,
+          builder: builder,
+          origin: origin,
+        );
     }
+  }
+
+  static Widget _sidePanel(BuildContext context, WidgetBuilder builder) =>
+      Align(
+        alignment: Alignment.centerRight,
+        child: SizedBox(
+          width: sideWidth,
+          height: double.infinity,
+          child: Material(
+            color: Theme.of(context).colorScheme.surface,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.horizontal(
+                left: Radius.circular(AppRadius.xl),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: SafeArea(left: false, child: builder(context)),
+          ),
+        ),
+      );
+
+  /// Panel inferior que crece desde [origin]. `showModalBottomSheet` siempre
+  /// desliza desde abajo, así que aquí se coloca a mano con el mismo tema.
+  static Future<T?> _showSheetFrom<T>(
+    BuildContext context,
+    GlobalKey origin,
+    WidgetBuilder builder,
+  ) {
+    final navigator = Navigator.of(context);
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    final sheet = Theme.of(context).bottomSheetTheme;
+    return navigator.push<T>(
+      OriginDialogRoute<T>(
+        context: context,
+        origin: origin,
+        barrierColor: sheet.modalBarrierColor ?? Colors.black54,
+        pageBuilder: (context) => themes.wrap(
+          SafeArea(
+            bottom: false,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SizedBox(
+                width: double.infinity,
+                child: Material(
+                  color:
+                      sheet.modalBackgroundColor ??
+                      sheet.backgroundColor ??
+                      Theme.of(context).colorScheme.surfaceContainerLow,
+                  shape: sheet.shape,
+                  child: Builder(builder: builder),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -192,14 +252,13 @@ class AdaptiveFormScaffold extends StatelessWidget {
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  for (var i = 0; i < actions.length; i++) ...[
-                    if (i > 0) const SizedBox(width: AppSpacing.sm),
-                    actions[i],
-                  ],
-                ],
+              // Si no caben en una fila (letra grande) se apilan, como en los
+              // diálogos
+              child: OverflowBar(
+                alignment: MainAxisAlignment.end,
+                overflowAlignment: OverflowBarAlignment.end,
+                spacing: AppSpacing.sm,
+                children: actions,
               ),
             ),
           ],

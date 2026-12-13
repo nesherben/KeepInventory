@@ -1,4 +1,7 @@
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
+
 import '../../../core/shared_widgets/adaptive_form.dart';
+
 import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
 
 import 'package:flutter/material.dart';
@@ -460,8 +463,7 @@ class _ComboFormScreenState extends State<ComboFormScreen> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: context.l10n.comboPriceLabel,
-                    suffixText: '€',
-                  ),
+                  ).withSymbol('€'),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return context.l10n.required;

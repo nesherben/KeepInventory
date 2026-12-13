@@ -93,6 +93,9 @@ abstract final class AppNumbers {
   /// rompería cálculos y diseño.
   static const double maxValue = 9999999.99;
 
+  /// Mayor cantidad entera que admite un campo de unidades.
+  static const int maxInteger = 9999999;
+
   /// Caracteres máximos de un campo decimal ("-9.999.999,99" y algo de margen)
   /// y de uno entero ("9.999.999").
   static const int _maxDecimalChars = 14;

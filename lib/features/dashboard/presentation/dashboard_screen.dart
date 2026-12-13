@@ -36,6 +36,8 @@ import '../data/repositories/dashboard_repository_impl.dart';
 import '../../../../core/services/github_update_service.dart';
 
 // Importa tu paleta de colores
+import 'package:keepinventory/core/shared_widgets/origin_transition.dart';
+
 import 'widgets/dashboard_chart.dart'; // Ajusta esta ruta si es distinta
 import 'widgets/update_available_dialog.dart';
 
@@ -295,7 +297,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     FeedbackService.select();
     Navigator.push(
       context,
-      MaterialPageRoute(
+      OriginPageRoute<void>(
+        context: context,
+        origin: _chartKey,
         builder: (context) => FullScreenChartScreen(
           dailySales: _dailySales,
           dailyNetProfits: _dailyNetProfits,

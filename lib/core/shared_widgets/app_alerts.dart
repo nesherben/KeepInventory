@@ -218,7 +218,7 @@ class _ToastState extends State<_Toast> with TickerProviderStateMixin {
   }
 
   void _resume() {
-    if (!_leaving && !_time.isCompleted) _time.forward();
+    if (mounted && !_leaving && !_time.isCompleted) _time.forward();
   }
 
   @override

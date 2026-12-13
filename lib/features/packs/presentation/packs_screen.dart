@@ -185,7 +185,7 @@ class _PacksScreenState extends State<PacksScreen> {
   }
 
   // --- DIÁLOGO DE CREACIÓN / EDICIÓN ---
-  void _showPackDialog({Pack? existingPack}) async {
+  void _showPackDialog({Pack? existingPack, GlobalKey? origin}) async {
     if (_availableProducts.isEmpty) {
       if (mounted) {
         AppAlerts.showWarning(context, context.l10n.packNeedProducts);
@@ -197,6 +197,7 @@ class _PacksScreenState extends State<PacksScreen> {
 
     AdaptiveForm.show(
       context,
+      origin: origin,
       builder: (context) => PackFormDialog(
         existingPack: existingPack,
         availableProducts: _availableProducts,
@@ -371,7 +372,7 @@ class _PacksScreenState extends State<PacksScreen> {
           key: _targetKey,
           // Sin texto visible: TalkBack lee el tooltip
           tooltip: context.l10n.createPackTitle,
-          onPressed: () => _showPackDialog(),
+          onPressed: () => _showPackDialog(origin: _targetKey),
           child: const Icon(Icons.add),
         ),
       ),

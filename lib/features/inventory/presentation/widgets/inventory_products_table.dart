@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../promotions/domain/combo_marks.dart';
 import '../../../promotions/domain/promotion.dart';
 import '../../domain/inventory_view.dart';
 import '../../domain/product.dart';
@@ -29,7 +30,7 @@ class InventoryProductsTable extends StatelessWidget {
     this.ascending = true,
     this.onSort,
     this.onResetSort,
-    this.comboNames = const {},
+    this.combos = const {},
     this.categoryNames = const {},
     this.onEditCategory,
     this.verticalController,
@@ -65,7 +66,7 @@ class InventoryProductsTable extends StatelessWidget {
   final ValueChanged<Product>? onEditCategory;
 
   /// Combo de cada producto (por id), solo informativo.
-  final Map<int, String> comboNames;
+  final Map<int, List<ComboMark>> combos;
 
   final List<Product> products;
   final Map<int, Promotion> promotions;
@@ -83,13 +84,15 @@ class InventoryProductsTable extends StatelessWidget {
   /// Tocar la cabecera FOTO quita el orden y vuelve al orden por defecto.
   final VoidCallback? onResetSort;
 
+  static const _nameMinWidth = 180.0;
+
   /// Columna de la tabla para cada criterio de orden.
   static const _sortColumns = {
     InventorySort.name: 1,
-    InventorySort.units: 3,
-    InventorySort.price: 4,
-    InventorySort.cost: 5,
-    InventorySort.margin: 6,
+    InventorySort.units: 2,
+    InventorySort.price: 3,
+    InventorySort.cost: 4,
+    InventorySort.margin: 5,
   };
 
   InventoryProductActions get _actions => InventoryProductActions(
@@ -106,7 +109,9 @@ class InventoryProductsTable extends StatelessWidget {
     String label, {
     InventorySort? sortBy,
     bool numeric = false,
+    TableColumnWidth? width,
   }) => DataColumn(
+    columnWidth: width,
     label: Text(label.toUpperCase()),
     numeric: numeric,
     onSort: sortBy == null || onSort == null ? null : (_, _) => onSort!(sortBy),
@@ -137,19 +142,28 @@ class InventoryProductsTable extends StatelessWidget {
           ),
         ),
         DataCell(
-          InventoryTableCell(
-            text: product.name,
-            onTap: () => onEditField(product, InventoryProductField.name),
-            bold: true,
-            maxLength: 28,
-          ),
-        ),
-        DataCell(
-          InventoryCategoryChip(
-            name: categoryNames[product.categoryId],
-            onTap: onEditCategory == null
-                ? null
-                : () => onEditCategory!(product),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InventoryTableCell(
+                  text: product.name,
+                  onTap: () => onEditField(product, InventoryProductField.name),
+                  bold: true,
+                  maxLines: 2,
+                  verticalPadding: 2,
+                ),
+                InventoryCategoryChip(
+                  name: categoryNames[product.categoryId],
+                  plain: true,
+                  onTap: onEditCategory == null
+                      ? null
+                      : () => onEditCategory!(product),
+                ),
+              ],
+            ),
           ),
         ),
         DataCell(
@@ -176,7 +190,10 @@ class InventoryProductsTable extends StatelessWidget {
         DataCell(
           InventoryMarginText(
             product,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
         ),
         DataCell(
@@ -187,11 +204,12 @@ class InventoryProductsTable extends StatelessWidget {
             children: [
               InventoryPromotionChip(
                 promotion: promotion,
+                compactEmpty: true,
                 onTap: () => onEditPromotion(product),
               ),
-              if (comboNames[product.id] != null) ...[
+              if (combos[product.id] case final marks?) ...[
                 const SizedBox(height: 4),
-                InventoryComboTag(comboName: comboNames[product.id]!),
+                InventoryComboTag(combos: marks),
               ],
             ],
           ),
@@ -272,11 +290,16 @@ class InventoryProductsTable extends StatelessWidget {
       sortColumnIndex: sort == null ? null : _sortColumns[sort],
       sortAscending: ascending,
       dataRowMinHeight: 64,
-      dataRowMaxHeight: 68,
+      // Crece con nombres de dos líneas o letra grande
+      dataRowMaxHeight: double.infinity,
       // En selección la casilla añade una columna: se aprieta el resto para que
       // la tabla siga cabiendo (tablet en vertical)
       horizontalMargin: selectionMode ? 8 : 16,
-      columnSpacing: selectionMode ? 8 : 20,
+      columnSpacing: selectionMode
+          ? 8
+          : minWidth < 900
+          ? 12
+          : 20,
       checkboxHorizontalMargin: 8,
       columns: [
         DataColumn(
@@ -286,8 +309,15 @@ class InventoryProductsTable extends StatelessWidget {
               ? null
               : (_, _) => onResetSort!(),
         ),
-        _column(context.l10n.tableName, sortBy: InventorySort.name),
-        _column(context.l10n.tableCategory),
+        // Se queda con todo el ancho que sobra
+        _column(
+          context.l10n.tableName,
+          sortBy: InventorySort.name,
+          width: const MaxColumnWidth(
+            FixedColumnWidth(_nameMinWidth),
+            FlexColumnWidth(),
+          ),
+        ),
         _column(context.l10n.tableUnits, sortBy: InventorySort.units),
         _column(
           context.l10n.tablePrice,

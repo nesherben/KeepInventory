@@ -1,4 +1,7 @@
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
+
 import '../../../../core/shared_widgets/adaptive_form.dart';
+
 import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
 
 import 'package:keepinventory/core/shared_widgets/pick_photo.dart';
@@ -313,11 +316,10 @@ class _PackFormDialogState extends State<PackFormDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        SectionLabel(
           context.l10n.packComponents,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
-        const SizedBox(height: 8),
         _buildProductSelector(availableOptions),
         if (_showComponentErrors && _componentsError != null)
           FormErrorAnchor(
@@ -440,7 +442,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildPackDetails(),
-              const Divider(height: 32, thickness: 1),
+              const SizedBox(height: AppSpacing.xl),
               _buildComponentsSection(
                 availableOptions,
                 parsedUnits,
@@ -510,7 +512,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _buildPackDetails(),
-                                const Divider(height: 32, thickness: 1),
+                                const SizedBox(height: AppSpacing.xl),
                                 _buildComponentsSection(
                                   availableOptions,
                                   parsedUnits,
@@ -575,9 +577,8 @@ class _PackFormDialogState extends State<PackFormDialog> {
       initialValue: packPrice > 0 ? context.amountInput(packPrice) : '',
       decoration: InputDecoration(
         labelText: context.l10n.packPrice,
-        suffixText: '€',
-        isDense: true,
-      ),
+        errorMaxLines: 3,
+      ).withSymbol('€'),
       keyboardType: AppNumbers.decimalKeyboard,
       inputFormatters: AppNumbers.decimalInputFormatters,
       validator: (value) {
@@ -594,15 +595,9 @@ class _PackFormDialogState extends State<PackFormDialog> {
   }
 
   Widget _buildUnitsField() {
-    return TextFormField(
-      initialValue: packUnits.toString(),
-      decoration: InputDecoration(
-        labelText: context.l10n.packStartingStock,
-        isDense: true,
-        errorMaxLines: 2,
-      ),
-      keyboardType: TextInputType.number,
-      inputFormatters: AppNumbers.integerInputFormatters,
+    return UnitsFormField(
+      label: context.l10n.packStartingStock,
+      initialValue: '$packUnits',
       validator: (value) {
         if (value == null || value.trim().isEmpty) return context.l10n.required;
         return AppNumbers.parseInt(value) == null

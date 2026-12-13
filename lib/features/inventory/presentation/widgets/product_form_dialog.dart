@@ -1,8 +1,10 @@
 import '../../../../core/services/feedback_service.dart';
+
 import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
 
 import 'dart:io';
 
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
 import 'package:keepinventory/core/shared_widgets/pick_photo.dart';
 
 import 'dart:typed_data';
@@ -42,7 +44,15 @@ class ProductFormDialog extends StatefulWidget {
 }
 
 class _ProductFormDialogState extends State<ProductFormDialog> {
-  final _formKey = GlobalKey<FormState>();
+  /// Nueva tras «Guardar y otro»: recrea los campos, ya vacíos.
+  var _formKey = GlobalKey<FormState>();
+  final _nameFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _nameFocus.dispose();
+    super.dispose();
+  }
 
   late String _name;
   late int _units;
@@ -50,6 +60,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   late double _cost;
   int? _selectedPromotionId;
   int? _categoryId;
+
+  /// Categoría de partida: la del producto o la mantenida al guardar otro.
+  int? _initialCategoryId;
   String? _categoryName;
   Uint8List? _selectedImageBytes;
   String? _oldImagePath;
@@ -78,7 +91,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         changed(_priceText, _amountText(p?.price)) ||
         changed(_costText, _amountText(p?.cost)) ||
         changed(_unitsText, p == null ? '' : '${p.units}') ||
-        _categoryId != p?.categoryId ||
+        _categoryId != _initialCategoryId ||
         _selectedPromotionId != p?.promotionId ||
         _selectedImageBytes != p?.imageBytes;
   }
@@ -96,7 +109,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     _price = p?.price ?? 0.0;
     _cost = p?.cost ?? 0.0;
     _selectedPromotionId = p?.promotionId;
-    _categoryId = p?.categoryId;
+    _categoryId = _initialCategoryId = p?.categoryId;
     _categoryName = widget.categoryNames[p?.categoryId];
     _selectedImageBytes = p?.imageBytes;
     _oldImagePath = p?.imagePath;
@@ -165,7 +178,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     });
   }
 
-  Future<void> _saveProduct() async {
+  Future<void> _saveProduct({bool addAnother = false}) async {
     if (_saving) return;
     final form = _formKey.currentState!;
     if (!form.validate()) {
@@ -182,7 +195,37 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    if (addAnother) {
+      _startAnother();
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
+  /// Deja el formulario listo para otro producto (INV-013): todo vacío menos
+  /// la categoría, y el cursor en el nombre.
+  void _startAnother() {
+    setState(() {
+      _formKey = GlobalKey<FormState>();
+      _autovalidate = AutovalidateMode.disabled;
+      _name = '';
+      _units = 0;
+      _price = 0;
+      _cost = 0;
+      _nameText = _priceText = _costText = _unitsText = null;
+      _livePrice = _liveCost = null;
+      _selectedPromotionId = null;
+      _selectedImageBytes = null;
+      _oldImagePath = null;
+      _initialCategoryId = _categoryId;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final form = _formKey.currentContext;
+      if (form == null || !form.mounted) return;
+      Scrollable.maybeOf(form)?.position.jumpTo(0);
+      _nameFocus.requestFocus();
+    });
   }
 
   /// Vacío → "Requerido"; no numérico o negativo → "número no válido".
@@ -209,7 +252,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     final colors = Theme.of(context).colorScheme;
     final margin = price - cost;
     final loss = margin < 0;
-    return Row(
+    final hint = Row(
       children: [
         Icon(
           loss ? Icons.trending_down : Icons.trending_up,
@@ -234,6 +277,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         ),
       ],
     );
+    return Padding(padding: const EdgeInsets.only(top: 6), child: hint);
   }
 
   Widget _buildImagePicker() {
@@ -286,6 +330,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         : dialogWidth;
 
     Widget field(Widget child) => SizedBox(width: fieldWidth, child: child);
+    // A todo el ancho también con dos columnas
+    Widget wide(Widget child) =>
+        SizedBox(width: isSheet ? double.infinity : dialogWidth, child: child);
 
     // Atrás / deslizar / tocar fuera con cambios pregunta antes de descartar
     return DiscardChangesGuard(
@@ -300,6 +347,11 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             onPressed: () => Navigator.pop(context),
             child: Text(context.l10n.cancel),
           ),
+          if (!isEditing)
+            OutlinedButton(
+              onPressed: _saving ? null : () => _saveProduct(addAnother: true),
+              child: Text(context.l10n.saveAndAddAnother),
+            ),
           FilledButton(
             onPressed: _saving ? null : _saveProduct,
             child: Text(isEditing ? context.l10n.update : context.l10n.save),
@@ -316,10 +368,11 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             // Orden de uso: nombre → precio → coste (margen) → unidades.
             // "Siguiente" en el teclado salta de campo; el último guarda.
             children: [
-              field(_buildImagePicker()),
+              wide(_buildImagePicker()),
               field(
                 TextFormField(
                   initialValue: _name,
+                  focusNode: _nameFocus,
                   autofocus: !isEditing,
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.next,
@@ -339,64 +392,63 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   onTap: _pickCategory,
                 ),
               ),
-              field(
-                TextFormField(
-                  initialValue: _price == 0.0
-                      ? ''
-                      : context.amountInput(_price),
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.salePrice,
-                    suffixText: '€',
-                  ),
-                  keyboardType: AppNumbers.decimalKeyboard,
-                  inputFormatters: AppNumbers.decimalInputFormatters,
-                  validator: _validateNumber,
-                  onChanged: (v) => setState(() {
-                    _priceText = v;
-                    _livePrice = AppNumbers.parseDecimal(v);
-                  }),
-                  onSaved: (v) => _price = AppNumbers.parseDecimal(v)!,
-                ),
-              ),
-              field(
+              // Precio y coste juntos: se ven los dos con el teclado abierto
+              wide(
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextFormField(
-                      initialValue: _cost == 0.0
-                          ? ''
-                          : context.amountInput(_cost),
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.acquisitionCost,
-                        suffixText: '€',
-                      ),
-                      keyboardType: AppNumbers.decimalKeyboard,
-                      inputFormatters: AppNumbers.decimalInputFormatters,
-                      validator: _validateNumber,
-                      onChanged: (v) => setState(() {
-                        _costText = v;
-                        _liveCost = AppNumbers.parseDecimal(v);
-                      }),
-                      onSaved: (v) => _cost = AppNumbers.parseDecimal(v)!,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            initialValue: _amountText(_price),
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.salePrice,
+                              errorMaxLines: 3,
+                            ).withSymbol('€'),
+                            keyboardType: AppNumbers.decimalKeyboard,
+                            inputFormatters: AppNumbers.decimalInputFormatters,
+                            validator: _validateNumber,
+                            onChanged: (v) => setState(() {
+                              _priceText = v;
+                              _livePrice = AppNumbers.parseDecimal(v);
+                            }),
+                            onSaved: (v) =>
+                                _price = AppNumbers.parseDecimal(v)!,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            initialValue: _amountText(_cost),
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.acquisitionCost,
+                              errorMaxLines: 3,
+                            ).withSymbol('€'),
+                            keyboardType: AppNumbers.decimalKeyboard,
+                            inputFormatters: AppNumbers.decimalInputFormatters,
+                            validator: _validateNumber,
+                            onChanged: (v) => setState(() {
+                              _costText = v;
+                              _liveCost = AppNumbers.parseDecimal(v);
+                            }),
+                            onSaved: (v) => _cost = AppNumbers.parseDecimal(v)!,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 6),
                     _buildMarginHint(),
                   ],
                 ),
               ),
               field(
-                TextFormField(
-                  initialValue: isEditing || _units != 0
-                      ? _units.toString()
-                      : '',
+                UnitsFormField(
+                  label: context.l10n.unitsInStock,
+                  initialValue: isEditing ? '$_units' : '',
                   textInputAction: TextInputAction.done,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.unitsInStock,
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: AppNumbers.integerInputFormatters,
                   validator: (v) => _validateNumber(v, integer: true),
                   onChanged: (v) => _unitsText = v,
                   onSaved: (v) => _units = AppNumbers.parseInt(v)!,

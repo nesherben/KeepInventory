@@ -30,6 +30,9 @@ void main() {
   int shown(String text) => find.text(text).evaluate().length;
 
   testWidgets('crece y cuenta hasta el valor final', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 900);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(app());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));

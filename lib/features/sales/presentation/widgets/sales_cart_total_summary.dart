@@ -1,15 +1,13 @@
-import '../../../../core/services/feedback_service.dart';
-
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/shared_widgets/select_all_on_focus.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/shared_widgets/kebab_menu_button.dart';
 
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
-
-enum _CartTotalAction { adjust, reset }
 
 class SalesCartTotalSummary extends StatelessWidget {
   const SalesCartTotalSummary({
@@ -82,7 +80,7 @@ class SalesCartTotalSummary extends StatelessWidget {
                       decoration: InputDecoration(
                         labelText: context.l10n.salesAgreedTotal,
                         errorText: errorText,
-                      ),
+                      ).withSymbol('€'),
                       onChanged: (_) {
                         if (errorText != null) {
                           setDialogState(() => errorText = null);
@@ -105,38 +103,30 @@ class SalesCartTotalSummary extends StatelessWidget {
         );
       },
     );
-    controller.dispose();
+    // `controller` no se libera aquí: el diálogo lo sigue usando mientras se
+    // cierra. Sin nadie que lo escuche, se recoge solo.
 
     if (context.mounted && agreedTotal != null) {
       onTotalAdjusted(agreedTotal);
     }
   }
 
-  Widget _buildMenu(BuildContext context) => PopupMenuButton<_CartTotalAction>(
+  Widget _buildMenu(BuildContext context) => KebabMenuButton(
     enabled: itemCount > 0,
     tooltip: context.l10n.salesAdjustTotal,
     padding: EdgeInsets.zero,
-    // El tamaño del botón lo fija el SizedBox de fuera: `constraints` de
-    // PopupMenuButton se aplica al MENÚ y lo dejaba de 40 px de ancho
     iconSize: 20,
-    onSelected: (action) {
-      FeedbackService.select();
-      switch (action) {
-        case _CartTotalAction.adjust:
-          _adjustTotal(context);
-        case _CartTotalAction.reset:
-          onReset();
-      }
-    },
-    itemBuilder: (context) => [
-      PopupMenuItem(
-        value: _CartTotalAction.adjust,
-        child: Text(context.l10n.salesAdjustTotal),
+    actions: [
+      KebabAction(
+        icon: Icons.price_change_outlined,
+        label: context.l10n.salesAdjustTotal,
+        onTap: () => _adjustTotal(context),
       ),
       if (hasAdjustment)
-        PopupMenuItem(
-          value: _CartTotalAction.reset,
-          child: Text(context.l10n.salesResetTotalAdjustment),
+        KebabAction(
+          icon: Icons.undo,
+          label: context.l10n.salesResetTotalAdjustment,
+          onTap: onReset,
         ),
     ],
   );

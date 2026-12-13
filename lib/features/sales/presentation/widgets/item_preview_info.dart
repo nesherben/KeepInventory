@@ -1,247 +1,514 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
-
-import '../../../../core/theme/app_colors.dart';
-
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
-class ItemPreviewInfo extends StatefulWidget {
-  const ItemPreviewInfo({
-    super.key,
+import '../../../../core/shared_widgets/adaptive_form.dart';
+import '../../../../core/shared_widgets/app_dialogs.dart';
+import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../inventory/domain/inventory_view.dart';
+import '../../../promotions/domain/combo_marks.dart';
+import 'cart_fly.dart';
+
+/// Lo que enseña la vista previa, leído del carrito real en cada cambio.
+class ItemPreviewData {
+  const ItemPreviewData({
     required this.title,
-    required this.unitPrice,
-    this.rawPrice,
-    this.cartQty = 0,
-    this.cartTotal,
-    this.stock,
+    required this.price,
+    required this.stock,
+    required this.quantity,
+    required this.total,
     this.promoName,
-    this.promoActive = false,
-    this.promoThreshold,
-    this.packContents,
-    this.otherItemsInPromo = 0,
-    this.actionLabel,
-    this.actionIcon,
-    this.onAction,
-    this.onRemoveAction,
-    this.onRemoveAllAction,
+    this.promoMissing = 0,
+    this.combos = const [],
+    this.contents = const [],
   });
 
   final String title;
-  final String unitPrice;
-  final double? rawPrice;
-  final int cartQty;
-  final num? cartTotal;
-  final int? stock;
-  final String? promoName;
-  final bool promoActive;
-  final int? promoThreshold;
-  final String? packContents;
-  final int otherItemsInPromo;
-  final String? actionLabel;
-  final IconData? actionIcon;
-  final VoidCallback? onAction;
-  final VoidCallback? onRemoveAction;
-  final VoidCallback? onRemoveAllAction;
 
-  @override
-  State<ItemPreviewInfo> createState() => _ItemPreviewInfoState();
+  /// Precio de una unidad.
+  final double price;
+  final int stock;
+
+  /// Unidades en el carrito y lo que cuestan, con ofertas y descuentos.
+  final int quantity;
+  final double total;
+
+  final String? promoName;
+
+  /// Unidades que faltan para activar la promoción (0 = aplicada).
+  final int promoMissing;
+  final List<ComboMark> combos;
+
+  /// Productos de un pack, con las unidades que lleva cada uno.
+  final List<({String name, int quantity})> contents;
+
+  int get available => math.max(0, stock - quantity);
 }
 
-class _ItemPreviewInfoState extends State<ItemPreviewInfo> {
-  bool _justAdded = false;
-  late int _localCartQty;
-  late int _availableStock;
-  late num? _localTotal;
-  late bool _localPromoActive;
+/// Vista previa de un artículo de la caja (SALES-021): panel inferior en el
+/// móvil, ventana en tablet. [read] se vuelve a leer tras cada acción.
+Future<void> showItemPreview(
+  BuildContext context, {
+  required ItemPreviewData Function() read,
+  required VoidCallback onAdd,
+  required VoidCallback onRemove,
+  required VoidCallback onRemoveAll,
+  required IconData icon,
+
+  /// Foto del artículo; nula si no tiene.
+  Widget? image,
+
+  /// La misma foto sin recortar, para verla a pantalla completa.
+  Widget? fullImage,
+}) {
+  ItemPreview preview(Widget? close) => ItemPreview(
+    read: read,
+    onAdd: onAdd,
+    onRemove: onRemove,
+    onRemoveAll: onRemoveAll,
+    icon: icon,
+    image: image,
+    fullImage: fullImage,
+    closeButton: close,
+  );
+
+  if (AdaptiveForm.isSheet(context)) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      // Con foto, la pestaña va encima de ella
+      showDragHandle: image == null,
+      clipBehavior: Clip.antiAlias,
+      builder: (_) => preview(null),
+    );
+  }
+  return showAppDialog<void>(
+    context: context,
+    builder: (dialogContext) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: image == null ? 440 : 560),
+        child: Padding(
+          padding: EdgeInsets.only(top: image == null ? AppSpacing.lg : 0),
+          child: preview(
+            IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: dialogContext.l10n.closePreview,
+              color: image == null ? null : Colors.white,
+              onPressed: () => Navigator.pop(dialogContext),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class ItemPreview extends StatefulWidget {
+  const ItemPreview({
+    super.key,
+    required this.read,
+    required this.onAdd,
+    required this.onRemove,
+    required this.onRemoveAll,
+    required this.icon,
+    this.image,
+    this.fullImage,
+    this.closeButton,
+  });
+
+  final ItemPreviewData Function() read;
+  final VoidCallback onAdd;
+  final VoidCallback onRemove;
+  final VoidCallback onRemoveAll;
+  final IconData icon;
+  final Widget? image;
+  final Widget? fullImage;
+  final Widget? closeButton;
 
   @override
-  void initState() {
-    super.initState();
-    _localCartQty = widget.cartQty;
-    if (widget.stock != null) {
-      _availableStock = widget.stock! - widget.cartQty;
-      if (_availableStock < 0) _availableStock = 0;
-    } else {
-      _availableStock = 9999;
-    }
-    _localTotal = widget.cartTotal;
-    _localPromoActive = widget.promoThreshold != null
-        ? _localCartQty + widget.otherItemsInPromo >= widget.promoThreshold!
-        : widget.promoActive;
+  State<ItemPreview> createState() => _ItemPreviewState();
+}
+
+class _ItemPreviewState extends State<ItemPreview> {
+  /// Ejecuta la acción en la caja (que avisa y vibra) y relee el resultado.
+  void _run(VoidCallback action) {
+    action();
+    if (mounted) setState(() {});
   }
 
-  Future<void> _handleTap() async {
-    if (widget.onAction == null ||
-        (widget.stock != null && _availableStock <= 0)) {
-      return;
-    }
+  /// Unidades añadidas aquí: con cada una bota el carrito de la barra.
+  int _added = 0;
 
-    widget.onAction!();
-    if (!mounted) return;
-
-    setState(() {
-      _justAdded = true;
-      _localCartQty++;
-      if (widget.stock != null) _availableStock--;
-      if (_localTotal != null && widget.rawPrice != null) {
-        _localTotal = _localTotal! + widget.rawPrice!;
-      }
-      if (widget.promoThreshold != null &&
-          _localCartQty + widget.otherItemsInPromo >= widget.promoThreshold!) {
-        _localPromoActive = true;
-      }
-    });
-
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (mounted) setState(() => _justAdded = false);
+  void _add() {
+    final before = widget.read().quantity;
+    _run(widget.onAdd);
+    if (mounted && widget.read().quantity > before) setState(() => _added++);
   }
 
-  void _handleRemove() {
-    if (widget.onRemoveAction == null || _localCartQty <= 0) return;
-
-    widget.onRemoveAction!();
-    if (!mounted) return;
-
-    setState(() {
-      _localCartQty--;
-      if (widget.stock != null) _availableStock++;
-      if (_localTotal != null && widget.rawPrice != null) {
-        _localTotal = _localTotal! - widget.rawPrice!;
-      }
-      if (widget.promoThreshold != null &&
-          _localCartQty + widget.otherItemsInPromo < widget.promoThreshold!) {
-        _localPromoActive = false;
-      }
-    });
-  }
-
-  void _handleRemoveAll() {
-    if (widget.onRemoveAllAction == null || _localCartQty <= 0) return;
-
-    widget.onRemoveAllAction!();
-    if (!mounted) return;
-
-    setState(() {
-      if (widget.stock != null) _availableStock += _localCartQty;
-      if (_localTotal != null && widget.rawPrice != null) {
-        _localTotal = _localTotal! - widget.rawPrice! * _localCartQty;
-      }
-      _localCartQty = 0;
-      if (widget.promoThreshold != null &&
-          _localCartQty + widget.otherItemsInPromo < widget.promoThreshold!) {
-        _localPromoActive = false;
-      }
-    });
-  }
-
-  Widget _buildDetailRow(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String value, {
-    Color? color,
-    bool isBold = false,
-    Widget? trailing,
-  }) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        crossAxisAlignment: trailing == null
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.center,
+  @override
+  Widget build(BuildContext context) {
+    final data = widget.read();
+    final photo = widget.image;
+    final size = MediaQuery.sizeOf(context);
+    return SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(
-            icon,
-            size: 18,
-            color: color ?? theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: Text(
-              label,
-              style: TextStyle(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontSize: 13,
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (photo != null) _buildPhoto(context, photo, size),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      photo == null ? 0 : AppSpacing.lg,
+                      20,
+                      AppSpacing.lg,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildHeading(context, data),
+                        ..._buildDetails(context, data),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          Expanded(
-            flex: trailing == null ? 3 : 1,
-            child: Text(
-              value,
-              style: TextStyle(
-                color: color ?? theme.colorScheme.onSurface,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-                fontSize: 14,
-              ),
-              textAlign: TextAlign.right,
-            ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: _buildCartBar(context, data),
           ),
-          if (trailing != null) ...[const SizedBox(width: 12), trailing],
         ],
       ),
     );
   }
 
-  Widget _buildActionButton(BuildContext context, bool isOutOfStock) {
-    final theme = Theme.of(context);
-    final backgroundColor = isOutOfStock
-        ? theme.colorScheme.surfaceContainerHighest
-        : (_justAdded ? AppColors.success : theme.colorScheme.primary);
-    final foregroundColor = isOutOfStock
-        ? theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6)
-        : (_justAdded ? Colors.white : theme.colorScheme.onPrimary);
-    final label = isOutOfStock
-        ? context.l10n.outOfStock
-        : (_justAdded
-              ? context.l10n.added
-              : (widget.actionLabel ??
-                    (_localCartQty > 0
-                        ? context.l10n.addAnotherUnit
-                        : context.l10n.addToCart)));
-    final icon = isOutOfStock
-        ? Icons.remove_shopping_cart_rounded
-        : (_justAdded
-              ? Icons.check_circle_rounded
-              : (widget.actionIcon ?? Icons.shopping_cart_checkout_rounded));
+  /// Foto de borde a borde, cuadrada si cabe. Al tocarla se ve entera.
+  Widget _buildPhoto(BuildContext context, Widget photo, Size size) {
+    final close = widget.closeButton;
+    return LayoutBuilder(
+      builder: (context, constraints) => SizedBox(
+        height: math.min(constraints.maxWidth, size.height * 0.55),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Semantics(
+              button: true,
+              image: true,
+              label: context.l10n.salesPreviewViewPhoto,
+              child: GestureDetector(
+                onTap: () => _openPhoto(context, widget.fullImage ?? photo),
+                child: photo,
+              ),
+            ),
+            if (close == null)
+              // Pestaña visible sobre cualquier foto
+              Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  width: 40,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(3),
+                    border: Border.all(color: Colors.black38, width: 0.5),
+                  ),
+                ),
+              )
+            else
+              Positioned(
+                top: AppSpacing.sm,
+                right: AppSpacing.sm,
+                child: _onPhoto(close),
+              ),
+            Positioned(
+              right: AppSpacing.sm,
+              bottom: AppSpacing.sm,
+              child: IgnorePointer(
+                child: _onPhoto(
+                  const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Icon(
+                      Icons.fullscreen,
+                      size: 22,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  Widget _onPhoto(Widget child) => Material(
+    color: Colors.black45,
+    shape: const CircleBorder(),
+    clipBehavior: Clip.antiAlias,
+    child: IconTheme.merge(
+      data: const IconThemeData(color: Colors.white),
+      child: child,
+    ),
+  );
+
+  /// La foto entera, sin recortar, con zoom de dos dedos.
+  void _openPhoto(BuildContext context, Widget photo) => showAppDialog<void>(
+    context: context,
+    builder: (dialogContext) => GestureDetector(
+      onTap: () => Navigator.pop(dialogContext),
+      child: ColoredBox(
+        color: Colors.black,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            InteractiveViewer(maxScale: 5, child: photo),
+            Positioned(
+              top: AppSpacing.sm,
+              right: AppSpacing.sm,
+              child: _onPhoto(
+                IconButton(
+                  icon: const Icon(Icons.close, color: Colors.white),
+                  tooltip: dialogContext.l10n.closePreview,
+                  onPressed: () => Navigator.pop(dialogContext),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _buildHeading(BuildContext context, ItemPreviewData data) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final out = data.stock <= 0;
+    final low = StockLevel.of(data.available) != StockLevel.ok;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Sin foto no se deja un hueco gris: basta el icono
+        if (widget.image == null) ...[
+          IconBadge(widget.icon, size: 28),
+          const SizedBox(width: AppSpacing.md),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                data.title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: AppSpacing.md,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    context.money(data.price),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 16,
+                        color: out
+                            ? colors.error
+                            : low
+                            ? AppColors.warning
+                            : colors.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        out
+                            ? context.l10n.outOfStock
+                            : context.l10n.unitsRemaining(data.available),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: low ? FontWeight.bold : FontWeight.w500,
+                          color: out
+                              ? colors.error
+                              : low
+                              ? colors.onSurface
+                              : colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        if (widget.image == null) ?widget.closeButton,
+      ],
+    );
+  }
+
+  List<Widget> _buildDetails(BuildContext context, ItemPreviewData data) {
+    final colors = Theme.of(context).colorScheme;
+    final promo = data.promoName;
+    final promoActive = data.promoMissing <= 0;
+    return [
+      if (promo != null)
+        _detail(
+          Icons.local_offer_outlined,
+          promo,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (promoActive) ...[
+                const Icon(
+                  Icons.check_circle,
+                  size: 16,
+                  color: AppColors.success,
+                ),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                promoActive
+                    ? context.l10n.offerApplied
+                    : context.l10n.salesPreviewPromoMissing(data.promoMissing),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: promoActive ? colors.onSurface : colors.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      for (final combo in data.combos)
+        _detail(
+          Icons.extension,
+          '${context.l10n.comboBadge} ${combo.letter} · ${combo.name}',
+          iconColor: colors.tertiary,
+        ),
+      for (final item in data.contents)
+        _detail(Icons.widgets_outlined, '${item.quantity} × ${item.name}'),
+    ];
+  }
+
+  Widget _detail(
+    IconData icon,
+    String text, {
+    Color? iconColor,
+    Widget? trailing,
+  }) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.md),
+    child: Row(
+      children: [
+        Icon(
+          icon,
+          size: 18,
+          color: iconColor ?? Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: 14))),
+        if (trailing != null) ...[
+          const SizedBox(width: AppSpacing.sm),
+          trailing,
+        ],
+      ],
+    ),
+  );
+
+  /// «Añadir al carrito» que, con la primera unidad, se abre en una barra:
+  /// − en un extremo, + en el otro y, en medio, cantidad y total.
+  Widget _buildCartBar(BuildContext context, ItemPreviewData data) {
+    final colors = Theme.of(context).colorScheme;
+    final inCart = data.quantity > 0;
+    final out = data.stock <= 0;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 260);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 350),
+      duration: duration,
       curve: Curves.easeOutCubic,
-      width: double.infinity,
-      height: 58,
+      height: _barHeight,
       decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(16),
+        color: out && !inCart
+            ? colors.surfaceContainerHighest
+            : inCart
+            ? colors.primary.withValues(alpha: 0.12)
+            : colors.primary,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: isOutOfStock ? null : _handleTap,
-          child: Center(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              transitionBuilder: (child, animation) => ScaleTransition(
-                scale: animation,
-                child: FadeTransition(opacity: animation, child: child),
-              ),
+        child: AnimatedSwitcher(
+          duration: duration,
+          switchInCurve: const Interval(0.3, 1, curve: Curves.easeOut),
+          switchOutCurve: const Interval(0.7, 1, curve: Curves.easeOut),
+          child: inCart
+              ? _buildQuantity(context, data)
+              : _buildAdd(context, data),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAdd(BuildContext context, ItemPreviewData data) {
+    final colors = Theme.of(context).colorScheme;
+    final out = data.stock <= 0;
+    final color = out ? colors.onSurfaceVariant : colors.onPrimary;
+    final style = TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: color,
+    );
+    return Semantics(
+      key: const ValueKey('add'),
+      button: true,
+      enabled: !out,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        onTap: out ? null : _add,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Row(
-                key: ValueKey('${_justAdded}_$isOutOfStock'),
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: foregroundColor, size: 24),
+                  Icon(
+                    out
+                        ? Icons.remove_shopping_cart_outlined
+                        : Icons.add_shopping_cart,
+                    color: color,
+                  ),
                   const SizedBox(width: 10),
                   Text(
-                    label,
-                    style: TextStyle(
-                      color: foregroundColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
-                    ),
+                    out ? context.l10n.outOfStock : context.l10n.addToCart,
+                    style: style,
                   ),
                 ],
               ),
@@ -252,130 +519,150 @@ class _ItemPreviewInfoState extends State<ItemPreviewInfo> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isOutOfStock = widget.stock != null && _availableStock <= 0;
-
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.title,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-              height: 1.2,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            widget.unitPrice,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Divider(height: 1, thickness: 0.5),
-          const SizedBox(height: 12),
-          if (widget.stock != null)
-            _buildDetailRow(
-              context,
-              Icons.inventory_2_outlined,
-              context.l10n.stockAvailable,
-              isOutOfStock
-                  ? context.l10n.outOfStock
-                  : context.l10n.unitsRemaining(_availableStock),
-              color: isOutOfStock ? theme.colorScheme.error : null,
-              isBold: isOutOfStock,
-            ),
-          if (_localCartQty > 0)
-            _buildDetailRow(
-              context,
-              Icons.shopping_cart_outlined,
-              context.l10n.inCart,
-              context.l10n.unitCount(_localCartQty),
-              trailing: widget.onRemoveAction == null
-                  ? null
-                  : Semantics(
-                      button: true,
-                      label: context.l10n.decreaseOneTooltip,
-                      child: Material(
-                        color: theme.colorScheme.errorContainer,
-                        borderRadius: BorderRadius.circular(8),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: _handleRemove,
-                          onLongPress: _handleRemoveAll,
-                          child: Padding(
-                            padding: const EdgeInsets.all(6),
-                            child: Icon(
-                              Icons.remove,
-                              size: 20,
-                              color: theme.colorScheme.onErrorContainer,
+  Widget _buildQuantity(BuildContext context, ItemPreviewData data) {
+    final colors = Theme.of(context).colorScheme;
+    final normal = data.price * data.quantity;
+    final last = data.quantity == 1;
+    return Row(
+      key: const ValueKey('quantity'),
+      children: [
+        // Con una sola unidad, quitarla saca el artículo del carrito
+        _step(
+          last ? Icons.delete_outline : Icons.remove,
+          context.l10n.decreaseOneTooltip,
+          () => _run(widget.onRemove),
+          color: last ? colors.error : null,
+          onLongPress: () => _run(widget.onRemoveAll),
+          longPressName: context.l10n.salesPreviewRemoveAll,
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CartCountIcon(
+                    count: data.quantity,
+                    label: context.l10n.cartItemsCount('${data.quantity}'),
+                    trigger: _added,
+                    showCount: false,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            context.l10n.unitCount(data.quantity),
+                            style: TextStyle(
+                              fontSize: 14,
+                              height: 1.1,
+                              fontWeight: FontWeight.w600,
+                              color: colors.onSurface,
                             ),
                           ),
+                          // Con oferta, combo o descuento: lo que costaría
+                          // sin ellos
+                          if (normal - data.total > 0.005) ...[
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(
+                              context.money(normal),
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.1,
+                                color: colors.onSurfaceVariant,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      RollingNumber(
+                        text: context.money(data.total),
+                        value: data.total,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: colors.onSurface,
                         ),
                       ),
-                    ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          if (widget.packContents != null && widget.packContents!.isNotEmpty)
-            _buildDetailRow(
-              context,
-              Icons.widgets_outlined,
-              context.l10n.packContents,
-              widget.packContents!,
+          ),
+        ),
+        // Sin más stock se ve apagado, pero responde: la caja avisa
+        _step(
+          Icons.add,
+          context.l10n.increaseOneTooltip,
+          _add,
+          off: data.available <= 0,
+          filled: true,
+        ),
+      ],
+    );
+  }
+
+  /// Botón cuadrado de un extremo de la barra.
+  Widget _step(
+    IconData icon,
+    String name,
+    VoidCallback action, {
+    Color? color,
+    bool off = false,
+    bool filled = false,
+    VoidCallback? onLongPress,
+    String? longPressName,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    final solid = filled && !off;
+    return Padding(
+      padding: const EdgeInsets.all(6),
+      child: Semantics(
+        button: true,
+        enabled: !off,
+        label: name,
+        onTap: action,
+        onLongPress: onLongPress,
+        onLongPressHint: longPressName,
+        excludeSemantics: true,
+        child: PressScale(
+          scale: 0.9,
+          child: Material(
+            color: solid
+                ? colors.primary
+                : colors.surface.withValues(alpha: off ? 0.4 : 1),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: action,
+              onLongPress: onLongPress,
+              child: SizedBox(
+                width: 64,
+                height: _barHeight - 12,
+                child: Icon(
+                  icon,
+                  size: 28,
+                  color: solid
+                      ? colors.onPrimary
+                      : off
+                      ? colors.onSurfaceVariant.withValues(alpha: 0.5)
+                      : color ?? colors.primary,
+                ),
+              ),
             ),
-          if (widget.promoName != null) ...[
-            _buildDetailRow(
-              context,
-              Icons.local_offer_outlined,
-              context.l10n.promotion,
-              widget.promoName!,
-            ),
-            _buildDetailRow(
-              context,
-              _localPromoActive
-                  ? Icons.check_circle_outline
-                  : Icons.info_outline,
-              context.l10n.status,
-              _localPromoActive
-                  ? context.l10n.offerApplied
-                  : (widget.otherItemsInPromo > 0
-                        ? context.l10n.promotionShortfallCombined(
-                            _localCartQty.toString(),
-                            widget.otherItemsInPromo.toString(),
-                          )
-                        : context.l10n.promotionShortfall),
-              color: _localPromoActive
-                  ? AppColors.success
-                  : theme.colorScheme.tertiary,
-              isBold: _localPromoActive,
-            ),
-          ],
-          if (_localCartQty > 0 && _localTotal != null) ...[
-            const SizedBox(height: 12),
-            const Divider(height: 1, thickness: 0.5),
-            const SizedBox(height: 12),
-            _buildDetailRow(
-              context,
-              Icons.payments_outlined,
-              context.l10n.totalAccumulated,
-              context.money(_localTotal!.toDouble()),
-              color: theme.colorScheme.primary,
-              isBold: true,
-            ),
-          ],
-          if (widget.onAction != null) ...[
-            const SizedBox(height: 24),
-            _buildActionButton(context, isOutOfStock),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
+
+  static const double _barHeight = 64;
 }

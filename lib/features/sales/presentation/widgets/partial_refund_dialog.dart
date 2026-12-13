@@ -1,3 +1,5 @@
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
+
 import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../../core/shared_widgets/adaptive_form.dart';
 
@@ -508,13 +510,12 @@ class _PartialRefundDialogState extends State<PartialRefundDialog> {
             filled: true,
             fillColor: colors.errorContainer.withValues(alpha: 0.1),
             prefixIcon: Icon(method.icon, color: colors.error),
-            suffixText: '€',
             isDense: true,
             helperText: context.l10n.refundAutoHelp,
             helperMaxLines: 2,
             errorText: _refundAmountError,
             errorMaxLines: 2,
-          ),
+          ).withSymbol('€'),
         ),
       ],
     );

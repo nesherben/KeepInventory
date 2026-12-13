@@ -2,7 +2,10 @@ package com.example.keepinventory
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.net.Uri
+import android.os.Bundle
 import androidx.annotation.NonNull
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
@@ -20,6 +23,26 @@ class MainActivity: FlutterActivity() {
     // Sincronización por punto de acceso (ver HotspotChannel.kt)
     private var hotspotChannel: HotspotChannel? = null
     private var feedbackSounds: FeedbackSounds? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        lockPhoneToPortrait(resources.configuration)
+        super.onCreate(savedInstanceState)
+    }
+
+    // Plegables: al abrirse o cerrarse pasan de móvil a tablet y al revés
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        lockPhoneToPortrait(newConfig)
+    }
+
+    /** El móvil no gira (CORE-029); la tablet (lado corto ≥ 600 dp) sí. */
+    private fun lockPhoneToPortrait(config: Configuration) {
+        requestedOrientation = if (config.smallestScreenWidthDp < 600) {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

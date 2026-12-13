@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/shared_widgets/app_ui.dart';
+import 'cart_fly.dart';
 
 class SalesLandscapeCartPanel extends StatelessWidget {
   const SalesLandscapeCartPanel({
     super.key,
     required this.itemCountLabel,
+    required this.itemCount,
     this.itemCountKey,
     this.itemCountBounce = 0,
     required this.totalSummary,
@@ -15,6 +16,7 @@ class SalesLandscapeCartPanel extends StatelessWidget {
   });
 
   final String itemCountLabel;
+  final int itemCount;
 
   /// Destino del vuelo al carrito y bote al llegar (SALES-019).
   final Key? itemCountKey;
@@ -46,16 +48,11 @@ class SalesLandscapeCartPanel extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                BounceOnChange(
+                CartCountIcon(
                   key: itemCountKey,
+                  count: itemCount,
+                  label: itemCountLabel,
                   trigger: itemCountBounce,
-                  child: Text(
-                    itemCountLabel,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
                 ),
                 totalSummary,
               ],

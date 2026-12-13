@@ -40,6 +40,10 @@ class CartItemsListWidget extends StatelessWidget {
   /// Tocar el aviso de combo a medias: lleva al producto en el catálogo.
   final Function(Product)? onLocateProduct;
 
+  /// Mantener pulsada una línea: la misma vista previa del catálogo.
+  final ValueChanged<Product>? onShowProduct;
+  final ValueChanged<Pack>? onShowPack;
+
   /// Descuentos manuales por producto (por id) y callback al editarlos
   /// (null = quitar). Sin callback no se ofrece el descuento.
   final Map<int, ManualLineDiscount> lineDiscounts;
@@ -59,6 +63,8 @@ class CartItemsListWidget extends StatelessWidget {
     this.catalog = const [],
     this.onAddToCart,
     this.onLocateProduct,
+    this.onShowProduct,
+    this.onShowPack,
     this.lineDiscounts = const {},
     this.onLineDiscountChanged,
   });
@@ -269,17 +275,7 @@ class CartItemsListWidget extends StatelessWidget {
             hasDiscount: applied > 0,
             onRemove: () => onRemoveFromCart(product),
             onRemoveAll: () => onRemoveAllFromCart(product),
-            onLongPress: () => showCartProductPreview(
-              context,
-              product: product,
-              qty: qty,
-              itemTotal: itemTotal,
-              promo: promo,
-              otherItemsInPromo: otherItemsInPromo,
-              onAddAction: null,
-              onRemoveAction: () => onRemoveFromCart(product),
-              onRemoveAllAction: () => onRemoveAllFromCart(product),
-            ),
+            onLongPress: () => onShowProduct?.call(product),
           );
         }),
 
@@ -299,15 +295,7 @@ class CartItemsListWidget extends StatelessWidget {
             extra: const _PackTag(),
             onRemove: () => onRemovePackFromCart(pack),
             onRemoveAll: () => onRemoveAllPackFromCart(pack),
-            onLongPress: () => showCartPackPreview(
-              context,
-              pack: pack,
-              qty: qty,
-              itemTotal: itemTotal,
-              onAddAction: null,
-              onRemoveAction: () => onRemovePackFromCart(pack),
-              onRemoveAllAction: () => onRemoveAllPackFromCart(pack),
-            ),
+            onLongPress: () => onShowPack?.call(pack),
           );
         }),
       ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/shared_widgets/app_ui.dart';
+import 'cart_fly.dart';
 
 class SalesCartSheet extends StatelessWidget {
   const SalesCartSheet({
@@ -9,6 +9,7 @@ class SalesCartSheet extends StatelessWidget {
     required this.minSize,
     required this.bodyHeight,
     required this.itemCountLabel,
+    required this.itemCount,
     this.itemCountKey,
     this.itemCountBounce = 0,
     required this.hasExtraLine,
@@ -23,6 +24,7 @@ class SalesCartSheet extends StatelessWidget {
   final double minSize;
   final double bodyHeight;
   final String itemCountLabel;
+  final int itemCount;
 
   /// Destino del vuelo al carrito y bote al llegar (SALES-019).
   final Key? itemCountKey;
@@ -106,16 +108,11 @@ class SalesCartSheet extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      BounceOnChange(
+                                      CartCountIcon(
                                         key: itemCountKey,
+                                        count: itemCount,
+                                        label: itemCountLabel,
                                         trigger: itemCountBounce,
-                                        child: Text(
-                                          itemCountLabel,
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
                                       ),
                                       SizedBox(
                                         width: 40,

@@ -1,3 +1,4 @@
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
@@ -259,9 +260,8 @@ class _LineDiscountSheetState extends State<LineDiscountSheet> {
                 _Mode.amount => context.l10n.lineDiscountAmountLabel,
                 _Mode.finalPrice => context.l10n.lineDiscountFinalLabel,
               },
-              suffixText: _mode == _Mode.percent ? '%' : '€',
               errorText: _errorText(context),
-            ),
+            ).withSymbol(_mode == _Mode.percent ? '%' : '€'),
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _apply(),
           ),

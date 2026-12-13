@@ -23,10 +23,16 @@ class AppDrawer extends StatelessWidget {
   static const themeColorKeys = [
     'default',
     'blue',
+    'sky',
     'teal',
-    'purple',
-    'red',
+    'green',
+    'yellow',
     'orange',
+    'brown',
+    'red',
+    'pink',
+    'purple',
+    'gray',
   ];
 
   /// Paleta suave y armónica (la misma familia que los iconos de Play):
@@ -38,6 +44,12 @@ class AppDrawer extends StatelessWidget {
     'purple' => dark ? const Color(0xFFA89CCB) : const Color(0xFFC3B5E8),
     'red' => dark ? const Color(0xFFC4958B) : const Color(0xFFE9B3A7),
     'orange' => dark ? const Color(0xFFC4A982) : const Color(0xFFEBC890),
+    'sky' => dark ? const Color(0xFF82ABBC) : const Color(0xFF9DCFE3),
+    'green' => dark ? const Color(0xFF93B085) : const Color(0xFFAFD3A0),
+    'yellow' => dark ? const Color(0xFFBDB379) : const Color(0xFFE6DA8F),
+    'brown' => dark ? const Color(0xFFB39E8C) : const Color(0xFFD3BBA6),
+    'pink' => dark ? const Color(0xFFC792A9) : const Color(0xFFEBB0C9),
+    'gray' => dark ? const Color(0xFFA0A6AD) : const Color(0xFFBFC5CC),
     _ => null,
   };
 
@@ -97,6 +109,12 @@ class AppDrawer extends StatelessWidget {
     'teal' => context.l10n.themeNameGreen,
     'purple' => context.l10n.themeNamePurple,
     'red' => context.l10n.themeNameRed,
+    'sky' => context.l10n.themeNameSky,
+    'green' => context.l10n.themeNameLeaf,
+    'yellow' => context.l10n.themeNameYellow,
+    'brown' => context.l10n.themeNameBrown,
+    'pink' => context.l10n.themeNamePink,
+    'gray' => context.l10n.themeNameGray,
     'orange' => context.l10n.themeNameOrange,
     _ => context.l10n.themeNameDefault,
   };

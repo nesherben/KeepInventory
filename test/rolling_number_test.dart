@@ -68,6 +68,28 @@ void main() {
     expect(tester.getRect(box).width, closeTo(100, 0.5));
   });
 
+  testWidgets('PressScale: soltar cuando ya no está en pantalla no falla', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const PressScale(
+          child: ColoredBox(
+            color: Colors.red,
+            child: SizedBox.square(dimension: 100),
+          ),
+        ),
+      ),
+    );
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(Scaffold)),
+    );
+    await tester.pumpWidget(app(const SizedBox()));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('BounceOnChange bota al cambiar el disparador', (tester) async {
     Widget w(int t) => app(
       BounceOnChange(trigger: t, child: const SizedBox(width: 50, height: 50)),

@@ -322,7 +322,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get salePrice => 'Precio de venta';
 
   @override
-  String get acquisitionCost => 'Coste de adquisición';
+  String get acquisitionCost => 'Coste';
 
   @override
   String get promotionFormEditTitle => 'Editar promoción';
@@ -340,10 +340,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get validNumberRequired => 'Número válido requerido';
 
   @override
-  String get bundleTotalPrice => 'Precio total del lote (€)';
+  String get bundleTotalPrice => 'Precio total del lote';
 
   @override
-  String get discountPercentage => 'Porcentaje de descuento (%)';
+  String get discountPercentage => 'Porcentaje de descuento';
 
   @override
   String get validValueRequired => 'Valor válido requerido';
@@ -451,7 +451,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editPackTitle => 'Editar pack';
 
   @override
-  String get packComponents => 'Componentes del pack:';
+  String get packComponents => 'Componentes del pack';
 
   @override
   String get packEmpty => 'No hay productos en este pack.';
@@ -573,9 +573,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get stockAvailable => 'Stock disponible';
-
-  @override
   String get outOfStock => 'Agotado';
 
   @override
@@ -590,9 +587,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get inCart => 'En el carrito';
-
-  @override
   String unitCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -604,36 +598,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get packContents => 'Contenido';
-
-  @override
-  String get promotion => 'Promoción';
-
-  @override
-  String get status => 'Estado';
-
-  @override
   String get offerApplied => 'Oferta aplicada';
-
-  @override
-  String get promotionShortfall => 'Faltan uds para activar';
-
-  @override
-  String promotionShortfallCombined(Object count, Object other) {
-    return 'Faltan uds (combinando $count + $other)';
-  }
-
-  @override
-  String get totalAccumulated => 'Total acumulado';
-
-  @override
-  String get added => '¡Añadido!';
-
-  @override
-  String get addAnotherUnit => 'Añadir otra unidad';
-
-  @override
-  String get addAnotherPack => 'Añadir otro pack';
 
   @override
   String get addToCart => 'Añadir al carrito';
@@ -1049,7 +1014,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String inventoryCostMargin(String cost, String margin) {
-    return 'Coste $cost · margen $margin';
+    return 'Coste $cost · $margin';
   }
 
   @override
@@ -1396,7 +1361,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get promotionTypeBundle => 'Lote a precio fijo';
 
   @override
-  String get promotionTypePercent => '% de descuento';
+  String get promotionTypePercent => 'Descuento';
 
   @override
   String promotionPreviewBundle(int count, String price) {
@@ -1794,9 +1759,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get unitsShortLabel => 'uds.';
-
-  @override
   String comboSavingUpTo(String amount) {
     return 'Ahorras hasta $amount €';
   }
@@ -1811,7 +1773,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get salesAdjustTotal => 'Ajustar total';
 
   @override
-  String get salesAgreedTotal => 'Total acordado (€)';
+  String get salesAgreedTotal => 'Total acordado';
 
   @override
   String get salesCartAdjustmentHint =>
@@ -2302,13 +2264,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lineDiscountModeFinal => 'Precio final';
 
   @override
-  String get lineDiscountPercentLabel => 'Descuento (%)';
+  String get lineDiscountPercentLabel => 'Descuento';
 
   @override
-  String get lineDiscountAmountLabel => 'Descuento (€)';
+  String get lineDiscountAmountLabel => 'Descuento';
 
   @override
-  String get lineDiscountFinalLabel => 'Precio final de la línea (€)';
+  String get lineDiscountFinalLabel => 'Precio final de la línea';
 
   @override
   String lineDiscountLineInfo(int qty, String total) {
@@ -3358,4 +3320,45 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get appExitBody => 'Se cerrará KeepInventory.';
+
+  @override
+  String get themeNameSky => 'Celeste';
+
+  @override
+  String get themeNameLeaf => 'Verde';
+
+  @override
+  String get themeNameYellow => 'Amarillo';
+
+  @override
+  String get themeNameBrown => 'Marrón';
+
+  @override
+  String get themeNamePink => 'Rosa';
+
+  @override
+  String get themeNameGray => 'Gris';
+
+  @override
+  String get inventoryPromotionLabel => 'Promoción';
+
+  @override
+  String get saveAndAddAnother => 'Guardar y otro';
+
+  @override
+  String salesPreviewPromoMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count uds.',
+      one: 'Falta 1 ud.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get salesPreviewRemoveAll => 'Quitar todas';
+
+  @override
+  String get salesPreviewViewPhoto => 'Ver foto';
 }

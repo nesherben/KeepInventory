@@ -145,7 +145,16 @@ class SectionLabel extends StatelessWidget {
 
 /// Icono dentro de un cuadrado redondeado tintado.
 class IconBadge extends StatelessWidget {
-  const IconBadge(this.icon, {super.key, this.color, this.size = 20});
+  const IconBadge(
+    this.icon, {
+    super.key,
+    this.color,
+    this.size = 20,
+    this.text,
+  });
+
+  /// Letra o texto corto junto al icono, en tinta.
+  final String? text;
 
   final IconData icon;
   final Color? color;
@@ -160,7 +169,22 @@ class IconBadge extends StatelessWidget {
         color: c.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppRadius.md - 2),
       ),
-      child: Icon(icon, color: c, size: size),
+      child: text == null
+          ? Icon(icon, color: c, size: size)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: c, size: size),
+                const SizedBox(width: 3),
+                Text(
+                  text!,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }
@@ -239,6 +263,7 @@ class QuantityStepper extends StatefulWidget {
     this.onTapLabel,
     this.isEmpty = false,
     this.isLow = false,
+    this.large = false,
   });
 
   final String label;
@@ -253,6 +278,9 @@ class QuantityStepper extends StatefulWidget {
   final VoidCallback? onTapLabel;
   final bool isEmpty;
   final bool isLow;
+
+  /// Botones y número más grandes, para donde el stock es lo principal.
+  final bool large;
 
   @override
   State<QuantityStepper> createState() => _QuantityStepperState();
@@ -307,10 +335,10 @@ class _QuantityStepperState extends State<QuantityStepper>
               onTap: () => _press(onTap),
               borderRadius: BorderRadius.circular(AppRadius.sm),
               child: Padding(
-                padding: const EdgeInsets.all(6),
+                padding: EdgeInsets.all(widget.large ? 10 : 6),
                 child: Icon(
                   icon,
-                  size: 16,
+                  size: widget.large ? 18 : 16,
                   color: onTap == null
                       ? colors.onSurfaceVariant.withValues(alpha: 0.4)
                       : accent,
@@ -354,7 +382,7 @@ class _QuantityStepperState extends State<QuantityStepper>
                   // La etiqueta es el número (o «—»): la dirección sale de él
                   value: num.tryParse(widget.label) ?? 0,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: widget.large ? 15 : 13,
                     fontWeight: FontWeight.bold,
                     color: widget.isEmpty ? colors.error : colors.onSurface,
                   ),
@@ -674,8 +702,10 @@ class _PressScaleState extends State<PressScale>
     super.dispose();
   }
 
+  // `mounted`: al soltar, el dedo avisa aunque el toque ya lo haya quitado de
+  // la pantalla
   bool get _animate =>
-      widget.enabled && !MediaQuery.disableAnimationsOf(context);
+      mounted && widget.enabled && !MediaQuery.disableAnimationsOf(context);
 
   void _down(PointerDownEvent _) {
     if (!_animate) return;

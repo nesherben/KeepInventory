@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:keepinventory/core/utils/app_numbers.dart';
 
 import 'catalog_tile.dart';
 
@@ -8,9 +7,8 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import '../../../../core/shared_widgets/app_alerts.dart'; // 💡 Importamos las Alertas
 import '../../../inventory/domain/product.dart';
 
-import '../../../promotions/domain/promotion.dart';
-import '../../../promotions/data/datasources/promotion_local_datasource.dart';
 import 'sales_ui_utils.dart';
+import '../../../promotions/domain/combo_marks.dart';
 
 class ProductGridWidget extends StatefulWidget {
   final List<Product> products;
@@ -21,6 +19,9 @@ class ProductGridWidget extends StatefulWidget {
   final Function(Product) onRemoveFromCart;
   final Function(Product) onRemoveAllFromCart;
 
+  /// Mantener pulsada una tarjeta: vista previa (SALES-021).
+  final ValueChanged<Product> onShowPreview;
+
   const ProductGridWidget({
     super.key,
     required this.products,
@@ -30,7 +31,8 @@ class ProductGridWidget extends StatefulWidget {
     required this.onAddToCart,
     required this.onRemoveFromCart,
     required this.onRemoveAllFromCart,
-    this.comboProductIds = const {},
+    required this.onShowPreview,
+    this.comboMarks = const {},
     this.missingProductIds = const {},
     this.focusedProductId,
     this.focusRequest = 0,
@@ -41,7 +43,7 @@ class ProductGridWidget extends StatefulWidget {
   final GlobalKey? firstItemKey;
 
   /// Productos que forman parte de algún combo (insignia).
-  final Set<int> comboProductIds;
+  final Map<int, List<ComboMark>> comboMarks;
 
   /// Productos que completarían un combo a medias (resaltado).
   final Set<int> missingProductIds;
@@ -69,7 +71,6 @@ class _ProductGridWidgetState extends State<ProductGridWidget> {
   Function(Product) get onAddToCart => widget.onAddToCart;
   Function(Product) get onRemoveFromCart => widget.onRemoveFromCart;
   Function(Product) get onRemoveAllFromCart => widget.onRemoveAllFromCart;
-  Set<int> get comboProductIds => widget.comboProductIds;
   Set<int> get missingProductIds => widget.missingProductIds;
 
   @override
@@ -103,52 +104,6 @@ class _ProductGridWidgetState extends State<ProductGridWidget> {
       target,
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeOutCubic,
-    );
-  }
-
-  /// Mantener pulsada la tarjeta => se amplía con todos los datos.
-  Future<void> _showPreview(
-    BuildContext context,
-    Product product,
-    int qtyInCart,
-  ) async {
-    Promotion? promo;
-    if (product.promotionId != null) {
-      final promoDataSource = PromotionLocalDatasource();
-      final allPromotions = await promoDataSource.getPromotions();
-
-      // 💡 Forma súper limpia (Dart 3.0+)
-      promo = allPromotions
-          .where((p) => p.id == product.promotionId)
-          .firstOrNull;
-    }
-
-    // 2. Verificamos que el usuario no haya cerrado la pantalla mientras cargaba
-    if (!context.mounted) return;
-
-    // 3. Lanzamos nuestro popup rediseñado (sin auto-cierre y con feedback)
-    showItemPreview(
-      context,
-      image: buildProductImage(product),
-      title: product.name,
-      unitPrice: context.money(product.price),
-      stock: product.units,
-      cartQty: qtyInCart,
-
-      // Inyectamos los datos de la promoción si existe
-      promoName: promo?.name,
-      promoActive: promo != null && qtyInCart >= promo.threshold,
-      promoThreshold: promo?.threshold,
-
-      actionLabel: qtyInCart > 0
-          ? context.l10n.addAnotherUnit
-          : context.l10n.addToCart,
-      actionIcon: Icons.add_shopping_cart,
-      onAction: () {
-        onAddToCart(product);
-      },
-      onRemoveAction: () => onRemoveFromCart(product),
-      onRemoveAllAction: () => onRemoveAllFromCart(product),
     );
   }
 
@@ -189,12 +144,14 @@ class _ProductGridWidgetState extends State<ProductGridWidget> {
                   context,
                   context.l10n.productOutOfStock,
                 ),
-          onLongPress: () => _showPreview(context, product, qtyInCart),
+          onLongPress: () => widget.onShowPreview(product),
           onRemove: () => onRemoveFromCart(product),
           onRemoveAll: () => onRemoveAllFromCart(product),
-          comboLabel: comboProductIds.contains(product.id)
-              ? context.l10n.comboBadge
-              : null,
+          comboLabel: switch (widget.comboMarks[product.id]) {
+            final marks? =>
+              '${context.l10n.comboBadge} ${ComboMark.letters(marks)}',
+            null => null,
+          },
           highlight:
               product.id == widget.focusedProductId ||
               (product.units > 0 && missingProductIds.contains(product.id)),

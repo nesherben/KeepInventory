@@ -7,6 +7,7 @@ import 'widgets/offer_card.dart';
 import '../../inventory/presentation/widgets/category_picker.dart';
 
 import 'package:flutter/material.dart';
+import 'package:keepinventory/core/shared_widgets/kebab_menu_button.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -29,6 +30,7 @@ import '../../inventory/domain/product.dart';
 import '../data/datasources/combo_local_datasource.dart';
 import '../data/repositories/combo_repository_impl.dart';
 import '../domain/combo.dart';
+import '../domain/combo_marks.dart';
 import 'combo_form_screen.dart';
 import 'promotion_form_dialog.dart';
 import '../../../core/services/feedback_service.dart';
@@ -138,9 +140,10 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
 
   // --- Combos ---
 
-  Future<void> _openComboForm([Combo? combo]) async {
+  Future<void> _openComboForm({Combo? combo, GlobalKey? origin}) async {
     final saved = await AdaptiveForm.show<bool>(
       context,
+      origin: origin,
       builder: (_) => ComboFormScreen(
         combo: combo,
         products: _products,
@@ -183,6 +186,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
             : context.l10n.promotionsNotFound,
       );
     }
+    final marks = comboMarks(_combos);
     _comboMotion.sync([for (final c in combos) ?c.id]);
     return AdaptiveCardList(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
@@ -201,6 +205,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
             .join(' + ');
         final card = OfferCard(
           icon: Icons.extension,
+          mark: marks[combo.id]?.letter,
           title: combo.name,
           lines: ['$slots · ${context.money(combo.price)}'],
           // Con huecos por categoría el ahorro depende del producto elegido
@@ -209,14 +214,14 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                     ? context.l10n.comboSavingUpTo(context.amount(saving))
                     : context.l10n.comboSaving(context.amount(saving)))
               : null,
-          onTap: () => _openComboForm(combo),
+          onTap: () => _openComboForm(combo: combo),
           actions: [
-            OfferAction(
+            KebabAction(
               icon: Icons.edit_outlined,
               label: context.l10n.edit,
-              onTap: () => _openComboForm(combo),
+              onTap: () => _openComboForm(combo: combo),
             ),
-            OfferAction(
+            KebabAction(
               icon: Icons.delete_outline,
               label: context.l10n.delete,
               destructive: true,
@@ -344,10 +349,14 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
     _loadPromotions();
   }
 
-  void _showPromotionFormDialog({Promotion? promotionToEdit}) {
+  void _showPromotionFormDialog({
+    Promotion? promotionToEdit,
+    GlobalKey? origin,
+  }) {
     final isEditing = promotionToEdit != null;
     AdaptiveForm.show(
       context,
+      origin: origin,
       builder: (dialogContext) => PromotionFormDialog(
         promotion: promotionToEdit,
         onSave: (promotion) async {
@@ -549,26 +558,26 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                                     promotionToEdit: promo,
                                   ),
                                   actions: [
-                                    OfferAction(
+                                    KebabAction(
                                       icon: Icons.edit_outlined,
                                       label: context.l10n.edit,
                                       onTap: () => _showPromotionFormDialog(
                                         promotionToEdit: promo,
                                       ),
                                     ),
-                                    OfferAction(
+                                    KebabAction(
                                       icon: Icons.checklist,
                                       label:
                                           context.l10n.promotionAssignProducts,
                                       onTap: () => _chooseProducts(promo),
                                     ),
-                                    OfferAction(
+                                    KebabAction(
                                       icon: Icons.sell_outlined,
                                       label:
                                           context.l10n.promotionApplyToCategory,
                                       onTap: () => _applyToCategory(promo),
                                     ),
-                                    OfferAction(
+                                    KebabAction(
                                       icon: Icons.delete_outline,
                                       label: context.l10n.delete,
                                       destructive: true,
@@ -600,8 +609,9 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
           tooltip: _tab == 1
               ? context.l10n.comboNewTitle
               : context.l10n.promotionFormNewTitle,
-          onPressed: () =>
-              _tab == 1 ? _openComboForm() : _showPromotionFormDialog(),
+          onPressed: () => _tab == 1
+              ? _openComboForm(origin: _targetKey)
+              : _showPromotionFormDialog(origin: _targetKey),
           child: const Icon(Icons.add),
         ),
       ),

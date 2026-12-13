@@ -1,4 +1,7 @@
+import 'package:keepinventory/core/shared_widgets/form_fields.dart';
+
 import '../../../core/shared_widgets/adaptive_form.dart';
+
 import 'package:keepinventory/core/shared_widgets/form_error_scroll.dart';
 
 import 'package:flutter/material.dart';
@@ -237,15 +240,11 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: TextFormField(
+                      child: UnitsFormField(
+                        label: context.l10n.minimumQuantity,
                         controller: _threshold,
+                        min: 1,
                         textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          labelText: context.l10n.minimumQuantity,
-                          suffixText: context.l10n.unitsShortLabel,
-                        ),
-                        keyboardType: TextInputType.number,
-                        inputFormatters: AppNumbers.integerInputFormatters,
                         onChanged: (_) => _onValuesChanged(),
                         validator: (value) {
                           final n = AppNumbers.parseInt(value);
@@ -266,8 +265,8 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
                           labelText: isBundle
                               ? context.l10n.bundleTotalPrice
                               : context.l10n.discountPercentage,
-                          suffixText: isBundle ? '€' : '%',
-                        ),
+                          errorMaxLines: 3,
+                        ).withSymbol(isBundle ? '€' : '%'),
                         keyboardType: AppNumbers.decimalKeyboard,
                         inputFormatters: AppNumbers.decimalInputFormatters,
                         onChanged: (_) => _onValuesChanged(),

@@ -1,5 +1,3 @@
-import '../../../../core/services/feedback_service.dart';
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -7,7 +5,9 @@ import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/shared_widgets/kebab_menu_button.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../promotions/domain/combo_marks.dart';
 import '../../../promotions/domain/promotion.dart';
 import '../../domain/inventory_view.dart';
 import '../../domain/product.dart';
@@ -40,7 +40,19 @@ class InventoryProductActions {
 
 /// Etiqueta de categoría; tocarla abre el selector de categoría.
 class InventoryCategoryChip extends StatelessWidget {
-  const InventoryCategoryChip({super.key, required this.name, this.onTap});
+  const InventoryCategoryChip({
+    super.key,
+    required this.name,
+    this.onTap,
+    this.plain = false,
+    this.dense = false,
+  });
+
+  /// Menos alto, para la tarjeta de móvil.
+  final bool dense;
+
+  /// Sin recuadro ni margen: bajo el nombre en la tabla y en la tarjeta.
+  final bool plain;
 
   final String? name;
   final VoidCallback? onTap;
@@ -53,11 +65,16 @@ class InventoryCategoryChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(color: Theme.of(context).dividerColor),
+        padding: EdgeInsets.symmetric(
+          horizontal: plain ? 0 : 8,
+          vertical: dense ? 3 : 5,
         ),
+        decoration: plain
+            ? null
+            : BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(color: Theme.of(context).dividerColor),
+              ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -67,16 +84,24 @@ class InventoryCategoryChip extends StatelessWidget {
               color: colors.onSurfaceVariant,
             ),
             const SizedBox(width: 4),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
-              child: Text(
-                name ?? context.l10n.productCategory,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: has ? FontWeight.w600 : FontWeight.normal,
-                  color: has ? colors.onSurface : colors.onSurfaceVariant,
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: plain ? double.infinity : 120,
+                ),
+                child: Text(
+                  name ?? context.l10n.productCategory,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: has && !plain
+                        ? FontWeight.w600
+                        : FontWeight.normal,
+                    color: has && !plain
+                        ? colors.onSurface
+                        : colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -87,7 +112,8 @@ class InventoryCategoryChip extends StatelessWidget {
   }
 }
 
-/// Menú ⋮ con "Editar todo" y "Eliminar".
+/// Menú ⋮: editar todo y eliminar. Promoción y categoría están a la vista en
+/// la tarjeta y en la tabla.
 class InventoryActionMenu extends StatelessWidget {
   const InventoryActionMenu({
     super.key,
@@ -100,38 +126,19 @@ class InventoryActionMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return PopupMenuButton<String>(
-      icon: Icon(Icons.more_vert, color: colors.onSurfaceVariant),
-      onSelected: (value) {
-        FeedbackService.select();
-        if (value == 'edit') actions.onEditProduct(product);
-        if (value == 'delete') actions.onDeleteProduct(product);
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 'edit',
-          child: Row(
-            children: [
-              Icon(
-                Icons.edit_outlined,
-                color: colors.onSurfaceVariant,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(context.l10n.editAll),
-            ],
-          ),
+    return KebabMenuButton(
+      padding: EdgeInsets.zero,
+      actions: [
+        KebabAction(
+          icon: Icons.edit_outlined,
+          label: context.l10n.editAll,
+          onTap: () => actions.onEditProduct(product),
         ),
-        PopupMenuItem(
-          value: 'delete',
-          child: Row(
-            children: [
-              Icon(Icons.delete_outline, color: colors.error, size: 20),
-              const SizedBox(width: 8),
-              Text(context.l10n.delete),
-            ],
-          ),
+        KebabAction(
+          icon: Icons.delete_outline,
+          label: context.l10n.delete,
+          destructive: true,
+          onTap: () => actions.onDeleteProduct(product),
         ),
       ],
     );
@@ -196,8 +203,10 @@ class InventoryStockStepper extends StatelessWidget {
     required this.product,
     required this.actions,
     this.packedUnits = 0,
+    this.large = false,
   });
 
+  final bool large;
   final Product product;
   final InventoryProductActions actions;
 
@@ -208,6 +217,7 @@ class InventoryStockStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final level = StockLevel.of(product.units);
     final stepper = QuantityStepper(
+      large: large,
       label: '${product.units}',
       isEmpty: level == StockLevel.out,
       isLow: level == StockLevel.low,
@@ -218,31 +228,53 @@ class InventoryStockStepper extends StatelessWidget {
       onTapLabel: () =>
           actions.onEditField(product, InventoryProductField.units),
     );
-    if (packedUnits <= 0) return stepper;
-    // Marca compacta al lado: icono de pack + unidades dentro de packs
+    if (packedUnits <= 0 && !large) return stepper;
+    // Marca compacta: icono de pack + unidades dentro de packs
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        stepper,
-        const SizedBox(width: AppSpacing.xs),
-        Tooltip(
-          message: context.l10n.inventoryInPacks(packedUnits),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.card_giftcard_outlined, size: 14, color: color),
-              const SizedBox(width: 2),
-              Text(
-                '$packedUnits',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
-              ),
-            ],
+    final packs = Tooltip(
+      message: context.l10n.inventoryInPacks(packedUnits),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.card_giftcard_outlined, size: 14, color: color),
+          SizedBox(width: large ? 4 : 2),
+          Text(
+            '$packedUnits',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
           ),
+        ],
+      ),
+    );
+    if (!large) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          stepper,
+          const SizedBox(width: AppSpacing.xs),
+          packs,
+        ],
+      );
+    }
+    // Centrado en el alto disponible; los packs van debajo sin moverlo
+    return Column(
+      children: [
+        const Spacer(),
+        FittedBox(fit: BoxFit.scaleDown, child: stepper),
+        Expanded(
+          child: packedUnits <= 0
+              ? const SizedBox()
+              : Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    widthFactor: 1,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: packs),
+                  ),
+                ),
         ),
       ],
     );
@@ -280,7 +312,15 @@ class InventoryPromotionChip extends StatelessWidget {
     super.key,
     required this.promotion,
     required this.onTap,
+    this.compactEmpty = false,
+    this.plain = false,
   });
+
+  /// Sin recuadro (tarjeta): solo icono y nombre.
+  final bool plain;
+
+  /// Sin promoción, solo un icono discreto (tabla).
+  final bool compactEmpty;
 
   final Promotion? promotion;
   final VoidCallback onTap;
@@ -289,20 +329,43 @@ class InventoryPromotionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final has = promotion != null;
+    if (!has && compactEmpty) {
+      return IconButton(
+        tooltip: context.l10n.noPromotion,
+        // Alineado con la cabecera y con las etiquetas de las otras filas
+        alignment: Alignment.centerLeft,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 48, height: 32),
+        style: IconButton.styleFrom(
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        icon: Icon(
+          Icons.local_offer_outlined,
+          size: 18,
+          color: colors.onSurfaceVariant.withValues(alpha: 0.6),
+        ),
+        onPressed: onTap,
+      );
+    }
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        decoration: BoxDecoration(
-          color: has ? AppColors.warning.withValues(alpha: 0.14) : null,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(
-            color: has
-                ? AppColors.warning.withValues(alpha: 0.5)
-                : Theme.of(context).dividerColor,
-          ),
+        padding: EdgeInsets.symmetric(
+          horizontal: plain ? 0 : 8,
+          vertical: plain ? 3 : 5,
         ),
+        decoration: plain
+            ? null
+            : BoxDecoration(
+                color: has ? AppColors.warning.withValues(alpha: 0.14) : null,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                border: Border.all(
+                  color: has
+                      ? AppColors.warning.withValues(alpha: 0.5)
+                      : Theme.of(context).dividerColor,
+                ),
+              ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -312,16 +375,24 @@ class InventoryPromotionChip extends StatelessWidget {
               color: has ? AppColors.warning : colors.onSurfaceVariant,
             ),
             const SizedBox(width: 4),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 130),
-              child: Text(
-                has ? promotion!.name : context.l10n.noPromotion,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: has ? FontWeight.w600 : FontWeight.normal,
-                  color: has ? colors.onSurface : colors.onSurfaceVariant,
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: plain ? double.infinity : 130,
+                ),
+                child: Text(
+                  has
+                      ? promotion!.name
+                      : plain
+                      ? context.l10n.inventoryPromotionLabel
+                      : context.l10n.noPromotion,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: has ? FontWeight.w600 : FontWeight.normal,
+                    color: has ? colors.onSurface : colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -332,46 +403,66 @@ class InventoryPromotionChip extends StatelessWidget {
   }
 }
 
-/// Informativa: el producto forma parte de un combo (se gestiona en
-/// Promociones → Combos).
+/// Informativa: combos de los que forma parte el producto, con su letra (se
+/// gestionan en Promociones → Combos).
 class InventoryComboTag extends StatelessWidget {
-  const InventoryComboTag({super.key, required this.comboName});
+  const InventoryComboTag({
+    super.key,
+    required this.combos,
+    this.compact = false,
+  });
 
-  final String comboName;
+  final List<ComboMark> combos;
+
+  /// Solo la pieza y las letras (tarjeta). Los nombres salen siempre al
+  /// mantenerlo pulsado.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.extension, size: 13, color: colors.primary),
-        const SizedBox(width: 4),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 150),
-          child: Text(
-            context.l10n.comboCartTitle(comboName),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+    return Tooltip(
+      message: ComboMark.describe(combos),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.extension, size: compact ? 16 : 14, color: colors.primary),
+          const SizedBox(width: 3),
+          Text(
+            ComboMark.letters(combos),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
-        ),
-      ],
+          if (!compact && combos.length == 1) ...[
+            const SizedBox(width: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 140),
+              child: Text(
+                combos.single.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
 
 /// Tarjeta de producto para pantallas estrechas (móvil).
 ///
-/// Tocar la tarjeta = editar todo; foto = cambiar foto; − / + = stock;
-/// número = escribir stock; etiqueta = promoción; ⋮ = editar/eliminar.
+/// Tres columnas: foto y combos; nombre, precio, coste y margen, promoción y
+/// categoría; menú, stock y unidades en packs. Todas miden lo mismo.
+/// Tocar la tarjeta = editar todo; foto = cambiar foto;
+/// − / + = stock; número = escribir stock; ⋮ = resto de acciones.
 class InventoryProductCard extends StatelessWidget {
   const InventoryProductCard({
     super.key,
     required this.product,
     required this.promotion,
     required this.actions,
-    this.comboName,
+    this.combos = const [],
     this.categoryName,
     this.packedUnits = 0,
     this.selectionMode = false,
@@ -395,103 +486,178 @@ class InventoryProductCard extends StatelessWidget {
   final Promotion? promotion;
   final InventoryProductActions actions;
 
-  /// Combo al que pertenece (solo informativo).
-  final String? comboName;
+  /// Combos a los que pertenece (solo informativo).
+  final List<ComboMark> combos;
   final String? categoryName;
+
+  /// Ancho desde el que se lee bien: con sitio para dos, van en columnas.
+  static const double minWidth = 300;
+
+  /// [minWidth] según la letra del sistema. Android agranda menos los tamaños
+  /// altos, así que la escala se mide con uno de texto normal.
+  static double minWidthOf(BuildContext context) =>
+      minWidth * _textScaleOf(context);
+
+  static double _textScaleOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(12) / 12;
+
+  /// Alto del contenido con letra normal: el mismo en todas las tarjetas.
+  static const double _height = 112;
+
+  /// Datos del centro: precio, coste y margen, promoción y categoría (siempre
+  /// a la vista, «+ Promoción» si no tiene).
+  Widget _buildInfo(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    // Los importes encogen antes que cortarse: una cifra a medias engaña
+    Widget amount(String text, TextStyle style) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, maxLines: 1, style: style),
+    );
+    Widget tag(Widget child) => Expanded(
+      child: Align(alignment: AlignmentDirectional.centerStart, child: child),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        amount(
+          context.money(product.price),
+          const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 17,
+            height: 1.2,
+          ),
+        ),
+        amount(
+          context.l10n.inventoryCostMargin(
+            context.money(product.cost),
+            InventoryMarginText.format(product),
+          ),
+          TextStyle(
+            fontSize: 12,
+            height: 1.3,
+            color: product.marginAmount < 0
+                ? colors.error
+                : colors.onSurfaceVariant,
+          ),
+        ),
+        tag(
+          InventoryPromotionChip(
+            plain: true,
+            promotion: promotion,
+            onTap: () => actions.onEditPromotion(product),
+          ),
+        ),
+        tag(
+          InventoryCategoryChip(
+            name: categoryName,
+            plain: true,
+            dense: true,
+            onTap: actions.onEditCategory == null
+                ? null
+                : () => actions.onEditCategory!(product),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Tres columnas de alto fijo: foto y combos; datos; menú, stock y packs.
+  /// El nombre, en una línea, llega hasta el menú.
+  Widget _buildContent(BuildContext context, double width) {
+    final photoSize = width < 330 ? 72.0 : 84.0;
+    final textScale = _textScaleOf(context);
+    return SizedBox(
+      height: _height * (textScale < 1 ? 1 : textScale),
+      child: Row(
+        children: [
+          SizedBox(
+            width: photoSize,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                InventoryProductPhoto(
+                  product: product,
+                  size: photoSize,
+                  onTap: () => actions.onEditImage(product),
+                ),
+                if (combos.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: InventoryComboTag(combos: combos, compact: true),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        product.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 40,
+                      height: 28,
+                      child: InventoryActionMenu(
+                        product: product,
+                        actions: actions,
+                      ),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _buildInfo(context)),
+                        const SizedBox(width: AppSpacing.sm),
+                        ConstrainedBox(
+                          // Cantidades enormes: encogen, no tapan los datos
+                          constraints: BoxConstraints(maxWidth: width * 0.34),
+                          child: InventoryStockStepper(
+                            product: product,
+                            actions: actions,
+                            packedUnits: packedUnits,
+                            large: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final cost = context.money(product.cost);
-
-    final content = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        InventoryProductPhoto(
-          product: product,
-          size: 60,
-          onTap: () => actions.onEditImage(product),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                product.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    context.money(product.price),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Flexible(
-                    child: Text(
-                      context.l10n.inventoryCostMargin(
-                        cost,
-                        InventoryMarginText.format(product),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: product.marginAmount < 0
-                            ? colors.error
-                            : colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  InventoryStockStepper(
-                    product: product,
-                    actions: actions,
-                    packedUnits: packedUnits,
-                  ),
-                  InventoryPromotionChip(
-                    promotion: promotion,
-                    onTap: () => actions.onEditPromotion(product),
-                  ),
-                  InventoryCategoryChip(
-                    name: categoryName,
-                    onTap: actions.onEditCategory == null
-                        ? null
-                        : () => actions.onEditCategory!(product),
-                  ),
-                  if (comboName != null)
-                    InventoryComboTag(comboName: comboName!),
-                ],
-              ),
-            ],
-          ),
-        ),
-        InventoryActionMenu(product: product, actions: actions),
-      ],
+    final content = LayoutBuilder(
+      builder: (context, constraints) =>
+          _buildContent(context, constraints.maxWidth),
     );
 
     return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+      padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
       selected: selected,
       onTap: selectionMode
           ? onSelectChanged

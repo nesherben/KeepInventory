@@ -211,22 +211,25 @@ class CatalogTile extends StatelessWidget {
             Positioned(
               top: 6,
               left: 6,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 26),
-                height: 26,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: colors.surface, width: 2),
-                ),
-                child: Text(
-                  '$quantityInCart',
-                  style: TextStyle(
-                    color: colors.onPrimary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+              child: _PopIn(
+                trigger: quantityInCart,
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 26),
+                  height: 26,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: colors.primary,
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: colors.surface, width: 2),
+                  ),
+                  child: Text(
+                    '$quantityInCart',
+                    style: TextStyle(
+                      color: colors.onPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -255,4 +258,63 @@ class CatalogTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// El contador de la ficha brota al añadir la primera unidad y bota con cada
+/// una de las siguientes (SALES-019).
+class _PopIn extends StatefulWidget {
+  const _PopIn({required this.trigger, required this.child});
+
+  final int trigger;
+  final Widget child;
+
+  @override
+  State<_PopIn> createState() => _PopInState();
+}
+
+class _PopInState extends State<_PopIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _play());
+  }
+
+  @override
+  void didUpdateWidget(_PopIn oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.trigger > oldWidget.trigger) _play();
+  }
+
+  void _play() {
+    if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+      _pop.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(
+    scale: TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1, end: 1.5), weight: 35),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.5,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
+        weight: 65,
+      ),
+    ]).animate(_pop),
+    child: widget.child,
+  );
 }

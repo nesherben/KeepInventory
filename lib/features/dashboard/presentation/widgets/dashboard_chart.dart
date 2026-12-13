@@ -1,3 +1,5 @@
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -1017,79 +1019,89 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
       for (final g in history) _shifting(_buildHistoryRow(g)),
     ];
 
-    final scaffold = Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.chartDetailsTitle),
-        actions: [
-          HelpButton(
-            onPressed: () => CoachGuide.replay(context, 'chart', _guideSteps),
-          ),
-          ValueListenableBuilder<bool>(
-            valueListenable: PrivacyToggle.eyeClosed,
-            builder: (context, closed, _) => IconButton(
-              icon: BlinkingEyeIcon(
-                closed: closed,
-                color: closed ? Theme.of(context).colorScheme.secondary : null,
-              ),
-              onPressed: _togglePrivacyMode,
-              tooltip: closed
-                  ? context.l10n.privacyOffShort
-                  : context.l10n.privacyOnShort,
+    // Tirar hacia abajo cierra: el botón queda lejos del pulgar (DASH-017)
+    final screen = PullToCloseScreen(
+      title: Text(context.l10n.chartDetailsTitle),
+      actions: [
+        HelpButton(
+          onPressed: () => CoachGuide.replay(context, 'chart', _guideSteps),
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: PrivacyToggle.eyeClosed,
+          builder: (context, closed, _) => IconButton(
+            icon: BlinkingEyeIcon(
+              closed: closed,
+              color: closed ? Theme.of(context).colorScheme.secondary : null,
             ),
+            onPressed: _togglePrivacyMode,
+            tooltip: closed
+                ? context.l10n.privacyOffShort
+                : context.l10n.privacyOnShort,
           ),
-          const SizedBox(width: 8),
-        ],
+        ),
+        const SizedBox(width: 8),
+      ],
+      body: Builder(
+        builder: (context) {
+          final physics = PullToCloseScreen.physicsOf(context);
+          return _groups.isEmpty
+              ? Center(
+                  child: Text(
+                    context.l10n.chartEmpty,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              : isWideScreen
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: ListView(
+                        physics: physics,
+                        padding: AppSpacing.navSafe(
+                          context,
+                          const EdgeInsets.all(20),
+                        ),
+                        children: overview,
+                      ),
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      flex: 2,
+                      child: ListView(
+                        physics: physics,
+                        padding: AppSpacing.navSafe(
+                          context,
+                          const EdgeInsets.all(20),
+                        ),
+                        children: historyItems,
+                      ),
+                    ),
+                  ],
+                )
+              : ListView(
+                  physics: physics,
+                  padding: AppSpacing.navSafe(
+                    context,
+                    const EdgeInsets.all(16),
+                  ),
+                  children: [
+                    ...overview,
+                    const SizedBox(height: 16),
+                    ...historyItems,
+                  ],
+                );
+        },
       ),
-      body: _groups.isEmpty
-          ? Center(
-              child: Text(
-                context.l10n.chartEmpty,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            )
-          : isWideScreen
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: ListView(
-                    padding: AppSpacing.navSafe(
-                      context,
-                      const EdgeInsets.all(20),
-                    ),
-                    children: overview,
-                  ),
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(
-                  flex: 2,
-                  child: ListView(
-                    padding: AppSpacing.navSafe(
-                      context,
-                      const EdgeInsets.all(20),
-                    ),
-                    children: historyItems,
-                  ),
-                ),
-              ],
-            )
-          : ListView(
-              padding: AppSpacing.navSafe(context, const EdgeInsets.all(16)),
-              children: [
-                ...overview,
-                const SizedBox(height: 16),
-                ...historyItems,
-              ],
-            ),
     );
     return GestureDetector(
       onHorizontalDragStart: (_) => _swipe = 0,
       onHorizontalDragUpdate: _onSwipeUpdate,
-      child: scaffold,
+      child: screen,
     );
   }
 }

@@ -35,17 +35,26 @@ void main() {
     tester.view.physicalSize = const Size(800, 600);
     await pumpForm();
     expect(find.text(localizations.packName), findsOneWidget);
-    expect(find.text(localizations.packComponents), findsOneWidget);
+    expect(
+      find.text(localizations.packComponents.toUpperCase()),
+      findsOneWidget,
+    );
 
     tester.view.physicalSize = const Size(400, 800);
     await tester.pumpAndSettle();
     expect(find.text(localizations.packName), findsOneWidget);
-    expect(find.text(localizations.packComponents), findsOneWidget);
+    expect(
+      find.text(localizations.packComponents.toUpperCase()),
+      findsOneWidget,
+    );
 
     tester.view.physicalSize = const Size(400, 500);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text(localizations.packComponents), findsOneWidget);
+    expect(
+      find.text(localizations.packComponents.toUpperCase()),
+      findsOneWidget,
+    );
   });
 
   group('salir con cambios sin guardar (PACK-008 / CORE-021)', () {

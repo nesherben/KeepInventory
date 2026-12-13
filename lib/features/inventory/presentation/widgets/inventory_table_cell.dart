@@ -7,7 +7,10 @@ class InventoryTableCell extends StatelessWidget {
   final VoidCallback onTap;
   final bool bold;
   final Color? textColor;
-  final int maxLength;
+
+  /// Líneas antes de cortar con puntos suspensivos (según el ancho real).
+  final int maxLines;
+  final double verticalPadding;
 
   const InventoryTableCell({
     super.key,
@@ -15,29 +18,28 @@ class InventoryTableCell extends StatelessWidget {
     required this.onTap,
     this.bold = false,
     this.textColor,
-    this.maxLength = 20,
+    this.maxLines = 1,
+    this.verticalPadding = 8,
   });
 
   @override
   Widget build(BuildContext context) {
-    final displayText = text.length > maxLength
-        ? '${text.substring(0, maxLength - 3)}...'
-        : text;
-
-    return Tooltip(
-      message: text.length > maxLength ? text : '',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-          child: Text(
-            displayText,
-            style: TextStyle(
-              fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
-              fontSize: 14,
-              color: textColor ?? Theme.of(context).colorScheme.onSurface,
-            ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      // Sin margen a los lados: el texto queda alineado con su cabecera
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: verticalPadding),
+        child: Text(
+          text,
+          maxLines: maxLines,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
+            fontSize: 14,
+            color: textColor ?? Theme.of(context).colorScheme.onSurface,
+            // Cifras del mismo ancho: los importes quedan en columna
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ),
