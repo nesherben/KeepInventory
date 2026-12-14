@@ -306,20 +306,20 @@ class AppMenu extends StatelessWidget {
                   ),
                   section(context.l10n.navSectionData),
                   item(
-                    '/changes',
-                    Icons.history,
-                    Icons.history,
-                    context.l10n.navHistoryChanges,
-                    subtitle: context.l10n.navHistoryChangesSubtitle,
-                  ),
-                  item(
                     '/data-management',
                     Icons.storage_outlined,
                     Icons.storage,
                     context.l10n.navDataManagement,
                     subtitle: context.l10n.navDataManagementSubtitle,
                   ),
-                  section(context.l10n.navSectionHelp),
+                  item(
+                    '/changes',
+                    Icons.history,
+                    Icons.history,
+                    context.l10n.navHistoryChanges,
+                    subtitle: context.l10n.navHistoryChangesSubtitle,
+                  ),
+                  section(context.l10n.navSectionApp),
                   // El tutorial se abre encima de la pantalla actual (push, no replace)
                   _NavItem(
                     icon: Icons.school_outlined,

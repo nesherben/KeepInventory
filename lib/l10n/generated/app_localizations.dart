@@ -719,7 +719,7 @@ abstract class AppLocalizations {
   /// No description provided for @bundleTotalPrice.
   ///
   /// In es, this message translates to:
-  /// **'Precio total del lote'**
+  /// **'Precio del lote'**
   String get bundleTotalPrice;
 
   /// No description provided for @discountPercentage.
@@ -2726,11 +2726,11 @@ abstract class AppLocalizations {
   /// **'DATOS'**
   String get navSectionData;
 
-  /// No description provided for @navSectionHelp.
+  /// No description provided for @navSectionApp.
   ///
   /// In es, this message translates to:
-  /// **'AYUDA'**
-  String get navSectionHelp;
+  /// **'APLICACIÓN'**
+  String get navSectionApp;
 
   /// No description provided for @edit.
   ///

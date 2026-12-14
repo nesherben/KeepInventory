@@ -339,7 +339,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validNumberRequired => 'Enter a valid number';
 
   @override
-  String get bundleTotalPrice => 'Total bundle price';
+  String get bundleTotalPrice => 'Bundle price';
 
   @override
   String get discountPercentage => 'Discount percentage';
@@ -1617,7 +1617,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSectionData => 'DATA';
 
   @override
-  String get navSectionHelp => 'HELP';
+  String get navSectionApp => 'APP';
 
   @override
   String get edit => 'Edit';

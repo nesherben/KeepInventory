@@ -84,7 +84,12 @@ class InventoryProductsTable extends StatelessWidget {
   /// Tocar la cabecera FOTO quita el orden y vuelve al orden por defecto.
   final VoidCallback? onResetSort;
 
-  static const _nameMinWidth = 180.0;
+  /// Tablet en vertical: se aprieta la tabla para que el menú ⋮ no se quede
+  /// fuera de la pantalla.
+  bool get _narrow => minWidth < 900;
+
+  double get _nameMinWidth => _narrow ? 150 : 180;
+  static const _promotionNarrowWidth = 96.0;
 
   /// Columna de la tabla para cada criterio de orden.
   static const _sortColumns = {
@@ -202,14 +207,19 @@ class InventoryProductsTable extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InventoryPromotionChip(
-                promotion: promotion,
-                compactEmpty: true,
-                onTap: () => onEditPromotion(product),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: _narrow ? _promotionNarrowWidth : double.infinity,
+                ),
+                child: InventoryPromotionChip(
+                  promotion: promotion,
+                  compactEmpty: true,
+                  onTap: () => onEditPromotion(product),
+                ),
               ),
               if (combos[product.id] case final marks?) ...[
                 const SizedBox(height: 4),
-                InventoryComboTag(combos: marks),
+                InventoryComboTag(combos: marks, compact: _narrow),
               ],
             ],
           ),
@@ -297,7 +307,7 @@ class InventoryProductsTable extends StatelessWidget {
       horizontalMargin: selectionMode ? 8 : 16,
       columnSpacing: selectionMode
           ? 8
-          : minWidth < 900
+          : _narrow
           ? 12
           : 20,
       checkboxHorizontalMargin: 8,
@@ -313,9 +323,9 @@ class InventoryProductsTable extends StatelessWidget {
         _column(
           context.l10n.tableName,
           sortBy: InventorySort.name,
-          width: const MaxColumnWidth(
+          width: MaxColumnWidth(
             FixedColumnWidth(_nameMinWidth),
-            FlexColumnWidth(),
+            const FlexColumnWidth(),
           ),
         ),
         _column(context.l10n.tableUnits, sortBy: InventorySort.units),

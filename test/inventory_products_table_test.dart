@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/features/inventory/domain/product.dart';
 import 'package:keepinventory/features/inventory/presentation/widgets/inventory_products_table.dart';
+import 'package:keepinventory/features/promotions/domain/combo_marks.dart';
+import 'package:keepinventory/features/promotions/domain/promotion.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -75,6 +77,12 @@ void main() {
       double width, {
       double scale = 1,
       bool selecting = false,
+      Promotion? promotion,
+      double price = 18,
+      double cost = 7,
+      int units = 24,
+      int packed = 6,
+      List<ComboMark>? combos,
     }) async {
       l10n = await AppLocalizations.delegate.load(const Locale('es'));
       edited.clear();
@@ -98,12 +106,20 @@ void main() {
                 minWidth: width,
                 selectionMode: selecting,
                 products: [
-                  Product(id: 1, name: longName, units: 24, price: 18, cost: 7),
+                  Product(
+                    id: 1,
+                    name: longName,
+                    units: units,
+                    price: price,
+                    cost: cost,
+                    promotionId: promotion?.id,
+                  ),
                   Product(id: 2, name: 'Gorra', units: 0, price: 8, cost: 3),
                 ],
-                promotions: const {},
+                promotions: {1: ?promotion},
                 categoryNames: const {},
-                packedUnits: const {1: 6},
+                packedUnits: {1: packed},
+                combos: {1: ?combos},
                 onSort: (_) {},
                 onEditProduct: (_) {},
                 onDeleteProduct: (_) {},
@@ -130,6 +146,32 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('con cifras grandes, promoción y combo el menú ⋮ sigue a la '
+        'vista a 800 px', (tester) async {
+      await pump(
+        tester,
+        800,
+        price: 12345.67,
+        cost: 2000,
+        units: 1250,
+        packed: 258,
+        promotion: Promotion(
+          id: 1,
+          name: 'Lleva 3 camisetas y paga solo 2 en la feria',
+          type: 'bundle_fixed_price',
+          threshold: 3,
+          discountValue: 2,
+        ),
+        combos: const [ComboMark(letter: 'A', name: 'Camiseta con taza')],
+      );
+      expect(
+        tester.getRect(find.byIcon(Icons.more_vert).first).right,
+        lessThanOrEqualTo(800),
+      );
+      expect(find.text('A'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('con sitio el nombre no se corta y se alinea con su cabecera', (
       tester,

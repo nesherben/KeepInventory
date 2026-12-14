@@ -143,7 +143,7 @@
   "offerName": "Nombre de la oferta",
   "minimumQuantity": "Cantidad mínima",
   "validNumberRequired": "Número válido requerido",
-  "bundleTotalPrice": "Precio total del lote",
+  "bundleTotalPrice": "Precio del lote",
   "discountPercentage": "Porcentaje de descuento",
   "validValueRequired": "Valor válido requerido",
   "promotionCreated": "🎉 ¡Promoción creada con éxito!",
@@ -992,7 +992,7 @@
   "navSectionSell": "VENTA",
   "navSectionCatalog": "CATÁLOGO",
   "navSectionData": "DATOS",
-  "navSectionHelp": "AYUDA",
+  "navSectionApp": "APLICACIÓN",
   "edit": "Editar",
   "promotionProductsCount": "{count, plural, =0{Aún no se aplica a ningún producto} =1{Se aplica a 1 producto} other{Se aplica a {count} productos}}",
   "@promotionProductsCount": {

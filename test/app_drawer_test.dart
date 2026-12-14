@@ -150,6 +150,49 @@ void main() {
     expect(find.text(l10n.navSettings), findsNothing);
     expect(find.byType(Switch), findsNothing);
   });
+
+  testWidgets('CORE-012: orden y grupos del menú', (tester) async {
+    AppFlavor.debugStoreOverride = AppStore.play;
+    addTearDown(() => AppFlavor.debugStoreOverride = null);
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const locale = Locale('es');
+    final l10n = await AppLocalizations.delegate.load(locale);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const _HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abrir submenú'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    final order = [
+      l10n.navDashboard,
+      l10n.navSectionSell,
+      l10n.navSales,
+      l10n.navHistory,
+      l10n.navSectionCatalog,
+      l10n.navInventory,
+      l10n.navPromotions,
+      l10n.navPacks,
+      l10n.navSectionData,
+      l10n.navDataManagement,
+      l10n.navHistoryChanges,
+      l10n.navSectionApp,
+      l10n.navTutorial,
+    ];
+    final tops = [
+      for (final text in order) tester.getTopLeft(find.text(text)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+  });
 }
 
 class _HomeScreen extends StatelessWidget {
