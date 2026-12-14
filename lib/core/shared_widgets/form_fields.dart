@@ -5,6 +5,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../services/feedback_service.dart';
 import '../utils/app_numbers.dart';
+import 'app_ui.dart';
 
 /// Símbolo («€», «%») siempre visible al final del campo (CORE-031).
 /// `suffixText` solo se pinta con el campo enfocado o con valor.
@@ -33,7 +34,7 @@ class _FieldSymbolText extends StatelessWidget {
   );
 }
 
-/// Campo de unidades con − y + al final (CORE-031). Se puede escribir a mano;
+/// Campo de unidades «− número +», como [QuantityStepper] (CORE-031). Se puede escribir a mano;
 /// los botones avisan por el mismo [onChanged] que el teclado.
 class UnitsFormField extends StatefulWidget {
   const UnitsFormField({
@@ -42,6 +43,7 @@ class UnitsFormField extends StatefulWidget {
     this.controller,
     this.initialValue = '',
     this.min = 0,
+    this.max,
     this.textInputAction,
     this.validator,
     this.onChanged,
@@ -57,6 +59,10 @@ class UnitsFormField extends StatefulWidget {
 
   /// Valor más bajo al que llega el botón −.
   final int min;
+
+  /// Valor más alto al que llega el botón +; escribir a mano lo valida el
+  /// formulario.
+  final int? max;
   final TextInputAction? textInputAction;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
@@ -97,6 +103,7 @@ class _UnitsFormFieldState extends State<UnitsFormField>
     final next = delta > 0
         ? math.max(current + delta, widget.min)
         : current + delta;
+    if (delta > 0 && next > (widget.max ?? next)) return null;
     return next < widget.min || next > AppNumbers.maxInteger ? null : next;
   }
 
@@ -115,6 +122,16 @@ class _UnitsFormFieldState extends State<UnitsFormField>
     );
     widget.onChanged?.call(text);
   }
+
+  /// Botón de un extremo, que se apaga o enciende según lo escrito.
+  Widget _side(IconData icon, String name, {required int delta}) =>
+      ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: _button(icon, name, delta),
+        ),
+      );
 
   Widget _button(IconData icon, String name, int delta) {
     final colors = Theme.of(context).colorScheme;
@@ -139,7 +156,9 @@ class _UnitsFormFieldState extends State<UnitsFormField>
             size: 20,
             color: enabled
                 ? colors.primary
-                : colors.onSurfaceVariant.withValues(alpha: 0.4),
+                : colors.onSurfaceVariant.withValues(
+                    alpha: kLimitButtonOpacity,
+                  ),
           ),
         ),
       ),
@@ -158,26 +177,23 @@ class _UnitsFormFieldState extends State<UnitsFormField>
     ),
     child: TextFormField(
       controller: _controller,
+      textAlign: TextAlign.center,
       textInputAction: widget.textInputAction,
       keyboardType: TextInputType.number,
       inputFormatters: AppNumbers.integerInputFormatters,
       decoration: InputDecoration(
         labelText: widget.label,
         errorMaxLines: 3,
-        suffixIconConstraints: const BoxConstraints(),
-        suffixIcon: ListenableBuilder(
-          listenable: _controller,
-          builder: (context, _) => Padding(
-            padding: const EdgeInsetsDirectional.only(end: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _button(Icons.remove, context.l10n.decreaseOneTooltip, -1),
-                _button(Icons.add, context.l10n.increaseOneTooltip, 1),
-              ],
-            ),
-          ),
+        // Entre los botones no cabe como texto de relleno: siempre arriba
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        prefixIconConstraints: const BoxConstraints(),
+        prefixIcon: _side(
+          Icons.remove,
+          context.l10n.decreaseOneTooltip,
+          delta: -1,
         ),
+        suffixIconConstraints: const BoxConstraints(),
+        suffixIcon: _side(Icons.add, context.l10n.increaseOneTooltip, delta: 1),
       ),
       validator: widget.validator,
       onChanged: widget.onChanged,

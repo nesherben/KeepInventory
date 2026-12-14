@@ -64,6 +64,7 @@ void main() {
       WidgetTester tester, {
       String initial = '',
       int min = 0,
+      int? max,
     }) async {
       changes = [];
       await pump(
@@ -73,6 +74,7 @@ void main() {
             label: 'Unidades',
             initialValue: initial,
             min: min,
+            max: max,
             onChanged: changes.add,
           ),
         ),
@@ -93,11 +95,40 @@ void main() {
       expect(changes, ['1', '0']);
     });
 
+    testWidgets('− a la izquierda, número centrado y + a la derecha', (
+      tester,
+    ) async {
+      await field(tester, initial: '14');
+      final box = tester.getCenter(units).dx;
+      final number = tester.getCenter(find.byType(EditableText)).dx;
+      final minus = tester.getCenter(find.byIcon(Icons.remove)).dx;
+      final plus = tester.getCenter(find.byIcon(Icons.add)).dx;
+      expect(number, closeTo(box, 1));
+      expect(number - minus, closeTo(plus - number, 1));
+      expect(minus, lessThan(number));
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).textAlign,
+        TextAlign.center,
+      );
+    });
+
     testWidgets('respeta el mínimo 1', (tester) async {
       await field(tester, initial: '1', min: 1);
       await press(tester, Icons.remove);
       expect(text(tester, units), '1');
       expect(changes, isEmpty);
+    });
+
+    testWidgets('con máximo, + se para ahí y − sigue bajando', (tester) async {
+      await field(tester, initial: '4', max: 5);
+      await press(tester, Icons.add);
+      await press(tester, Icons.add);
+      expect(text(tester, units), '5');
+      await tester.enterText(units, '9');
+      await press(tester, Icons.add);
+      expect(text(tester, units), '9');
+      await press(tester, Icons.remove);
+      expect(text(tester, units), '8');
     });
 
     testWidgets('no pasa del máximo ni toca un texto no válido', (

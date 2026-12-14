@@ -121,7 +121,9 @@ class _CashChangeSheetState extends State<CashChangeSheet> {
             missing
                 ? context.l10n.cashMissing(context.amount(-diff / 100))
                 : context.money(diff / 100),
-            color: missing ? AppColors.warning : colors.primary,
+            color: missing
+                ? AppColors.warningFor(Theme.of(context).brightness)
+                : colors.primary,
             size: missing ? (_wide ? 22 : 18) : (_wide ? 34 : 28),
           ),
           const SizedBox(height: 6),

@@ -177,7 +177,7 @@
   "searchPacks": "Search packs or products inside packs...",
   "packsEmpty": "No packs have been created yet.",
   "packsNotFound": "No packs or components with that name were found.",
-  "packDismantled": "1 \"{pack}\" unit dismantled. Components returned to inventory.",
+  "packDismantled": "1 \"{pack}\" pack taken apart: its products are back in inventory.",
   "@packDismantled": {
     "placeholders": {
       "pack": {}
@@ -190,7 +190,7 @@
       "quantity": {}
     }
   },
-  "packAssembled": "1 assembled unit added to \"{pack}\"!",
+  "packAssembled": "1 \"{pack}\" pack made up.",
   "@packAssembled": {
     "placeholders": {
       "pack": {}
@@ -200,7 +200,7 @@
   "packCreated": "Pack created successfully!",
   "packModified": "Pack updated successfully!",
   "deletePackTitle": "Delete pack",
-  "confirmDeletePack": "Delete \"{pack}\"? {quantity, plural, =0{There are no assembled packs.} =1{The components of the assembled pack go back to inventory.} other{The components of the {quantity} assembled packs go back to inventory.}} Past tickets that include it are kept.",
+  "confirmDeletePack": "Delete \"{pack}\"? {quantity, plural, =0{There are no packs made up.} =1{The products in the pack go back to inventory.} other{The products in the {quantity} packs go back to inventory.}} Past tickets that include it are kept.",
   "@confirmDeletePack": {
     "placeholders": {
       "pack": {},
@@ -222,16 +222,9 @@
       "required": {}
     }
   },
-  "packComponentsPerUnit": "Components in one unit of this pack:",
-  "packUnitCount": "{count, plural, =1{1 assembled} other{{count} assembled}}",
-  "packComponentCount": "{count, plural, =1{1 unit/pack} other{{count} units/pack}}",
-  "@packComponentCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
+  "packComponentsPerUnit": "Each pack contains",
   "productOutOfStock": "This product is out of stock.",
-  "packOutOfStock": "This pack has no assembled stock.",
+  "packOutOfStock": "There are none of these packs left.",
   "noMoreProductStock": "There is no more stock available for this product.",
   "noMorePackStock": "There are no more units of this pack in stock.",
   "productRemovedFromCart": "{name} removed from cart",
@@ -441,7 +434,7 @@
   },
   "syncSenderNotFound": "Sender not found. Check Wi-Fi/hotspot.",
   "packAddAtLeastOne": "Add at least one product to the pack with “Add product”.",
-  "packInsufficientStock": "Not enough stock of \"{product}\" to assemble {quantity} units.",
+  "packInsufficientStock": "Not enough \"{product}\" to make {quantity} packs.",
   "@packInsufficientStock": {
     "placeholders": {
       "product": {},
@@ -565,7 +558,7 @@
   "comboDeleteConfirm": "Delete “{name}”? Past sales are not affected.",
   "comboSaved": "Combo saved",
   "comboDeleted": "Combo deleted",
-  "combosEmpty": "No combos yet. Create one to sell sets at a fixed price without building packs.",
+  "combosEmpty": "No combos yet. Create one to sell sets at a fixed price without making up packs.",
   "comboBadge": "Combo",
   "comboCartTitle": "Combo · {name}",
   "comboRefundBreaks": "This breaks the “{name}” combo: what's left is charged at the normal price",
@@ -624,9 +617,9 @@
   "tableCategory": "CATEGORY",
   "promotionApplyToCategory": "Apply to a category…",
   "promotionAppliedToCategory": "{count, plural, =0{“{name}” has no products} =1{Promotion applied to 1 product in “{name}”} other{Promotion applied to {count} products in “{name}”}}",
-  "packCanAssemble": "With current stock you can assemble {count} more",
-  "packCannotAssemble": "Not enough stock to assemble another",
-  "packComponentStock": "{count} in stock",
+  "packCanAssemble": "You have enough to make {count} more",
+  "packCannotAssemble": "Not enough stock to make another",
+  "packComponentStock": "{count} left",
   "comboSlotNoCategories": "You have no categories yet. Create them from a product (Inventory → product → Category) to pick “any product of…”.",
   "comboSlotEmptyCategory": "No products yet",
   "categoriesTitle": "Categories",
@@ -972,7 +965,7 @@
   "cashUndo": "Undo",
   "cashClear": "Clear",
   "cashRemoveOne": "Remove one",
-  "summaryCostInfo": "What the stock you have now cost you, including the products assembled inside packs.",
+  "summaryCostInfo": "What the stock you have now cost you, including the products inside packs.",
   "summaryValueInfo": "What you would take in if you sold all the current stock (products and packs) at its selling price.",
   "summaryProfitInfo": "What you have already earned from the sales made: what you charged minus the cost of what was sold, with refunds deducted.",
   "summaryLowStockValue": "{count} to restock",
@@ -1051,7 +1044,7 @@
   "settingsVibration": "Vibration",
   "settingsVibrationHint": "When tapping, at limits and when selling",
   "coachInventoryItem": "Tap a product to edit it; tap its photo, category or offer to change them. Use − and + to adjust stock, and long-press to select several.",
-  "coachPacksItem": "Tap a pack to see which products it holds. Use − and + to change how many are assembled; the pencil edits it and the bin deletes it.",
+  "coachPacksItem": "Tap a pack to see what is in it, and tap its products to edit it. Use − and + to change how many you have made: their products leave your inventory or go back to it.",
   "coachPromosItem": "Tap an offer to edit it. From the ⋮ menu you can apply it to products or a category, or delete it.",
   "coachTicketsItem": "Each day groups its tickets with the total. Tap a ticket to see its detail, refund items or assign it to a fair.",
   "coachSalesItem": "Tap a product to add it to the cart; long-press it to see its details. The corner badge shows the stock left.",
@@ -1063,7 +1056,7 @@
   "dashLastRefunded": "Last one refunded",
   "dashVsDay": "{amount} € vs {date} ({dayAmount} €)",
   "dashTicketRefunded": "Refunded",
-  "dashUnitsCount": "{count, plural, =1{1 unit} other{{count} units}}",
+  "dashUnitsCount": "{count, plural, =1{1 unit} other{{number} units}}",
   "dashInProducts": "in {count, plural, =1{1 product} other{{count} products}}",
   "dashMarginAmount": "{amount} € margin",
   "dashMarginPercent": "Margin {percent}%",
@@ -1094,5 +1087,34 @@
   "salesPreviewRemoveAll": "Remove all",
   "salesPreviewViewPhoto": "View photo",
   "dashCash": "Total register",
-  "dashCashInfo": "It is everything collected at all fairs and direct sales, not just today, with refunds deducted."
+  "dashCashInfo": "It is everything collected at all fairs and direct sales, not just today, with refunds deducted.",
+  "loadErrorTitle": "The data could not be loaded",
+  "loadErrorMessage": "Try again. If it keeps failing, close the app and open it again.",
+  "loadErrorReload": "The data on this screen could not be updated",
+  "retry": "Retry",
+  "startupErrorTitle": "The app couldn't be opened",
+  "startupErrorMessage": "Your data couldn't be read. Try again or restart your phone. Don't uninstall the app: you would lose your data.",
+  "photoChange": "Change photo",
+  "photoAdd": "Add photo",
+  "photoChangeOf": "Change photo of {name}",
+  "photoAddOf": "Add a photo to {name}",
+  "packShowContents": "Show what is in {pack}",
+  "packHideContents": "Hide what is in {pack}",
+  "packShowProducts": "See products",
+  "packHideProducts": "Hide",
+  "backupCheckTitle": "Last automatic check",
+  "backupCheckToday": "Today at {time}",
+  "backupCheckYesterday": "Yesterday at {time}",
+  "backupCheckCreated": "{when} · copy saved",
+  "backupCheckUnchanged": "{when} · nothing new to save",
+  "backupCheckFailed": "{when} · could not be saved",
+  "backupBatteryRestrictedTitle": "Your phone blocks the copy",
+  "backupBatteryOverdueTitle": "No nightly copy for days",
+  "backupBatteryHelp": "Under Battery, choose \"Unrestricted\"",
+  "backupBatteryAction": "Settings",
+  "backupBatteryOpenFailed": "Couldn't open the phone's settings",
+  "navDashboardSubtitle": "Summary and balance",
+  "navSalesSubtitle": "Sell products and packs",
+  "navPacksSubtitle": "Several products in one",
+  "navDataManagementSubtitle": "Save and move your data"
 }

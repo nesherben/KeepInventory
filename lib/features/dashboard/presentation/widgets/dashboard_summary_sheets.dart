@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/shared_widgets/adaptive_form.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
 
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
+
 /// Ficha (bottom sheet) con la explicación de una cifra del Inicio y,
 /// opcionalmente, su detalle y un botón de acceso a la pantalla completa.
 void showSummarySheet(
@@ -18,9 +20,8 @@ void showSummarySheet(
   String? actionLabel,
   VoidCallback? onAction,
 }) {
-  showModalBottomSheet<void>(
+  showAppSheet<void>(
     context: context,
-    showDragHandle: true,
     useSafeArea: true,
     isScrollControlled: true,
     builder: (sheetContext) => SingleChildScrollView(

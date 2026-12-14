@@ -3,7 +3,6 @@ import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show Intl, NumberFormat;
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
@@ -292,6 +291,10 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
     return context.money(amount);
   }
 
+  /// Totales de arriba cuando la cifra entera no cabe (CORE-037).
+  String _formatCurrencyShort(double amount) =>
+      _privacyActive ? '•••••• €' : context.moneyShort(amount);
+
   /// "68,6 %" (es) / "68.6 %" (en), con el separador decimal del idioma.
   String _formatPercent(double value) => context.percent(value, maxDecimals: 1);
 
@@ -347,6 +350,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
           child: _buildStatTile(
             context.l10n.chartTotalRevenue,
             _formatCurrency(revenue),
+            _formatCurrencyShort(revenue),
           ),
         ),
         const SizedBox(width: 8),
@@ -354,6 +358,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
           child: _buildStatTile(
             context.l10n.chartTotalNet,
             _formatCurrency(net),
+            _formatCurrencyShort(net),
           ),
         ),
         const SizedBox(width: 8),
@@ -367,8 +372,8 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
     );
   }
 
-  Widget _buildStatTile(String label, String value) =>
-      StatTile(label: label, value: value);
+  Widget _buildStatTile(String label, String value, [String? shortValue]) =>
+      StatTile(label: label, value: value, shortValue: shortValue);
 
   // ---------------------------------------------------------------------------
   // Gráfico
@@ -465,6 +470,11 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
     final ticks = _niceTicks(minValue, maxValue <= 0 ? 1 : maxValue);
     final scale = _Scale(ticks.first, ticks.last, _plotHeight);
     maxValue = ticks.last;
+    final locale = Localizations.localeOf(context).toString();
+    // El hueco crece hasta un tope; si no llega, las marcas se abrevian
+    final axisWidth = _privacyActive
+        ? 44.0
+        : _AxisLabelsPainter.widthFor(ticks, locale);
 
     final methods = _methodsInUse(groups);
     final methodColors = {for (final m in methods) m: m.colorOf(context)};
@@ -476,14 +486,14 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
         children: [
           // Eje Y (oculto en modo privacidad)
           SizedBox(
-            width: 44,
+            width: axisWidth,
             height: _plotHeight,
             child: CustomPaint(
               painter: _AxisLabelsPainter(
                 ticks: _privacyActive ? const [] : ticks,
                 scale: scale,
                 color: colors.onSurfaceVariant,
-                locale: Localizations.localeOf(context).toString(),
+                locale: locale,
               ),
             ),
           ),

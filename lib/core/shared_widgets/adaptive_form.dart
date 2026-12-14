@@ -3,6 +3,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import 'app_ui.dart';
 import 'origin_transition.dart';
+import 'pull_to_close.dart';
 import 'select_all_on_focus.dart';
 
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
@@ -69,10 +70,12 @@ abstract final class AdaptiveForm {
           context: context,
           isScrollControlled: true,
           useSafeArea: true,
-          // El arrastre de Flutter cierra con Navigator.pop y se salta la
-          // pregunta de descartar cambios (CORE-021): la píldora y el arrastre
-          // los pinta AdaptiveFormScaffold y cierran con maybePop
+          // El fondo, la píldora y el arrastre los pone AdaptiveFormScaffold
+          // con PullToCloseSheet (CORE-036)
           enableDrag: false,
+          showDragHandle: false,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           builder: builder,
         );
       case AdaptiveFormMode.side:
@@ -155,14 +158,7 @@ abstract final class AdaptiveForm {
               alignment: Alignment.bottomCenter,
               child: SizedBox(
                 width: double.infinity,
-                child: Material(
-                  color:
-                      sheet.modalBackgroundColor ??
-                      sheet.backgroundColor ??
-                      Theme.of(context).colorScheme.surfaceContainerLow,
-                  shape: sheet.shape,
-                  child: Builder(builder: builder),
-                ),
+                child: Builder(builder: builder),
               ),
             ),
           ),
@@ -194,10 +190,14 @@ class AdaptiveFormScaffold extends StatelessWidget {
     // ganar el foco (escribir encima sin borrar)
     return SelectAllOnFocus(
       child: switch (AdaptiveForm.modeOf(context)) {
-        AdaptiveFormMode.sheet => _DraggableSheet(
+        AdaptiveFormMode.sheet => PullToCloseSheet(
           child: _buildPanel(context, side: false),
         ),
-        AdaptiveFormMode.side => _buildPanel(context, side: true),
+        AdaptiveFormMode.side => Material(
+          // Con fondo propio: una hoja abierta en vertical no lo trae al girar
+          color: Theme.of(context).colorScheme.surface,
+          child: _buildPanel(context, side: true),
+        ),
         AdaptiveFormMode.dialog => _buildDialog(context),
       },
     );
@@ -300,106 +300,6 @@ class AdaptiveFormScaffold extends StatelessWidget {
           child: SingleChildScrollView(child: child),
         ),
         actions: actions,
-      ),
-    );
-  }
-}
-
-/// Panel inferior con píldora: se arrastra con el dedo y, al soltarlo lo
-/// bastante abajo, intenta cerrar con `maybePop` (así pasa por la pregunta de
-/// descartar cambios); si el formulario no se cierra, vuelve a su sitio.
-class _DraggableSheet extends StatefulWidget {
-  const _DraggableSheet({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_DraggableSheet> createState() => _DraggableSheetState();
-}
-
-class _DraggableSheetState extends State<_DraggableSheet>
-    with SingleTickerProviderStateMixin {
-  /// Desplazamiento hacia abajo mientras se arrastra (en píxeles).
-  late final AnimationController _offset = AnimationController(
-    vsync: this,
-    lowerBound: 0,
-    upperBound: double.infinity,
-    value: 0,
-  );
-
-  @override
-  void dispose() {
-    _offset.dispose();
-    super.dispose();
-  }
-
-  void _onDragUpdate(DragUpdateDetails details) {
-    _offset.value = (_offset.value + details.delta.dy).clamp(
-      0.0,
-      double.infinity,
-    );
-  }
-
-  Future<void> _onDragEnd(DragEndDetails details) async {
-    final height = context.size?.height ?? 400;
-    final fling = (details.primaryVelocity ?? 0) > 700;
-    if (fling || _offset.value > height * 0.3) {
-      await _close();
-    } else {
-      _settle();
-    }
-  }
-
-  Future<void> _close() async {
-    final route = ModalRoute.of(context);
-    await Navigator.maybePop(context);
-    // Sigue abierto (p. ej. «Seguir editando»): vuelve a su sitio
-    if (mounted && (route?.isActive ?? false)) _settle();
-  }
-
-  void _settle() => _offset.animateTo(
-    0,
-    duration: const Duration(milliseconds: 200),
-    curve: Curves.easeOut,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AnimatedBuilder(
-      animation: _offset,
-      builder: (context, child) =>
-          Transform.translate(offset: Offset(0, _offset.value), child: child),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-            onTap: _close,
-            excludeSemantics: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onVerticalDragUpdate: _onDragUpdate,
-              onVerticalDragEnd: _onDragEnd,
-              child: SizedBox(
-                height: 48,
-                child: Center(
-                  child: Container(
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: colors.onSurfaceVariant.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Flexible(child: widget.child),
-        ],
       ),
     );
   }

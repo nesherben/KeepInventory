@@ -173,11 +173,12 @@ void main() {
   });
 
   test('almacén: unidades y productos con stock; poco stock sin agotados', () {
-    final r = DashboardTodaySummary.from(
-      [],
-      [_p('a', 10), _p('b', 2), _p('c', 0), _p('d', 30)],
-      now,
-    );
+    final r = DashboardTodaySummary.from([], [
+      _p('a', 10),
+      _p('b', 2),
+      _p('c', 0),
+      _p('d', 30),
+    ], now);
     expect(r.stockUnits, 42);
     expect(r.stockProducts, 3);
     expect(r.outCount, 1);

@@ -10,6 +10,8 @@ import '../../domain/inventory_view.dart';
 import '../../domain/product.dart';
 import '../../domain/product_category.dart';
 
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
+
 /// Hoja inferior con buscador para elegir un producto (sustituye a los
 /// desplegables, incómodos con muchos productos). Ordena por nombre y
 /// devuelve el producto tocado.
@@ -68,10 +70,9 @@ Future<ProductOrCategory?> showProductOrCategoryPicker(
   }
   final usableCategories = [...categories];
 
-  return showModalBottomSheet<ProductOrCategory>(
+  return showAppSheet<ProductOrCategory>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     builder: (context) => StatefulBuilder(
       builder: (context, setSheet) {
         final q = query.trim().toLowerCase();
@@ -243,10 +244,9 @@ Future<Set<int>?> showProductMultiPicker(
     ..sort((a, b) => InventoryView.compareNames(a.name, b.name));
   final selected = {...initiallySelected};
   var query = '';
-  return showModalBottomSheet<Set<int>>(
+  return showAppSheet<Set<int>>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     builder: (context) => StatefulBuilder(
       builder: (context, setSheet) {
         final q = query.trim().toLowerCase();

@@ -3,6 +3,7 @@ import '../../../core/shared_widgets/app_side_rail.dart';
 import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/shared_widgets/coach_marks.dart';
 import '../data/datasources/history_local_datasource.dart';
@@ -41,6 +42,9 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
   HistoryDateRange _dateRange = HistoryDateRange.any;
   bool _isLoading = true;
 
+  /// Falló la primera carga: se ve el error con «Reintentar» (CORE-032).
+  bool _loadFailed = false;
+
   // Gesto de deslizar hacia la derecha para abrir el menú lateral
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   double? _startX;
@@ -69,11 +73,35 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
   }
 
   Future<void> _load() async {
-    final entries = await _repository.getEntries();
+    // Reintento tras un error: vuelve el indicador de carga
+    if (_loadFailed) {
+      setState(() {
+        _loadFailed = false;
+        _isLoading = true;
+      });
+    }
+    final List<ChangeEntry> entries;
+    try {
+      entries = await _repository.getEntries();
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (!mounted) return;
+      if (_isLoading) {
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+        });
+      } else {
+        // Ya había datos: se conservan y solo se avisa (CORE-032)
+        AppAlerts.showError(context, context.l10n.loadErrorReload);
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _entries = entries;
       _isLoading = false;
+      _loadFailed = false;
     });
     // Sin cambios aún no hay nada que iluminar: la guía espera a tener alguno
     if (!_guideTried && entries.isNotEmpty) {
@@ -137,10 +165,11 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
         appBar: AppBar(
           title: Text(context.l10n.historyTitle),
           actions: [
-            HelpButton(
-              onPressed: () =>
-                  CoachGuide.replay(context, 'history', _guideSteps),
-            ),
+            if (!_loadFailed)
+              HelpButton(
+                onPressed: () =>
+                    CoachGuide.replay(context, 'history', _guideSteps),
+              ),
             IconButton(
               tooltip: context.l10n.refreshTooltip,
               icon: const Icon(Icons.refresh),
@@ -151,6 +180,8 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
         drawer: appDrawer(context),
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
+            : _loadFailed
+            ? LoadErrorState(onRetry: _load)
             : _entries.isEmpty
             ? EmptyState(
                 icon: Icons.history,

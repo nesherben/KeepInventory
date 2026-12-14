@@ -22,6 +22,7 @@ import 'widgets/product_form_dialog.dart';
 import '../../../core/services/feedback_service.dart';
 
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 class InventoryProductEditor {
   InventoryProductEditor({
@@ -228,7 +229,7 @@ class InventoryProductEditor {
   }
 
   void editSingleImage(BuildContext context, Product product) {
-    showModalBottomSheet(
+    showAppSheet(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(

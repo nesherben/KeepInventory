@@ -182,7 +182,7 @@ class AppMenu extends StatelessWidget {
       IconData icon,
       IconData selectedIcon,
       String label, {
-      String? subtitle,
+      required String subtitle,
     }) => _NavItem(
       icon: icon,
       selectedIcon: selectedIcon,
@@ -203,30 +203,35 @@ class AppMenu extends StatelessWidget {
           )
         : SectionLabel(text, padding: const EdgeInsets.fromLTRB(28, 20, 16, 8));
 
-    // En pantallas bajas (móvil en horizontal) el pie fijo dejaría sitio
-    // para dos opciones: ahí va al final de la lista y se desplaza con ella.
+    final header = [
+      if (collapsed) ...[
+        if (toggle != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Center(child: toggle),
+          ),
+      ] else
+        // El color ya no cambia al tocar la cabecera: va en Ajustes
+        _DrawerHeader(onTap: null, trailing: toggle),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Divider(),
+      ),
+    ];
+
+    // La cabecera y el pie no se mueven. En pantallas bajas (pantalla
+    // partida) dejarían sitio para dos opciones: ahí se desplazan con la lista.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final pinFooter = constraints.maxHeight >= 560;
+        final pinEnds = constraints.maxHeight >= 560;
         return Column(
           children: [
+            if (pinEnds) ...header,
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 children: [
-                  if (collapsed) ...[
-                    if (toggle != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Center(child: toggle),
-                      ),
-                  ] else
-                    // El color ya no cambia al tocar la cabecera: va en Ajustes
-                    _DrawerHeader(onTap: null, trailing: toggle),
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Divider(),
-                  ),
+                  if (!pinEnds) ...header,
                   // Inicio va suelto arriba: es lo primero que se ve
                   const SizedBox(height: AppSpacing.sm),
                   item(
@@ -234,6 +239,7 @@ class AppMenu extends StatelessWidget {
                     Icons.home_outlined,
                     Icons.home,
                     context.l10n.navDashboard,
+                    subtitle: context.l10n.navDashboardSubtitle,
                   ),
                   section(context.l10n.navSectionSell),
                   item(
@@ -241,6 +247,7 @@ class AppMenu extends StatelessWidget {
                     Icons.point_of_sale_outlined,
                     Icons.point_of_sale,
                     context.l10n.navSales,
+                    subtitle: context.l10n.navSalesSubtitle,
                   ),
                   item(
                     '/history',
@@ -295,6 +302,7 @@ class AppMenu extends StatelessWidget {
                     Icons.card_giftcard_outlined,
                     Icons.card_giftcard,
                     context.l10n.navPacks,
+                    subtitle: context.l10n.navPacksSubtitle,
                   ),
                   section(context.l10n.navSectionData),
                   item(
@@ -309,6 +317,7 @@ class AppMenu extends StatelessWidget {
                     Icons.storage_outlined,
                     Icons.storage,
                     context.l10n.navDataManagement,
+                    subtitle: context.l10n.navDataManagementSubtitle,
                   ),
                   section(context.l10n.navSectionHelp),
                   // El tutorial se abre encima de la pantalla actual (push, no replace)
@@ -330,12 +339,12 @@ class AppMenu extends StatelessWidget {
                       navigator.pushNamed('/tutorial');
                     },
                   ),
-                  if (!collapsed && !pinFooter) const _DrawerFooter(),
+                  if (!collapsed && !pinEnds) const _DrawerFooter(),
                 ],
               ),
             ),
             // Plegada no hay pie: solo en el menú desplegado.
-            if (!collapsed && pinFooter) const _DrawerFooter(),
+            if (!collapsed && pinEnds) const _DrawerFooter(),
           ],
         );
       },

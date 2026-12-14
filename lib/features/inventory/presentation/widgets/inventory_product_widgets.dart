@@ -178,18 +178,27 @@ class InventoryProductPhoto extends StatelessWidget {
       image = placeholder(Icons.add_a_photo_outlined);
     }
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: Container(
-        width: size,
-        height: size,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+    final hasPhoto =
+        (product.imageBytes?.isNotEmpty ?? false) ||
+        (product.imagePath?.isNotEmpty ?? false);
+    return Semantics(
+      button: true,
+      label: hasPhoto
+          ? context.l10n.photoChangeOf(product.name)
+          : context.l10n.photoAddOf(product.name),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Container(
+          width: size,
+          height: size,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: image,
         ),
-        child: image,
       ),
     );
   }
@@ -268,7 +277,7 @@ class InventoryStockStepper extends StatelessWidget {
           child: packedUnits <= 0
               ? const SizedBox()
               : Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: EdgeInsets.zero,
                   child: Align(
                     alignment: Alignment.topCenter,
                     widthFactor: 1,
@@ -508,11 +517,9 @@ class InventoryProductCard extends StatelessWidget {
   /// a la vista, «+ Promoción» si no tiene).
   Widget _buildInfo(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    // Los importes encogen antes que cortarse: una cifra a medias engaña
-    Widget amount(String text, TextStyle style) => FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(text, maxLines: 1, style: style),
-    );
+    // Los importes se abrevian y encogen antes que cortarse (CORE-037)
+    Widget amount(String text, String short, TextStyle style) =>
+        FitAmount(text, short: short, style: style);
     Widget tag(Widget child) => Expanded(
       child: Align(alignment: AlignmentDirectional.centerStart, child: child),
     );
@@ -521,6 +528,7 @@ class InventoryProductCard extends StatelessWidget {
       children: [
         amount(
           context.money(product.price),
+          context.moneyShort(product.price),
           const TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 17,
@@ -530,6 +538,10 @@ class InventoryProductCard extends StatelessWidget {
         amount(
           context.l10n.inventoryCostMargin(
             context.money(product.cost),
+            InventoryMarginText.format(product),
+          ),
+          context.l10n.inventoryCostMargin(
+            context.moneyShort(product.cost),
             InventoryMarginText.format(product),
           ),
           TextStyle(
@@ -628,7 +640,7 @@ class InventoryProductCard extends StatelessWidget {
                         const SizedBox(width: AppSpacing.sm),
                         ConstrainedBox(
                           // Cantidades enormes: encogen, no tapan los datos
-                          constraints: BoxConstraints(maxWidth: width * 0.34),
+                          constraints: BoxConstraints(maxWidth: width * 0.4),
                           child: InventoryStockStepper(
                             product: product,
                             actions: actions,

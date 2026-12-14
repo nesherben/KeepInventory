@@ -401,7 +401,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String packDismantled(Object pack) {
-    return '1 unidad de \"$pack\" desmontada. Componentes devueltos al almacén.';
+    return '1 pack \"$pack\" deshecho: sus productos vuelven al inventario.';
   }
 
   @override
@@ -411,7 +411,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String packAssembled(Object pack) {
-    return '¡1 unidad montada añadida a \"$pack\"!';
+    return '1 pack \"$pack\" preparado.';
   }
 
   @override
@@ -433,16 +433,16 @@ class AppLocalizationsEs extends AppLocalizations {
       quantity,
       locale: localeName,
       other:
-          'Los componentes de los $quantity packs montados volverán al almacén.',
-      one: 'Los componentes del pack montado volverán al almacén.',
-      zero: 'No hay packs montados.',
+          'Los productos de los $quantity packs preparados volverán al inventario.',
+      one: 'Los productos del pack preparado volverán al inventario.',
+      zero: 'No hay packs preparados.',
     );
     return '¿Seguro que deseas eliminar \"$pack\"? $_temp0 Los tickets antiguos que lo incluyen se conservan.';
   }
 
   @override
   String get packDeleted =>
-      'Pack eliminado y componentes devueltos al almacén.';
+      'Pack eliminado: sus productos vuelven al inventario.';
 
   @override
   String get createPackTitle => 'Nuevo pack';
@@ -471,35 +471,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get packComponentsPerUnit => 'Componentes de 1 unidad de este pack:';
-
-  @override
-  String packUnitCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count montados',
-      one: '1 montado',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String packComponentCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count uds./pack',
-      one: '1 ud./pack',
-    );
-    return '$_temp0';
-  }
+  String get packComponentsPerUnit => 'Cada pack lleva';
 
   @override
   String get productOutOfStock => 'Este producto está sin stock.';
 
   @override
-  String get packOutOfStock => 'Este pack no tiene stock montado.';
+  String get packOutOfStock => 'No quedan packs de este tipo.';
 
   @override
   String get noMoreProductStock =>
@@ -889,7 +867,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String packInsufficientStock(Object product, Object quantity) {
-    return 'Stock insuficiente de \"$product\" para montar $quantity unidades.';
+    return 'No hay suficiente \"$product\" para preparar $quantity packs.';
   }
 
   @override
@@ -1321,7 +1299,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get combosEmpty =>
-      'Sin combos. Crea uno para vender conjuntos a precio fijo sin montar packs.';
+      'Sin combos. Crea uno para vender conjuntos a precio fijo sin preparar packs.';
 
   @override
   String get comboBadge => 'Combo';
@@ -1570,15 +1548,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String packCanAssemble(int count) {
-    return 'Con el stock actual se pueden montar $count más';
+    return 'Te da para hacer $count más';
   }
 
   @override
-  String get packCannotAssemble => 'No hay stock para montar otro';
+  String get packCannotAssemble => 'No te da para hacer otro';
 
   @override
   String packComponentStock(int count) {
-    return '$count en stock';
+    return 'quedan $count';
   }
 
   @override
@@ -2912,7 +2890,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get summaryCostInfo =>
-      'Lo que te costó el stock que tienes ahora, incluidos los productos que hay montados dentro de packs.';
+      'Lo que te costó el stock que tienes ahora, incluidos los productos que hay dentro de packs.';
 
   @override
   String get summaryValueInfo =>
@@ -3182,7 +3160,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get coachPacksItem =>
-      'Toca un pack para ver qué productos lleva. Con − y + cambias cuántos hay montados; el lápiz lo edita y la papelera lo borra.';
+      'Toca un pack para ver qué lleva y toca sus productos para editarlo. Con − y + cambias cuántos tienes hechos: sus productos salen del inventario o vuelven a él.';
 
   @override
   String get coachPromosItem =>
@@ -3231,11 +3209,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashTicketRefunded => 'Devuelto';
 
   @override
-  String dashUnitsCount(int count) {
+  String dashUnitsCount(int count, String number) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count unidades',
+      other: '$number unidades',
       one: '1 unidad',
     );
     return '$_temp0';
@@ -3368,4 +3346,113 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dashCashInfo =>
       'Es lo cobrado en todas las ferias y ventas directas, no solo hoy, con las devoluciones descontadas.';
+
+  @override
+  String get loadErrorTitle => 'No se han podido cargar los datos';
+
+  @override
+  String get loadErrorMessage =>
+      'Vuelve a intentarlo. Si sigue fallando, cierra la app y ábrela de nuevo.';
+
+  @override
+  String get loadErrorReload =>
+      'No se han podido actualizar los datos de la pantalla';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get startupErrorTitle => 'No se ha podido abrir la app';
+
+  @override
+  String get startupErrorMessage =>
+      'Ha fallado la lectura de tus datos. Prueba otra vez o reinicia el móvil. No desinstales la app: perderías los datos.';
+
+  @override
+  String get photoChange => 'Cambiar foto';
+
+  @override
+  String get photoAdd => 'Añadir foto';
+
+  @override
+  String photoChangeOf(String name) {
+    return 'Cambiar foto de $name';
+  }
+
+  @override
+  String photoAddOf(String name) {
+    return 'Añadir foto a $name';
+  }
+
+  @override
+  String packShowContents(String pack) {
+    return 'Ver qué lleva $pack';
+  }
+
+  @override
+  String packHideContents(String pack) {
+    return 'Ocultar lo que lleva $pack';
+  }
+
+  @override
+  String get packShowProducts => 'Ver productos';
+
+  @override
+  String get packHideProducts => 'Ocultar';
+
+  @override
+  String get backupCheckTitle => 'Última revisión automática';
+
+  @override
+  String backupCheckToday(String time) {
+    return 'Hoy a las $time';
+  }
+
+  @override
+  String backupCheckYesterday(String time) {
+    return 'Ayer a las $time';
+  }
+
+  @override
+  String backupCheckCreated(String when) {
+    return '$when · copia guardada';
+  }
+
+  @override
+  String backupCheckUnchanged(String when) {
+    return '$when · sin cambios que guardar';
+  }
+
+  @override
+  String backupCheckFailed(String when) {
+    return '$when · no se pudo guardar';
+  }
+
+  @override
+  String get backupBatteryRestrictedTitle => 'El móvil frena la copia';
+
+  @override
+  String get backupBatteryOverdueTitle => 'Días sin copia nocturna';
+
+  @override
+  String get backupBatteryHelp => 'En Batería, elige «Sin restricciones»';
+
+  @override
+  String get backupBatteryAction => 'Ajustes';
+
+  @override
+  String get backupBatteryOpenFailed =>
+      'No se pudieron abrir los ajustes del móvil';
+
+  @override
+  String get navDashboardSubtitle => 'Resumen y balance';
+
+  @override
+  String get navSalesSubtitle => 'Cobrar productos y packs';
+
+  @override
+  String get navPacksSubtitle => 'Varios productos en uno';
+
+  @override
+  String get navDataManagementSubtitle => 'Guardar y pasar tus datos';
 }

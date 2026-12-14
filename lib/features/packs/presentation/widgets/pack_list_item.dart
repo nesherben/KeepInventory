@@ -3,6 +3,7 @@ import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/shared_widgets/kebab_menu_button.dart';
 import '../../../inventory/domain/inventory_view.dart';
 import '../../../sales/presentation/widgets/sales_ui_utils.dart';
 import '../../domain/pack.dart';
@@ -10,9 +11,9 @@ import '../../../inventory/domain/product.dart';
 
 import 'package:keepinventory/core/services/feedback_service.dart';
 
-/// Pack en la lista de gestión: imagen, nombre, precio, unidades montadas
-/// (ajuste rápido + / −), acciones y, desplegado, sus componentes.
-class PackListItem extends StatelessWidget {
+/// Pack en la lista de gestión: imagen, nombre, precio y cuántos hay hechos
+/// (ajuste rápido + / −). «Ver productos» despliega lo que lleva dentro.
+class PackListItem extends StatefulWidget {
   final Pack pack;
   final Function(Pack) onEdit;
   final Function(Pack) onDelete;
@@ -30,193 +31,304 @@ class PackListItem extends StatelessWidget {
     this.products = const {},
   });
 
+  @override
+  State<PackListItem> createState() => _PackListItemState();
+}
+
+class _PackListItemState extends State<PackListItem> {
+  bool _open = false;
+
   /// Lo que costarían sus componentes sueltos.
-  double get _separatePrice => pack.items.fold(
+  double get _separatePrice => widget.pack.items.fold(
     0.0,
-    (t, i) => t + (products[i.productId]?.price ?? 0) * i.quantity,
+    (t, i) => t + (widget.products[i.productId]?.price ?? 0) * i.quantity,
   );
 
   /// Cuántos packs más se pueden montar con el stock de los componentes.
   int get _canAssemble {
-    if (pack.items.isEmpty) return 0;
+    if (widget.pack.items.isEmpty) return 0;
     var max = -1;
-    for (final item in pack.items) {
-      final units = products[item.productId]?.units ?? 0;
+    for (final item in widget.pack.items) {
+      final units = widget.products[item.productId]?.units ?? 0;
       final possible = item.quantity <= 0 ? 0 : units ~/ item.quantity;
       if (max < 0 || possible < max) max = possible;
     }
     return max < 0 ? 0 : max;
   }
 
+  void _toggle() {
+    FeedbackService.select();
+    setState(() => _open = !_open);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
+    final pack = widget.pack;
 
-    return Card(
+    // Arriba se abre y se cierra; tocar los productos edita el pack
+    return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      clipBehavior: Clip.antiAlias,
-      child: Theme(
-        data: theme.copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          onExpansionChanged: (_) => FeedbackService.select(),
-          shape: const Border(),
-          collapsedShape: const Border(),
-          tilePadding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
-          leading: Container(
-            width: 52,
-            height: 52,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: buildPackImage(pack),
-          ),
-          title: Text(
-            pack.name,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  context.money(pack.price),
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
-                ),
-                if (_separatePrice - pack.price > 0.005)
-                  Text(
-                    context.l10n.comboSaving(
-                      context.amount(_separatePrice - pack.price),
-                    ),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                // Control rápido de unidades montadas
-                QuantityStepper(
-                  label: context.l10n.packUnitCount(pack.units),
-                  isEmpty: pack.units <= 0,
-                  isLow: StockLevel.of(pack.units) == StockLevel.low,
-                  onDecrement: pack.units > 0
-                      ? () => onQuickAdjust(pack, -1)
-                      : null,
-                  onIncrement: () => onQuickAdjust(pack, 1),
-                ),
-              ],
-            ),
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: context.l10n.edit,
-                icon: Icon(Icons.edit_outlined, color: colors.onSurfaceVariant),
-                onPressed: () => onEdit(pack),
-              ),
-              IconButton(
-                tooltip: context.l10n.delete,
-                icon: Icon(Icons.delete_outline, color: colors.error),
-                onPressed: () => onDelete(pack),
-              ),
-            ],
-          ),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: _toggle,
+            // Lo anuncia «Ver productos»
+            excludeFromSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+              child: Row(
                 children: [
-                  const Divider(),
-                  const SizedBox(height: AppSpacing.xs),
-                  SectionLabel(context.l10n.packComponentsPerUnit),
-                  const SizedBox(height: AppSpacing.sm),
-                  ...pack.items.map(
-                    (item) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.circle,
-                            size: 6,
-                            color: colors.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              item.productName ?? context.l10n.unknownDeleted,
-                              style: const TextStyle(fontSize: 13),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          // Stock del componente (rojo si no da para otro)
-                          Text(
-                            context.l10n.packComponentStock(
-                              products[item.productId]?.units ?? 0,
-                            ),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color:
-                                  (products[item.productId]?.units ?? 0) <
-                                      item.quantity
-                                  ? colors.error
-                                  : colors.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Text(
-                            context.l10n.packComponentCount(item.quantity),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
+                  Container(
+                    width: 64,
+                    height: 64,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: colors.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
+                    child: buildPackImage(pack),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Icon(
-                        _canAssemble > 0
-                            ? Icons.construction_outlined
-                            : Icons.block_outlined,
-                        size: 16,
-                        color: _canAssemble > 0 ? colors.primary : colors.error,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(
-                          _canAssemble > 0
-                              ? context.l10n.packCanAssemble(_canAssemble)
-                              : context.l10n.packCannotAssemble,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.onSurfaceVariant,
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                pack.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            KebabMenuButton(
+                              actions: [
+                                KebabAction(
+                                  icon: Icons.edit_outlined,
+                                  label: context.l10n.edit,
+                                  onTap: () => widget.onEdit(pack),
+                                ),
+                                KebabAction(
+                                  icon: Icons.delete_outline,
+                                  label: context.l10n.delete,
+                                  destructive: true,
+                                  onTap: () => widget.onDelete(pack),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    FitAmount(
+                                      context.money(pack.price),
+                                      short: context.moneyShort(pack.price),
+                                      style: TextStyle(
+                                        color: colors.onSurface,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    _contentsToggle(context),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              QuantityStepper(
+                                large: true,
+                                label: '${pack.units}',
+                                isEmpty: pack.units <= 0,
+                                isLow:
+                                    StockLevel.of(pack.units) == StockLevel.low,
+                                onDecrement: pack.units > 0
+                                    ? () => widget.onQuickAdjust(pack, -1)
+                                    : null,
+                                onIncrement: _canAssemble > 0
+                                    ? () => widget.onQuickAdjust(pack, 1)
+                                    : null,
+                                // La pantalla dice qué producto falta
+                                onIncrementBlocked: () =>
+                                    widget.onQuickAdjust(pack, 1),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
+          AnimatedSize(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: _open
+                ? Semantics(
+                    button: true,
+                    onTapHint: context.l10n.edit,
+                    child: InkWell(
+                      onTap: () => widget.onEdit(pack),
+                      child: _contents(context),
+                    ),
+                  )
+                : const SizedBox(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// «Ver productos ⌄» / «Ocultar ⌃»: deja claro que la tarjeta se despliega.
+  Widget _contentsToggle(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Semantics(
+      button: true,
+      expanded: _open,
+      label: _open
+          ? context.l10n.packHideContents(widget.pack.name)
+          : context.l10n.packShowContents(widget.pack.name),
+      onTap: _toggle,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _open
+                    ? context.l10n.packHideProducts
+                    : context.l10n.packShowProducts,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+              Icon(
+                _open ? Icons.expand_less : Icons.expand_more,
+                size: 18,
+                color: color,
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  /// Productos de un pack, lo que queda de cada uno y para cuántos más da.
+  Widget _contents(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final muted = TextStyle(fontSize: 12, color: colors.onSurfaceVariant);
+    final saving = _separatePrice - widget.pack.price;
+    final canAssemble = _canAssemble;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Divider(),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              Expanded(child: SectionLabel(context.l10n.packComponentsPerUnit)),
+              if (saving > 0.005)
+                Text(
+                  context.l10n.comboSaving(context.amount(saving)),
+                  style: muted,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          for (final item in widget.pack.items) _component(context, item),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            canAssemble > 0
+                ? context.l10n.packCanAssemble(canAssemble)
+                : context.l10n.packCannotAssemble,
+            style: canAssemble > 0
+                ? muted
+                : muted.copyWith(color: colors.error),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _component(BuildContext context, PackItem item) {
+    final colors = Theme.of(context).colorScheme;
+    final product = widget.products[item.productId];
+    final stock = product?.units ?? 0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: FittedBox(
+              child: SizedBox.square(
+                dimension: 64,
+                child: product != null
+                    ? buildProductImage(product)
+                    : Icon(
+                        Icons.inventory,
+                        size: 40,
+                        color: colors.onSurfaceVariant,
+                      ),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            '${item.quantity} ×',
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              item.productName ?? context.l10n.unknownDeleted,
+              style: const TextStyle(fontSize: 13),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          // En rojo si no da para otro pack
+          Text(
+            context.l10n.packComponentStock(stock),
+            style: TextStyle(
+              fontSize: 12,
+              color: stock < item.quantity
+                  ? colors.error
+                  : colors.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

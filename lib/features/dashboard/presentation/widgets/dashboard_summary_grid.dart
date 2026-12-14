@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
@@ -58,6 +60,11 @@ class DashboardSummaryGrid extends StatelessWidget {
   String _money(BuildContext context, double value) =>
       hideAmounts ? '•••••• €' : context.money(value);
 
+  /// Cifra abreviada de la tarjeta, solo si la entera no cabe (CORE-037). La
+  /// ficha que se abre al tocarla lleva siempre la exacta.
+  String _moneyShort(BuildContext context, double value) =>
+      hideAmounts ? '•••••• €' : context.moneyShort(value);
+
   String _time(BuildContext context, DateTime date) => MaterialLocalizations.of(
     context,
   ).formatTimeOfDay(TimeOfDay.fromDateTime(date), alwaysUse24HourFormat: true);
@@ -65,7 +72,7 @@ class DashboardSummaryGrid extends StatelessWidget {
   /// Diferencia con la última fecha con ventas (se entiende «el día
   /// anterior»): flecha verde si va por encima, roja si va por debajo.
   /// Sin ventas hoy o sin fechas anteriores no se muestra.
-  ({IconData icon, Color color, String text})? _vsPrevious(
+  ({IconData icon, Color color, String text, String short})? _vsPrevious(
     BuildContext context,
   ) {
     final prev = today.previousDay;
@@ -73,17 +80,29 @@ class DashboardSummaryGrid extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final diff = today.total - prev.total;
-    final text = hideAmounts ? '•••••• €' : context.money(diff.abs());
+    final text = _money(context, diff.abs());
+    final short = _moneyShort(context, diff.abs());
     if (diff.abs() < 0.005) {
-      return (icon: Icons.remove, color: colors.onSurfaceVariant, text: text);
+      return (
+        icon: Icons.remove,
+        color: colors.onSurfaceVariant,
+        text: text,
+        short: short,
+      );
     }
     return diff > 0
         ? (
             icon: Icons.arrow_drop_up,
             color: dark ? Colors.green.shade400 : AppColors.success,
             text: text,
+            short: short,
           )
-        : (icon: Icons.arrow_drop_down, color: colors.error, text: text);
+        : (
+            icon: Icons.arrow_drop_down,
+            color: colors.error,
+            text: text,
+            short: short,
+          );
   }
 
   /// Porcentaje redondeado de [part] sobre [whole]; con el ojo cerrado
@@ -132,15 +151,18 @@ class DashboardSummaryGrid extends StatelessWidget {
   }
 
   /// Importe con signo («+15,00» / «−3,00»), oculto con privacidad.
-  String _signed(BuildContext context, double v) {
+  String _signed(BuildContext context, double v, {bool short = false}) {
     if (hideAmounts) return '••••••';
-    return '${v < 0 ? '−' : '+'}${context.amount(v.abs())}';
+    final amount = short
+        ? context.amountShort(v.abs())
+        : context.amount(v.abs());
+    return '${v < 0 ? '−' : '+'}$amount';
   }
 
   /// Comparación en la ficha: aquí sí cabe la fecha y su total.
   Widget? _sheetComparison(
     BuildContext context,
-    ({IconData icon, Color color, String text})? vs,
+    ({IconData icon, Color color, String text, String short})? vs,
   ) {
     final prev = today.previousDay;
     if (vs == null || prev == null) return null;
@@ -205,6 +227,7 @@ class DashboardSummaryGrid extends StatelessWidget {
         : Icons.warning_amber_rounded;
     final salesValue = _money(context, today.total);
     String moneyFmt(double v) => _money(context, v);
+    String shortFmt(double v) => _moneyShort(context, v);
     String countFmt(double v) => hideAmounts ? '••' : '${v.round()}';
     final ticketsValue = hideAmounts ? '••' : '${today.ticketCount}';
 
@@ -216,12 +239,14 @@ class DashboardSummaryGrid extends StatelessWidget {
       value: salesValue,
       number: today.total,
       format: moneyFmt,
+      shortFormat: shortFmt,
       subtitle: today.ticketCount == 0 ? l10n.dashNoSalesToday : null,
       // Sin fecha anterior: se dice, y las líneas siguen alineadas con
       // las de «Tickets de hoy»
       valueNote:
           vsPrevious?.text ??
           (today.ticketCount > 0 ? l10n.dashFirstSalesDay : null),
+      valueNoteShort: vsPrevious?.short,
       // Con el ojo cerrado tampoco se ve si sube o baja
       valueNoteIcon: hideAmounts ? null : vsPrevious?.icon,
       valueNoteIconColor: vsPrevious?.color,
@@ -309,7 +334,10 @@ class DashboardSummaryGrid extends StatelessWidget {
     );
 
     final costValue = _money(context, inventoryCost);
-    final unitsText = l10n.dashUnitsCount(today.stockUnits);
+    final unitsText = l10n.dashUnitsCount(
+      today.stockUnits,
+      '${today.stockUnits}',
+    );
     final costTile = _SummaryTile(
       icon: Icons.inventory_2_outlined,
       color: neutral,
@@ -317,7 +345,12 @@ class DashboardSummaryGrid extends StatelessWidget {
       value: costValue,
       number: inventoryCost,
       format: moneyFmt,
+      shortFormat: shortFmt,
       valueNote: unitsText,
+      valueNoteShort: l10n.dashUnitsCount(
+        today.stockUnits,
+        context.countShort(today.stockUnits),
+      ),
       onTap: () => showSummarySheet(
         context,
         icon: Icons.inventory_2_outlined,
@@ -362,10 +395,14 @@ class DashboardSummaryGrid extends StatelessWidget {
       value: worthValue,
       number: expectedRevenue,
       format: moneyFmt,
+      shortFormat: shortFmt,
       // Lo que ganarías si lo vendes todo: valor de venta − coste
       valueNote: noStock
           ? l10n.dashNoStockItems
           : l10n.dashMarginAmount(_signed(context, margin)),
+      valueNoteShort: noStock
+          ? null
+          : l10n.dashMarginAmount(_signed(context, margin, short: true)),
       onTap: () => showSummarySheet(
         context,
         icon: Icons.trending_up,
@@ -403,6 +440,7 @@ class DashboardSummaryGrid extends StatelessWidget {
       value: profitValue,
       number: netProfit,
       format: moneyFmt,
+      shortFormat: shortFmt,
       // Margen sobre lo cobrado (con el ojo cerrado, «Margen •• %»)
       valueNote: hasRevenue
           ? l10n.dashMarginPercent(_percent(netProfit, totalRevenue))
@@ -468,7 +506,7 @@ class DashboardSummaryGrid extends StatelessWidget {
                       : l10n.dashboardUnitsLeft(p.units),
                   rightColor: StockLevel.of(p.units) == StockLevel.out
                       ? colors.error
-                      : AppColors.warning,
+                      : AppColors.warningFor(Theme.of(context).brightness),
                   leading: Icon(
                     StockLevel.of(p.units) == StockLevel.out
                         ? Icons.remove_shopping_cart_outlined
@@ -519,8 +557,10 @@ class _SummaryTile extends StatelessWidget {
     this.valueNote,
     this.valueNoteIcon,
     this.valueNoteIconColor,
+    this.valueNoteShort,
     this.number,
     this.format,
+    this.shortFormat,
   });
 
   /// Si se da, la cifra sube contando hasta [number] (como la caja total,
@@ -528,12 +568,18 @@ class _SummaryTile extends StatelessWidget {
   final double? number;
   final String Function(double)? format;
 
+  /// Como [format] pero abreviado: solo se usa si la cifra entera no cabe.
+  final String Function(double)? shortFormat;
+
   /// Icono antes de la nota de la cifra (flecha de la comparación).
   final IconData? valueNoteIcon;
   final Color? valueNoteIconColor;
 
   /// Nota pequeña bajo la cifra (p. ej. «Último hace 16 min»).
   final String? valueNote;
+
+  /// [valueNote] con la cifra abreviada, solo si entera no cabe.
+  final String? valueNoteShort;
 
   final IconData icon;
   final Color color;
@@ -569,10 +615,10 @@ class _SummaryTile extends StatelessWidget {
               ),
             ),
           Expanded(
-            child: Text(
+            // Suele llevar un importe: se abrevia o reduce, nunca se corta
+            child: FitAmount(
               text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              short: valueNote == null ? null : valueNoteShort,
               style: style,
             ),
           ),
@@ -581,8 +627,9 @@ class _SummaryTile extends StatelessWidget {
     );
   }
 
-  /// Cifra a 17 px (15 si el importe final no cabe): tamaño fijo, con cifras
-  /// tabulares, para que no salte mientras cuenta.
+  /// Cifra a 17 px (15 si no cabe); si ni así cabe entera, abreviada
+  /// (CORE-037) y, en último caso, reducida (DASH-008). Lo decide el importe
+  /// final, para que no salte mientras cuenta.
   Widget _value(BuildContext context, double maxWidth) {
     TextStyle style(double size) => TextStyle(
       fontSize: size,
@@ -590,21 +637,33 @@ class _SummaryTile extends StatelessWidget {
       height: 1.15,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final painter = TextPainter(
-      text: TextSpan(text: value, style: style(17)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final chosen = style(painter.width > maxWidth ? 15 : 17);
-    painter.dispose();
+    double widthAt(double size, String text) =>
+        FitAmount.widthOf(context, text, style(size));
+
+    final size = widthAt(17, value) > maxWidth ? 15.0 : 17.0;
+    final canShorten = number != null && shortFormat != null;
+    final abbreviated = canShorten && widthAt(size, value) > maxWidth;
+    final shown = abbreviated ? shortFormat!(number!) : value;
+    final shownFormat = abbreviated ? shortFormat : format;
+    final chosen = style(size);
     return SizedBox(
       height: MediaQuery.textScalerOf(context).scale(20),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: number != null && format != null
-            ? CountUpText(value: number!, format: format!, style: chosen)
-            : Text(value, maxLines: 1, softWrap: false, style: chosen),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(
+            width: math.max(maxWidth, widthAt(size, shown)),
+            child: number != null && shownFormat != null
+                ? CountUpText(
+                    value: number!,
+                    format: shownFormat,
+                    style: chosen,
+                  )
+                : Text(shown, maxLines: 1, softWrap: false, style: chosen),
+          ),
+        ),
       ),
     );
   }

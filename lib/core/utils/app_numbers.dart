@@ -19,6 +19,56 @@ abstract final class AppNumbers {
   static String money(double value, {String? locale}) =>
       '${amount(value, locale: locale)} €';
 
+  /// A partir de aquí (sin incluirlo) una cifra se puede abreviar.
+  static const double shortThreshold = 10000;
+
+  /// Cifra abreviada para cuando la entera no cabe (ver `FitAmount`): por
+  /// encima de 10.000 en miles con 2 decimales ("10,01 mil" / "10.01 K") y
+  /// desde un millón en millones con 3 ("1,001 mill" / "1.001 M").
+  /// Null si no hace falta abreviar. Donde se cobra o se decide va la exacta.
+  static String? _short(double value, String? locale) {
+    final abs = value.abs();
+    if (abs <= shortThreshold) return null;
+    final loc = _locale(locale);
+    final spanish = loc.startsWith('es');
+    // 999.999 redondearía a "1.000,00 mil": ya se escribe en millones
+    if (abs < 999995) {
+      final text = NumberFormat('0.00', loc).format(value / 1000);
+      return '$text ${spanish ? 'mil' : 'K'}';
+    }
+    final text = NumberFormat('#,##0.000', loc).format(value / 1000000);
+    return '$text ${spanish ? 'mill' : 'M'}';
+  }
+
+  /// [amount] abreviado si es muy grande: "10,01 mil".
+  static String amountShort(double value, {String? locale}) =>
+      _short(value, locale) ?? amount(value, locale: locale);
+
+  /// [money] abreviado si es muy grande: "10,01 mil €".
+  static String moneyShort(double value, {String? locale}) =>
+      '${amountShort(value, locale: locale)} €';
+
+  /// Cantidad entera, abreviada si es muy grande: "84" / "12,35 mil".
+  static String countShort(int value, {String? locale}) =>
+      _short(value.toDouble(), locale) ?? '$value';
+
+  /// Marca del eje del gráfico, sin ceros de más ("200 €", "15.000 €"). Con
+  /// [short], cuando no caben enteras, en miles ya desde 1.000 ("1,5 mil €",
+  /// "2 mill €").
+  static String axisMoney(double value, {String? locale, bool short = false}) {
+    final loc = _locale(locale);
+    final spanish = loc.startsWith('es');
+    final abs = value.abs();
+    String f(String pattern, double v) => NumberFormat(pattern, loc).format(v);
+    if (short && abs >= 1000000) {
+      return '${f('0.###', value / 1000000)} ${spanish ? 'mill' : 'M'} €';
+    }
+    if (short && abs >= 1000) {
+      return '${f('0.##', value / 1000)} ${spanish ? 'mil' : 'K'} €';
+    }
+    return '${f('#,##0.#', value)} €';
+  }
+
   /// Valor para rellenar un campo editable: sin miles ("1234,50").
   static String input(double value, {String? locale}) =>
       NumberFormat('0.00', _locale(locale)).format(value);
@@ -139,6 +189,18 @@ extension AppNumbersContext on BuildContext {
   /// "1.234,50" (para textos traducidos que ya llevan "€").
   String amount(double value) =>
       AppNumbers.amount(value, locale: _numberLocale);
+
+  /// "10,01 mil €": abreviado desde 10.000, para cuando no cabe entero.
+  String moneyShort(double value) =>
+      AppNumbers.moneyShort(value, locale: _numberLocale);
+
+  /// "10,01 mil" (para textos traducidos que ya llevan "€").
+  String amountShort(double value) =>
+      AppNumbers.amountShort(value, locale: _numberLocale);
+
+  /// "12,35 mil": abreviada desde 10.000, para cuando no cabe entera.
+  String countShort(int value) =>
+      AppNumbers.countShort(value, locale: _numberLocale);
 
   /// "1234,50" para rellenar campos editables.
   String amountInput(double value) =>

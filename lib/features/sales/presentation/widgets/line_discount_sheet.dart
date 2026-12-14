@@ -345,9 +345,9 @@ class _LineDiscountSheetState extends State<LineDiscountSheet> {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 context.l10n.lineDiscountFreeLine,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.warning,
+                  color: AppColors.warningFor(Theme.of(context).brightness),
                   fontWeight: FontWeight.w600,
                 ),
               ),

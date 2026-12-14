@@ -14,5 +14,8 @@
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@color/app_window_background</item>
+        <!-- Android 15: si no se declara, el sistema elige el color de los botones
+             según el fondo de la ventana (tema del sistema) e ignora el de la app -->
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

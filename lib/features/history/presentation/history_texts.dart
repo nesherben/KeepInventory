@@ -124,11 +124,15 @@ IconData historyEntityIcon(ChangeEntity entity) => switch (entity) {
 
 /// Color según la acción: verde crear, azul editar y rojo borrar (el rojo se
 /// reserva a borrar). Lo deshecho va en ámbar.
-Color historyActionColor(ChangeAction action, {bool undone = false}) {
-  if (undone) return AppColors.warning;
+Color historyActionColor(
+  ChangeAction action,
+  Brightness theme, {
+  bool undone = false,
+}) {
+  if (undone) return AppColors.warningFor(theme);
   return switch (action) {
-    ChangeAction.create => AppColors.success,
-    ChangeAction.update => AppColors.info,
-    ChangeAction.delete => AppColors.danger,
+    ChangeAction.create => AppColors.successFor(theme),
+    ChangeAction.update => AppColors.infoFor(theme),
+    ChangeAction.delete => AppColors.dangerFor(theme),
   };
 }

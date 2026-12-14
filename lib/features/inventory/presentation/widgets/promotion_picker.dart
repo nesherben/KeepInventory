@@ -6,6 +6,8 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../promotions/domain/promotion.dart';
 
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
+
 /// Resultado de elegir promoción: [promotion] null = "Sin promoción".
 class PromotionPick {
   const PromotionPick(this.promotion);
@@ -20,10 +22,9 @@ Future<PromotionPick?> pickPromotion(
   required List<Promotion> promotions,
   int? currentId,
 }) {
-  return showModalBottomSheet<PromotionPick>(
+  return showAppSheet<PromotionPick>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     builder: (sheetContext) {
       final l10n = sheetContext.l10n;
       final colors = Theme.of(sheetContext).colorScheme;

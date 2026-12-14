@@ -6,15 +6,15 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import '../../../../core/services/feedback_service.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
 
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
+
 /// Último paso del borrado total: arrastrar la base de datos a la papelera.
 ///
 /// Devuelve `true` solo si el usuario la suelta dentro de la papelera;
 /// `false`/`null` si cancela o cierra la hoja.
 Future<bool> showSlideToTrashSheet(BuildContext context) async {
-  final result = await showModalBottomSheet<bool>(
+  final result = await showAppSheet<bool>(
     context: context,
-    isDismissible: true,
-    showDragHandle: true,
     builder: (_) => const SlideToTrashSheet(),
   );
   return result == true;

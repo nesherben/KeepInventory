@@ -71,4 +71,16 @@ void main() {
     expect(labelX(tester), rest);
     expect(FeedbackService.debugEvents, contains('limit:haptic'));
   });
+
+  // CORE-035: responde en 48 dp de alto, aunque el dibujo sea más bajo
+  testWidgets('tocar justo encima o debajo del dibujo también cuenta', (
+    tester,
+  ) async {
+    var added = 0;
+    await pump(tester, onIncrement: () => added++);
+    final center = tester.getCenter(find.byIcon(Icons.add));
+    await tester.tapAt(center.translate(0, -22));
+    await tester.tapAt(center.translate(0, 22));
+    expect(added, 2);
+  });
 }

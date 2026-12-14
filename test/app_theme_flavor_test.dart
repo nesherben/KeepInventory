@@ -16,6 +16,24 @@ void main() {
     AppDrawer.customThemeNotifier.value = null;
   });
 
+  test('CORE-033 barra de Android con el tema de la app', () {
+    final dark = AppTheme.systemBars(AppTheme.dark());
+    expect(
+      dark.systemNavigationBarColor,
+      AppTheme.dark().scaffoldBackgroundColor,
+    );
+    expect(dark.systemNavigationBarIconBrightness, Brightness.light);
+    final light = AppTheme.systemBars(AppTheme.light());
+    expect(
+      light.systemNavigationBarColor,
+      AppTheme.light().scaffoldBackgroundColor,
+    );
+    expect(light.systemNavigationBarIconBrightness, Brightness.dark);
+    // Sin el velo de Android, que sigue el tema del sistema
+    expect(dark.systemNavigationBarContrastEnforced, isFalse);
+    expect(light.systemNavigationBarContrastEnforced, isFalse);
+  });
+
   group('CORE-007 versión GitHub: color fijo', () {
     setUp(() => AppFlavor.debugStoreOverride = AppStore.github);
 

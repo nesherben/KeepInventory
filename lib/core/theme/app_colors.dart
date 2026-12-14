@@ -21,6 +21,17 @@ abstract final class AppColors {
   static const info = Color(0xFF1976D2);
   static const accent = Color(0xFFFFB300);
 
+  // Los mismos colores como texto o icono que se pulsa: con contraste de
+  // 4,5:1 sobre el fondo de cada tema (CORE-035)
+  static Color warningFor(Brightness theme) =>
+      theme == Brightness.dark ? warning : const Color(0xFFA34A07);
+  static Color successFor(Brightness theme) =>
+      theme == Brightness.dark ? const Color(0xFF81C784) : success;
+  static Color infoFor(Brightness theme) =>
+      theme == Brightness.dark ? const Color(0xFF64B5F6) : info;
+  static Color dangerFor(Brightness theme) =>
+      theme == Brightness.dark ? const Color(0xFFEF9A9A) : danger;
+
   static const onPrimary = Colors.white;
   static const onSurface = text;
 

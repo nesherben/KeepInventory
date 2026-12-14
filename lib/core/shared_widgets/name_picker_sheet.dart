@@ -2,6 +2,7 @@ import 'adaptive_form.dart';
 
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 /// Panel inferior para elegir un nombre de una lista (ferias, categorías…):
 /// buscador arriba, tocar un elemento lo elige, "Crear «X»" si lo escrito no
@@ -27,10 +28,9 @@ Future<String?> showNamePickerSheet(
   final items = [...names];
   var query = '';
 
-  return showModalBottomSheet<String>(
+  return showAppSheet<String>(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
     builder: (sheetContext) => StatefulBuilder(
       builder: (sheetContext, setSheet) {
         final colors = Theme.of(sheetContext).colorScheme;

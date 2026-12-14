@@ -6,6 +6,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/config/app_flavor.dart';
 import '../../../../core/services/app_preferences.dart';
+import '../../../../core/services/background_limits_service.dart';
 import '../../../../core/services/backup_coordinator.dart';
 import '../../../../core/services/backup_scheduler.dart';
 import '../../../../core/services/backup_validator.dart';
@@ -19,6 +20,8 @@ import '../backup_permission_flow.dart';
 import '../backup_restore_flow.dart';
 import 'settings_group.dart';
 import '../../../../core/services/feedback_service.dart';
+
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 /// Estado y acciones de copias locales, junto con la selección de restauración.
 class AutoBackupSection extends StatefulWidget {
@@ -51,6 +54,9 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
   bool _busy = false;
   bool? _hasPermission;
   bool _unsaved = false;
+
+  /// Android tiene la app restringida en segundo plano (BKP-016).
+  bool _restricted = false;
   List<LocalBackupFile> _backups = const [];
   int _refreshGeneration = 0;
   int _driveRefreshGeneration = 0;
@@ -115,11 +121,13 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
       final permission = await LocalBackupService.hasFilesAccess();
       final unsaved = await LocalBackupService.hasUnsavedChanges();
       final backups = await LocalBackupService.listBackups();
+      final restricted = await BackgroundLimitsService.isRestricted();
       if (!mounted || generation != _refreshGeneration) return;
       setState(() {
         _hasPermission = permission;
         _unsaved = unsaved;
         _backups = backups;
+        _restricted = restricted;
       });
     } catch (e) {
       if (generation == _refreshGeneration) {
@@ -294,9 +302,8 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
   /// Hoja "Restaurar copia": copias del móvil, Drive y otro archivo, todo en
   /// un mismo sitio.
   Future<void> _openRestoreSheet() async {
-    final choice = await showModalBottomSheet<_RestoreChoice>(
+    final choice = await showAppSheet<_RestoreChoice>(
       context: context,
-      showDragHandle: true,
       isScrollControlled: true,
       builder: (context) => _RestoreSheet(
         backups: _backups,
@@ -318,10 +325,56 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
     if (mounted) await _refresh();
   }
 
+  /// «Última revisión: hoy a las 00:03, sin cambios»: la de las 00:00 con la
+  /// app cerrada, aunque no hiciera falta copiar (BKP-016).
+  String? _nightCheckText(BuildContext context) {
+    final at = AppPreferences.lastNightCheckAt;
+    if (at == null) return null;
+    final l10n = context.l10n;
+    final date = DateTime.fromMillisecondsSinceEpoch(at);
+    final now = DateTime.now();
+    final days = DateTime.utc(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime.utc(date.year, date.month, date.day)).inDays;
+    final time = formatBackupTime(date);
+    final when = switch (days) {
+      0 => l10n.backupCheckToday(time),
+      1 => l10n.backupCheckYesterday(time),
+      _ => formatBackupDate(context, date),
+    };
+    final result = AppPreferences.lastNightCheckResult;
+    if (result == LocalBackupStatus.created.name) {
+      return l10n.backupCheckCreated(when);
+    }
+    if (result == LocalBackupStatus.failed.name) {
+      return l10n.backupCheckFailed(when);
+    }
+    return l10n.backupCheckUnchanged(when);
+  }
+
+  Future<void> _openBatterySettings() async {
+    FeedbackService.tap();
+    final l10n = context.l10n;
+    final opened = await BackgroundLimitsService.openAppSettings();
+    if (!opened && mounted) {
+      AppAlerts.showError(context, l10n.backupBatteryOpenFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final enabled = AppPreferences.autoBackupEnabled;
+    final nightCheck = enabled ? _nightCheckText(context) : null;
+    final overdue =
+        enabled &&
+        BackgroundLimitsService.isOverdue(
+          since:
+              AppPreferences.lastNightCheckAt ?? AppPreferences.autoBackupSince,
+          now: DateTime.now(),
+        );
     final needsPermissionSteps =
         enabled &&
         AppFlavor.usesSharedFolder &&
@@ -383,11 +436,37 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
                 ),
                 onTap: canAct ? () => _toggle(!enabled) : null,
               ),
+              if (nightCheck != null)
+                SettingsRow(
+                  icon: Icons.history,
+                  title: l10n.backupCheckTitle,
+                  subtitle: nightCheck,
+                  // Solo informa: sin acción, pero no está desactivada
+                  trailing: const SizedBox.shrink(),
+                ),
+              if (enabled && (_restricted || overdue))
+                SettingsRow(
+                  icon: Icons.battery_alert,
+                  iconColor: AppColors.warning,
+                  subtitleColor: AppColors.warningFor(
+                    Theme.of(context).brightness,
+                  ),
+                  title: _restricted
+                      ? l10n.backupBatteryRestrictedTitle
+                      : l10n.backupBatteryOverdueTitle,
+                  subtitle: l10n.backupBatteryHelp,
+                  trailing: TextButton(
+                    onPressed: _openBatterySettings,
+                    child: Text(l10n.backupBatteryAction),
+                  ),
+                ),
               if (needsPermissionSteps)
                 SettingsRow(
                   icon: Icons.warning_amber_rounded,
                   iconColor: AppColors.warning,
-                  subtitleColor: AppColors.warning,
+                  subtitleColor: AppColors.warningFor(
+                    Theme.of(context).brightness,
+                  ),
                   title: l10n.backupPermissionDeniedTitle,
                   subtitle: l10n.backupStepsWarning,
                   trailing: TextButton(
@@ -745,19 +824,16 @@ class _RestoreSheet extends StatelessWidget {
                   if (showDrive || showFile) const Divider(),
                   if (showDrive)
                     ListTile(
-                      leading: Icon(
-                        Icons.cloud_download_outlined,
-                        color: colors.primary,
-                      ),
+                      leading: const IconBadge(Icons.cloud_outlined, size: 18),
                       title: Text(l10n.backupRestoreFromDrive),
                       subtitle: Text(l10n.backupRestoreFromDriveHint),
                       onTap: () => Navigator.pop(context, const _DriveChoice()),
                     ),
                   if (showFile)
                     ListTile(
-                      leading: Icon(
+                      leading: const IconBadge(
                         Icons.folder_open_outlined,
-                        color: colors.primary,
+                        size: 18,
                       ),
                       title: Text(l10n.backupRestoreChooseFile),
                       subtitle: Text(l10n.backupRestoreChooseFileHint),
@@ -781,7 +857,6 @@ class _BackupTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = Theme.of(context).colorScheme;
     return FutureBuilder<BackupInfo>(
       future: BackupValidator.inspect(backup.file),
       builder: (context, snapshot) {
@@ -792,9 +867,10 @@ class _BackupTile extends StatelessWidget {
             ? l10n.backupSummary(info.products, info.sales)
             : l10n.backupRestoreInvalid;
         return ListTile(
-          leading: Icon(
-            backup.beforeRestore ? Icons.history : Icons.backup_outlined,
-            color: colors.primary,
+          // El móvil para las de aquí; la nube es solo de Drive (BKP-011)
+          leading: IconBadge(
+            backup.beforeRestore ? Icons.history : Icons.smartphone,
+            size: 18,
           ),
           title: Text(
             '${formatBackupDate(context, backup.modified)}'

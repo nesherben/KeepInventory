@@ -54,15 +54,17 @@ class MainActivity: FlutterActivity() {
         // Datos del dispositivo para «Informar de un problema» (CORE-022)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.example.keepinventory/device")
             .setMethodCallHandler { call, result ->
-                if (call.method == "deviceInfo") {
-                    result.success(mapOf(
+                when (call.method) {
+                    "deviceInfo" -> result.success(mapOf(
                         "manufacturer" to android.os.Build.MANUFACTURER,
                         "model" to android.os.Build.MODEL,
                         "release" to android.os.Build.VERSION.RELEASE,
                         "sdk" to android.os.Build.VERSION.SDK_INT,
                     ))
-                } else {
-                    result.notImplemented()
+                    // ¿Frena Android la copia de las 00:00? (BKP-016)
+                    "backgroundRestricted" -> result.success(isBackgroundRestricted())
+                    "openAppSettings" -> result.success(openAppSettings())
+                    else -> result.notImplemented()
                 }
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
@@ -89,6 +91,25 @@ class MainActivity: FlutterActivity() {
                 }
             }
         }
+    }
+
+    private fun isBackgroundRestricted(): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) return false
+        val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        return manager.isBackgroundRestricted
+    }
+
+    /** Ficha de la app en los ajustes de Android (batería incluida). */
+    private fun openAppSettings(): Boolean = try {
+        startActivity(
+            Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", packageName, null),
+            )
+        )
+        true
+    } catch (e: android.content.ActivityNotFoundException) {
+        false
     }
 
     private fun shareFile(filePath: String) {

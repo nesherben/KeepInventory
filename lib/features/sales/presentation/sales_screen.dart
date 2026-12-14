@@ -118,6 +118,9 @@ class _SalesScreenState extends State<SalesScreen>
   int? _categoryFilter;
   bool _isLoading = true;
 
+  /// Falló la primera carga: se ve el error con «Reintentar» (CORE-032).
+  bool _loadFailed = false;
+
   String _productSearchQuery = '';
   String _packSearchQuery = '';
 
@@ -186,13 +189,40 @@ class _SalesScreenState extends State<SalesScreen>
 
   Future<void> _loadData() async {
     // Sin indicador de carga al recargar: se conserva la posición del scroll
-
-    final products = await _productRepository.getProducts();
-    final packs = await _packRepository.getPacks();
-    final promotions = await _promotionRepository.getPromotions();
-    final combos = await _comboRepository.getCombos();
-    final categories = await CategoryRepositoryImpl(CategoryLocalDatasource())
-        .getCategories();
+    // Nunca lanza: tras cobrar, un fallo aquí no puede parecer uno del cobro
+    // Reintento tras un error: vuelve el indicador de carga
+    if (_loadFailed) {
+      setState(() {
+        _loadFailed = false;
+        _isLoading = true;
+      });
+    }
+    final List<Product> products;
+    final List<Pack> packs;
+    final List<Promotion> promotions;
+    final List<Combo> combos;
+    final List<ProductCategory> categories;
+    try {
+      products = await _productRepository.getProducts();
+      packs = await _packRepository.getPacks();
+      promotions = await _promotionRepository.getPromotions();
+      combos = await _comboRepository.getCombos();
+      categories = await CategoryRepositoryImpl(CategoryLocalDatasource())
+          .getCategories();
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (!mounted) return;
+      if (_isLoading) {
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+        });
+      } else {
+        // Ya había datos: se conservan y solo se avisa (CORE-032)
+        AppAlerts.showError(context, context.l10n.loadErrorReload);
+      }
+      return;
+    }
 
     final Map<int, Promotion> promoMap = {for (var p in promotions) p.id!: p};
 
@@ -211,6 +241,7 @@ class _SalesScreenState extends State<SalesScreen>
       }
       _remapCart();
       _isLoading = false;
+      _loadFailed = false;
     });
     // Vacía o con elementos: al pasar de una a otra se mira de nuevo
     final hasItems = _products.isNotEmpty;
@@ -869,15 +900,18 @@ class _SalesScreenState extends State<SalesScreen>
       ),
       onPressed: isEmpty || _processing ? null : _processSale,
       icon: compact ? null : const Icon(Icons.point_of_sale),
-      label: Text(
-        isEmpty || compact
-            ? context.l10n.checkout
-            : '${context.l10n.checkout} · ${context.money(_cartTotal)}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: large ? 19 : 17,
-          fontWeight: FontWeight.w800,
+      // El importe se reduce antes que cortarse
+      label: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          isEmpty || compact
+              ? context.l10n.checkout
+              : '${context.l10n.checkout} · ${context.money(_cartTotal)}',
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: large ? 19 : 17,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
     );
@@ -1020,10 +1054,11 @@ class _SalesScreenState extends State<SalesScreen>
             appBar: AppBar(
               title: Text(context.l10n.salesTitle),
               actions: [
-                HelpButton(
-                  onPressed: () =>
-                      CoachGuide.replay(context, 'sales', _guideSteps),
-                ),
+                if (!_loadFailed)
+                  HelpButton(
+                    onPressed: () =>
+                        CoachGuide.replay(context, 'sales', _guideSteps),
+                  ),
               ],
               bottom: TabBar(
                 key: _tabsKey,
@@ -1045,6 +1080,8 @@ class _SalesScreenState extends State<SalesScreen>
             drawer: appDrawer(context),
             body: _isLoading
                 ? const Center(child: CircularProgressIndicator())
+                : _loadFailed
+                ? LoadErrorState(onRetry: _loadData)
                 : isLandscape
                 ? Row(
                     children: [

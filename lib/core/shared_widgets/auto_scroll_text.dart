@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 /// Texto de una sola línea.
 ///
 /// - Si cabe en el ancho disponible, se ve como un [Text] normal.
-/// - Si NO cabe, hace scroll automático hacia la izquierda hasta el final
-///   del texto y, tras una pausa, vuelve a empezar desde el principio.
+/// - Si NO cabe, se desplaza UNA vez hasta el final y vuelve al principio,
+///   quieto y con «…» (SALES-022). Con «quitar animaciones» no se mueve.
 class AutoScrollText extends StatefulWidget {
   final String text;
   final TextStyle? style;
@@ -32,6 +32,9 @@ class _AutoScrollTextState extends State<AutoScrollText> {
   bool _running = false;
   bool _disposed = false;
 
+  /// Ya se ha enseñado entero: se queda quieto.
+  bool _done = false;
+
   bool get _canScroll => !_disposed && _controller.hasClients;
 
   @override
@@ -40,6 +43,7 @@ class _AutoScrollTextState extends State<AutoScrollText> {
     // Si cambia el texto (p. ej. al quitar un producto del carrito y
     // reutilizarse este widget para otro), volvemos al principio.
     if (oldWidget.text != widget.text) {
+      _done = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _controller.hasClients) _controller.jumpTo(0);
       });
@@ -58,6 +62,7 @@ class _AutoScrollTextState extends State<AutoScrollText> {
     _running = true;
     try {
       while (_canScroll) {
+        final text = widget.text;
         await Future.delayed(widget.pause);
         if (!_canScroll) break;
 
@@ -80,6 +85,11 @@ class _AutoScrollTextState extends State<AutoScrollText> {
         if (!_canScroll) break;
 
         _controller.jumpTo(0);
+        // Si el texto cambió a mitad, el nuevo también merece su pasada
+        if (widget.text == text) {
+          setState(() => _done = true);
+          break;
+        }
       }
     } finally {
       _running = false;
@@ -88,6 +98,15 @@ class _AutoScrollTextState extends State<AutoScrollText> {
 
   @override
   Widget build(BuildContext context) {
+    if (_done || MediaQuery.disableAnimationsOf(context)) {
+      return Text(
+        widget.text,
+        style: widget.style,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
     // Al (re)construir intentamos arrancar el bucle. Si ya está en marcha
     // o el texto cabe, no hace nada.
     WidgetsBinding.instance.addPostFrameCallback((_) {

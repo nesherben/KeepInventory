@@ -52,66 +52,70 @@ class SaleHistoryGroupCard extends StatelessWidget {
         backgroundColor: theme.colorScheme.surface,
         collapsedBackgroundColor: headerColor,
         shape: const Border(),
-        title: Row(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        group.isFair
-                            ? Icons.storefront_outlined
-                            : Icons.calendar_today_outlined,
-                        size: 20,
-                        color: baseColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          group.label,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 18,
-                            color: theme.colorScheme.onSurface,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+            // La fecha o feria tiene su propia línea: un importe largo no la
+            // corta
+            Row(
+              children: [
+                Icon(
+                  group.isFair
+                      ? Icons.storefront_outlined
+                      : Icons.calendar_today_outlined,
+                  size: 20,
+                  color: baseColor,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    group.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 18,
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
                     context.l10n.ticketCount(group.sales.length),
                     style: TextStyle(
                       fontSize: 13,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  // Recuento por método para cuadrar la caja de la feria/día
-                  PaymentMethodTotals(
-                    totals: PaymentMethod.totalsOf(group.sales),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                context.money(group.total),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: theme.colorScheme.onSurface,
                 ),
-              ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    context.money(group.total),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ],
             ),
+            const SizedBox(height: 8),
+            // Recuento por método para cuadrar la caja de la feria/día
+            PaymentMethodTotals(totals: PaymentMethod.totalsOf(group.sales)),
           ],
         ),
         subtitle: Padding(
@@ -392,11 +396,7 @@ class _SaleTicketCard extends StatelessWidget {
         children: [
           Text(
             '${packItem.quantity}x',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              color: colorScheme.secondary,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -405,10 +405,7 @@ class _SaleTicketCard extends StatelessWidget {
               children: [
                 Text(
                   packItem.packName ?? context.l10n.unknownPackDeleted,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.secondary,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 Container(
                   margin: const EdgeInsets.only(top: 2),
@@ -423,7 +420,7 @@ class _SaleTicketCard extends StatelessWidget {
                   child: Text(
                     'PACK',
                     style: TextStyle(
-                      fontSize: 9,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: colorScheme.onSecondaryContainer,
                     ),
@@ -438,10 +435,7 @@ class _SaleTicketCard extends StatelessWidget {
                   packItem.historicalPrice *
                   sale.adjustmentFactor,
             ),
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: colorScheme.secondary,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w600),
           ),
         ],
       ),

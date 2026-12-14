@@ -14,6 +14,9 @@ import 'widgets/bulk_edit_sheet.dart';
 import 'widgets/inventory_product_widgets.dart';
 import 'widgets/inventory_filters_bar.dart';
 import '../domain/inventory_view.dart';
+import '../domain/product_category.dart';
+import '../../packs/domain/pack.dart';
+import '../../promotions/domain/combo.dart';
 
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/adaptive_card_list.dart';
@@ -83,6 +86,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
   int? _categoryFilter;
   bool _isLoading = true;
 
+  /// Falló la primera carga: se ve el error con «Reintentar» (CORE-032).
+  bool _loadFailed = false;
+
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
   final _fabKey = GlobalKey();
   final _filtersKey = GlobalKey();
@@ -148,14 +154,39 @@ class _InventoryScreenState extends State<InventoryScreen> {
   /// la lista, así se conserva la posición del scroll.
   Future<void> _loadProducts() async {
     final seq = ++_loadSeq;
-    final fresh = await _productRepository.getProducts();
-    final promotions = await _promotionRepository.getPromotions();
-    final categories = await CategoryRepositoryImpl(CategoryLocalDatasource())
-        .getCategories();
-    final combos = await ComboRepositoryImpl(ComboLocalDatasource())
-        .getCombos();
-
-    final packs = await PackRepositoryImpl(PackLocalDatasource()).getPacks();
+    // Reintento tras un error: vuelve el indicador de carga
+    if (_loadFailed) {
+      setState(() {
+        _loadFailed = false;
+        _isLoading = true;
+      });
+    }
+    final List<Product> fresh;
+    final List<Promotion> promotions;
+    final List<ProductCategory> categories;
+    final List<Combo> combos;
+    final List<Pack> packs;
+    try {
+      fresh = await _productRepository.getProducts();
+      promotions = await _promotionRepository.getPromotions();
+      categories = await CategoryRepositoryImpl(CategoryLocalDatasource())
+          .getCategories();
+      combos = await ComboRepositoryImpl(ComboLocalDatasource()).getCombos();
+      packs = await PackRepositoryImpl(PackLocalDatasource()).getPacks();
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (!mounted || seq != _loadSeq) return;
+      if (_isLoading) {
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+        });
+      } else {
+        // Ya había datos: se conservan y solo se avisa (CORE-032)
+        AppAlerts.showError(context, context.l10n.loadErrorReload);
+      }
+      return;
+    }
     // Unidades de cada producto encerradas en packs montados
     final packedUnits = <int, int>{};
     for (final pack in packs) {
@@ -186,6 +217,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       _packedUnits = packedUnits;
       _selected.retainAll({for (final p in products) p.id});
       _isLoading = false;
+      _loadFailed = false;
     });
     // Vacía o con elementos: al pasar de una a otra se mira de nuevo
     final hasItems = _products.isNotEmpty;
@@ -572,10 +604,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
                         icon: const Icon(Icons.checklist),
                         onPressed: _startSelecting,
                       ),
-                    HelpButton(
-                      onPressed: () =>
-                          CoachGuide.replay(context, 'inventory', _guideSteps),
-                    ),
+                    if (!_loadFailed)
+                      HelpButton(
+                        onPressed: () => CoachGuide.replay(
+                          context,
+                          'inventory',
+                          _guideSteps,
+                        ),
+                      ),
                     IconButton(
                       tooltip: context.l10n.categoriesTitle,
                       icon: const Icon(Icons.sell_outlined),
@@ -595,6 +631,8 @@ class _InventoryScreenState extends State<InventoryScreen> {
           drawer: appDrawer(context),
           body: _isLoading
               ? const Center(child: CircularProgressIndicator())
+              : _loadFailed
+              ? LoadErrorState(onRetry: _loadProducts)
               : Column(
                   children: [
                     Padding(
@@ -670,7 +708,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     ),
                   ],
                 ),
-          floatingActionButton: _selecting
+          floatingActionButton: _selecting || _loadFailed
               ? null
               : FloatingActionButton(
                   key: _fabKey,

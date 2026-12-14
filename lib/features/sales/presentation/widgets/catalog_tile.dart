@@ -96,10 +96,10 @@ class CatalogTile extends StatelessWidget {
                   children: [
                     const SizedBox(width: 4),
                     Expanded(
-                      child: Text(
+                      // El precio se abrevia y reduce antes que cortarse
+                      child: FitAmount(
                         context.money(price),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        short: context.moneyShort(price),
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 14,
@@ -107,7 +107,10 @@ class CatalogTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (_inCart) _buildRemoveButton(context, colors),
+                    if (_inCart) ...[
+                      const SizedBox(width: 4),
+                      _buildRemoveButton(context, colors),
+                    ],
                   ],
                 ),
               ),
@@ -178,7 +181,7 @@ class CatalogTile extends StatelessWidget {
               ),
             ),
           ),
-          // Forma parte de un combo (icono + texto, no solo color)
+          // Forma parte de un combo: icono y su letra; «Combo» solo para TalkBack
           if (comboLabel != null)
             Positioned(
               bottom: 6,
@@ -196,6 +199,7 @@ class CatalogTile extends StatelessWidget {
                     const SizedBox(width: 3),
                     Text(
                       comboLabel!,
+                      semanticsLabel: '${context.l10n.comboBadge} $comboLabel',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

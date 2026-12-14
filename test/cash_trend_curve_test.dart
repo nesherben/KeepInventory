@@ -11,7 +11,9 @@ void main() {
   ]) {
     testWidgets('dibuja sin fallar con $values', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(home: Center(child: CashTrendCurve(values: values))),
+        MaterialApp(
+          home: Center(child: CashTrendCurve(values: values)),
+        ),
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

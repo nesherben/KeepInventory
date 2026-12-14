@@ -70,23 +70,42 @@ class _AxisLabelsPainter extends CustomPainter {
   final Color color;
   final String locale;
 
-  /// "1,5k €" (es) / "1.5k €" (en); por debajo de mil, "200 €".
-  String _compact(double v) {
-    final format = NumberFormat('0.#', Intl.canonicalizedLocale(locale));
-    if (v.abs() >= 1000) return '${format.format(v / 1000)}k €';
-    return '${format.format(v)} €';
-  }
+  /// Con el eje más ancho que esto se roba demasiado sitio a las barras.
+  static const double _maxWidth = 60;
+
+  static TextPainter _label(
+    double tick,
+    String locale,
+    Color? color, {
+    required bool short,
+  }) => TextPainter(
+    text: TextSpan(
+      text: AppNumbers.axisMoney(tick, locale: locale, short: short),
+      style: TextStyle(fontSize: 10, color: color),
+    ),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+
+  static double _widest(List<double> ticks, String locale, bool short) =>
+      ticks.fold(44, (w, t) {
+        final label = _label(t, locale, null, short: short);
+        return math.max(w, label.width.ceilToDouble() + 8);
+      });
+
+  /// Las marcas se abrevian todas o ninguna, y solo si enteras no caben.
+  static bool _isShort(List<double> ticks, String locale) =>
+      _widest(ticks, locale, false) > _maxWidth;
+
+  /// Ancho del eje para que ninguna marca se corte (con su margen de 6).
+  static double widthFor(List<double> ticks, String locale) =>
+      _widest(ticks, locale, _isShort(ticks, locale));
 
   @override
   void paint(Canvas canvas, Size size) {
+    final short = _isShort(ticks, locale);
     for (final t in ticks) {
-      final tp = TextPainter(
-        text: TextSpan(
-          text: _compact(t),
-          style: TextStyle(fontSize: 10, color: color),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout(maxWidth: size.width - 6);
+      final tp = _label(t, locale, color, short: short);
       final y = scale.y(t) - tp.height / 2;
       tp.paint(canvas, Offset(size.width - 6 - tp.width, y));
     }

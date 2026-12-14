@@ -6,6 +6,9 @@ import 'package:intl/intl.dart';
 String formatBackupDate(BuildContext context, DateTime date) =>
     DateFormat('dd/MM/yyyy HH:mm').format(date);
 
+/// Solo la hora ("00:02").
+String formatBackupTime(DateTime date) => DateFormat('HH:mm').format(date);
+
 /// Tamaño legible de un archivo ("1,8 MB").
 String formatBackupSize(BuildContext context, int bytes) {
   final locale = Localizations.localeOf(context).toString();

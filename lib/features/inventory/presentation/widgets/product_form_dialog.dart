@@ -21,6 +21,8 @@ import 'category_picker.dart';
 import '../../../../core/shared_widgets/discard_changes_guard.dart';
 import '../../../../core/shared_widgets/adaptive_form.dart';
 
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
+
 class ProductFormDialog extends StatefulWidget {
   final Product? productToEdit;
   final Map<int, Promotion> promotionsMap;
@@ -123,7 +125,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   }
 
   Future<ImageSource?> _showImageSourcePicker() {
-    return showModalBottomSheet<ImageSource>(
+    return showAppSheet<ImageSource>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
@@ -283,33 +285,39 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   Widget _buildImagePicker() {
     final colors = Theme.of(context).colorScheme;
     return Center(
-      child: GestureDetector(
-        onTap: _pickAndCompressImage,
-        child: Container(
-          height: 100,
-          width: 100,
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
-            image: _selectedImageBytes != null
-                ? DecorationImage(
-                    image: MemoryImage(_selectedImageBytes!),
-                    fit: BoxFit.cover,
+      child: Semantics(
+        button: true,
+        label: _selectedImageBytes == null && _oldImagePath == null
+            ? context.l10n.photoAdd
+            : context.l10n.photoChange,
+        child: GestureDetector(
+          onTap: _pickAndCompressImage,
+          child: Container(
+            height: 100,
+            width: 100,
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+              image: _selectedImageBytes != null
+                  ? DecorationImage(
+                      image: MemoryImage(_selectedImageBytes!),
+                      fit: BoxFit.cover,
+                    )
+                  : (_oldImagePath != null
+                        ? DecorationImage(
+                            image: FileImage(File(_oldImagePath!)),
+                            fit: BoxFit.cover,
+                          )
+                        : null),
+            ),
+            child: _selectedImageBytes == null && _oldImagePath == null
+                ? Icon(
+                    Icons.add_a_photo,
+                    size: 40,
+                    color: colors.onSurfaceVariant,
                   )
-                : (_oldImagePath != null
-                      ? DecorationImage(
-                          image: FileImage(File(_oldImagePath!)),
-                          fit: BoxFit.cover,
-                        )
-                      : null),
+                : null,
           ),
-          child: _selectedImageBytes == null && _oldImagePath == null
-              ? Icon(
-                  Icons.add_a_photo,
-                  size: 40,
-                  color: colors.onSurfaceVariant,
-                )
-              : null,
         ),
       ),
     );

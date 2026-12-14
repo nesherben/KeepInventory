@@ -17,6 +17,7 @@ import '../../../core/services/feedback_service.dart';
 
 import 'package:keepinventory/core/shared_widgets/list_motion.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 /// Gestión de categorías: ver cuántos productos tiene cada una, crear,
 /// renombrar, borrar y meter/sacar varios productos de golpe.
@@ -36,6 +37,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   List<ProductCategory> _categories = [];
   Map<int, int> _counts = {};
   bool _loading = true;
+
+  /// Falló la primera carga: se ve el error con «Reintentar» (CORE-032).
+  bool _loadFailed = false;
 
   @override
   void initState() {
@@ -67,13 +71,38 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   Future<void> _load() async {
-    final categories = await _repository.getCategories();
-    final counts = await _repository.countAll();
+    // Reintento tras un error: vuelve el indicador de carga
+    if (_loadFailed) {
+      setState(() {
+        _loadFailed = false;
+        _loading = true;
+      });
+    }
+    final List<ProductCategory> categories;
+    final Map<int, int> counts;
+    try {
+      categories = await _repository.getCategories();
+      counts = await _repository.countAll();
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (!mounted) return;
+      if (_loading) {
+        setState(() {
+          _loading = false;
+          _loadFailed = true;
+        });
+      } else {
+        // Ya había datos: se conservan y solo se avisa (CORE-032)
+        AppAlerts.showError(context, context.l10n.loadErrorReload);
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _categories = categories;
       _counts = counts;
       _loading = false;
+      _loadFailed = false;
     });
     if (!_guideTried) {
       _guideTried = true;
@@ -202,10 +231,9 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     final selected = {...initial};
     var query = '';
 
-    final save = await showModalBottomSheet<bool>(
+    final save = await showAppSheet<bool>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheet) {
           final q = query.trim().toLowerCase();
@@ -302,14 +330,17 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       appBar: AppBar(
         title: Text(context.l10n.categoriesTitle),
         actions: [
-          HelpButton(
-            onPressed: () =>
-                CoachGuide.replay(context, 'categories', _guideSteps),
-          ),
+          if (!_loadFailed)
+            HelpButton(
+              onPressed: () =>
+                  CoachGuide.replay(context, 'categories', _guideSteps),
+            ),
         ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _loadFailed
+          ? LoadErrorState(onRetry: _load)
           : _categories.isEmpty
           ? EmptyState(
               icon: Icons.sell_outlined,
@@ -377,12 +408,14 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: _fabKey,
-        onPressed: _create,
-        icon: const Icon(Icons.add),
-        label: Text(context.l10n.categoryNew),
-      ),
+      floatingActionButton: _loadFailed
+          ? null
+          : FloatingActionButton.extended(
+              key: _fabKey,
+              onPressed: _create,
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.categoryNew),
+            ),
     );
   }
 }

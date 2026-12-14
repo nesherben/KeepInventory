@@ -196,6 +196,7 @@ class StatTile extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    this.shortValue,
     this.icon,
     this.iconColor,
     this.onTap,
@@ -204,6 +205,9 @@ class StatTile extends StatelessWidget {
 
   final String label;
   final String value;
+
+  /// Cifra abreviada, solo si [value] no cabe.
+  final String? shortValue;
   final IconData? icon;
   final Color? iconColor;
   final VoidCallback? onTap;
@@ -235,22 +239,20 @@ class StatTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: AmountText(
-              value,
-              style: TextStyle(
-                fontSize: valueSize,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+          FitAmount(
+            value,
+            short: shortValue,
+            style: TextStyle(fontSize: valueSize, fontWeight: FontWeight.bold),
           ),
         ],
       ),
     );
   }
 }
+
+/// Opacidad de un − o + que ha llegado a su límite: casi transparente, para
+/// que se vea de un vistazo que ya no hace nada (CORE-035).
+const double kLimitButtonOpacity = 0.25;
 
 /// Control compacto "− valor +" para ajustar unidades rápidamente.
 /// Rojo cuando [isEmpty] (sin unidades), naranja cuando [isLow].
@@ -260,6 +262,7 @@ class QuantityStepper extends StatefulWidget {
     required this.label,
     required this.onIncrement,
     this.onDecrement,
+    this.onIncrementBlocked,
     this.onTapLabel,
     this.isEmpty = false,
     this.isLow = false,
@@ -273,6 +276,10 @@ class QuantityStepper extends StatefulWidget {
 
   /// Nulo = botón "−" deshabilitado.
   final VoidCallback? onDecrement;
+
+  /// Al pulsar "+" deshabilitado, además de la sacudida (p. ej. decir qué
+  /// producto falta).
+  final VoidCallback? onIncrementBlocked;
 
   /// Tocar el número (p. ej. para escribir la cantidad exacta).
   final VoidCallback? onTapLabel;
@@ -288,6 +295,9 @@ class QuantityStepper extends StatefulWidget {
 
 class _QuantityStepperState extends State<QuantityStepper>
     with SingleTickerProviderStateMixin {
+  /// Alto de la zona pulsable, aunque el recuadro se dibuje más bajo.
+  static const double _tapSize = 48;
+
   // Sacudida del número al pulsar un botón en su límite (CORE-023)
   late final AnimationController _shake = AnimationController(
     vsync: this,
@@ -300,15 +310,17 @@ class _QuantityStepperState extends State<QuantityStepper>
     super.dispose();
   }
 
-  void _press(VoidCallback? action) {
+  void _press(VoidCallback? action, VoidCallback? blocked) {
     if (action != null) {
       FeedbackService.tap();
       action();
       return;
     }
     // En el límite: no cambia nada, pero responde en vez de ignorar el toque
-    FeedbackService.limit();
+    // (con aviso propio, la vibración y el sonido los pone el aviso)
+    if (blocked == null) FeedbackService.limit();
     if (!MediaQuery.disableAnimationsOf(context)) _shake.forward(from: 0);
+    blocked?.call();
   }
 
   @override
@@ -317,86 +329,112 @@ class _QuantityStepperState extends State<QuantityStepper>
     final accent = widget.isEmpty
         ? colors.error
         : widget.isLow
-        ? AppColors.warning
+        ? AppColors.warningFor(Theme.of(context).brightness)
         : colors.primary;
 
     // Con nombre para TalkBack ("Quitar uno" / "Añadir uno"); deshabilitado
     // sigue anunciándose así aunque el toque haga la sacudida
-    Widget button(IconData icon, String tooltip, VoidCallback? onTap) =>
-        Semantics(
-          button: true,
-          label: tooltip,
-          enabled: onTap != null,
-          onTap: onTap,
-          excludeSemantics: true,
-          child: PressScale(
-            scale: 0.85,
-            child: InkWell(
-              onTap: () => _press(onTap),
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: Padding(
-                padding: EdgeInsets.all(widget.large ? 10 : 6),
-                child: Icon(
-                  icon,
-                  size: widget.large ? 18 : 16,
-                  color: onTap == null
-                      ? colors.onSurfaceVariant.withValues(alpha: 0.4)
-                      : accent,
-                ),
-              ),
+    Widget button(
+      IconData icon,
+      String tooltip,
+      VoidCallback? onTap, {
+      VoidCallback? blocked,
+    }) => Semantics(
+      button: true,
+      label: tooltip,
+      enabled: onTap != null,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: PressScale(
+        scale: 0.85,
+        child: InkWell(
+          onTap: () => _press(onTap, blocked),
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: widget.large ? _tapSize : 40,
+            height: _tapSize,
+            child: Icon(
+              icon,
+              size: widget.large ? 18 : 16,
+              color: onTap == null
+                  ? colors.onSurfaceVariant.withValues(
+                      alpha: kLimitButtonOpacity,
+                    )
+                  : accent,
             ),
           ),
-        );
-
-    return Container(
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: accent.withValues(alpha: 0.3)),
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          button(
-            Icons.remove,
-            context.l10n.decreaseOneTooltip,
-            widget.onDecrement,
+    );
+
+    // El recuadro es más bajo que la zona que responde (CORE-035)
+    return Stack(
+      children: [
+        Positioned.fill(
+          top: widget.large ? 5 : 9,
+          bottom: widget.large ? 5 : 9,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: accent.withValues(alpha: 0.3)),
+            ),
           ),
-          InkWell(
-            onTap: widget.onTapLabel,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            child: AnimatedBuilder(
-              animation: _shake,
-              builder: (context, child) => Transform.translate(
-                // Tres vaivenes que se apagan: ±4 px
-                offset: Offset(
-                  math.sin(_shake.value * math.pi * 6) * 4 * (1 - _shake.value),
-                  0,
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            button(
+              Icons.remove,
+              context.l10n.decreaseOneTooltip,
+              widget.onDecrement,
+            ),
+            InkWell(
+              onTap: widget.onTapLabel,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: AnimatedBuilder(
+                animation: _shake,
+                builder: (context, child) => Transform.translate(
+                  // Tres vaivenes que se apagan: ±4 px
+                  offset: Offset(
+                    math.sin(_shake.value * math.pi * 6) *
+                        4 *
+                        (1 - _shake.value),
+                    0,
+                  ),
+                  child: child,
                 ),
-                child: child,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                child: RollingNumber(
-                  text: widget.label,
-                  // La etiqueta es el número (o «—»): la dirección sale de él
-                  value: num.tryParse(widget.label) ?? 0,
-                  style: TextStyle(
-                    fontSize: widget.large ? 15 : 13,
-                    fontWeight: FontWeight.bold,
-                    color: widget.isEmpty ? colors.error : colors.onSurface,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 20,
+                    minHeight: _tapSize,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: RollingNumber(
+                      text: widget.label,
+                      // La etiqueta es el número (o «—»): la dirección sale de él
+                      value: num.tryParse(widget.label) ?? 0,
+                      style: TextStyle(
+                        fontSize: widget.large ? 15 : 13,
+                        fontWeight: FontWeight.bold,
+                        color: widget.isEmpty ? colors.error : colors.onSurface,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          button(
-            Icons.add,
-            context.l10n.increaseOneTooltip,
-            widget.onIncrement,
-          ),
-        ],
-      ),
+            button(
+              Icons.add,
+              context.l10n.increaseOneTooltip,
+              widget.onIncrement,
+              blocked: widget.onIncrementBlocked,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -525,6 +563,38 @@ class _EmptyStateState extends State<EmptyState>
     );
   }
 }
+
+/// Error al leer los datos de una pantalla, en lugar del contenido
+/// (CORE-032): nunca ceros ni un indicador de carga sin fin.
+class LoadErrorState extends StatelessWidget {
+  const LoadErrorState({super.key, required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => EmptyState(
+    icon: Icons.sync_problem,
+    title: context.l10n.loadErrorTitle,
+    message: context.l10n.loadErrorMessage,
+    action: FilledButton.icon(
+      onPressed: onRetry,
+      icon: const Icon(Icons.refresh),
+      label: Text(context.l10n.retry),
+    ),
+  );
+}
+
+/// Registra un fallo de lectura ya mostrado al usuario: pasa por
+/// `FlutterError` como los no controlados, para no perder el diagnóstico.
+void reportLoadError(Object error, StackTrace stack) =>
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'keepinventory',
+        context: ErrorDescription('al cargar los datos de una pantalla'),
+      ),
+    );
 
 /// Marco de selección estilo consola (CORE-023): cuando [selected] pasa a
 /// true, el borde pulsa suavemente unos 2 s y luego queda fijo. Sin
@@ -809,6 +879,60 @@ class _RollingNumberState extends State<RollingNumber> {
       ),
     );
   }
+}
+
+/// Cifra que se muestra entera siempre que quepa en su hueco; solo si se
+/// cortaría pasa a [short] («1,001 mill €», CORE-037) y, si ni así cabe, se
+/// reduce. Necesita un ancho limitado (dentro de un `Expanded`, una tarjeta…).
+class FitAmount extends StatelessWidget {
+  const FitAmount(
+    this.full, {
+    super.key,
+    this.short,
+    this.style,
+    this.alignment = AlignmentDirectional.centerStart,
+    this.builder,
+  });
+
+  final String full;
+  final String? short;
+  final TextStyle? style;
+  final AlignmentGeometry alignment;
+
+  /// Para pintarla de otra forma (p. ej. contando); recibe si va abreviada.
+  final Widget Function(bool abbreviated)? builder;
+
+  /// Ancho de [text] en una línea tal como lo pinta un `Text` en [context].
+  static double widthOf(BuildContext context, String text, TextStyle? style) {
+    final painter = TextPainter(
+      // Con el estilo heredado (espaciado incluido), como lo pinta `Text`
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width.ceilToDouble();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final abbreviated =
+          short != null && widthOf(context, full, style) > box.maxWidth;
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: alignment,
+        child:
+            builder?.call(abbreviated) ??
+            AmountText(abbreviated ? short! : full, style: style),
+      );
+    },
+  );
 }
 
 /// Texto de un importe que, al pasar de cifra a oculto («•••») o al revés

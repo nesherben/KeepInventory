@@ -124,4 +124,48 @@ void main() {
       expect(run(AppNumbers.decimalInputFormatters, '-5').text, '5');
     });
   });
+
+  group('cifras abreviadas (CORE-037)', () {
+    String es(double v) => AppNumbers.moneyShort(v, locale: 'es');
+    String en(double v) => AppNumbers.moneyShort(v, locale: 'en');
+
+    test('hasta 10.000 incluido va la cifra exacta', () {
+      expect(es(12.5), '12,50 €');
+      expect(es(9999.99), '9.999,99 €');
+      expect(es(10000), '10.000,00 €');
+      expect(en(10000), '10,000.00 €');
+    });
+
+    test('miles con 2 decimales y millones con 3, siempre', () {
+      expect(es(10010), '10,01 mil €');
+      expect(en(10010), '10.01 K €');
+      expect(es(20000), '20,00 mil €');
+      expect(es(1001000), '1,001 mill €');
+      expect(en(1001000), '1.001 M €');
+      expect(es(2000000), '2,000 mill €');
+    });
+
+    test('no se ve nunca «1000,00 mil»', () {
+      expect(es(999994.99), '999,99 mil €');
+      expect(es(999995), '1,000 mill €');
+    });
+
+    test('negativos y cantidades', () {
+      expect(es(-10010), '-10,01 mil €');
+      expect(AppNumbers.countShort(84, locale: 'es'), '84');
+      expect(AppNumbers.countShort(10000, locale: 'es'), '10000');
+      expect(AppNumbers.countShort(12345, locale: 'es'), '12,35 mil');
+    });
+
+    test('eje del gráfico: sin ceros de más', () {
+      expect(AppNumbers.axisMoney(200, locale: 'es'), '200 €');
+      expect(AppNumbers.axisMoney(15000, locale: 'es'), '15.000 €');
+      String short(double v, String locale) =>
+          AppNumbers.axisMoney(v, locale: locale, short: true);
+      expect(short(200, 'es'), '200 €');
+      expect(short(1500, 'es'), '1,5 mil €');
+      expect(short(20000, 'en'), '20 K €');
+      expect(short(2000000, 'es'), '2 mill €');
+    });
+  });
 }

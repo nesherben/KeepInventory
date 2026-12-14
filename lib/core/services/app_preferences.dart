@@ -21,6 +21,9 @@ class AppPreferences {
   static const _driveStatusAccountKey = 'drive_status_account';
   static const _driveStatusBackupAtKey = 'drive_status_backup_at';
   static const _backupFailuresKey = 'backup_failures';
+  static const _lastNightCheckKey = 'last_night_check_at';
+  static const _lastNightCheckResultKey = 'last_night_check_result';
+  static const _autoBackupSinceKey = 'auto_backup_since';
   static const _soundsKey = 'sounds_enabled';
   static const _vibrationKey = 'vibration_enabled';
   static const _themeModeKey = 'theme_mode';
@@ -89,6 +92,14 @@ class AppPreferences {
   /// Copias automáticas fallidas seguidas (0 = la última salió bien).
   static int backupFailures = 0;
 
+  /// Última vez que corrió la copia de las 00:00 con la app cerrada (ms desde
+  /// epoch) y cómo acabó (nombre de `LocalBackupStatus`), BKP-016.
+  static int? lastNightCheckAt;
+  static String? lastNightCheckResult;
+
+  /// Desde cuándo se espera la copia de las 00:00 (al activarla).
+  static int? autoBackupSince;
+
   static Future<void> load() async {
     final preferences = await SharedPreferences.getInstance();
     // Otro isolate (la tarea de medianoche) pudo escribir: releer del disco
@@ -105,6 +116,9 @@ class AppPreferences {
     driveEmail = preferences.getString(_driveEmailKey);
     driveEmailNotifier.value = driveEmail;
     backupFailures = preferences.getInt(_backupFailuresKey) ?? 0;
+    lastNightCheckAt = preferences.getInt(_lastNightCheckKey);
+    lastNightCheckResult = preferences.getString(_lastNightCheckResultKey);
+    autoBackupSince = preferences.getInt(_autoBackupSinceKey);
     privacyModeEnabled.value = preferences.getBool(_privacyModeKey) ?? false;
     tutorialSeen = preferences.getBool(_tutorialSeenKey) ?? false;
     menuHintShown = preferences.getBool(_menuHintKey) ?? false;
@@ -186,6 +200,28 @@ class AppPreferences {
     autoBackupEnabled = enabled;
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool(_autoBackupKey, enabled);
+    if (enabled) await startNightCheckWait();
+  }
+
+  /// Empieza a contar desde ahora para saber si la copia de las 00:00 no llega
+  /// a hacerse. Olvida la revisión anterior a haberla desactivado.
+  static Future<void> startNightCheckWait() async {
+    autoBackupSince = DateTime.now().millisecondsSinceEpoch;
+    lastNightCheckAt = null;
+    lastNightCheckResult = null;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setInt(_autoBackupSinceKey, autoBackupSince!);
+    await preferences.remove(_lastNightCheckKey);
+    await preferences.remove(_lastNightCheckResultKey);
+  }
+
+  /// Anota que la copia de las 00:00 ha corrido, haya copiado o no.
+  static Future<void> recordNightCheck(int at, String result) async {
+    lastNightCheckAt = at;
+    lastNightCheckResult = result;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setInt(_lastNightCheckKey, at);
+    await preferences.setString(_lastNightCheckResultKey, result);
   }
 
   static Future<void> setBackupRiskAccepted(bool accepted) async {

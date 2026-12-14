@@ -12,6 +12,8 @@ import '../../../inventory/domain/inventory_view.dart';
 import '../../../promotions/domain/combo_marks.dart';
 import 'cart_fly.dart';
 
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
+
 /// Lo que enseña la vista previa, leído del carrito real en cada cambio.
 class ItemPreviewData {
   const ItemPreviewData({
@@ -76,13 +78,12 @@ Future<void> showItemPreview(
   );
 
   if (AdaptiveForm.isSheet(context)) {
-    return showModalBottomSheet<void>(
+    return showAppSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       // Con foto, la pestaña va encima de ella
       showDragHandle: image == null,
-      clipBehavior: Clip.antiAlias,
       builder: (_) => preview(null),
     );
   }
@@ -638,7 +639,9 @@ class _ItemPreviewState extends State<ItemPreview> {
           child: Material(
             color: solid
                 ? colors.primary
-                : colors.surface.withValues(alpha: off ? 0.4 : 1),
+                : colors.surface.withValues(
+                    alpha: off ? kLimitButtonOpacity : 1,
+                  ),
             borderRadius: BorderRadius.circular(AppRadius.md),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -653,7 +656,9 @@ class _ItemPreviewState extends State<ItemPreview> {
                   color: solid
                       ? colors.onPrimary
                       : off
-                      ? colors.onSurfaceVariant.withValues(alpha: 0.5)
+                      ? colors.onSurfaceVariant.withValues(
+                          alpha: kLimitButtonOpacity,
+                        )
                       : color ?? colors.primary,
                 ),
               ),

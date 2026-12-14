@@ -42,6 +42,40 @@ void main() {
     expect(find.text('Submenú'), findsNothing);
   });
 
+  testWidgets('la cabecera no se mueve al desplazar el menú (CORE-012)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const locale = Locale('es');
+    final l10n = await AppLocalizations.delegate.load(locale);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const _HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abrir submenú'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    final title = find.text('KeepInventory');
+    final before = tester.getTopLeft(title);
+    final item = tester.getTopLeft(find.text(l10n.navInventory));
+    await tester.drag(find.text(l10n.navInventory), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(title), before);
+    expect(
+      tester.getTopLeft(find.text(l10n.navInventory)).dy,
+      lessThan(item.dy),
+    );
+  });
+
   testWidgets(
     'footer with donate button stays pinned at the bottom on a tablet',
     (tester) async {

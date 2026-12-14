@@ -26,6 +26,8 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import '../../../inventory/domain/product.dart';
 import '../../domain/pack.dart';
 
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
+
 class PackFormDialog extends StatefulWidget {
   final Pack? existingPack;
   final List<Product> availableProducts;
@@ -88,21 +90,33 @@ class _PackFormDialogState extends State<PackFormDialog> {
   /// componentes se muestran en línea y se recalculan al corregir.
   bool _showComponentErrors = false;
 
+  /// Stock del producto contando lo que ya está dentro del pack que se edita.
+  int _available(Product product) {
+    final pack = widget.existingPack;
+    if (pack == null) return product.units;
+    final inPack = pack.items
+        .where((i) => i.productId == product.id)
+        .fold(0, (total, i) => total + i.quantity);
+    return product.units + inPack * pack.units;
+  }
+
+  /// Packs que da para hacer con los componentes elegidos (nulo sin ellos).
+  int? get _maxUnits {
+    int? max;
+    for (final entry in selectedItems.entries) {
+      if (entry.value <= 0) continue;
+      final possible = _available(entry.key) ~/ entry.value;
+      if (max == null || possible < max) max = possible;
+    }
+    return max;
+  }
+
   /// Error de la lista de componentes (vacía o sin stock suficiente).
   String? get _componentsError {
     if (selectedItems.isEmpty) return context.l10n.packAddAtLeastOne;
     for (final entry in selectedItems.entries) {
       if (entry.value <= 0) continue;
-      var previousDeduction = 0;
-      if (widget.existingPack != null) {
-        final prevItem = widget.existingPack!.items.firstWhere(
-          (i) => i.productId == entry.key.id,
-          orElse: () => PackItem(productId: 0, productName: '', quantity: 0),
-        );
-        previousDeduction = prevItem.quantity * widget.existingPack!.units;
-      }
-      final effectiveAvailable = entry.key.units + previousDeduction;
-      if (entry.value * packUnits > effectiveAvailable) {
+      if (entry.value * packUnits > _available(entry.key)) {
         return context.l10n.packInsufficientStock(
           entry.key.name,
           packUnits.toString(),
@@ -168,57 +182,63 @@ class _PackFormDialogState extends State<PackFormDialog> {
   }
 
   Widget _buildImagePickerWidget() {
-    return GestureDetector(
-      onTap: () async {
-        showModalBottomSheet(
-          context: context,
-          builder: (context) => SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.camera_alt),
-                  title: Text(context.l10n.camera),
-                  onTap: () => _pickAndSetImage(ImageSource.camera, context),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.photo_library),
-                  title: Text(context.l10n.gallery),
-                  onTap: () => _pickAndSetImage(ImageSource.gallery, context),
-                ),
-              ],
+    return Semantics(
+      button: true,
+      label: selectedImageBytes == null && oldImagePath == null
+          ? context.l10n.photoAdd
+          : context.l10n.photoChange,
+      child: GestureDetector(
+        onTap: () async {
+          showAppSheet(
+            context: context,
+            builder: (context) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.camera_alt),
+                    title: Text(context.l10n.camera),
+                    onTap: () => _pickAndSetImage(ImageSource.camera, context),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.photo_library),
+                    title: Text(context.l10n.gallery),
+                    onTap: () => _pickAndSetImage(ImageSource.gallery, context),
+                  ),
+                ],
+              ),
             ),
+          );
+        },
+        child: Container(
+          height: 85,
+          width: 85,
+          decoration: BoxDecoration(
+            // 💡 Color dinámico para la caja de la imagen
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(12),
+            image: selectedImageBytes != null
+                ? DecorationImage(
+                    image: MemoryImage(selectedImageBytes!),
+                    fit: BoxFit.cover,
+                  )
+                : (oldImagePath != null
+                      ? DecorationImage(
+                          image: FileImage(File(oldImagePath!)),
+                          fit: BoxFit.cover,
+                        )
+                      : null),
           ),
-        );
-      },
-      child: Container(
-        height: 85,
-        width: 85,
-        decoration: BoxDecoration(
-          // 💡 Color dinámico para la caja de la imagen
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
-          image: selectedImageBytes != null
-              ? DecorationImage(
-                  image: MemoryImage(selectedImageBytes!),
-                  fit: BoxFit.cover,
+          child: (selectedImageBytes == null && oldImagePath == null)
+              ? Icon(
+                  Icons.add_a_photo,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurfaceVariant, // 💡 Color dinámico
+                  size: 30,
                 )
-              : (oldImagePath != null
-                    ? DecorationImage(
-                        image: FileImage(File(oldImagePath!)),
-                        fit: BoxFit.cover,
-                      )
-                    : null),
+              : null,
         ),
-        child: (selectedImageBytes == null && oldImagePath == null)
-            ? Icon(
-                Icons.add_a_photo,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurfaceVariant, // 💡 Color dinámico
-                size: 30,
-              )
-            : null,
       ),
     );
   }
@@ -598,6 +618,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
     return UnitsFormField(
       label: context.l10n.packStartingStock,
       initialValue: '$packUnits',
+      max: _maxUnits,
       validator: (value) {
         if (value == null || value.trim().isEmpty) return context.l10n.required;
         return AppNumbers.parseInt(value) == null
@@ -617,15 +638,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
     return selectedItems.keys.map((product) {
       final qtyPerPack = selectedItems[product]!;
 
-      int previousDeduction = 0;
-      if (widget.existingPack != null) {
-        final prevItem = widget.existingPack!.items.firstWhere(
-          (i) => i.productId == product.id,
-          orElse: () => PackItem(productId: 0, productName: '', quantity: 0),
-        );
-        previousDeduction = prevItem.quantity * widget.existingPack!.units;
-      }
-      final effectiveAvailable = product.units + previousDeduction;
+      final effectiveAvailable = _available(product);
       final neededTotal = qtyPerPack * parsedUnits;
 
       return Card(

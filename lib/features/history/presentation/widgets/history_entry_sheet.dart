@@ -3,7 +3,6 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/shared_widgets/adaptive_form.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../domain/change_day_group.dart';
 import '../../domain/change_entry.dart';
 import '../history_texts.dart';
@@ -29,7 +28,11 @@ class _HistoryEntrySheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final color = historyActionColor(entry.action, undone: entry.undone);
+    final color = historyActionColor(
+      entry.action,
+      Theme.of(context).brightness,
+      undone: entry.undone,
+    );
     final operation = operationOf(entry, all);
     final d = entry.createdAt;
     final when =
@@ -79,10 +82,7 @@ class _HistoryEntrySheet extends StatelessWidget {
               if (entry.undone)
                 Text(
                   context.l10n.historyUndone,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.warning,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: color),
                 ),
             ],
           ),

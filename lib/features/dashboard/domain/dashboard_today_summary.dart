@@ -140,10 +140,12 @@ class DashboardTodaySummary {
       total: total,
       stockUnits: inStock.fold(0, (t, p) => t + p.units),
       stockProducts: inStock.length,
-      topStock: (inStock.toList()
-            ..sort((a, b) => (b.cost * b.units).compareTo(a.cost * a.units)))
-          .take(maxTopStock)
-          .toList(),
+      topStock:
+          (inStock.toList()..sort(
+                (a, b) => (b.cost * b.units).compareTo(a.cost * a.units),
+              ))
+              .take(maxTopStock)
+              .toList(),
       averageTicket: paid == 0 ? 0 : total / paid,
       previousDay: prevDay == null
           ? null

@@ -1,3 +1,4 @@
+import '../../../core/theme/app_theme.dart';
 import '../../../core/shared_widgets/coach_marks.dart';
 import 'widgets/backup_reminder_banner.dart';
 import '../../../core/shared_widgets/app_side_rail.dart';
@@ -64,6 +65,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   double? _startY;
 
   bool _isLoading = true;
+
+  /// Ya se leyeron las cifras alguna vez: si falla al refrescar, se conservan.
+  bool _hasData = false;
+
+  /// Falló la carga sin cifras previas: error con «Reintentar» (CORE-032).
+  bool _loadFailed = false;
   List<Sale> _recentSales = [];
 
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
@@ -207,7 +214,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _loadMetrics() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+    });
 
     try {
       final revenue = await _dashboardRepository.getTotalRevenue();
@@ -246,11 +256,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _today = DashboardTodaySummary.from(sales, products, DateTime.now());
         _cashTrend = DashboardCashTrend.from(sales);
         _isLoading = false;
+        _hasData = true;
+        _loadFailed = false;
       });
       _checkFirstSteps();
-    } catch (e) {
+    } catch (e, stack) {
+      reportLoadError(e, stack);
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      setState(() {
+        _isLoading = false;
+        // Nunca ceros que parezcan datos reales (DASH-001)
+        _loadFailed = !_hasData;
+      });
+      if (_hasData) {
+        AppAlerts.showError(context, context.l10n.loadErrorReload);
+      }
     }
   }
 
@@ -313,6 +333,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
     return context.money(amount);
   }
+
+  /// Cifra de la tarjeta de la caja: abreviada, solo si la entera no
+  /// cabe (CORE-037); su ficha lleva siempre la exacta.
+  String _formatCurrencyShort(double amount) =>
+      _isPrivacyModeEnabled ? '•••••• €' : context.moneyShort(amount);
 
   Widget _buildChartButton() {
     final colors = Theme.of(context).colorScheme;
@@ -390,9 +415,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  String _lastDateDelta(double total) => context.l10n.cashLastDateDelta(
-    _isPrivacyModeEnabled ? '••••••' : context.amount(total),
-  );
+  String _lastDateDelta(double total, {bool short = false}) =>
+      context.l10n.cashLastDateDelta(
+        _isPrivacyModeEnabled
+            ? '••••••'
+            : (short ? context.amountShort(total) : context.amount(total)),
+      );
 
   /// Últimos tickets y stock bajo, en dos columnas (tablet).
   Widget _buildOverviewPanels(OverviewPart part) => DashboardOverviewPanels(
@@ -422,19 +450,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
   );
 
   Widget _buildMainCard(bool isWideScreen) {
+    final cashStyle = TextStyle(
+      color: Colors.white,
+      fontSize: isWideScreen ? 40 : 36,
+      fontWeight: FontWeight.bold,
+      letterSpacing: -0.5,
+    );
     // 💡 Obtenemos el color primario actual dinámicamente desde el tema aplicado
     final primaryColor = Theme.of(context).colorScheme.primary;
 
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          // Creamos un degradado elegante usando el color primario del tema actual
-          colors: [
-            HSLColor.fromColor(primaryColor)
-                .withLightness(0.35)
-                .toColor(), // Tono más oscuro para el degradado
-            primaryColor, // Color primario actual del tema
-          ],
+          // Con el color principal, siempre legible en blanco
+          colors: AppTheme.cashGradient(
+            primaryColor,
+            Theme.of(context).brightness,
+          ),
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -518,18 +550,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: CountUpText(
+                            child: FitAmount(
+                              _formatCurrency(_totalRevenue),
+                              short: _formatCurrencyShort(_totalRevenue),
+                              style: cashStyle,
+                              builder: (abbreviated) => CountUpText(
                                 value: _totalRevenue,
-                                format: _formatCurrency,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: isWideScreen ? 40 : 36,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: -0.5,
-                                ),
+                                format: abbreviated
+                                    ? _formatCurrencyShort
+                                    : _formatCurrency,
+                                style: cashStyle,
                               ),
                             ),
                           ),
@@ -548,8 +578,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           if (_cashTrend.last case final last?)
                             // Lo cobrado en la última fecha con ventas
                             Expanded(
-                              child: AmountText(
+                              child: FitAmount(
                                 _lastDateDelta(last.total),
+                                short: _lastDateDelta(last.total, short: true),
                                 style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 11,
@@ -625,10 +656,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           title: Text(context.l10n.dashboardTitle),
           elevation: 0,
           actions: [
-            HelpButton(
-              onPressed: () =>
-                  CoachGuide.replay(context, 'dashboard', _guideSteps),
-            ),
+            if (!_loadFailed)
+              HelpButton(
+                onPressed: () =>
+                    CoachGuide.replay(context, 'dashboard', _guideSteps),
+              ),
             ValueListenableBuilder<bool>(
               valueListenable: PrivacyToggle.eyeClosed,
               builder: (context, closed, _) => IconButton(
@@ -660,6 +692,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         drawer: appDrawer(context),
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
+            : _loadFailed
+            ? LoadErrorState(onRetry: _loadMetrics)
             : RefreshIndicator(
                 onRefresh: () {
                   FeedbackService.select();

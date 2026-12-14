@@ -37,6 +37,7 @@ import '../../../core/services/feedback_service.dart';
 
 import 'package:keepinventory/core/shared_widgets/list_motion.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 class PromotionsScreen extends StatefulWidget {
   const PromotionsScreen({super.key});
@@ -63,6 +64,9 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
 
   List<Promotion> _promotions = [];
   bool _isLoading = true;
+
+  /// Falló la primera carga: se ve el error con «Reintentar» (CORE-032).
+  bool _loadFailed = false;
   String _searchQuery = ''; // 💡 Variable para el buscador
 
   /// 0 = promociones, 1 = combos.
@@ -111,11 +115,37 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
 
   Future<void> _loadPromotions() async {
     // Sin indicador de carga al recargar: se conserva la posición del scroll
-    final promotions = await _repository.getPromotions();
-    final combos = await _comboRepository.getCombos();
-    final products = await _productRepository.getProducts();
-    final categories = await CategoryRepositoryImpl(CategoryLocalDatasource())
-        .getCategories();
+    // Reintento tras un error: vuelve el indicador de carga
+    if (_loadFailed) {
+      setState(() {
+        _loadFailed = false;
+        _isLoading = true;
+      });
+    }
+    final List<Promotion> promotions;
+    final List<Combo> combos;
+    final List<Product> products;
+    final List<ProductCategory> categories;
+    try {
+      promotions = await _repository.getPromotions();
+      combos = await _comboRepository.getCombos();
+      products = await _productRepository.getProducts();
+      categories = await CategoryRepositoryImpl(CategoryLocalDatasource())
+          .getCategories();
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (!mounted) return;
+      if (_isLoading) {
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+        });
+      } else {
+        // Ya había datos: se conservan y solo se avisa (CORE-032)
+        AppAlerts.showError(context, context.l10n.loadErrorReload);
+      }
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _promotions = promotions;
@@ -123,6 +153,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
       _products = products;
       _categories = categories;
       _isLoading = false;
+      _loadFailed = false;
     });
     // Vacía o con elementos: al pasar de una a otra se mira de nuevo
     final hasItems = _promotions.isNotEmpty || _combos.isNotEmpty;
@@ -189,7 +220,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
     final marks = comboMarks(_combos);
     _comboMotion.sync([for (final c in combos) ?c.id]);
     return AdaptiveCardList(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       itemCount: combos.length,
       itemBuilder: (context, index) {
         final combo = combos[index];
@@ -239,9 +270,8 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
   /// Tras crear una promoción: ¿a qué productos se aplica?
   Future<void> _askWhereToApply(Promotion promo) async {
     final l10n = context.l10n;
-    final choice = await showModalBottomSheet<String>(
+    final choice = await showAppSheet<String>(
       context: context,
-      showDragHandle: true,
       builder: (context) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -444,15 +474,18 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
         appBar: AppBar(
           title: Text(context.l10n.navPromotions),
           actions: [
-            HelpButton(
-              onPressed: () =>
-                  CoachGuide.replay(context, 'promos', _guideSteps),
-            ),
+            if (!_loadFailed)
+              HelpButton(
+                onPressed: () =>
+                    CoachGuide.replay(context, 'promos', _guideSteps),
+              ),
           ],
         ),
         drawer: appDrawer(context),
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
+            : _loadFailed
+            ? LoadErrorState(onRetry: _loadPromotions)
             : Column(
                 children: [
                   // --- 💡 BARRA DE BÚSQUEDA ---
@@ -521,9 +554,9 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                             )
                           : AdaptiveCardList(
                               padding: const EdgeInsets.fromLTRB(
-                                12,
-                                12,
-                                12,
+                                16,
+                                16,
+                                16,
                                 96,
                               ),
                               itemCount: filteredPromotions.length,
@@ -603,17 +636,19 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                     ),
                 ],
               ),
-        floatingActionButton: FloatingActionButton(
-          key: _targetKey,
-          // Sin texto visible: TalkBack lee el tooltip de la pestaña actual
-          tooltip: _tab == 1
-              ? context.l10n.comboNewTitle
-              : context.l10n.promotionFormNewTitle,
-          onPressed: () => _tab == 1
-              ? _openComboForm(origin: _targetKey)
-              : _showPromotionFormDialog(origin: _targetKey),
-          child: const Icon(Icons.add),
-        ),
+        floatingActionButton: _loadFailed
+            ? null
+            : FloatingActionButton(
+                key: _targetKey,
+                // Sin texto visible: TalkBack lee el tooltip de la pestaña actual
+                tooltip: _tab == 1
+                    ? context.l10n.comboNewTitle
+                    : context.l10n.promotionFormNewTitle,
+                onPressed: () => _tab == 1
+                    ? _openComboForm(origin: _targetKey)
+                    : _showPromotionFormDialog(origin: _targetKey),
+                child: const Icon(Icons.add),
+              ),
       ),
     );
   }

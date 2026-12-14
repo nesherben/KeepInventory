@@ -42,6 +42,10 @@ class BackupCoordinator {
   static Future<void> _onAppStarted() async {
     await AppPreferences.load();
     if (AppPreferences.autoBackupEnabled) {
+      // Activada en una versión que aún no lo anotaba: se cuenta desde hoy
+      if (AppPreferences.autoBackupSince == null) {
+        await AppPreferences.startNightCheckWait();
+      }
       await BackupScheduler.schedule();
       final due = await _reminderDue();
       // Copia silenciosa; si falla, queda el aviso

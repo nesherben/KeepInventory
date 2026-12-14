@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../domain/change_entry.dart';
 import '../history_texts.dart';
 
@@ -17,7 +16,11 @@ class HistoryEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final color = historyActionColor(entry.action, undone: entry.undone);
+    final color = historyActionColor(
+      entry.action,
+      Theme.of(context).brightness,
+      undone: entry.undone,
+    );
     final fields = entry.action == ChangeAction.update
         ? entry.changedFields
         : const <String>[];
@@ -69,10 +72,10 @@ class HistoryEntryTile extends StatelessWidget {
                       const SizedBox(width: AppSpacing.sm),
                       Text(
                         context.l10n.historyUndone,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.warning,
+                          color: color,
                         ),
                       ),
                     ],

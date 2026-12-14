@@ -399,7 +399,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String packDismantled(Object pack) {
-    return '1 \"$pack\" unit dismantled. Components returned to inventory.';
+    return '1 \"$pack\" pack taken apart: its products are back in inventory.';
   }
 
   @override
@@ -409,7 +409,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String packAssembled(Object pack) {
-    return '1 assembled unit added to \"$pack\"!';
+    return '1 \"$pack\" pack made up.';
   }
 
   @override
@@ -429,10 +429,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       quantity,
       locale: localeName,
-      other:
-          'The components of the $quantity assembled packs go back to inventory.',
-      one: 'The components of the assembled pack go back to inventory.',
-      zero: 'There are no assembled packs.',
+      other: 'The products in the $quantity packs go back to inventory.',
+      one: 'The products in the pack go back to inventory.',
+      zero: 'There are no packs made up.',
     );
     return 'Delete \"$pack\"? $_temp0 Past tickets that include it are kept.';
   }
@@ -468,35 +467,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get packComponentsPerUnit => 'Components in one unit of this pack:';
-
-  @override
-  String packUnitCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count assembled',
-      one: '1 assembled',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String packComponentCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count units/pack',
-      one: '1 unit/pack',
-    );
-    return '$_temp0';
-  }
+  String get packComponentsPerUnit => 'Each pack contains';
 
   @override
   String get productOutOfStock => 'This product is out of stock.';
 
   @override
-  String get packOutOfStock => 'This pack has no assembled stock.';
+  String get packOutOfStock => 'There are none of these packs left.';
 
   @override
   String get noMoreProductStock =>
@@ -884,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String packInsufficientStock(Object product, Object quantity) {
-    return 'Not enough stock of \"$product\" to assemble $quantity units.';
+    return 'Not enough \"$product\" to make $quantity packs.';
   }
 
   @override
@@ -1310,7 +1287,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get combosEmpty =>
-      'No combos yet. Create one to sell sets at a fixed price without building packs.';
+      'No combos yet. Create one to sell sets at a fixed price without making up packs.';
 
   @override
   String get comboBadge => 'Combo';
@@ -1559,15 +1536,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String packCanAssemble(int count) {
-    return 'With current stock you can assemble $count more';
+    return 'You have enough to make $count more';
   }
 
   @override
-  String get packCannotAssemble => 'Not enough stock to assemble another';
+  String get packCannotAssemble => 'Not enough stock to make another';
 
   @override
   String packComponentStock(int count) {
-    return '$count in stock';
+    return '$count left';
   }
 
   @override
@@ -2897,7 +2874,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get summaryCostInfo =>
-      'What the stock you have now cost you, including the products assembled inside packs.';
+      'What the stock you have now cost you, including the products inside packs.';
 
   @override
   String get summaryValueInfo =>
@@ -3160,7 +3137,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachPacksItem =>
-      'Tap a pack to see which products it holds. Use − and + to change how many are assembled; the pencil edits it and the bin deletes it.';
+      'Tap a pack to see what is in it, and tap its products to edit it. Use − and + to change how many you have made: their products leave your inventory or go back to it.';
 
   @override
   String get coachPromosItem =>
@@ -3209,11 +3186,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashTicketRefunded => 'Refunded';
 
   @override
-  String dashUnitsCount(int count) {
+  String dashUnitsCount(int count, String number) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count units',
+      other: '$number units',
       one: '1 unit',
     );
     return '$_temp0';
@@ -3340,4 +3317,111 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dashCashInfo =>
       'It is everything collected at all fairs and direct sales, not just today, with refunds deducted.';
+
+  @override
+  String get loadErrorTitle => 'The data could not be loaded';
+
+  @override
+  String get loadErrorMessage =>
+      'Try again. If it keeps failing, close the app and open it again.';
+
+  @override
+  String get loadErrorReload => 'The data on this screen could not be updated';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get startupErrorTitle => 'The app couldn\'t be opened';
+
+  @override
+  String get startupErrorMessage =>
+      'Your data couldn\'t be read. Try again or restart your phone. Don\'t uninstall the app: you would lose your data.';
+
+  @override
+  String get photoChange => 'Change photo';
+
+  @override
+  String get photoAdd => 'Add photo';
+
+  @override
+  String photoChangeOf(String name) {
+    return 'Change photo of $name';
+  }
+
+  @override
+  String photoAddOf(String name) {
+    return 'Add a photo to $name';
+  }
+
+  @override
+  String packShowContents(String pack) {
+    return 'Show what is in $pack';
+  }
+
+  @override
+  String packHideContents(String pack) {
+    return 'Hide what is in $pack';
+  }
+
+  @override
+  String get packShowProducts => 'See products';
+
+  @override
+  String get packHideProducts => 'Hide';
+
+  @override
+  String get backupCheckTitle => 'Last automatic check';
+
+  @override
+  String backupCheckToday(String time) {
+    return 'Today at $time';
+  }
+
+  @override
+  String backupCheckYesterday(String time) {
+    return 'Yesterday at $time';
+  }
+
+  @override
+  String backupCheckCreated(String when) {
+    return '$when · copy saved';
+  }
+
+  @override
+  String backupCheckUnchanged(String when) {
+    return '$when · nothing new to save';
+  }
+
+  @override
+  String backupCheckFailed(String when) {
+    return '$when · could not be saved';
+  }
+
+  @override
+  String get backupBatteryRestrictedTitle => 'Your phone blocks the copy';
+
+  @override
+  String get backupBatteryOverdueTitle => 'No nightly copy for days';
+
+  @override
+  String get backupBatteryHelp => 'Under Battery, choose \"Unrestricted\"';
+
+  @override
+  String get backupBatteryAction => 'Settings';
+
+  @override
+  String get backupBatteryOpenFailed => 'Couldn\'t open the phone\'s settings';
+
+  @override
+  String get navDashboardSubtitle => 'Summary and balance';
+
+  @override
+  String get navSalesSubtitle => 'Sell products and packs';
+
+  @override
+  String get navPacksSubtitle => 'Several products in one';
+
+  @override
+  String get navDataManagementSubtitle => 'Save and move your data';
 }

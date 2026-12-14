@@ -821,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @packDismantled.
   ///
   /// In es, this message translates to:
-  /// **'1 unidad de \"{pack}\" desmontada. Componentes devueltos al almacén.'**
+  /// **'1 pack \"{pack}\" deshecho: sus productos vuelven al inventario.'**
   String packDismantled(Object pack);
 
   /// No description provided for @packStockMissing.
@@ -833,7 +833,7 @@ abstract class AppLocalizations {
   /// No description provided for @packAssembled.
   ///
   /// In es, this message translates to:
-  /// **'¡1 unidad montada añadida a \"{pack}\"!'**
+  /// **'1 pack \"{pack}\" preparado.'**
   String packAssembled(Object pack);
 
   /// No description provided for @packNeedProducts.
@@ -863,13 +863,13 @@ abstract class AppLocalizations {
   /// No description provided for @confirmDeletePack.
   ///
   /// In es, this message translates to:
-  /// **'¿Seguro que deseas eliminar \"{pack}\"? {quantity, plural, =0{No hay packs montados.} =1{Los componentes del pack montado volverán al almacén.} other{Los componentes de los {quantity} packs montados volverán al almacén.}} Los tickets antiguos que lo incluyen se conservan.'**
+  /// **'¿Seguro que deseas eliminar \"{pack}\"? {quantity, plural, =0{No hay packs preparados.} =1{Los productos del pack preparado volverán al inventario.} other{Los productos de los {quantity} packs preparados volverán al inventario.}} Los tickets antiguos que lo incluyen se conservan.'**
   String confirmDeletePack(Object pack, num quantity);
 
   /// No description provided for @packDeleted.
   ///
   /// In es, this message translates to:
-  /// **'Pack eliminado y componentes devueltos al almacén.'**
+  /// **'Pack eliminado: sus productos vuelven al inventario.'**
   String get packDeleted;
 
   /// No description provided for @createPackTitle.
@@ -923,20 +923,8 @@ abstract class AppLocalizations {
   /// No description provided for @packComponentsPerUnit.
   ///
   /// In es, this message translates to:
-  /// **'Componentes de 1 unidad de este pack:'**
+  /// **'Cada pack lleva'**
   String get packComponentsPerUnit;
-
-  /// No description provided for @packUnitCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 montado} other{{count} montados}}'**
-  String packUnitCount(int count);
-
-  /// No description provided for @packComponentCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 ud./pack} other{{count} uds./pack}}'**
-  String packComponentCount(num count);
 
   /// No description provided for @productOutOfStock.
   ///
@@ -947,7 +935,7 @@ abstract class AppLocalizations {
   /// No description provided for @packOutOfStock.
   ///
   /// In es, this message translates to:
-  /// **'Este pack no tiene stock montado.'**
+  /// **'No quedan packs de este tipo.'**
   String get packOutOfStock;
 
   /// No description provided for @noMoreProductStock.
@@ -1553,7 +1541,7 @@ abstract class AppLocalizations {
   /// No description provided for @packInsufficientStock.
   ///
   /// In es, this message translates to:
-  /// **'Stock insuficiente de \"{product}\" para montar {quantity} unidades.'**
+  /// **'No hay suficiente \"{product}\" para preparar {quantity} packs.'**
   String packInsufficientStock(Object product, Object quantity);
 
   /// No description provided for @databaseDeleteTitle.
@@ -2261,7 +2249,7 @@ abstract class AppLocalizations {
   /// No description provided for @combosEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin combos. Crea uno para vender conjuntos a precio fijo sin montar packs.'**
+  /// **'Sin combos. Crea uno para vender conjuntos a precio fijo sin preparar packs.'**
   String get combosEmpty;
 
   /// No description provided for @comboBadge.
@@ -2615,19 +2603,19 @@ abstract class AppLocalizations {
   /// No description provided for @packCanAssemble.
   ///
   /// In es, this message translates to:
-  /// **'Con el stock actual se pueden montar {count} más'**
+  /// **'Te da para hacer {count} más'**
   String packCanAssemble(int count);
 
   /// No description provided for @packCannotAssemble.
   ///
   /// In es, this message translates to:
-  /// **'No hay stock para montar otro'**
+  /// **'No te da para hacer otro'**
   String get packCannotAssemble;
 
   /// No description provided for @packComponentStock.
   ///
   /// In es, this message translates to:
-  /// **'{count} en stock'**
+  /// **'quedan {count}'**
   String packComponentStock(int count);
 
   /// No description provided for @comboSlotNoCategories.
@@ -4703,7 +4691,7 @@ abstract class AppLocalizations {
   /// No description provided for @summaryCostInfo.
   ///
   /// In es, this message translates to:
-  /// **'Lo que te costó el stock que tienes ahora, incluidos los productos que hay montados dentro de packs.'**
+  /// **'Lo que te costó el stock que tienes ahora, incluidos los productos que hay dentro de packs.'**
   String get summaryCostInfo;
 
   /// No description provided for @summaryValueInfo.
@@ -5177,7 +5165,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachPacksItem.
   ///
   /// In es, this message translates to:
-  /// **'Toca un pack para ver qué productos lleva. Con − y + cambias cuántos hay montados; el lápiz lo edita y la papelera lo borra.'**
+  /// **'Toca un pack para ver qué lleva y toca sus productos para editarlo. Con − y + cambias cuántos tienes hechos: sus productos salen del inventario o vuelven a él.'**
   String get coachPacksItem;
 
   /// No description provided for @coachPromosItem.
@@ -5249,8 +5237,8 @@ abstract class AppLocalizations {
   /// No description provided for @dashUnitsCount.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 unidad} other{{count} unidades}}'**
-  String dashUnitsCount(int count);
+  /// **'{count, plural, =1{1 unidad} other{{number} unidades}}'**
+  String dashUnitsCount(int count, String number);
 
   /// No description provided for @dashInProducts.
   ///
@@ -5437,6 +5425,180 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Es lo cobrado en todas las ferias y ventas directas, no solo hoy, con las devoluciones descontadas.'**
   String get dashCashInfo;
+
+  /// No description provided for @loadErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido cargar los datos'**
+  String get loadErrorTitle;
+
+  /// No description provided for @loadErrorMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a intentarlo. Si sigue fallando, cierra la app y ábrela de nuevo.'**
+  String get loadErrorMessage;
+
+  /// No description provided for @loadErrorReload.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido actualizar los datos de la pantalla'**
+  String get loadErrorReload;
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// No description provided for @startupErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido abrir la app'**
+  String get startupErrorTitle;
+
+  /// No description provided for @startupErrorMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ha fallado la lectura de tus datos. Prueba otra vez o reinicia el móvil. No desinstales la app: perderías los datos.'**
+  String get startupErrorMessage;
+
+  /// No description provided for @photoChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get photoChange;
+
+  /// No description provided for @photoAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir foto'**
+  String get photoAdd;
+
+  /// No description provided for @photoChangeOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto de {name}'**
+  String photoChangeOf(String name);
+
+  /// No description provided for @photoAddOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir foto a {name}'**
+  String photoAddOf(String name);
+
+  /// No description provided for @packShowContents.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver qué lleva {pack}'**
+  String packShowContents(String pack);
+
+  /// No description provided for @packHideContents.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar lo que lleva {pack}'**
+  String packHideContents(String pack);
+
+  /// No description provided for @packShowProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver productos'**
+  String get packShowProducts;
+
+  /// No description provided for @packHideProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar'**
+  String get packHideProducts;
+
+  /// No description provided for @backupCheckTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Última revisión automática'**
+  String get backupCheckTitle;
+
+  /// No description provided for @backupCheckToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy a las {time}'**
+  String backupCheckToday(String time);
+
+  /// No description provided for @backupCheckYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer a las {time}'**
+  String backupCheckYesterday(String time);
+
+  /// No description provided for @backupCheckCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{when} · copia guardada'**
+  String backupCheckCreated(String when);
+
+  /// No description provided for @backupCheckUnchanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{when} · sin cambios que guardar'**
+  String backupCheckUnchanged(String when);
+
+  /// No description provided for @backupCheckFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'{when} · no se pudo guardar'**
+  String backupCheckFailed(String when);
+
+  /// No description provided for @backupBatteryRestrictedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El móvil frena la copia'**
+  String get backupBatteryRestrictedTitle;
+
+  /// No description provided for @backupBatteryOverdueTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Días sin copia nocturna'**
+  String get backupBatteryOverdueTitle;
+
+  /// No description provided for @backupBatteryHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'En Batería, elige «Sin restricciones»'**
+  String get backupBatteryHelp;
+
+  /// No description provided for @backupBatteryAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get backupBatteryAction;
+
+  /// No description provided for @backupBatteryOpenFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron abrir los ajustes del móvil'**
+  String get backupBatteryOpenFailed;
+
+  /// No description provided for @navDashboardSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen y balance'**
+  String get navDashboardSubtitle;
+
+  /// No description provided for @navSalesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar productos y packs'**
+  String get navSalesSubtitle;
+
+  /// No description provided for @navPacksSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Varios productos en uno'**
+  String get navPacksSubtitle;
+
+  /// No description provided for @navDataManagementSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y pasar tus datos'**
+  String get navDataManagementSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -45,6 +45,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
   double? _startY;
 
   bool _isLoading = true;
+
+  /// Falló la primera carga: se ve el error con «Reintentar» (CORE-032).
+  bool _loadFailed = false;
   List<Sale> _sales = [];
   String _searchQuery = '';
 
@@ -92,13 +95,37 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> _loadSales() async {
     // Sin indicador de carga al recargar: se conserva la posición del scroll
-    final sales = await _saleRepository.getSales();
+    // Reintento tras un error: vuelve el indicador de carga
+    if (_loadFailed) {
+      setState(() {
+        _loadFailed = false;
+        _isLoading = true;
+      });
+    }
+    final List<Sale> sales;
+    try {
+      sales = await _saleRepository.getSales();
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (!mounted) return;
+      if (_isLoading) {
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+        });
+      } else {
+        // Ya había datos: se conservan y solo se avisa (CORE-032)
+        AppAlerts.showError(context, context.l10n.loadErrorReload);
+      }
+      return;
+    }
     sales.sort((a, b) => b.date.compareTo(a.date));
 
     if (!mounted) return;
     setState(() {
       _sales = sales;
       _isLoading = false;
+      _loadFailed = false;
     });
     // Vacía o con elementos: al pasar de una a otra se mira de nuevo
     final hasItems = _sales.isNotEmpty;
@@ -303,10 +330,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
         appBar: AppBar(
           title: Text(context.l10n.refundTitleHistory),
           actions: [
-            HelpButton(
-              onPressed: () =>
-                  CoachGuide.replay(context, 'tickets', _guideSteps),
-            ),
+            if (!_loadFailed)
+              HelpButton(
+                onPressed: () =>
+                    CoachGuide.replay(context, 'tickets', _guideSteps),
+              ),
             IconButton(
               tooltip: context.l10n.refreshTooltip,
               icon: const Icon(Icons.refresh),
@@ -317,6 +345,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
         drawer: appDrawer(context),
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
+            : _loadFailed
+            ? LoadErrorState(onRetry: _loadSales)
             : Column(
                 children: [
                   // --- BARRA DE BÚSQUEDA ---

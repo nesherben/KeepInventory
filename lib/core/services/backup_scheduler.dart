@@ -31,9 +31,11 @@ void backupCallbackDispatcher() {
       if (result.status == LocalBackupStatus.failed) {
         await AppPreferences.recordBackupFailure();
       }
+      await _recordCheck(result.status);
     } catch (e) {
       debugPrint('Error en la copia de medianoche: $e');
       await AppPreferences.recordBackupFailure();
+      await _recordCheck(LocalBackupStatus.failed);
     }
     // Queda lista la siguiente de las 00:00. Se devuelve siempre true: la
     // siguiente ya está programada y no queremos reintentos en cadena.
@@ -41,6 +43,12 @@ void backupCallbackDispatcher() {
     return true;
   });
 }
+
+Future<void> _recordCheck(LocalBackupStatus status) =>
+    AppPreferences.recordNightCheck(
+      DateTime.now().millisecondsSinceEpoch,
+      status.name,
+    );
 
 /// Programa la copia automática hacia las 00:00.
 ///

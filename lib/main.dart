@@ -26,6 +26,9 @@ import 'features/sales/presentation/sales_screen.dart';
 import 'core/shared_widgets/app_drawer.dart';
 import 'core/shared_widgets/app_side_rail.dart';
 import 'core/shared_widgets/app_text_scale.dart';
+import 'core/shared_widgets/app_ui.dart';
+import 'core/shared_widgets/startup_error_app.dart';
+import 'core/shared_widgets/system_bars.dart';
 import 'features/sync/presentation/data_management_screen.dart';
 import 'features/sync/presentation/first_run_restore_screen.dart';
 import 'features/tutorial/presentation/tutorial_screen.dart';
@@ -33,11 +36,37 @@ import 'features/tutorial/presentation/tutorial_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await _start();
+}
+
+/// Prepara la app y la abre. Si algo falla se ve el error con «Reintentar»,
+/// en vez de quedarse para siempre en la portada (CORE-034).
+Future<void> _start() async {
+  final bool firstRun;
+  try {
+    firstRun = await _prepare();
+  } catch (e, stack) {
+    reportLoadError(e, stack);
+    runApp(const StartupErrorApp(onRetry: _start));
+    return;
+  }
+  runApp(KeepInventoryApp(firstRun: firstRun));
+  BackupCoordinator.onAppStarted();
+}
+
+/// Todo lo que hace falta antes de la interfaz. Devuelve si hay que ofrecer
+/// restaurar una copia.
+Future<bool> _prepare() async {
   // 1. Forzamos la inicialización de la base de datos
   await DatabaseHelper.instance.database;
 
-  // 2. Ejecutamos el script de migración de imágenes
-  await ImageMigrationService.migrateImagesToDb();
+  // 2. Ejecutamos el script de migración de imágenes. Si falla, las fotos
+  // siguen en su archivo: no impide abrir la app
+  try {
+    await ImageMigrationService.migrateImagesToDb();
+  } catch (e, stack) {
+    reportLoadError(e, stack);
+  }
 
   // 3. 💡 Cargamos el tema guardado antes de arrancar la interfaz
   await AppDrawer.loadSavedTheme();
@@ -46,12 +75,8 @@ void main() async {
   // 4. Copia automática: tarea de las 00:00 y decisión de primer arranque
   await BackupScheduler.initialize();
   // Instalación nueva (sin tutorial visto y BD vacía): se ofrece restaurar
-  final firstRun =
-      !AppPreferences.tutorialSeen &&
+  return !AppPreferences.tutorialSeen &&
       !await BackupValidator.currentDatabaseHasData();
-
-  runApp(KeepInventoryApp(firstRun: firstRun));
-  BackupCoordinator.onAppStarted();
 }
 
 class KeepInventoryApp extends StatefulWidget {
@@ -144,8 +169,9 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
                 navigatorKey: appNavigatorKey,
                 navigatorObservers: [appRouteObserver],
                 // En tablet, barra lateral fija con los iconos de las secciones
-                builder: (context, child) =>
-                    AppTextScale(child: AppShell(child: child!)),
+                builder: (context, child) => SystemBars(
+                  child: AppTextScale(child: AppShell(child: child!)),
+                ),
                 // El primer arranque abre el tutorial de bienvenida
                 initialRoute: widget.firstRun
                     ? '/first-run'

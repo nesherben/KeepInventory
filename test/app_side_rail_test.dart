@@ -48,7 +48,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // La barrera modal de la pantalla no debe ocultar la barra lateral
-    expect(find.bySemanticsLabel('Packs'), findsOneWidget);
+    // Se lee con su subtítulo
+    expect(
+      find.bySemanticsLabel('Packs\nVarios productos en uno'),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('pantalla caja'), findsOneWidget);
     semantics.dispose();
   });

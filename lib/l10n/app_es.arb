@@ -177,7 +177,7 @@
   "searchPacks": "Buscar pack o producto dentro de los packs...",
   "packsEmpty": "No hay packs creados todavía.",
   "packsNotFound": "No se encontraron packs o componentes con ese nombre.",
-  "packDismantled": "1 unidad de \"{pack}\" desmontada. Componentes devueltos al almacén.",
+  "packDismantled": "1 pack \"{pack}\" deshecho: sus productos vuelven al inventario.",
   "@packDismantled": {
     "placeholders": {
       "pack": {}
@@ -190,7 +190,7 @@
       "quantity": {}
     }
   },
-  "packAssembled": "¡1 unidad montada añadida a \"{pack}\"!",
+  "packAssembled": "1 pack \"{pack}\" preparado.",
   "@packAssembled": {
     "placeholders": {
       "pack": {}
@@ -200,14 +200,14 @@
   "packCreated": "¡Pack creado con éxito!",
   "packModified": "¡Pack modificado con éxito!",
   "deletePackTitle": "Eliminar pack",
-  "confirmDeletePack": "¿Seguro que deseas eliminar \"{pack}\"? {quantity, plural, =0{No hay packs montados.} =1{Los componentes del pack montado volverán al almacén.} other{Los componentes de los {quantity} packs montados volverán al almacén.}} Los tickets antiguos que lo incluyen se conservan.",
+  "confirmDeletePack": "¿Seguro que deseas eliminar \"{pack}\"? {quantity, plural, =0{No hay packs preparados.} =1{Los productos del pack preparado volverán al inventario.} other{Los productos de los {quantity} packs preparados volverán al inventario.}} Los tickets antiguos que lo incluyen se conservan.",
   "@confirmDeletePack": {
     "placeholders": {
       "pack": {},
       "quantity": {}
     }
   },
-  "packDeleted": "Pack eliminado y componentes devueltos al almacén.",
+  "packDeleted": "Pack eliminado: sus productos vuelven al inventario.",
   "createPackTitle": "Nuevo pack",
   "editPackTitle": "Editar pack",
   "packComponents": "Componentes del pack",
@@ -222,23 +222,9 @@
       "required": {}
     }
   },
-  "packComponentsPerUnit": "Componentes de 1 unidad de este pack:",
-  "packUnitCount": "{count, plural, =1{1 montado} other{{count} montados}}",
-  "@packUnitCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "packComponentCount": "{count, plural, =1{1 ud./pack} other{{count} uds./pack}}",
-  "@packComponentCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
+  "packComponentsPerUnit": "Cada pack lleva",
   "productOutOfStock": "Este producto está sin stock.",
-  "packOutOfStock": "Este pack no tiene stock montado.",
+  "packOutOfStock": "No quedan packs de este tipo.",
   "noMoreProductStock": "No hay más stock disponible de este producto.",
   "noMorePackStock": "No hay más unidades en stock de este pack.",
   "productRemovedFromCart": "{name} eliminado del carrito",
@@ -469,7 +455,7 @@
   },
   "syncSenderNotFound": "No se encontró el emisor. Revisa el Wi-Fi/Hotspot.",
   "packAddAtLeastOne": "Añade al menos 1 producto al pack con «Añadir producto».",
-  "packInsufficientStock": "Stock insuficiente de \"{product}\" para montar {quantity} unidades.",
+  "packInsufficientStock": "No hay suficiente \"{product}\" para preparar {quantity} packs.",
   "@packInsufficientStock": {
     "placeholders": {
       "product": {},
@@ -700,7 +686,7 @@
   },
   "comboSaved": "Combo guardado",
   "comboDeleted": "Combo eliminado",
-  "combosEmpty": "Sin combos. Crea uno para vender conjuntos a precio fijo sin montar packs.",
+  "combosEmpty": "Sin combos. Crea uno para vender conjuntos a precio fijo sin preparar packs.",
   "comboBadge": "Combo",
   "comboCartTitle": "Combo · {name}",
   "@comboCartTitle": {
@@ -950,7 +936,7 @@
       }
     }
   },
-  "packCanAssemble": "Con el stock actual se pueden montar {count} más",
+  "packCanAssemble": "Te da para hacer {count} más",
   "@packCanAssemble": {
     "placeholders": {
       "count": {
@@ -958,8 +944,8 @@
       }
     }
   },
-  "packCannotAssemble": "No hay stock para montar otro",
-  "packComponentStock": "{count} en stock",
+  "packCannotAssemble": "No te da para hacer otro",
+  "packComponentStock": "quedan {count}",
   "@packComponentStock": {
     "placeholders": {
       "count": {
@@ -1680,7 +1666,7 @@
   "cashUndo": "Deshacer",
   "cashClear": "Borrar",
   "cashRemoveOne": "Quitar uno",
-  "summaryCostInfo": "Lo que te costó el stock que tienes ahora, incluidos los productos que hay montados dentro de packs.",
+  "summaryCostInfo": "Lo que te costó el stock que tienes ahora, incluidos los productos que hay dentro de packs.",
   "summaryValueInfo": "Lo que ingresarías si vendieras todo el stock actual (productos y packs) a su precio de venta.",
   "summaryProfitInfo": "Lo que ya has ganado con las ventas hechas: lo cobrado menos lo que costó lo vendido, con las devoluciones descontadas.",
   "summaryLowStockValue": "{count} por reponer",
@@ -1773,7 +1759,7 @@
   "settingsVibration": "Vibración",
   "settingsVibrationHint": "Al tocar, en los límites y al cobrar",
   "coachInventoryItem": "Toca un producto para editarlo; la foto, la categoría y la oferta se cambian tocándolas. Con − y + ajustas el stock, y si lo mantienes pulsado seleccionas varios.",
-  "coachPacksItem": "Toca un pack para ver qué productos lleva. Con − y + cambias cuántos hay montados; el lápiz lo edita y la papelera lo borra.",
+  "coachPacksItem": "Toca un pack para ver qué lleva y toca sus productos para editarlo. Con − y + cambias cuántos tienes hechos: sus productos salen del inventario o vuelven a él.",
   "coachPromosItem": "Toca una oferta para editarla. En el menú ⋮ la aplicas a productos o a una categoría, o la borras.",
   "coachTicketsItem": "Cada día agrupa sus tickets con el total. Toca un ticket para ver el detalle, devolver artículos o asignarlo a una feria.",
   "coachSalesItem": "Toca un producto para añadirlo al carrito; si lo mantienes pulsado ves su ficha. La etiqueta de la esquina es el stock que queda.",
@@ -1826,11 +1812,14 @@
     }
   },
   "dashTicketRefunded": "Devuelto",
-  "dashUnitsCount": "{count, plural, =1{1 unidad} other{{count} unidades}}",
+  "dashUnitsCount": "{count, plural, =1{1 unidad} other{{number} unidades}}",
   "@dashUnitsCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "number": {
+        "type": "String"
       }
     }
   },
@@ -1926,5 +1915,97 @@
   "salesPreviewRemoveAll": "Quitar todas",
   "salesPreviewViewPhoto": "Ver foto",
   "dashCash": "Caja general",
-  "dashCashInfo": "Es lo cobrado en todas las ferias y ventas directas, no solo hoy, con las devoluciones descontadas."
+  "dashCashInfo": "Es lo cobrado en todas las ferias y ventas directas, no solo hoy, con las devoluciones descontadas.",
+  "loadErrorTitle": "No se han podido cargar los datos",
+  "loadErrorMessage": "Vuelve a intentarlo. Si sigue fallando, cierra la app y ábrela de nuevo.",
+  "loadErrorReload": "No se han podido actualizar los datos de la pantalla",
+  "retry": "Reintentar",
+  "startupErrorTitle": "No se ha podido abrir la app",
+  "startupErrorMessage": "Ha fallado la lectura de tus datos. Prueba otra vez o reinicia el móvil. No desinstales la app: perderías los datos.",
+  "photoChange": "Cambiar foto",
+  "photoAdd": "Añadir foto",
+  "photoChangeOf": "Cambiar foto de {name}",
+  "@photoChangeOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoAddOf": "Añadir foto a {name}",
+  "@photoAddOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "packShowContents": "Ver qué lleva {pack}",
+  "@packShowContents": {
+    "placeholders": {
+      "pack": {
+        "type": "String"
+      }
+    }
+  },
+  "packHideContents": "Ocultar lo que lleva {pack}",
+  "@packHideContents": {
+    "placeholders": {
+      "pack": {
+        "type": "String"
+      }
+    }
+  },
+  "packShowProducts": "Ver productos",
+  "packHideProducts": "Ocultar",
+  "backupCheckTitle": "Última revisión automática",
+  "backupCheckToday": "Hoy a las {time}",
+  "@backupCheckToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCheckYesterday": "Ayer a las {time}",
+  "@backupCheckYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCheckCreated": "{when} · copia guardada",
+  "@backupCheckCreated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCheckUnchanged": "{when} · sin cambios que guardar",
+  "@backupCheckUnchanged": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCheckFailed": "{when} · no se pudo guardar",
+  "@backupCheckFailed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupBatteryRestrictedTitle": "El móvil frena la copia",
+  "backupBatteryOverdueTitle": "Días sin copia nocturna",
+  "backupBatteryHelp": "En Batería, elige «Sin restricciones»",
+  "backupBatteryAction": "Ajustes",
+  "backupBatteryOpenFailed": "No se pudieron abrir los ajustes del móvil",
+  "navDashboardSubtitle": "Resumen y balance",
+  "navSalesSubtitle": "Cobrar productos y packs",
+  "navPacksSubtitle": "Varios productos en uno",
+  "navDataManagementSubtitle": "Guardar y pasar tus datos"
 }

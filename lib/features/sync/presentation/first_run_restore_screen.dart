@@ -189,7 +189,7 @@ class _FirstRunRestoreScreenState extends State<FirstRunRestoreScreen> {
                             padding: const EdgeInsets.all(AppSpacing.lg),
                             child: Row(
                               children: [
-                                const IconBadge(Icons.history),
+                                const IconBadge(Icons.smartphone),
                                 const SizedBox(width: AppSpacing.md),
                                 Expanded(
                                   child: Column(

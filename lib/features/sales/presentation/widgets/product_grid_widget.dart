@@ -148,8 +148,7 @@ class _ProductGridWidgetState extends State<ProductGridWidget> {
           onRemove: () => onRemoveFromCart(product),
           onRemoveAll: () => onRemoveAllFromCart(product),
           comboLabel: switch (widget.comboMarks[product.id]) {
-            final marks? =>
-              '${context.l10n.comboBadge} ${ComboMark.letters(marks)}',
+            final marks? => ComboMark.letters(marks),
             null => null,
           },
           highlight:

@@ -57,6 +57,9 @@ class _PacksScreenState extends State<PacksScreen> {
   List<Product> _availableProducts = [];
   bool _isLoading = true;
 
+  /// Falló la primera carga: se ve el error con «Reintentar» (CORE-032).
+  bool _loadFailed = false;
+
   // 💡 Variable para el texto de búsqueda
   String _searchQuery = '';
 
@@ -96,15 +99,39 @@ class _PacksScreenState extends State<PacksScreen> {
 
   Future<void> _loadData() async {
     // Sin indicador de carga al recargar: se conserva la posición del scroll
-
-    final packs = await _packRepository.getPacks();
-    final products = await _productRepository.getProducts();
+    // Reintento tras un error: vuelve el indicador de carga
+    if (_loadFailed) {
+      setState(() {
+        _loadFailed = false;
+        _isLoading = true;
+      });
+    }
+    final List<Pack> packs;
+    final List<Product> products;
+    try {
+      packs = await _packRepository.getPacks();
+      products = await _productRepository.getProducts();
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (!mounted) return;
+      if (_isLoading) {
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+        });
+      } else {
+        // Ya había datos: se conservan y solo se avisa (CORE-032)
+        AppAlerts.showError(context, context.l10n.loadErrorReload);
+      }
+      return;
+    }
 
     if (!mounted) return;
     setState(() {
       _packs = packs;
       _availableProducts = products;
       _isLoading = false;
+      _loadFailed = false;
     });
     // Vacía o con elementos: al pasar de una a otra se mira de nuevo
     final hasItems = _packs.isNotEmpty;
@@ -284,14 +311,18 @@ class _PacksScreenState extends State<PacksScreen> {
         appBar: AppBar(
           title: Text(context.l10n.packsTitle),
           actions: [
-            HelpButton(
-              onPressed: () => CoachGuide.replay(context, 'packs', _guideSteps),
-            ),
+            if (!_loadFailed)
+              HelpButton(
+                onPressed: () =>
+                    CoachGuide.replay(context, 'packs', _guideSteps),
+              ),
           ],
         ),
         drawer: appDrawer(context),
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
+            : _loadFailed
+            ? LoadErrorState(onRetry: _loadData)
             : Column(
                 children: [
                   // --- 💡 BARRA DE BÚSQUEDA ---
@@ -343,6 +374,7 @@ class _PacksScreenState extends State<PacksScreen> {
                               ]);
 
                               final item = PackListItem(
+                                key: ValueKey(pack.id),
                                 pack: pack,
                                 onEdit: (pack) =>
                                     _showPackDialog(existingPack: pack),
@@ -368,13 +400,15 @@ class _PacksScreenState extends State<PacksScreen> {
                   ),
                 ],
               ),
-        floatingActionButton: FloatingActionButton(
-          key: _targetKey,
-          // Sin texto visible: TalkBack lee el tooltip
-          tooltip: context.l10n.createPackTitle,
-          onPressed: () => _showPackDialog(origin: _targetKey),
-          child: const Icon(Icons.add),
-        ),
+        floatingActionButton: _loadFailed
+            ? null
+            : FloatingActionButton(
+                key: _targetKey,
+                // Sin texto visible: TalkBack lee el tooltip
+                tooltip: context.l10n.createPackTitle,
+                onPressed: () => _showPackDialog(origin: _targetKey),
+                child: const Icon(Icons.add),
+              ),
       ),
     );
   }

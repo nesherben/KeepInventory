@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../config/app_flavor.dart';
 import 'app_colors.dart';
@@ -13,6 +14,23 @@ abstract final class AppTheme {
   /// que es siempre el caso en la versión de GitHub (color fijo).
   static Color? effectivePrimary({Color? custom, Color? dynamic}) =>
       AppFlavor.hasThemeColors ? custom ?? dynamic : null;
+
+  /// Barras de Android con el tema que muestra la app, no el del sistema
+  /// (CORE-033). La de estado la sigue llevando cada `AppBar`.
+  static SystemUiOverlayStyle systemBars(ThemeData theme) {
+    final icons = theme.brightness == Brightness.dark
+        ? Brightness.light
+        : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: theme.brightness,
+      systemNavigationBarColor: theme.scaffoldBackgroundColor,
+      systemNavigationBarIconBrightness: icons,
+      // Sin el velo de Android, que sigue el tema del sistema
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   static ThemeData light({Color? dynamicPrimary}) =>
       _buildTheme(Brightness.light, dynamicPrimary: dynamicPrimary);
@@ -258,6 +276,22 @@ abstract final class AppTheme {
     return _contrast(primary, AppColors.onPrimary) >= _contrast(primary, dark)
         ? AppColors.onPrimary
         : dark;
+  }
+
+  /// Degradado de la tarjeta de caja, que lleva texto blanco. En oscuro el
+  /// color principal es claro: se oscurece hasta que el blanco se lee bien
+  /// en todo el fondo (CORE-035).
+  static List<Color> cashGradient(Color primary, Brightness theme) {
+    final hsl = HSLColor.fromColor(primary);
+    if (theme == Brightness.light) {
+      return [hsl.withLightness(0.35).toColor(), primary];
+    }
+    // Mismo tono sobrio que el color principal en claro
+    final end = HSLColor.fromColor(legibleOnWhite(primary));
+    return [
+      end.withLightness(math.max(0, end.lightness - 0.12)).toColor(),
+      end.toColor(),
+    ];
   }
 
   static Color _tinted(Color base, Color seed) {
