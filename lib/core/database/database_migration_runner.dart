@@ -33,7 +33,45 @@ class DatabaseMigrationRunner {
     await _upgradeManualDiscounts(oldVersion, execute);
     await _upgradeChangeLog(oldVersion, execute);
     await _upgradeSaleHidden(oldVersion, execute);
+    await _upgradeSaleCost(oldVersion, execute);
   }
+
+  /// v23: coste guardado en cada línea vendida (SALES-024). Las ventas de
+  /// antes se rellenan con el coste actual, que es lo que ya se veía.
+  static Future<void> _upgradeSaleCost(
+    int oldVersion,
+    DatabaseSqlExecutor execute,
+  ) async {
+    if (oldVersion >= 23) return;
+    for (final sql in saleCostAlters) {
+      try {
+        await execute(sql);
+      } catch (error) {
+        if (!error.toString().toLowerCase().contains('duplicate column')) {
+          rethrow;
+        }
+      }
+    }
+    for (final sql in saleCostBackfill) {
+      await execute(sql);
+    }
+  }
+
+  static const saleCostAlters = [
+    'ALTER TABLE sale_items ADD COLUMN unit_cost REAL',
+    'ALTER TABLE sale_packs ADD COLUMN unit_cost REAL',
+  ];
+
+  static const saleCostBackfill = [
+    'UPDATE sale_items SET unit_cost = COALESCE('
+        '(SELECT cost FROM products WHERE products.id = sale_items.product_id), 0) '
+        'WHERE unit_cost IS NULL',
+    'UPDATE sale_packs SET unit_cost = COALESCE('
+        '(SELECT SUM(p.cost * pi.quantity) FROM pack_items pi '
+        'JOIN products p ON p.id = pi.product_id '
+        'WHERE pi.pack_id = sale_packs.pack_id), 0) '
+        'WHERE unit_cost IS NULL',
+  ];
 
   /// v22: tickets ocultos en el historial (0 = visible; siguen contando).
   static Future<void> _upgradeSaleHidden(

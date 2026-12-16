@@ -8,7 +8,9 @@ import '../domain/export_table.dart';
 /// Libro de Excel (.xlsx) hecho a mano (EXP-004): un zip con el XML mínimo
 /// de SpreadsheetML. Una hoja por tabla, cabecera en negrita con fondo, fija
 /// y con filtros, anchos de columna, importes como números con formato de
-/// euros y fechas como fechas. Sin dependencias más allá de `archive`.
+/// euros, fechas como fechas y fórmulas con su resultado ya calculado. Las
+/// hojas libres (simulador) van detrás de las tablas. Sin dependencias más
+/// allá de `archive`. Los textos nunca se escriben como fórmula.
 class XlsxWriter {
   const XlsxWriter._();
 
@@ -22,21 +24,43 @@ class XlsxWriter {
   static const _sBoldMoney = 7;
   static const _sBoldInteger = 8;
   static const _sNote = 9;
+  static const _sPercent = 10;
+  static const _sBoldPercent = 11;
+  static const _sInputMoney = 12;
+  static const _sInputPercent = 13;
+  static const _sInputInteger = 14;
+  static const _sTitle = 15;
+  static const _sSection = 16;
+  static const _sLabel = 0;
 
-  static Uint8List write(List<ExportTable> tables, {required String locale}) {
-    final names = _sheetNames(tables);
+  static Uint8List write(
+    List<ExportTable> tables, {
+    required String locale,
+    List<ExportSheet> sheets = const [],
+  }) {
+    final names = _sheetNames([
+      for (final t in tables) t.title,
+      for (final s in sheets) s.title,
+    ]);
+    final count = tables.length + sheets.length;
     final archive = Archive();
     void add(String path, String xml) =>
         archive.addFile(ArchiveFile.bytes(path, utf8.encode(xml)));
 
-    add('[Content_Types].xml', _contentTypes(tables.length));
+    add('[Content_Types].xml', _contentTypes(count));
     add('_rels/.rels', _rootRels);
     add('docProps/app.xml', _appXml);
     add('xl/workbook.xml', _workbook(tables, names));
-    add('xl/_rels/workbook.xml.rels', _workbookRels(tables.length));
+    add('xl/_rels/workbook.xml.rels', _workbookRels(count));
     add('xl/styles.xml', _styles(locale));
     for (var i = 0; i < tables.length; i++) {
       add('xl/worksheets/sheet${i + 1}.xml', _sheet(tables[i]));
+    }
+    for (var i = 0; i < sheets.length; i++) {
+      add(
+        'xl/worksheets/sheet${tables.length + i + 1}.xml',
+        _freeSheet(sheets[i]),
+      );
     }
     return ZipEncoder().encodeBytes(archive);
   }
@@ -82,7 +106,7 @@ class XlsxWriter {
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
       '<bookViews><workbookView/></bookViews><sheets>',
     );
-    for (var i = 0; i < tables.length; i++) {
+    for (var i = 0; i < names.length; i++) {
       b.write(
         '<sheet name="${_escape(names[i])}" sheetId="${i + 1}" r:id="rId${i + 1}"/>',
       );
@@ -98,7 +122,8 @@ class XlsxWriter {
         '</definedName>',
       );
     }
-    b.write('</definedNames></workbook>');
+    // Que la app que lo abra recalcule las fórmulas
+    b.write('</definedNames><calcPr fullCalcOnLoad="1"/></workbook>');
     return b.toString();
   }
 
@@ -124,20 +149,23 @@ class XlsxWriter {
     final dateFormat = spanish ? 'dd/mm/yyyy' : 'yyyy-mm-dd';
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-        '<numFmts count="3">'
+        '<numFmts count="4">'
         '<numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/>'
         '<numFmt numFmtId="165" formatCode="$dateFormat"/>'
         '<numFmt numFmtId="166" formatCode="hh:mm"/>'
+        '<numFmt numFmtId="167" formatCode="0.0%"/>'
         '</numFmts>'
-        '<fonts count="3">'
+        '<fonts count="4">'
         '<font><sz val="11"/><name val="Calibri"/></font>'
         '<font><b/><sz val="11"/><name val="Calibri"/></font>'
         '<font><i/><sz val="10"/><color rgb="FF6B7280"/><name val="Calibri"/></font>'
+        '<font><b/><sz val="15"/><color rgb="FF0F766E"/><name val="Calibri"/></font>'
         '</fonts>'
-        '<fills count="3">'
+        '<fills count="4">'
         '<fill><patternFill patternType="none"/></fill>'
         '<fill><patternFill patternType="gray125"/></fill>'
         '<fill><patternFill patternType="solid"><fgColor rgb="FFE6F2F0"/><bgColor indexed="64"/></patternFill></fill>'
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2B3"/><bgColor indexed="64"/></patternFill></fill>'
         '</fills>'
         '<borders count="3">'
         '<border><left/><right/><top/><bottom/><diagonal/></border>'
@@ -145,7 +173,7 @@ class XlsxWriter {
         '<border><left/><right/><top style="thin"><color rgb="FF9CA3AF"/></top><bottom/><diagonal/></border>'
         '</borders>'
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        '<cellXfs count="10">'
+        '<cellXfs count="17">'
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
         '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf>'
         '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
@@ -156,6 +184,13 @@ class XlsxWriter {
         '<xf numFmtId="164" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyNumberFormat="1"/>'
         '<xf numFmtId="1" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyNumberFormat="1"/>'
         '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+        '<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+        '<xf numFmtId="167" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyNumberFormat="1"/>'
+        '<xf numFmtId="164" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyNumberFormat="1"/>'
+        '<xf numFmtId="167" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyNumberFormat="1"/>'
+        '<xf numFmtId="1" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyNumberFormat="1"/>'
+        '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
         '</cellXfs>'
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
         '</styleSheet>';
@@ -193,7 +228,7 @@ class XlsxWriter {
       b.write('<row r="$row">');
       for (var c = 0; c < table.columns.length; c++) {
         final value = c < values.length ? values[c] : null;
-        b.write(_cell(_ref(c, row), value, table.columns[c].type, false));
+        b.write(_cell(_ref(c, row), value, table.columns[c], false));
       }
       b.write('</row>');
     }
@@ -202,7 +237,7 @@ class XlsxWriter {
       b.write('<row r="$row">');
       for (var c = 0; c < table.columns.length; c++) {
         final value = c < table.totals!.length ? table.totals![c] : null;
-        b.write(_cell(_ref(c, row), value, table.columns[c].type, true));
+        b.write(_cell(_ref(c, row), value, table.columns[c], true));
       }
       b.write('</row>');
     }
@@ -218,14 +253,80 @@ class XlsxWriter {
     return b.toString();
   }
 
+  static String _freeSheet(ExportSheet sheet) {
+    final b = StringBuffer(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      '<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>'
+      '<sheetFormatPr defaultRowHeight="15"/><cols>',
+    );
+    for (var c = 0; c < sheet.widths.length; c++) {
+      b.write(
+        '<col min="${c + 1}" max="${c + 1}" '
+        'width="${sheet.widths[c]}" customWidth="1"/>',
+      );
+    }
+    b.write('</cols><sheetData>');
+    for (var r = 0; r < sheet.rows.length; r++) {
+      b.write('<row r="${r + 1}">');
+      for (var c = 0; c < sheet.rows[r].length; c++) {
+        final cell = sheet.rows[r][c];
+        if (cell == null) continue;
+        final ref = _ref(c, r + 1);
+        final style = switch (cell.style) {
+          SheetStyle.title => _sTitle,
+          SheetStyle.section => _sSection,
+          SheetStyle.label => _sLabel,
+          SheetStyle.note => _sNote,
+          SheetStyle.inputMoney => _sInputMoney,
+          SheetStyle.inputPercent => _sInputPercent,
+          SheetStyle.inputInteger => _sInputInteger,
+          SheetStyle.money => _sMoney,
+          SheetStyle.percent => _sPercent,
+          SheetStyle.integer => _sInteger,
+        };
+        final value = cell.value;
+        if (value is Formula) {
+          b.write(_formula(ref, value, style));
+        } else if (value is num) {
+          b.write('<c r="$ref" s="$style"><v>$value</v></c>');
+        } else {
+          b.write(_text(ref, value.toString(), style));
+        }
+      }
+      b.write('</row>');
+    }
+    b.write('</sheetData></worksheet>');
+    return b.toString();
+  }
+
   // ----------------------------------------------------------------- celdas
+
+  static int _numberStyle(ExportCellType type, bool bold) => switch (type) {
+    ExportCellType.money => bold ? _sBoldMoney : _sMoney,
+    ExportCellType.integer => bold ? _sBoldInteger : _sInteger,
+    ExportCellType.percent => bold ? _sBoldPercent : _sPercent,
+    _ => bold ? _sBoldText : 0,
+  };
+
+  static String _formula(String ref, Formula f, int style) {
+    final value = f.value;
+    final text = value is String;
+    return '<c r="$ref"${style == 0 ? '' : ' s="$style"'}${text ? ' t="str"' : ''}>'
+        '<f>${_escape(f.expression)}</f>'
+        '<v>${text ? _escape(value) : value}</v></c>';
+  }
 
   static String _cell(
     String ref,
     Object? value,
-    ExportCellType type,
+    ExportColumn column,
     bool bold,
   ) {
+    final type = column.type;
+    if (value is Formula) {
+      return _formula(ref, value, _numberStyle(type, bold));
+    }
     if (value == null) {
       // Celda vacía con borde en la fila de totales
       return bold ? '<c r="$ref" s="$_sBoldText"/>' : '';
@@ -241,16 +342,11 @@ class XlsxWriter {
       return '<c r="$ref" s="$style"><v>$serial</v></c>';
     }
     if (value is num) {
-      final style = switch (type) {
-        ExportCellType.money => bold ? _sBoldMoney : _sMoney,
-        ExportCellType.integer => bold ? _sBoldInteger : _sInteger,
-        _ => bold ? _sBoldText : 0,
-      };
       // Redondeo a céntimos para no arrastrar 0.30000000000000004
-      final number = type == ExportCellType.money
+      final number = type == ExportCellType.money && !column.exact
           ? (value * 100).round() / 100
           : value;
-      return '<c r="$ref" s="$style"><v>$number</v></c>';
+      return '<c r="$ref" s="${_numberStyle(type, bold)}"><v>$number</v></c>';
     }
     return _text(ref, value.toString(), bold ? _sBoldText : 0);
   }
@@ -296,12 +392,12 @@ class XlsxWriter {
   }
 
   /// Nombres de hoja válidos (≤ 31 caracteres, sin `[]:*?/\`) y únicos.
-  static List<String> _sheetNames(List<ExportTable> tables) {
+  static List<String> _sheetNames(List<String> titles) {
     final used = <String>{};
     return [
-      for (final t in tables)
+      for (final title in titles)
         () {
-          var base = t.title.replaceAll(RegExp(r'[\[\]:*?/\\]'), ' ').trim();
+          var base = title.replaceAll(RegExp(r'[\[\]:*?/\\]'), ' ').trim();
           if (base.isEmpty) base = 'Hoja';
           if (base.length > 28) base = base.substring(0, 28);
           var name = base;

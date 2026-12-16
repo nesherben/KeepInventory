@@ -41,6 +41,24 @@ class SaleLocalDatasource {
     }
   }
 
+  /// Coste actual de un producto, para congelarlo en la línea (SALES-024).
+  Future<double> _productCost(Transaction txn, int productId) async {
+    final rows = await txn.rawQuery('SELECT cost FROM products WHERE id = ?', [
+      productId,
+    ]);
+    return rows.isEmpty ? 0 : (rows.first['cost'] as num?)?.toDouble() ?? 0;
+  }
+
+  /// Coste actual de un pack: la suma de sus componentes.
+  Future<double> _packCost(Transaction txn, int packId) async {
+    final rows = await txn.rawQuery(
+      'SELECT SUM(p.cost * pi.quantity) AS cost FROM pack_items pi '
+      'JOIN products p ON p.id = pi.product_id WHERE pi.pack_id = ?',
+      [packId],
+    );
+    return (rows.first['cost'] as num?)?.toDouble() ?? 0;
+  }
+
   /// Guarda la venta (y descuenta stock); devuelve su id.
   Future<int> processSale(Sale sale) async {
     final database = await db;
@@ -84,6 +102,7 @@ class SaleLocalDatasource {
               : comboIds[item.saleComboId],
           'manual_discount_type': item.manualDiscountType?.dbValue,
           'manual_discount_value': item.manualDiscountValue,
+          'unit_cost': await _productCost(txn, item.productId),
         });
 
         // El stock no puede quedar negativo: si ya no alcanza, se deshace la venta
@@ -106,6 +125,7 @@ class SaleLocalDatasource {
           'pack_id': packItem.packId,
           'quantity': packItem.quantity,
           'historical_price': packItem.historicalPrice,
+          'unit_cost': await _packCost(txn, packItem.packId),
         });
 
         final updated = await txn.rawUpdate(
@@ -173,6 +193,7 @@ class SaleLocalDatasource {
               ),
               manualDiscountValue: (itemMap['manual_discount_value'] as num?)
                   ?.toDouble(),
+              unitCost: (itemMap['unit_cost'] as num?)?.toDouble(),
             ),
           )
           .toList();
@@ -196,6 +217,7 @@ class SaleLocalDatasource {
               packName: pMap['pack_name'] as String?,
               quantity: pMap['quantity'] as int,
               historicalPrice: (pMap['historical_price'] as num).toDouble(),
+              unitCost: (pMap['unit_cost'] as num?)?.toDouble(),
             ),
           )
           .toList();
@@ -333,6 +355,16 @@ class SaleLocalDatasource {
         sale: originalSale,
         itemsToRefund: itemsToRefund,
       );
+      // Las líneas se reescriben: el coste de cada producto se conserva
+      final costs = {
+        for (final row in await txn.query(
+          'sale_items',
+          columns: ['product_id', 'unit_cost'],
+          where: 'sale_id = ?',
+          whereArgs: [originalSale.id],
+        ))
+          row['product_id'] as int: row['unit_cost'],
+      };
       await txn.delete(
         'sale_items',
         where: 'sale_id = ?',
@@ -368,6 +400,7 @@ class SaleLocalDatasource {
           'sale_combo_id': item.saleComboId,
           'manual_discount_type': item.manualDiscountType?.dbValue,
           'manual_discount_value': item.manualDiscountValue,
+          'unit_cost': costs[item.productId],
         });
       }
 

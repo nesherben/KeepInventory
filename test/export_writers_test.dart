@@ -117,6 +117,69 @@ void main() {
     });
   });
 
+  group('formulas and free sheets', () {
+    const table = ExportTable(
+      title: 'Líneas',
+      fileId: 'lineas',
+      columns: [
+        ExportColumn('Nombre', ExportCellType.text),
+        ExportColumn('Total', ExportCellType.money),
+        ExportColumn('Margen', ExportCellType.percent),
+      ],
+      rows: [
+        ['=2+2', Formula('A1*"x"<2', 3.0), 0.25],
+      ],
+    );
+
+    test('xlsx writes the formula and its value; text stays text', () {
+      final zip = ZipDecoder().decodeBytes(
+        XlsxWriter.write(
+          [table],
+          locale: 'es',
+          sheets: const [
+            ExportSheet(
+              title: 'Simulador',
+              widths: [30, 12],
+              rows: [
+                [
+                  SheetCell('Gastos', SheetStyle.label),
+                  SheetCell(5, SheetStyle.inputMoney),
+                ],
+                [
+                  null,
+                  SheetCell(Formula('B1', 'No se cubren'), SheetStyle.integer),
+                ],
+              ],
+            ),
+          ],
+        ),
+      );
+      String part(String name) =>
+          utf8.decode(zip.findFile(name)!.content as List<int>);
+      final sheet = part('xl/worksheets/sheet1.xml');
+      expect(
+        sheet,
+        contains('<f>A1*&quot;x&quot;&lt;2</f><v>3.0</v></c>'),
+      );
+      expect(
+        sheet,
+        contains('<c r="A2" t="inlineStr"><is><t xml:space="preserve">=2+2'),
+      );
+      final free = part('xl/worksheets/sheet2.xml');
+      expect(free, contains('<c r="B1" s="12"><v>5</v></c>'));
+      expect(free, contains('t="str"><f>B1</f><v>No se cubren</v>'));
+      expect(() => XmlDocument.parse(free), returnsNormally);
+      expect(part('xl/workbook.xml'), contains('name="Simulador"'));
+    });
+
+    test('csv writes values, never formulas', () {
+      final lines = utf8
+          .decode(CsvWriter.write(table, locale: 'es').sublist(3))
+          .split('\r\n');
+      expect(lines[1], "'=2+2;3,00;25,00%");
+    });
+  });
+
   group('ExportService', () {
     late AppLocalizations l;
     setUpAll(() async {
@@ -194,6 +257,55 @@ void main() {
       expect(files.single.name, 'KeepInventory_datos_todo.pdf');
       expect(ascii.decode(files.single.bytes.sublist(0, 4)), '%PDF');
       expect(files.single.bytes.length, greaterThan(1000));
+    });
+
+    test('PDF with many tickets, ticket list and stock only', () async {
+      Future<pw.Font> font(String name) async => pw.Font.ttf(
+        (await File('assets/fonts/$name').readAsBytes()).buffer.asByteData(),
+      );
+      final fonts = (
+        await font('Roboto-Regular.ttf'),
+        await font('Roboto-Bold.ttf'),
+      );
+      final many = ExportData(
+        sales: [
+          for (var i = 1; i <= 120; i++)
+            Sale(
+              id: i,
+              date: DateTime(2026, 1 + i % 11, 1 + i % 27),
+              totalAmount: i % 13 + 1,
+              fairName: i.isEven ? 'Feria con un nombre muy largo $i' : null,
+              paymentMethod: PaymentMethod.values[i % 3],
+              items: [
+                SaleItem(
+                  productId: i % 15,
+                  productName: 'Producto ${i % 15}',
+                  quantity: 1,
+                  historicalPrice: i % 13 + 1,
+                  unitCost: i % 5,
+                ),
+              ],
+            ),
+        ],
+        products: [
+          for (var i = 0; i < 80; i++)
+            Product(name: 'Producto $i', units: i % 7, price: 5, cost: 2),
+        ],
+      );
+      for (final options in const [
+        ExportOptions(format: ExportFormat.pdf, ticketList: true),
+        ExportOptions(format: ExportFormat.pdf, sales: false),
+        ExportOptions(format: ExportFormat.pdf, inventory: false),
+      ]) {
+        final files = await service.build(
+          options,
+          many,
+          l,
+          'es',
+          pdfFonts: fonts,
+        );
+        expect(ascii.decode(files.single.bytes.sublist(0, 4)), '%PDF');
+      }
     });
   });
 }

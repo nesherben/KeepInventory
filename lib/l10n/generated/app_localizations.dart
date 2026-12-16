@@ -5783,7 +5783,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportFormatXlsxHint.
   ///
   /// In es, this message translates to:
-  /// **'Hoja de cálculo ordenada, una pestaña por tabla. Se abre en Excel, Google Sheets o LibreOffice.'**
+  /// **'Con fórmulas que se recalculan y un simulador de feria. Se abre en Excel, Google Sheets o LibreOffice.'**
   String get exportFormatXlsxHint;
 
   /// No description provided for @exportRecommended.
@@ -5801,7 +5801,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportFormatPdfHint.
   ///
   /// In es, this message translates to:
-  /// **'Informe para leer, enviar o imprimir.'**
+  /// **'Balance con gráficas para leer, enviar o imprimir.'**
   String get exportFormatPdfHint;
 
   /// No description provided for @exportFormatCsv.
@@ -6264,6 +6264,348 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No hay ninguna app para abrir este archivo. Compártelo para abrirlo en otro sitio.'**
   String get exportNoAppToOpen;
+
+  /// No description provided for @productAverageCostToggle.
+  ///
+  /// In es, this message translates to:
+  /// **'Promediar con el stock que ya tenías'**
+  String get productAverageCostToggle;
+
+  /// No description provided for @productAverageCostResult.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste medio: {average} € ({oldUnits} a {oldCost} € y {added} a {newCost} €)'**
+  String productAverageCostResult(
+    int oldUnits,
+    int added,
+    String average,
+    String oldCost,
+    String newCost,
+  );
+
+  /// No description provided for @productAverageCostOff.
+  ///
+  /// In es, this message translates to:
+  /// **'El coste nuevo sustituye al anterior'**
+  String get productAverageCostOff;
+
+  /// No description provided for @exportColCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código'**
+  String get exportColCode;
+
+  /// No description provided for @exportColUnitCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste unidad'**
+  String get exportColUnitCost;
+
+  /// No description provided for @exportColProfit.
+  ///
+  /// In es, this message translates to:
+  /// **'Beneficio'**
+  String get exportColProfit;
+
+  /// No description provided for @exportColMargin.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen'**
+  String get exportColMargin;
+
+  /// No description provided for @exportColPotential.
+  ///
+  /// In es, this message translates to:
+  /// **'Margen posible'**
+  String get exportColPotential;
+
+  /// No description provided for @exportSheetSimulator.
+  ///
+  /// In es, this message translates to:
+  /// **'Simulador'**
+  String get exportSheetSimulator;
+
+  /// No description provided for @simTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Simulador de feria'**
+  String get simTitle;
+
+  /// No description provided for @simHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia las celdas amarillas: el resto se calcula solo'**
+  String get simHint;
+
+  /// No description provided for @simInputs.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus supuestos'**
+  String get simInputs;
+
+  /// No description provided for @simPriceChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio de precio'**
+  String get simPriceChange;
+
+  /// No description provided for @simDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento medio'**
+  String get simDiscount;
+
+  /// No description provided for @simSellThrough.
+  ///
+  /// In es, this message translates to:
+  /// **'Mercancía que esperas vender'**
+  String get simSellThrough;
+
+  /// No description provided for @simExpenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos de la feria'**
+  String get simExpenses;
+
+  /// No description provided for @simDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Días'**
+  String get simDays;
+
+  /// No description provided for @simCardShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado con tarjeta'**
+  String get simCardShare;
+
+  /// No description provided for @simCardFee.
+  ///
+  /// In es, this message translates to:
+  /// **'Comisión de la tarjeta'**
+  String get simCardFee;
+
+  /// No description provided for @simStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu inventario'**
+  String get simStock;
+
+  /// No description provided for @simUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades en el almacén'**
+  String get simUnits;
+
+  /// No description provided for @simResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado previsto'**
+  String get simResults;
+
+  /// No description provided for @simSoldUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades vendidas'**
+  String get simSoldUnits;
+
+  /// No description provided for @simAvgPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio medio de venta'**
+  String get simAvgPrice;
+
+  /// No description provided for @simAvgCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste medio'**
+  String get simAvgCost;
+
+  /// No description provided for @simIncome.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get simIncome;
+
+  /// No description provided for @simCogs.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste de lo vendido'**
+  String get simCogs;
+
+  /// No description provided for @simFees.
+  ///
+  /// In es, this message translates to:
+  /// **'Comisiones de tarjeta'**
+  String get simFees;
+
+  /// No description provided for @simProfit.
+  ///
+  /// In es, this message translates to:
+  /// **'Beneficio previsto'**
+  String get simProfit;
+
+  /// No description provided for @simPerDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Beneficio por día'**
+  String get simPerDay;
+
+  /// No description provided for @simBreakEven.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades para cubrir gastos'**
+  String get simBreakEven;
+
+  /// No description provided for @simNotCovered.
+  ///
+  /// In es, this message translates to:
+  /// **'No se cubren'**
+  String get simNotCovered;
+
+  /// No description provided for @pdfNetProfit.
+  ///
+  /// In es, this message translates to:
+  /// **'Beneficio neto'**
+  String get pdfNetProfit;
+
+  /// No description provided for @pdfCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Caja'**
+  String get pdfCash;
+
+  /// No description provided for @pdfVsPreviousMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Frente al mes anterior'**
+  String get pdfVsPreviousMonth;
+
+  /// No description provided for @pdfVsPreviousYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Frente al año anterior'**
+  String get pdfVsPreviousYear;
+
+  /// No description provided for @pdfVsOtherFairs.
+  ///
+  /// In es, this message translates to:
+  /// **'Frente a la media de las otras ferias'**
+  String get pdfVsOtherFairs;
+
+  /// No description provided for @pdfComparison.
+  ///
+  /// In es, this message translates to:
+  /// **'{label}: {profit} de beneficio y {income} de caja'**
+  String pdfComparison(String label, String profit, String income);
+
+  /// No description provided for @pdfNoCost.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto vendido no tiene coste: su venta cuenta entera como beneficio} other{{count} productos vendidos no tienen coste: su venta cuenta entera como beneficio}}'**
+  String pdfNoCost(int count);
+
+  /// No description provided for @pdfOutOfStock.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 agotado} other{{count} agotados}}'**
+  String pdfOutOfStock(int count);
+
+  /// No description provided for @pdfLowStock.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 con poco stock} other{{count} con poco stock}}'**
+  String pdfLowStock(int count);
+
+  /// No description provided for @pdfStockCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario a coste'**
+  String get pdfStockCost;
+
+  /// No description provided for @pdfChartGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Beneficio por feria o día'**
+  String get pdfChartGroups;
+
+  /// No description provided for @pdfChartMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'Beneficio por mes'**
+  String get pdfChartMonths;
+
+  /// No description provided for @pdfChartTop.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos con más beneficio'**
+  String get pdfChartTop;
+
+  /// No description provided for @pdfOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Otros'**
+  String get pdfOthers;
+
+  /// No description provided for @pdfChartPayments.
+  ///
+  /// In es, this message translates to:
+  /// **'Formas de pago'**
+  String get pdfChartPayments;
+
+  /// No description provided for @pdfDetailGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Por feria o día'**
+  String get pdfDetailGroups;
+
+  /// No description provided for @pdfMainPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago principal'**
+  String get pdfMainPayment;
+
+  /// No description provided for @pdfStockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado del almacén'**
+  String get pdfStockTitle;
+
+  /// No description provided for @pdfStockState.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso'**
+  String get pdfStockState;
+
+  /// No description provided for @pdfStateOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get pdfStateOut;
+
+  /// No description provided for @pdfStateLow.
+  ///
+  /// In es, this message translates to:
+  /// **'Poco'**
+  String get pdfStateLow;
+
+  /// No description provided for @exportTicketList.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir lista de tickets'**
+  String get exportTicketList;
+
+  /// No description provided for @exportTicketListHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada ticket con lo que llevó'**
+  String get exportTicketListHint;
+
+  /// No description provided for @exportFormatPdfHintBasic.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen básico para leer o imprimir.'**
+  String get exportFormatPdfHintBasic;
 }
 
 class _AppLocalizationsDelegate

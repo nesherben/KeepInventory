@@ -14,6 +14,7 @@ import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../domain/average_cost.dart';
 import '../../domain/product.dart';
 import '../../data/product_model.dart';
 import '../../../promotions/domain/promotion.dart';
@@ -157,13 +158,66 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     });
   }
 
+  /// Promediar el coste nuevo con el del stock anterior (INV-014).
+  bool _average = true;
+
+  /// Unidades escritas ahora mismo (null si no son un número).
+  int? get _liveUnits => _unitsText == null
+      ? widget.productToEdit?.units
+      : AppNumbers.parseInt(_unitsText!);
+
+  bool get _canAverage {
+    final p = widget.productToEdit;
+    return p != null &&
+        AverageCost.applies(
+          oldUnits: p.units,
+          oldCost: p.cost,
+          newUnits: _liveUnits,
+          newCost: _liveCost,
+        );
+  }
+
+  /// El coste que se va a guardar: el escrito, o la media si toca.
+  double? get _effectiveCost {
+    if (!_average || !_canAverage) return _liveCost;
+    final p = widget.productToEdit!;
+    return AverageCost.of(
+      oldUnits: p.units,
+      oldCost: p.cost,
+      newUnits: _liveUnits!,
+      newCost: _liveCost!,
+    );
+  }
+
+  Widget _buildAverageSwitch() {
+    if (!_canAverage) return const SizedBox.shrink();
+    final p = widget.productToEdit!;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      value: _average,
+      title: Text(context.l10n.productAverageCostToggle),
+      subtitle: Text(
+        _average
+            ? context.l10n.productAverageCostResult(
+                p.units,
+                _liveUnits! - p.units,
+                context.amount(_effectiveCost!),
+                context.amount(p.cost),
+                context.amount(_liveCost!),
+              )
+            : context.l10n.productAverageCostOff,
+      ),
+      onChanged: (v) => setState(() => _average = v),
+    );
+  }
+
   ProductModel _createProductModel() {
     return ProductModel(
       id: widget.productToEdit?.id,
       name: _name,
       units: _units,
       price: _price,
-      cost: _cost,
+      cost: _average && _canAverage ? _effectiveCost! : _cost,
       imagePath: _oldImagePath,
       imageBytes: _selectedImageBytes,
       promotionId: _selectedPromotionId,
@@ -247,7 +301,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   /// "Margen por unidad: 2,50 € (42 %)" en vivo; en rojo si hay pérdidas.
   Widget _buildMarginHint() {
     final price = _livePrice;
-    final cost = _liveCost;
+    final cost = _effectiveCost;
     if (price == null || cost == null || price <= 0) {
       return const SizedBox.shrink();
     }
@@ -453,14 +507,20 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 ),
               ),
               field(
-                UnitsFormField(
-                  label: context.l10n.unitsInStock,
-                  initialValue: isEditing ? '$_units' : '',
-                  textInputAction: TextInputAction.done,
-                  validator: (v) => _validateNumber(v, integer: true),
-                  onChanged: (v) => _unitsText = v,
-                  onSaved: (v) => _units = AppNumbers.parseInt(v)!,
-                  onFieldSubmitted: (_) => _saveProduct(),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    UnitsFormField(
+                      label: context.l10n.unitsInStock,
+                      initialValue: isEditing ? '$_units' : '',
+                      textInputAction: TextInputAction.done,
+                      validator: (v) => _validateNumber(v, integer: true),
+                      onChanged: (v) => setState(() => _unitsText = v),
+                      onSaved: (v) => _units = AppNumbers.parseInt(v)!,
+                      onFieldSubmitted: (_) => _saveProduct(),
+                    ),
+                    _buildAverageSwitch(),
+                  ],
                 ),
               ),
               field(

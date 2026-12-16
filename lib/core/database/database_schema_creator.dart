@@ -173,6 +173,7 @@ class DatabaseSchemaCreator {
         sale_combo_id INTEGER,
         manual_discount_type TEXT,
         manual_discount_value REAL,
+        unit_cost REAL,
         FOREIGN KEY (sale_id) REFERENCES sales (id) ON DELETE CASCADE,
         FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE RESTRICT
       )
@@ -208,6 +209,7 @@ class DatabaseSchemaCreator {
         pack_id $intType,
         quantity $intType,
         historical_price $realType,
+        unit_cost REAL,
         FOREIGN KEY (sale_id) REFERENCES sales (id) ON DELETE CASCADE,
         FOREIGN KEY (pack_id) REFERENCES packs (id) ON DELETE CASCADE
       )

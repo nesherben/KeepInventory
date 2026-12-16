@@ -27,6 +27,9 @@ class SaleItem {
   final ManualDiscountType? manualDiscountType;
   final double? manualDiscountValue;
 
+  /// Coste unitario al venderse (SALES-024); null en una venta aún sin guardar.
+  final double? unitCost;
+
   SaleItem({
     this.id,
     this.saleId,
@@ -42,6 +45,7 @@ class SaleItem {
     this.saleComboId,
     this.manualDiscountType,
     this.manualDiscountValue,
+    this.unitCost,
   });
 
   bool get hasManualDiscount =>
@@ -61,6 +65,9 @@ class SalePackItem {
   final int quantity;
   final double historicalPrice;
 
+  /// Coste de un pack (suma de componentes) al venderse (SALES-024).
+  final double? unitCost;
+
   SalePackItem({
     this.id,
     required this.saleId,
@@ -68,6 +75,7 @@ class SalePackItem {
     required this.packName,
     required this.quantity,
     required this.historicalPrice,
+    this.unitCost,
   });
 }
 

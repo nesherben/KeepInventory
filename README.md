@@ -48,7 +48,7 @@ Funciona 100 % sin conexión: tus datos viven en tu móvil.
 | 🏠 **Inicio** | Ingresos, beneficio y desglose por método de pago, con gráfica de ventas a pantalla completa. |
 | 🔄 **Sincronización** | Pasa toda la base de datos a otro móvil con un QR. **No hace falta Wi‑Fi compartida**: la app crea su propio punto de acceso. |
 | 💾 **Backups** | Copia automática diaria (a las 00:00) en el móvil, copia manual en el móvil (y en Google Drive en la versión de Google Play), restauración unificada y exportación / importación de la base de datos. |
-| 📤 **Exportar** | Ventas e inventario en **Excel** (una pestaña por tabla, con importes que se pueden sumar), **PDF** (informe para leer o imprimir) o **CSV**, por periodo o por feria, para compartir, guardar o enviar a la gestoría. |
+| 📤 **Exportar** | Ventas e inventario en **Excel** (con fórmulas y un simulador de feria), **PDF** (resumen para imprimir) o **CSV**, por periodo o por feria, para compartir, guardar o enviar a la gestoría. |
 | 🎨 **Personalización** | Tema claro / oscuro (color fijo; los colores dinámicos de Material You son de la versión de Google Play), español e inglés (idioma del móvil; inglés si no está traducido). La app responde a cada toque: los botones y tarjetas se hunden al pulsarlos, el producto vuela al carrito, los totales y cantidades ruedan al cambiar, vibración breve al añadir y en ＋ / −, sacudida cuando no se puede ir más allá y check animado al cobrar. Las listas entran en cascada (lo borrado sale deslizándose), los diálogos aparecen creciendo, el botón ＋ se convierte en el formulario y los tres puntos ⋮ en los iconos del menú, los avisos bajan desde arriba con una barra del tiempo que les queda (tócalos o deslízalos para quitarlos; mantén el dedo para pausarlos), el gráfico de balance hace crecer sus barras, el ojo de privacidad cierra el párpado y funde los importes, y las guías deslizan su foco de un elemento al siguiente. Los precios y cantidades admiten hasta 9.999.999,99. En los móviles compatibles, cada acción tiene su propia vibración (un tic suave, un golpe en el límite, un clic al cobrar). |
 | ⬆️ **Actualizaciones** | La app avisa cuando hay una nueva versión publicada en GitHub Releases. |
 
@@ -84,7 +84,7 @@ El botón o gesto **Atrás** vuelve a la pantalla anterior o a Inicio; desde Ini
 2. Rellena nombre, precio de venta, coste y unidades (el botón *Siguiente* del teclado salta de campo). Bajo el coste verás el **margen por unidad** en vivo, en rojo si vendes a pérdidas. Añade una foto si quieres; se comprime automáticamente. Para dar de alta varios seguidos, pulsa **Guardar y otro**: el formulario se queda abierto y vacío, con la misma categoría.
    Si quieres, asígnale una **categoría** (opcional): elige una de la lista o escribe una nueva. Puedes cambiarla luego tocando su etiqueta en el inventario, igual que la promoción.
 3. Usa los filtros para ver rápidamente qué está **bajo de stock**, **agotado**, **con promoción** o de una **categoría**, y ordena: en la tabla tocando la cabecera (la cabecera *Foto* vuelve al orden por defecto) y en el móvil con el botón **Ordenar**.
-4. Para retocar algo rápido, toca − / + en el stock o toca directamente el nombre, precio o coste.
+4. Para retocar algo rápido, toca − / + en el stock o toca directamente el nombre, precio o coste. Si al **editar** un producto subes las unidades y el coste ha cambiado, aparece **Promediar con el stock que tenías**: activado, guarda el coste medio de lo viejo y lo nuevo; apagado, el coste nuevo sustituye al anterior.
 5. Para cambiar **varios productos a la vez**, pulsa el botón de selección (☑) de la barra, o mantén pulsada una tarjeta, y marca los que quieras. Con **Editar** puedes cambiar a la vez su categoría, promoción, precio y coste (fijar un valor, subir o bajar un % o sumar/restar un importe); lo que no marques no se toca y el stock tampoco. Con **Eliminar** los borras todos (se pide confirmación). Si te equivocas, el cambio queda anotado en el historial.
 
 ### 2. Crea packs (opcional)
@@ -125,7 +125,12 @@ En **Copias y sincronización → Exportar datos** (o con el botón **Exportar**
 - **Qué**: *Ventas* (resumen por feria o día con el desglose por forma de pago, cada ticket y cada línea vendida) y/o *Inventario* (productos con sus unidades, coste, precio y lo que vale el almacén).
 - **Periodo** de las ventas: todo, este mes, el mes anterior, este año, un rango de fechas o una feria. Desde un grupo del historial ya viene puesto su día o su feria.
 - **Tickets ocultos**: se dejan fuera salvo que actives *Incluir tickets ocultos* (el resumen avisa de cuántos faltan).
-- **Formato**: **Excel** (recomendado: una pestaña por tabla, cabecera fija con filtros e importes como números que puedes sumar; se abre en Excel, Google Sheets o LibreOffice), **PDF** (un informe A4 con las cifras clave, el resumen, los tickets con lo que llevó cada uno y el inventario) o **CSV** (un archivo por tabla, para otros programas).
+- **Formato**:
+  - **Excel** (recomendado): una pestaña por tabla, con filtros, y los importes, costes, beneficios y totales como **fórmulas**: si cambias una cantidad o un precio en *Líneas*, los tickets y el resumen se recalculan. Si exportas el inventario lleva además una pestaña **Simulador**: cambia en las celdas amarillas el precio, el descuento, cuánto esperas vender, los gastos de la feria, los días o la comisión de la tarjeta, y verás el beneficio previsto y las unidades que hacen falta para cubrir gastos.
+  - **PDF**: un resumen para leer o imprimir: caja, tickets, ticket medio y beneficio del periodo, las ventas por feria o día y los productos con sus unidades y precio.
+  - **CSV**: un archivo por tabla, sin fórmulas y con códigos de ticket y de producto para cruzarlas.
+
+El beneficio se calcula con el coste que tenía cada producto **cuando lo vendiste**: cambiar un coste no altera los informes antiguos (las ventas anteriores a esta versión usan el coste que tenían al actualizar).
 
 Al pulsar **Exportar** el archivo se guarda siempre en la carpeta **Exportaciones** (en *Documentos › KeepInventory* si la app tiene acceso a archivos; si no, en su carpeta propia) sin borrar las anteriores, y un aviso te deja **Abrirlo** con tu app de hojas de cálculo o de PDF o **Compartirlo** por correo, WhatsApp, la nube… La exportación solo lee los datos: no cambia nada.
 

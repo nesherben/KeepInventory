@@ -1,6 +1,7 @@
 import '../../../l10n/generated/app_localizations.dart';
 import '../../inventory/domain/product.dart';
 import 'export_table.dart';
+import 'sales_export_tables.dart';
 
 /// Inventario exportado (EXP-003): productos activos por categoría y nombre,
 /// con su valor a coste y a precio de venta, y una fila de totales.
@@ -31,22 +32,35 @@ class InventoryExportTable {
       return a.name.toLowerCase().compareTo(b.name.toLowerCase());
     });
 
-    final rows = [
-      for (final p in active)
-        <Object?>[
-          p.name,
-          category(p),
-          p.units,
-          p.cost,
-          p.price,
-          p.cost * p.units,
-          p.price * p.units,
-        ],
-    ];
+    final rows = <List<Object?>>[];
+    var units = 0;
+    var costValue = 0.0;
+    var saleValue = 0.0;
+    for (var i = 0; i < active.length; i++) {
+      final p = active[i];
+      final r = i + 2;
+      final cost = p.cost * p.units;
+      final sale = p.price * p.units;
+      units += p.units;
+      costValue += cost;
+      saleValue += sale;
+      rows.add([
+        productCode(p.id),
+        p.name,
+        category(p),
+        p.units,
+        p.cost,
+        p.price,
+        Formula('D$r*E$r', cost),
+        Formula('D$r*F$r', sale),
+        Formula('H$r-G$r', sale - cost),
+      ]);
+    }
     return ExportTable(
       title: l.exportSheetInventory,
       fileId: l.exportSheetInventory.toLowerCase(),
       columns: [
+        ExportColumn(l.exportColCode, ExportCellType.text, width: 9),
         ExportColumn(l.exportColName, ExportCellType.text, width: 28),
         ExportColumn(l.exportColCategory, ExportCellType.text, width: 18),
         ExportColumn(l.exportColUnits, ExportCellType.integer, width: 9),
@@ -54,6 +68,7 @@ class InventoryExportTable {
         ExportColumn(l.exportColPrice, ExportCellType.money, width: 11),
         ExportColumn(l.exportColCostValue, ExportCellType.money, width: 14),
         ExportColumn(l.exportColSaleValue, ExportCellType.money, width: 14),
+        ExportColumn(l.exportColPotential, ExportCellType.money, width: 15),
       ],
       rows: rows,
       totals: rows.isEmpty
@@ -61,11 +76,13 @@ class InventoryExportTable {
           : [
               l.exportTotalRow,
               null,
-              active.fold<int>(0, (t, p) => t + p.units),
+              null,
+              SheetRefs.subtotal('D', rows.length, units),
               null,
               null,
-              active.fold<double>(0, (t, p) => t + p.cost * p.units),
-              active.fold<double>(0, (t, p) => t + p.price * p.units),
+              SheetRefs.subtotal('G', rows.length, costValue),
+              SheetRefs.subtotal('H', rows.length, saleValue),
+              SheetRefs.subtotal('I', rows.length, saleValue - costValue),
             ],
     );
   }

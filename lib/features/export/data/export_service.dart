@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/widgets.dart' as pw;
 
-import '../../../core/utils/app_numbers.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../inventory/data/datasources/category_local_datasource.dart';
 import '../../inventory/data/datasources/product_local_datasource.dart';
@@ -18,7 +17,9 @@ import '../domain/export_options.dart';
 import '../domain/export_period.dart';
 import '../domain/export_table.dart';
 import '../domain/inventory_export_table.dart';
+import '../domain/report_summary.dart';
 import '../domain/sales_export_tables.dart';
+import '../domain/simulator_sheet.dart';
 import 'csv_writer.dart';
 import 'pdf_writer.dart';
 import 'xlsx_writer.dart';
@@ -52,8 +53,9 @@ class ExportService {
   Future<List<ExportFile>> export(
     ExportOptions options,
     AppLocalizations l,
-    String locale,
-  ) async {
+    String locale, {
+    int? accent,
+  }) async {
     final data = ExportData(
       sales: options.sales
           ? await SaleRepositoryImpl(SaleLocalDatasource()).getSales()
@@ -78,7 +80,7 @@ class ExportService {
             pw.Font.ttf(await rootBundle.load('assets/fonts/Roboto-Bold.ttf')),
           )
         : null;
-    return build(options, data, l, locale, pdfFonts: fonts);
+    return build(options, data, l, locale, pdfFonts: fonts, accent: accent);
   }
 
   /// Genera los archivos a partir de datos ya leídos (testeable).
@@ -88,6 +90,7 @@ class ExportService {
     AppLocalizations l,
     String locale, {
     (pw.Font, pw.Font)? pdfFonts,
+    int? accent,
   }) async {
     final now = _clock();
     final selection = options.sales
@@ -104,10 +107,29 @@ class ExportService {
 
     switch (options.format) {
       case ExportFormat.xlsx:
+        final card = selection == null
+            ? 0.0
+            : PaymentMethod.totalsOf(selection.sales)[PaymentMethod.card]!;
         return [
           ExportFile(
             fileName(options, l, tag),
-            XlsxWriter.write(tables, locale: locale),
+            XlsxWriter.write(
+              tables,
+              locale: locale,
+              sheets: [
+                if (inventory != null)
+                  SimulatorSheet.build(
+                    data.products,
+                    inventory,
+                    l,
+                    a: SimulatorAssumptions(
+                      cardShare: selection == null || selection.total <= 0
+                          ? 0
+                          : (card / selection.total * 100).round() / 100,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ];
       case ExportFormat.csv:
@@ -119,55 +141,35 @@ class ExportService {
             ),
         ];
       case ExportFormat.pdf:
-        final kpis = <PdfKpi>[
-          if (selection != null) ...[
-            PdfKpi(
-              l.exportSales,
-              AppNumbers.money(selection.total, locale: locale),
-            ),
-            PdfKpi(l.exportColTickets, '${selection.sales.length}'),
-            if (selection.sales.isNotEmpty)
-              PdfKpi(
-                l.exportPdfTicketAvg,
-                AppNumbers.money(
-                  selection.total / selection.sales.length,
-                  locale: locale,
-                ),
-              ),
-          ],
-          if (options.inventory)
-            PdfKpi(
-              l.exportPdfStockValue,
-              AppNumbers.money(
-                data.products
-                    .where((p) => p.isActive)
-                    .fold<double>(0, (t, p) => t + p.price * p.units),
-                locale: locale,
-              ),
-            ),
-        ];
-        final bytes = await PdfWriter.write(
-          PdfReport(
-            title: l.exportPdfTitle,
-            subtitle: options.sales
-                ? l.exportPdfPeriod(describePeriod(options.period, l, locale))
-                : null,
-            created: l.exportPdfCreated(_dateTime(now)),
-            kpis: kpis,
-            summary: selection == null ? null : salesTables[0],
-            tickets: selection == null ? null : salesTables[1],
-            lines: selection == null ? null : salesTables[2],
-            ticketsTitle: l.exportSheetTickets,
-            inventory: inventory,
-            emptySalesText: selection != null && selection.sales.isEmpty
-                ? l.exportPdfNoSales
-                : null,
-            pageLabel: (page, total) => l.exportPdfPage(page, total),
+        final listed = options.ticketList && selection != null;
+        final report = PdfReport(
+          summary: ReportSummary.from(
+            options: options,
+            now: now,
+            all: options.sales ? data.sales : null,
+            products: options.inventory ? data.products : null,
           ),
-          locale: locale,
-          regular: pdfFonts!.$1,
-          bold: pdfFonts.$2,
+          subtitle: options.sales
+              ? l.exportPdfPeriod(describePeriod(options.period, l, locale))
+              : null,
+          created: l.exportPdfCreated(_dateTime(now)),
+          hiddenNote: selection == null || selection.hiddenExcluded == 0
+              ? null
+              : l.exportHiddenExcluded(selection.hiddenExcluded),
+          tickets: listed ? salesTables[1] : null,
+          lines: listed ? salesTables[2] : null,
         );
+        final (regular, bold) = pdfFonts!;
+        Future<Uint8List>? full;
+        final bytes =
+            await (full ??
+                PdfWriter.write(
+                  report,
+                  l: l,
+                  locale: locale,
+                  regular: regular,
+                  bold: bold,
+                ));
         return [ExportFile(fileName(options, l, tag), bytes)];
     }
   }

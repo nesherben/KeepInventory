@@ -3562,7 +3562,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportFormatXlsxHint =>
-      'Hoja de cálculo ordenada, una pestaña por tabla. Se abre en Excel, Google Sheets o LibreOffice.';
+      'Con fórmulas que se recalculan y un simulador de feria. Se abre en Excel, Google Sheets o LibreOffice.';
 
   @override
   String get exportRecommended => 'Recomendado';
@@ -3571,7 +3571,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportFormatPdf => 'PDF';
 
   @override
-  String get exportFormatPdfHint => 'Informe para leer, enviar o imprimir.';
+  String get exportFormatPdfHint =>
+      'Balance con gráficas para leer, enviar o imprimir.';
 
   @override
   String get exportFormatCsv => 'CSV';
@@ -3848,4 +3849,207 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get exportNoAppToOpen =>
       'No hay ninguna app para abrir este archivo. Compártelo para abrirlo en otro sitio.';
+
+  @override
+  String get productAverageCostToggle => 'Promediar con el stock que ya tenías';
+
+  @override
+  String productAverageCostResult(
+    int oldUnits,
+    int added,
+    String average,
+    String oldCost,
+    String newCost,
+  ) {
+    return 'Coste medio: $average € ($oldUnits a $oldCost € y $added a $newCost €)';
+  }
+
+  @override
+  String get productAverageCostOff => 'El coste nuevo sustituye al anterior';
+
+  @override
+  String get exportColCode => 'Código';
+
+  @override
+  String get exportColUnitCost => 'Coste unidad';
+
+  @override
+  String get exportColProfit => 'Beneficio';
+
+  @override
+  String get exportColMargin => 'Margen';
+
+  @override
+  String get exportColPotential => 'Margen posible';
+
+  @override
+  String get exportSheetSimulator => 'Simulador';
+
+  @override
+  String get simTitle => 'Simulador de feria';
+
+  @override
+  String get simHint => 'Cambia las celdas amarillas: el resto se calcula solo';
+
+  @override
+  String get simInputs => 'Tus supuestos';
+
+  @override
+  String get simPriceChange => 'Cambio de precio';
+
+  @override
+  String get simDiscount => 'Descuento medio';
+
+  @override
+  String get simSellThrough => 'Mercancía que esperas vender';
+
+  @override
+  String get simExpenses => 'Gastos de la feria';
+
+  @override
+  String get simDays => 'Días';
+
+  @override
+  String get simCardShare => 'Cobrado con tarjeta';
+
+  @override
+  String get simCardFee => 'Comisión de la tarjeta';
+
+  @override
+  String get simStock => 'Tu inventario';
+
+  @override
+  String get simUnits => 'Unidades en el almacén';
+
+  @override
+  String get simResults => 'Resultado previsto';
+
+  @override
+  String get simSoldUnits => 'Unidades vendidas';
+
+  @override
+  String get simAvgPrice => 'Precio medio de venta';
+
+  @override
+  String get simAvgCost => 'Coste medio';
+
+  @override
+  String get simIncome => 'Ingresos';
+
+  @override
+  String get simCogs => 'Coste de lo vendido';
+
+  @override
+  String get simFees => 'Comisiones de tarjeta';
+
+  @override
+  String get simProfit => 'Beneficio previsto';
+
+  @override
+  String get simPerDay => 'Beneficio por día';
+
+  @override
+  String get simBreakEven => 'Unidades para cubrir gastos';
+
+  @override
+  String get simNotCovered => 'No se cubren';
+
+  @override
+  String get pdfNetProfit => 'Beneficio neto';
+
+  @override
+  String get pdfCash => 'Caja';
+
+  @override
+  String get pdfVsPreviousMonth => 'Frente al mes anterior';
+
+  @override
+  String get pdfVsPreviousYear => 'Frente al año anterior';
+
+  @override
+  String get pdfVsOtherFairs => 'Frente a la media de las otras ferias';
+
+  @override
+  String pdfComparison(String label, String profit, String income) {
+    return '$label: $profit de beneficio y $income de caja';
+  }
+
+  @override
+  String pdfNoCost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count productos vendidos no tienen coste: su venta cuenta entera como beneficio',
+      one: '1 producto vendido no tiene coste: su venta cuenta entera como beneficio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfOutOfStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count agotados',
+      one: '1 agotado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdfLowStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count con poco stock',
+      one: '1 con poco stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfStockCost => 'Inventario a coste';
+
+  @override
+  String get pdfChartGroups => 'Beneficio por feria o día';
+
+  @override
+  String get pdfChartMonths => 'Beneficio por mes';
+
+  @override
+  String get pdfChartTop => 'Productos con más beneficio';
+
+  @override
+  String get pdfOthers => 'Otros';
+
+  @override
+  String get pdfChartPayments => 'Formas de pago';
+
+  @override
+  String get pdfDetailGroups => 'Por feria o día';
+
+  @override
+  String get pdfMainPayment => 'Pago principal';
+
+  @override
+  String get pdfStockTitle => 'Estado del almacén';
+
+  @override
+  String get pdfStockState => 'Aviso';
+
+  @override
+  String get pdfStateOut => 'Agotado';
+
+  @override
+  String get pdfStateLow => 'Poco';
+
+  @override
+  String get exportTicketList => 'Incluir lista de tickets';
+
+  @override
+  String get exportTicketListHint => 'Cada ticket con lo que llevó';
+
+  @override
+  String get exportFormatPdfHintBasic => 'Resumen básico para leer o imprimir.';
 }

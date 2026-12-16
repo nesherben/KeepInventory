@@ -93,28 +93,22 @@ class DashboardLocalDatasource {
     return totals;
   }
 
+  /// Beneficio con el coste guardado en cada venta (SALES-024, DASH-004).
   Future<double> getActualNetProfit() async {
     final database = await db;
     final prodProfitResult = await database.rawQuery('''
       SELECT SUM(
-        (si.historical_price * s.adjustment_factor - COALESCE(p.cost, 0))
+        (si.historical_price * s.adjustment_factor - COALESCE(si.unit_cost, 0))
         * si.quantity
       ) as net_profit
       FROM sale_items si
       JOIN sales s ON s.id = si.sale_id
-      LEFT JOIN products p ON si.product_id = p.id
     ''');
 
     final packProfitResult = await database.rawQuery('''
       SELECT SUM(
-        sp.quantity * (
-          sp.historical_price * s.adjustment_factor - COALESCE((
-            SELECT SUM(p.cost * pi.quantity)
-            FROM pack_items pi
-            JOIN products p ON pi.product_id = p.id
-            WHERE pi.pack_id = sp.pack_id
-          ), 0)
-        )
+        sp.quantity
+        * (sp.historical_price * s.adjustment_factor - COALESCE(sp.unit_cost, 0))
       ) as net_profit
       FROM sale_packs sp
       JOIN sales s ON s.id = sp.sale_id
@@ -142,25 +136,18 @@ class DashboardLocalDatasource {
   Future<Map<String, double>> getDailyNetProfits() async {
     final database = await db;
     final result = await database.rawQuery('''
-      WITH pack_costs AS (
-        SELECT pi.pack_id, SUM(p.cost * pi.quantity) AS unit_cost
-        FROM pack_items pi
-        JOIN products p ON p.id = pi.product_id
-        GROUP BY pi.pack_id
-      ), sale_profits AS (
+      WITH sale_profits AS (
         SELECT s.fair_name, date(s.date) AS sale_date,
-          (si.historical_price * s.adjustment_factor - COALESCE(p.cost, 0))
+          (si.historical_price * s.adjustment_factor - COALESCE(si.unit_cost, 0))
             * si.quantity AS profit
         FROM sales s
         JOIN sale_items si ON si.sale_id = s.id
-        LEFT JOIN products p ON p.id = si.product_id
         UNION ALL
         SELECT s.fair_name, date(s.date) AS sale_date,
           (sp.historical_price * s.adjustment_factor
-            - COALESCE(pc.unit_cost, 0)) * sp.quantity AS profit
+            - COALESCE(sp.unit_cost, 0)) * sp.quantity AS profit
         FROM sales s
         JOIN sale_packs sp ON sp.sale_id = s.id
-        LEFT JOIN pack_costs pc ON pc.pack_id = sp.pack_id
       )
       SELECT COALESCE(fair_name, sale_date) AS group_key, SUM(profit) AS total
       FROM sale_profits

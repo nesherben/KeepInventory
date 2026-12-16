@@ -2069,10 +2069,10 @@
   "exportHiddenHint": "Por defecto se dejan fuera",
   "exportFormatSection": "Formato",
   "exportFormatXlsx": "Excel (.xlsx)",
-  "exportFormatXlsxHint": "Hoja de cálculo ordenada, una pestaña por tabla. Se abre en Excel, Google Sheets o LibreOffice.",
+  "exportFormatXlsxHint": "Con fórmulas que se recalculan y un simulador de feria. Se abre en Excel, Google Sheets o LibreOffice.",
   "exportRecommended": "Recomendado",
   "exportFormatPdf": "PDF",
-  "exportFormatPdfHint": "Informe para leer, enviar o imprimir.",
+  "exportFormatPdfHint": "Balance con gráficas para leer, enviar o imprimir.",
   "exportFormatCsv": "CSV",
   "exportFormatCsvHint": "Texto plano, un archivo por tabla, para otros programas.",
   "exportButton": "Exportar",
@@ -2219,5 +2219,114 @@
   "exportOpen": "Abrir",
   "exportShare": "Compartir",
   "exportChooseFile": "¿Qué archivo abres?",
-  "exportNoAppToOpen": "No hay ninguna app para abrir este archivo. Compártelo para abrirlo en otro sitio."
+  "exportNoAppToOpen": "No hay ninguna app para abrir este archivo. Compártelo para abrirlo en otro sitio.",
+  "productAverageCostToggle": "Promediar con el stock que ya tenías",
+  "productAverageCostResult": "Coste medio: {average} € ({oldUnits} a {oldCost} € y {added} a {newCost} €)",
+  "@productAverageCostResult": {
+    "placeholders": {
+      "oldUnits": {
+        "type": "int"
+      },
+      "added": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      },
+      "oldCost": {
+        "type": "String"
+      },
+      "newCost": {
+        "type": "String"
+      }
+    }
+  },
+  "productAverageCostOff": "El coste nuevo sustituye al anterior",
+  "exportColCode": "Código",
+  "exportColUnitCost": "Coste unidad",
+  "exportColProfit": "Beneficio",
+  "exportColMargin": "Margen",
+  "exportColPotential": "Margen posible",
+  "exportSheetSimulator": "Simulador",
+  "simTitle": "Simulador de feria",
+  "simHint": "Cambia las celdas amarillas: el resto se calcula solo",
+  "simInputs": "Tus supuestos",
+  "simPriceChange": "Cambio de precio",
+  "simDiscount": "Descuento medio",
+  "simSellThrough": "Mercancía que esperas vender",
+  "simExpenses": "Gastos de la feria",
+  "simDays": "Días",
+  "simCardShare": "Cobrado con tarjeta",
+  "simCardFee": "Comisión de la tarjeta",
+  "simStock": "Tu inventario",
+  "simUnits": "Unidades en el almacén",
+  "simResults": "Resultado previsto",
+  "simSoldUnits": "Unidades vendidas",
+  "simAvgPrice": "Precio medio de venta",
+  "simAvgCost": "Coste medio",
+  "simIncome": "Ingresos",
+  "simCogs": "Coste de lo vendido",
+  "simFees": "Comisiones de tarjeta",
+  "simProfit": "Beneficio previsto",
+  "simPerDay": "Beneficio por día",
+  "simBreakEven": "Unidades para cubrir gastos",
+  "simNotCovered": "No se cubren",
+  "pdfNetProfit": "Beneficio neto",
+  "pdfCash": "Caja",
+  "pdfVsPreviousMonth": "Frente al mes anterior",
+  "pdfVsPreviousYear": "Frente al año anterior",
+  "pdfVsOtherFairs": "Frente a la media de las otras ferias",
+  "pdfComparison": "{label}: {profit} de beneficio y {income} de caja",
+  "@pdfComparison": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "profit": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfNoCost": "{count, plural, =1{1 producto vendido no tiene coste: su venta cuenta entera como beneficio} other{{count} productos vendidos no tienen coste: su venta cuenta entera como beneficio}}",
+  "@pdfNoCost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfOutOfStock": "{count, plural, =1{1 agotado} other{{count} agotados}}",
+  "@pdfOutOfStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfLowStock": "{count, plural, =1{1 con poco stock} other{{count} con poco stock}}",
+  "@pdfLowStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfStockCost": "Inventario a coste",
+  "pdfChartGroups": "Beneficio por feria o día",
+  "pdfChartMonths": "Beneficio por mes",
+  "pdfChartTop": "Productos con más beneficio",
+  "pdfOthers": "Otros",
+  "pdfChartPayments": "Formas de pago",
+  "pdfDetailGroups": "Por feria o día",
+  "pdfMainPayment": "Pago principal",
+  "pdfStockTitle": "Estado del almacén",
+  "pdfStockState": "Aviso",
+  "pdfStateOut": "Agotado",
+  "pdfStateLow": "Poco",
+  "exportTicketList": "Incluir lista de tickets",
+  "exportTicketListHint": "Cada ticket con lo que llevó",
+  "exportFormatPdfHintBasic": "Resumen básico para leer o imprimir."
 }

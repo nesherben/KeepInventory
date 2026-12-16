@@ -16,6 +16,8 @@ void main() {
       ...DatabaseMigrationRunner.manualDiscountAlters,
       ...DatabaseSchemaCreator.changeLogStatements,
       DatabaseMigrationRunner.saleHiddenAlter,
+      ...DatabaseMigrationRunner.saleCostAlters,
+      ...DatabaseMigrationRunner.saleCostBackfill,
     ];
     const fairStatements = [
       DatabaseSchemaCreator.fairsTable,
@@ -125,6 +127,8 @@ void main() {
         ...DatabaseMigrationRunner.manualDiscountAlters,
         ...DatabaseSchemaCreator.changeLogStatements,
         DatabaseMigrationRunner.saleHiddenAlter,
+        ...DatabaseMigrationRunner.saleCostAlters,
+        ...DatabaseMigrationRunner.saleCostBackfill,
       ]);
     });
 
@@ -143,6 +147,8 @@ void main() {
         ...DatabaseMigrationRunner.manualDiscountAlters,
         ...DatabaseSchemaCreator.changeLogStatements,
         DatabaseMigrationRunner.saleHiddenAlter,
+        ...DatabaseMigrationRunner.saleCostAlters,
+        ...DatabaseMigrationRunner.saleCostBackfill,
       ]);
     });
 
@@ -160,6 +166,8 @@ void main() {
         ...DatabaseMigrationRunner.manualDiscountAlters,
         ...DatabaseSchemaCreator.changeLogStatements,
         DatabaseMigrationRunner.saleHiddenAlter,
+        ...DatabaseMigrationRunner.saleCostAlters,
+        ...DatabaseMigrationRunner.saleCostBackfill,
       ]);
     });
 
@@ -176,6 +184,8 @@ void main() {
         ...DatabaseMigrationRunner.manualDiscountAlters,
         ...DatabaseSchemaCreator.changeLogStatements,
         DatabaseMigrationRunner.saleHiddenAlter,
+        ...DatabaseMigrationRunner.saleCostAlters,
+        ...DatabaseMigrationRunner.saleCostBackfill,
       ]);
     });
 
@@ -203,6 +213,8 @@ void main() {
       expect(statements, [
         ...DatabaseSchemaCreator.changeLogStatements,
         DatabaseMigrationRunner.saleHiddenAlter,
+        ...DatabaseMigrationRunner.saleCostAlters,
+        ...DatabaseMigrationRunner.saleCostBackfill,
       ]);
     });
 
@@ -215,13 +227,21 @@ void main() {
         query: (_) async => [],
       );
 
-      expect(statements, [DatabaseMigrationRunner.saleHiddenAlter]);
+      expect(statements, [
+        DatabaseMigrationRunner.saleHiddenAlter,
+        ...DatabaseMigrationRunner.saleCostAlters,
+        ...DatabaseMigrationRunner.saleCostBackfill,
+      ]);
     });
 
     test('ignores hidden column already existing', () async {
       await DatabaseMigrationRunner.upgrade(
         oldVersion: 21,
-        execute: (_) async => throw StateError('duplicate column name'),
+        execute: (sql) async {
+          if (sql.startsWith('ALTER')) {
+            throw StateError('duplicate column name');
+          }
+        },
         query: (_) async => [],
       );
     });
@@ -237,11 +257,11 @@ void main() {
       );
     });
 
-    test('runs nothing for version 22', () async {
+    test('runs nothing for version 23', () async {
       final statements = <String>[];
 
       await DatabaseMigrationRunner.upgrade(
-        oldVersion: 22,
+        oldVersion: 23,
         execute: (sql) async => statements.add(sql),
         query: (_) async => [],
       );

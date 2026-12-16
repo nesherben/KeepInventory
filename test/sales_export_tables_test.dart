@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/features/export/domain/export_options.dart';
 import 'package:keepinventory/features/export/domain/export_period.dart';
+import 'package:keepinventory/features/export/domain/export_table.dart';
 import 'package:keepinventory/features/export/domain/inventory_export_table.dart';
 import 'package:keepinventory/features/export/domain/sales_export_tables.dart';
 import 'package:keepinventory/features/inventory/domain/product.dart';
@@ -39,6 +40,7 @@ void main() {
         historicalPrice: 5,
         originalPrice: 6,
         saleComboId: 7,
+        unitCost: 1.5,
       ),
     ],
     packItems: [
@@ -48,6 +50,7 @@ void main() {
         packName: 'Lote',
         quantity: 1,
         historicalPrice: 10,
+        unitCost: 4,
       ),
     ],
   );
@@ -98,59 +101,103 @@ void main() {
     expect(sel.sales, [fairSale]);
   });
 
+  List<Object?> plain(List<Object?> row) => row.map(Formula.plain).toList();
+
   test('summary groups by fair or day with payment columns', () {
     final sel = SalesSelection.from(all, const ExportOptions(), now);
-    final t = SalesExportTables.summary(sel.sales, l);
+    final t = SalesExportTables.build(sel, l)[0];
     expect(t.columns.map((c) => c.header), [
       l.exportColGroup,
       l.exportColDate,
       l.exportColTickets,
       l.exportColTotal,
+      l.exportColCost,
+      l.exportColProfit,
+      l.exportColMargin,
       l.paymentCash,
       l.paymentCard,
     ]);
-    expect(t.rows, [
-      ['Mercado', DateTime(2026, 12, 14), 1, 18.0, 0.0, 18.0],
-      ['10/12/2026', DateTime(2026, 12, 10), 1, 4.0, 4.0, 0.0],
+    // Coste: 2 tazas a 1,50 + 1 lote a 4 = 7; la chapa, sin coste
+    expect(plain(t.rows[0]), [
+      'Mercado',
+      DateTime(2026, 12, 14),
+      1,
+      18.0,
+      7.0,
+      11.0,
+      11 / 18,
+      0.0,
+      18.0,
     ]);
-    expect(t.totals, [l.exportTotalRow, null, 2, 22.0, 4.0, 18.0]);
+    expect(plain(t.rows[1]).sublist(2, 6), [1, 4.0, 0.0, 4.0]);
+    expect(plain(t.totals!).sublist(2, 6), [2, 22.0, 7.0, 15.0]);
+    // Todo lo calculado es fórmula sobre la hoja de tickets
+    expect(
+      (t.rows[0][3] as Formula).expression,
+      r"SUMPRODUCT(('Tickets'!$K$2:$K$3=A2)*'Tickets'!$F$2:$F$3)",
+    );
+    expect((t.totals![3] as Formula).expression, 'SUBTOTAL(9,D2:D3)');
   });
 
-  test('ticket rows', () {
-    final t = SalesExportTables.tickets([fairSale], l);
-    expect(t.rows.single, [
+  test('ticket totals and cost come from the lines sheet', () {
+    final tables = SalesExportTables.build(
+      SalesSelection([fairSale], 0),
+      l,
+    );
+    final row = tables[1].rows.single;
+    expect(plain(row), [
       3,
       fairSale.date,
       fairSale.date,
       'Mercado',
       l.paymentCard,
       18.0,
+      7.0,
+      11.0,
       null,
       null,
+      'Mercado',
     ]);
+    expect(
+      (row[5] as Formula).expression,
+      r"SUMIF('Líneas'!$A$2:$A$3,A2,'Líneas'!$J$2:$J$3)",
+    );
+  });
+
+  test('a ticket whose lines do not add up keeps the charged total', () {
+    final tables = SalesExportTables.build(SalesSelection([hiddenSale], 0), l);
+    expect(tables[1].rows.single[5], 100.0);
   });
 
   test('line amounts match the history (price × qty × adjustment)', () {
     final t = SalesExportTables.lines([fairSale], l);
     expect(t.rows, hasLength(2));
-    final item = t.rows[0];
-    expect(item[3], 'Taza');
-    expect(item[4], 'Combo verano');
-    expect(item[5], 2);
-    expect(item[6], closeTo(4.5, 1e-9));
-    expect(item[7], 6.0);
-    expect(item[8], closeTo(9, 1e-9));
-    final pack = t.rows[1];
+    final item = plain(t.rows[0]);
+    expect(item[3], 'P-1');
+    expect(item[4], 'Taza');
+    expect(item[5], 'Combo verano');
+    expect(item[6], 2);
+    expect(item[7], closeTo(4.5, 1e-9));
+    expect(item[8], 6.0);
+    expect(item[9], closeTo(9, 1e-9));
+    expect(item[10], 1.5);
+    expect(item[11], 3.0);
+    expect(item[12], closeTo(6, 1e-9));
+    expect((t.rows[0][9] as Formula).expression, 'G2*H2');
+    final pack = plain(t.rows[1]);
     expect(pack[2], l.exportTypePack);
-    expect(pack[8], closeTo(9, 1e-9));
-    expect(t.totals![8], closeTo(18, 1e-9));
+    expect(pack[3], 'PK-1');
+    expect(pack[9], closeTo(9, 1e-9));
+    expect(Formula.plain(t.totals![9]), closeTo(18, 1e-9));
   });
 
   test('empty sales keep the headers and no totals', () {
-    final t = SalesExportTables.tickets(const [], l);
-    expect(t.rows, isEmpty);
-    expect(t.totals, isNull);
-    expect(t.columns, isNotEmpty);
+    final tables = SalesExportTables.build(const SalesSelection([], 0), l);
+    for (final t in tables) {
+      expect(t.rows, isEmpty);
+      expect(t.totals, isNull);
+      expect(t.columns, isNotEmpty);
+    }
   });
 
   test('inventory: active only, by category then name, with totals', () {
@@ -158,16 +205,43 @@ void main() {
       [
         Product(name: 'zeta', units: 2, price: 5, cost: 2, categoryId: 1),
         Product(name: 'Sin cat', units: 1, price: 3, cost: 1),
-        Product(name: 'Alfa', units: 3, price: 4, cost: 1, categoryId: 1),
+        Product(
+          id: 4,
+          name: 'Alfa',
+          units: 3,
+          price: 4,
+          cost: 1,
+          categoryId: 1,
+        ),
         Product(name: 'Borrado', units: 9, price: 9, cost: 9, isActive: false),
         Product(name: 'Bolsa', units: 1, price: 2, cost: 1, categoryId: 2),
       ],
       {1: 'Ropa', 2: 'Accesorios'},
       l,
     );
-    expect(t.rows.map((r) => r[0]), ['Bolsa', 'Alfa', 'zeta', 'Sin cat']);
-    expect(t.rows[1], ['Alfa', 'Ropa', 3, 1.0, 4.0, 3.0, 12.0]);
-    expect(t.rows.last[1], isNull);
-    expect(t.totals, [l.exportTotalRow, null, 7, null, null, 9.0, 27.0]);
+    expect(t.rows.map((r) => r[1]), ['Bolsa', 'Alfa', 'zeta', 'Sin cat']);
+    expect(plain(t.rows[1]), [
+      'P-4',
+      'Alfa',
+      'Ropa',
+      3,
+      1.0,
+      4.0,
+      3.0,
+      12.0,
+      9.0,
+    ]);
+    expect(t.rows.last[2], isNull);
+    expect(plain(t.totals!), [
+      l.exportTotalRow,
+      null,
+      null,
+      7,
+      null,
+      null,
+      9.0,
+      27.0,
+      18.0,
+    ]);
   });
 }

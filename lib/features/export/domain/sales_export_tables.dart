@@ -43,7 +43,9 @@ class SalesSelection {
   double get total => sales.fold(0.0, (t, s) => t + s.totalAmount);
 }
 
-/// Las tres tablas de ventas: resumen, tickets y líneas (EXP-002).
+/// Las tres tablas de ventas: resumen, tickets y líneas (EXP-002). Los
+/// importes, costes, beneficios y totales son fórmulas (EXP-004): el resumen
+/// sale de los tickets y los tickets de sus líneas.
 class SalesExportTables {
   const SalesExportTables._();
 
@@ -51,18 +53,28 @@ class SalesExportTables {
     final note = selection.hiddenExcluded > 0
         ? l.exportHiddenExcluded(selection.hiddenExcluded)
         : null;
-    return [
-      summary(selection.sales, l, note: note),
-      tickets(selection.sales, l),
-      lines(selection.sales, l),
-    ];
+    final sold = lines(selection.sales, l);
+    final listed = tickets(selection.sales, l, sold);
+    return [summary(selection.sales, l, listed, note: note), listed, sold];
   }
+
+  /// Coste de todo lo que lleva una venta.
+  static double costOf(Sale s) =>
+      s.items.fold<double>(0, (t, i) => t + (i.unitCost ?? 0) * i.quantity) +
+      s.packItems.fold<double>(0, (t, p) => t + (p.unitCost ?? 0) * p.quantity);
+
+  /// Feria o día al que pertenece cada venta, como en el historial.
+  static Map<Sale, String> groupLabels(List<Sale> sales) => {
+    for (final g in filterAndGroupSales(sales, '', showHidden: true))
+      for (final s in g.allSales) s: g.label,
+  };
 
   /// Una fila por feria o día (como el historial), con una columna por cada
   /// forma de pago que aparece.
   static ExportTable summary(
     List<Sale> sales,
-    AppLocalizations l, {
+    AppLocalizations l,
+    ExportTable tickets, {
     String? note,
   }) {
     final groups = filterAndGroupSales(sales, '', showHidden: true);
@@ -71,6 +83,54 @@ class SalesExportTables {
       for (final m in PaymentMethod.values)
         if ((allTotals[m] ?? 0).abs() > 0.004) m,
     ];
+    final n = tickets.rows.length;
+    String col(String c) => SheetRefs.range(tickets.title, c, n);
+    final labels = groupLabels(sales);
+
+    // Excel compara textos sin distinguir mayúsculas: si dos grupos solo se
+    // diferencian en eso, la fórmula los sumaría juntos y van como número
+    bool unique(String label) =>
+        groups
+            .where((g) => g.label.toLowerCase() == label.toLowerCase())
+            .length ==
+        1;
+    Object cell(SaleHistoryGroup g, String formula, num value) =>
+        unique(g.label) ? Formula(formula, value) : value;
+
+    final rows = <List<Object?>>[];
+    for (var i = 0; i < groups.length; i++) {
+      final g = groups[i];
+      final r = i + 2;
+      final inGroup = [
+        for (final s in sales)
+          if (labels[s] == g.label) s,
+      ];
+      final ofGroup = unique(g.label) ? inGroup : g.allSales;
+      final totals = PaymentMethod.totalsOf(ofGroup);
+      final total = ofGroup.fold<double>(0, (t, s) => t + s.totalAmount);
+      final cost = ofGroup.fold<double>(0, (t, s) => t + costOf(s));
+      final match = '(${col('K')}=A$r)';
+      rows.add([
+        g.label,
+        DateTime.parse(g.datePrefix),
+        cell(g, 'SUMPRODUCT(--$match)', ofGroup.length),
+        cell(g, 'SUMPRODUCT($match*${col('F')})', total),
+        cell(g, 'SUMPRODUCT($match*${col('G')})', cost),
+        Formula('D$r-E$r', total - cost),
+        Formula('IF(D$r=0,0,F$r/D$r)', total == 0 ? 0 : (total - cost) / total),
+        for (final m in methods)
+          cell(
+            g,
+            'SUMPRODUCT($match*(${col('E')}="'
+            '${paymentMethodLabel(l, m).replaceAll('"', '""')}")*${col('F')})',
+            totals[m] ?? 0.0,
+          ),
+      ]);
+    }
+
+    final total = sales.fold<double>(0, (t, s) => t + s.totalAmount);
+    final cost = sales.fold<double>(0, (t, s) => t + costOf(s));
+    final last = rows.length + 1;
     return ExportTable(
       title: l.exportSheetSummary,
       fileId: _fileId(l.exportSheetSummary),
@@ -80,36 +140,79 @@ class SalesExportTables {
         ExportColumn(l.exportColDate, ExportCellType.date, width: 12),
         ExportColumn(l.exportColTickets, ExportCellType.integer, width: 9),
         ExportColumn(l.exportColTotal, ExportCellType.money, width: 13),
+        ExportColumn(l.exportColCost, ExportCellType.money, width: 12),
+        ExportColumn(l.exportColProfit, ExportCellType.money, width: 12),
+        ExportColumn(l.exportColMargin, ExportCellType.percent, width: 9),
         for (final m in methods)
           ExportColumn(paymentMethodLabel(l, m), ExportCellType.money),
       ],
-      rows: [
-        for (final g in groups)
-          () {
-            final totals = PaymentMethod.totalsOf(g.allSales);
-            return <Object?>[
-              g.label,
-              DateTime.parse(g.datePrefix),
-              g.allSales.length,
-              g.total,
-              for (final m in methods) totals[m],
-            ];
-          }(),
-      ],
+      rows: rows,
       totals: sales.isEmpty
           ? null
           : [
               l.exportTotalRow,
               null,
-              sales.length,
-              sales.fold<double>(0, (t, s) => t + s.totalAmount),
-              for (final m in methods) allTotals[m],
+              SheetRefs.subtotal('C', rows.length, sales.length),
+              SheetRefs.subtotal('D', rows.length, total),
+              SheetRefs.subtotal('E', rows.length, cost),
+              SheetRefs.subtotal('F', rows.length, total - cost),
+              Formula(
+                'IF(D${last + 1}=0,0,F${last + 1}/D${last + 1})',
+                total == 0 ? 0 : (total - cost) / total,
+              ),
+              for (var i = 0; i < methods.length; i++)
+                SheetRefs.subtotal(
+                  String.fromCharCode('H'.codeUnitAt(0) + i),
+                  rows.length,
+                  allTotals[methods[i]] ?? 0.0,
+                ),
             ],
     );
   }
 
-  /// Un ticket por fila.
-  static ExportTable tickets(List<Sale> sales, AppLocalizations l) {
+  /// Un ticket por fila. Total y coste salen de sus líneas.
+  static ExportTable tickets(
+    List<Sale> sales,
+    AppLocalizations l,
+    ExportTable lines,
+  ) {
+    final n = lines.rows.length;
+    String col(String c) => SheetRefs.range(lines.title, c, n);
+    final amounts = <Object?, double>{};
+    for (final row in lines.rows) {
+      amounts[row[0]] =
+          (amounts[row[0]] ?? 0) + (Formula.plain(row[9]) as double);
+    }
+    final labels = groupLabels(sales);
+    final rows = <List<Object?>>[];
+    for (var i = 0; i < sales.length; i++) {
+      final s = sales[i];
+      final r = i + 2;
+      final cost = costOf(s);
+      // La fórmula solo si las líneas cuadran con lo cobrado
+      final adds = n > 0 && ((amounts[s.id] ?? 0) - s.totalAmount).abs() < 0.005;
+      rows.add([
+        s.id,
+        s.date,
+        s.date,
+        s.fairName,
+        paymentMethodLabel(l, s.paymentMethod),
+        adds
+            ? Formula(
+                'SUMIF(${col('A')},A$r,${col('J')})',
+                s.totalAmount,
+              )
+            : s.totalAmount,
+        n > 0 ? Formula('SUMIF(${col('A')},A$r,${col('L')})', cost) : cost,
+        Formula('F$r-G$r', s.totalAmount - cost),
+        s.refundedAmount > 0.004 ? s.refundedAmount : null,
+        s.hidden ? l.exportYes : null,
+        labels[s],
+      ]);
+    }
+    final total = sales.fold<double>(0, (t, s) => t + s.totalAmount);
+    final cost = sales.fold<double>(0, (t, s) => t + costOf(s));
+    final refunded = sales.fold<double>(0, (t, s) => t + s.refundedAmount);
     return ExportTable(
       title: l.exportSheetTickets,
       fileId: _fileId(l.exportSheetTickets),
@@ -120,22 +223,13 @@ class SalesExportTables {
         ExportColumn(l.exportColFair, ExportCellType.text, width: 22),
         ExportColumn(l.exportColPayment, ExportCellType.text, width: 16),
         ExportColumn(l.exportColTotal, ExportCellType.money, width: 12),
+        ExportColumn(l.exportColCost, ExportCellType.money, width: 12),
+        ExportColumn(l.exportColProfit, ExportCellType.money, width: 12),
         ExportColumn(l.exportColRefunded, ExportCellType.money, width: 12),
         ExportColumn(l.exportColHidden, ExportCellType.text, width: 9),
+        ExportColumn(l.exportColGroup, ExportCellType.text, width: 22),
       ],
-      rows: [
-        for (final s in sales)
-          [
-            s.id,
-            s.date,
-            s.date,
-            s.fairName,
-            paymentMethodLabel(l, s.paymentMethod),
-            s.totalAmount,
-            s.refundedAmount > 0.004 ? s.refundedAmount : null,
-            s.hidden ? l.exportYes : null,
-          ],
-      ],
+      rows: rows,
       totals: sales.isEmpty
           ? null
           : [
@@ -144,45 +238,88 @@ class SalesExportTables {
               null,
               null,
               null,
-              sales.fold<double>(0, (t, s) => t + s.totalAmount),
+              SheetRefs.subtotal('F', rows.length, total),
+              SheetRefs.subtotal('G', rows.length, cost),
+              SheetRefs.subtotal('H', rows.length, total - cost),
               // Sin devoluciones, vacío (no «0,00 €»)
-              _orNull(sales.fold<double>(0, (t, s) => t + s.refundedAmount)),
+              refunded.abs() > 0.004
+                  ? SheetRefs.subtotal('I', rows.length, refunded)
+                  : null,
+              null,
               null,
             ],
     );
   }
 
   /// Un producto, pack o producto de combo por fila. El importe es el del
-  /// ticket: `precio × cantidad × ajuste` (SALES-012).
+  /// ticket: `precio × cantidad`, con el precio ya ajustado (SALES-012).
   static ExportTable lines(List<Sale> sales, AppLocalizations l) {
     final rows = <List<Object?>>[];
+    var quantities = 0;
+    var amounts = 0.0;
+    var costs = 0.0;
+
+    void add({
+      required Sale sale,
+      required String type,
+      required String code,
+      required String name,
+      required String? combo,
+      required int quantity,
+      required double price,
+      required double original,
+      required double unitCost,
+    }) {
+      final r = rows.length + 2;
+      final amount = price * quantity;
+      final cost = unitCost * quantity;
+      quantities += quantity;
+      amounts += amount;
+      costs += cost;
+      rows.add([
+        sale.id,
+        sale.date,
+        type,
+        code,
+        name,
+        combo,
+        quantity,
+        price,
+        original,
+        Formula('G$r*H$r', amount),
+        unitCost,
+        Formula('G$r*K$r', cost),
+        Formula('J$r-L$r', amount - cost),
+      ]);
+    }
+
     for (final s in sales) {
       final comboNames = {for (final c in s.combos) c.id: c.name};
       for (final item in s.items) {
-        rows.add([
-          s.id,
-          s.date,
-          l.exportTypeProduct,
-          item.productName ?? '',
-          comboNames[item.saleComboId],
-          item.quantity,
-          item.historicalPrice * s.adjustmentFactor,
-          item.originalPrice,
-          item.historicalPrice * item.quantity * s.adjustmentFactor,
-        ]);
+        add(
+          sale: s,
+          type: l.exportTypeProduct,
+          code: productCode(item.productId),
+          name: item.productName ?? '',
+          combo: comboNames[item.saleComboId],
+          quantity: item.quantity,
+          price: item.historicalPrice * s.adjustmentFactor,
+          original: item.originalPrice,
+          unitCost: item.unitCost ?? 0,
+        );
       }
       for (final pack in s.packItems) {
-        rows.add([
-          s.id,
-          s.date,
-          l.exportTypePack,
-          pack.packName ?? '',
-          null,
-          pack.quantity,
-          pack.historicalPrice * s.adjustmentFactor,
-          pack.historicalPrice,
-          pack.historicalPrice * pack.quantity * s.adjustmentFactor,
-        ]);
+        add(
+          sale: s,
+          type: l.exportTypePack,
+          code: packCode(pack.packId),
+          name: pack.packName ?? '',
+          combo: null,
+          quantity: pack.quantity,
+          price: pack.historicalPrice * s.adjustmentFactor,
+          original: pack.historicalPrice,
+          unitCost: pack.unitCost ?? 0,
+        );
       }
     }
     return ExportTable(
@@ -192,12 +329,21 @@ class SalesExportTables {
         ExportColumn(l.exportColTicket, ExportCellType.integer, width: 10),
         ExportColumn(l.exportColDate, ExportCellType.date, width: 12),
         ExportColumn(l.exportColType, ExportCellType.text, width: 10),
+        ExportColumn(l.exportColCode, ExportCellType.text, width: 9),
         ExportColumn(l.exportColName, ExportCellType.text, width: 28),
         ExportColumn(l.exportColCombo, ExportCellType.text, width: 18),
         ExportColumn(l.exportColQuantity, ExportCellType.integer, width: 9),
-        ExportColumn(l.exportColUnitPrice, ExportCellType.money, width: 13),
+        ExportColumn(
+          l.exportColUnitPrice,
+          ExportCellType.money,
+          width: 13,
+          exact: true,
+        ),
         ExportColumn(l.exportColOriginalPrice, ExportCellType.money, width: 14),
         ExportColumn(l.exportColAmount, ExportCellType.money, width: 12),
+        ExportColumn(l.exportColUnitCost, ExportCellType.money, width: 13),
+        ExportColumn(l.exportColCost, ExportCellType.money, width: 12),
+        ExportColumn(l.exportColProfit, ExportCellType.money, width: 12),
       ],
       rows: rows,
       totals: rows.isEmpty
@@ -208,16 +354,22 @@ class SalesExportTables {
               null,
               null,
               null,
-              rows.fold<int>(0, (t, r) => t + (r[5] as int)),
+              null,
+              SheetRefs.subtotal('G', rows.length, quantities),
               null,
               null,
-              rows.fold<double>(0, (t, r) => t + (r[8] as double)),
+              SheetRefs.subtotal('J', rows.length, amounts),
+              null,
+              SheetRefs.subtotal('L', rows.length, costs),
+              SheetRefs.subtotal('M', rows.length, amounts - costs),
             ],
     );
   }
 }
 
-double? _orNull(double v) => v.abs() > 0.004 ? v : null;
+/// Códigos para cruzar las tablas entre sí y con el inventario (EXP-005).
+String productCode(int? id) => 'P-${id ?? 0}';
+String packCode(int? id) => 'PK-${id ?? 0}';
 
 /// Identificador en minúsculas para el nombre del archivo CSV.
 String _fileId(String title) => title.toLowerCase();

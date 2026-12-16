@@ -4,7 +4,8 @@ import '../../../core/utils/app_numbers.dart';
 import '../domain/export_table.dart';
 
 /// CSV de una tabla (EXP-005): UTF-8 con BOM; en español `;` y coma
-/// decimal (como espera Excel en español), en otro idioma `,` y punto.
+/// decimal (como espera Excel en español), en otro idioma `,` y punto. Sin
+/// fórmulas: cada celda lleva su resultado.
 class CsvWriter {
   const CsvWriter._();
 
@@ -19,7 +20,7 @@ class CsvWriter {
           for (var i = 0; i < table.columns.length; i++)
             _escape(
               _format(
-                i < values.length ? values[i] : null,
+                i < values.length ? Formula.plain(values[i]) : null,
                 table.columns[i].type,
                 locale,
                 spanish,
@@ -53,9 +54,19 @@ class CsvWriter {
           ? '${two(value.day)}/${two(value.month)}/${value.year}'
           : '${value.year}-${two(value.month)}-${two(value.day)}';
     }
+    if (value is num && type == ExportCellType.percent) {
+      return '${AppNumbers.input(value * 100, locale: locale)}%';
+    }
     // Importe como número (sin «€») para poder operar con él
-    if (value is double) return AppNumbers.input(value, locale: locale);
-    return value.toString();
+    if (value is num && type == ExportCellType.money) {
+      return AppNumbers.input(value.toDouble(), locale: locale);
+    }
+    final text = value.toString();
+    // Que Excel no ejecute como fórmula un nombre que empiece así al abrirlo
+    if (value is String && text.startsWith(RegExp(r'[=+\-@\t\r]'))) {
+      return "'$text";
+    }
+    return text;
   }
 
   /// Entre comillas solo si hace falta; las comillas internas se duplican.

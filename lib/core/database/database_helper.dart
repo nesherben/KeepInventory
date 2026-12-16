@@ -13,7 +13,7 @@ class DatabaseHelper {
   DatabaseHelper._init();
 
   /// Versión del esquema (`PRAGMA user_version`) que entiende esta app.
-  static const schemaVersion = 22;
+  static const schemaVersion = 23;
 
   Future<Database> get database async {
     if (_database != null) return _database!;

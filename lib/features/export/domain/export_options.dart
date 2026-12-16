@@ -18,6 +18,7 @@ class ExportOptions {
     this.period = const ExportPeriod.all(),
     this.includeHidden = false,
     this.format = ExportFormat.xlsx,
+    this.ticketList = false,
   });
 
   final bool sales;
@@ -28,6 +29,9 @@ class ExportOptions {
   final bool includeHidden;
   final ExportFormat format;
 
+  /// El PDF lleva además cada ticket con sus líneas (EXP-007).
+  final bool ticketList;
+
   bool get hasContent => sales || inventory;
 
   ExportOptions copyWith({
@@ -36,11 +40,13 @@ class ExportOptions {
     ExportPeriod? period,
     bool? includeHidden,
     ExportFormat? format,
+    bool? ticketList,
   }) => ExportOptions(
     sales: sales ?? this.sales,
     inventory: inventory ?? this.inventory,
     period: period ?? this.period,
     includeHidden: includeHidden ?? this.includeHidden,
     format: format ?? this.format,
+    ticketList: ticketList ?? this.ticketList,
   );
 }

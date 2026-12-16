@@ -111,10 +111,17 @@ class _ExportScreenState extends State<ExportScreen> {
   Future<void> _export() async {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
+    // El color de la app en este momento (para el informe PDF)
+    final accent = Theme.of(context).colorScheme.primary.toARGB32();
     FeedbackService.tap();
     setState(() => _busy = true);
     try {
-      final files = await _service.export(_options, l10n, locale);
+      final files = await _service.export(
+        _options,
+        l10n,
+        locale,
+        accent: accent,
+      );
       // Siempre se guarda una copia en Exportaciones (EXP-006)
       final folder = await LocalBackupService.exportsFolder();
       final written = await _service.save(files, folder.dir);
@@ -266,6 +273,7 @@ class _ExportScreenState extends State<ExportScreen> {
         ),
       ],
     ];
+    var pdfHint = l10n.exportFormatPdfHintBasic;
     final formatSection = <Widget>[
       SectionLabel(l10n.exportFormatSection),
       for (final (format, icon, title, hint) in [
@@ -279,7 +287,7 @@ class _ExportScreenState extends State<ExportScreen> {
           ExportFormat.pdf,
           Icons.picture_as_pdf_outlined,
           l10n.exportFormatPdf,
-          l10n.exportFormatPdfHint,
+          pdfHint,
         ),
         (
           ExportFormat.csv,
@@ -287,7 +295,7 @@ class _ExportScreenState extends State<ExportScreen> {
           l10n.exportFormatCsv,
           l10n.exportFormatCsvHint,
         ),
-      ])
+      ]) ...[
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
           child: _FormatCard(
@@ -299,6 +307,7 @@ class _ExportScreenState extends State<ExportScreen> {
             onTap: _busy ? null : () => _set(o.copyWith(format: format)),
           ),
         ),
+      ],
     ];
 
     // Tablet / pantalla ancha: dos columnas como el gráfico del Inicio
