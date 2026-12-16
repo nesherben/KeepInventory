@@ -4052,4 +4052,136 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportFormatPdfHintBasic => 'Resumen básico para leer o imprimir.';
+
+  @override
+  String get pdfAdvancedTitle => 'Informe avanzado';
+
+  @override
+  String get pdfAppendixTitle => 'Anexo de datos';
+
+  @override
+  String pdfHighlightHour(String from, String to, String share) {
+    return 'Vendes sobre todo de $from a $to h ($share de la caja)';
+  }
+
+  @override
+  String pdfHighlightDiscounts(String amount, String share) {
+    return 'Has dejado en rebajas $amount ($share de lo que habrías cobrado)';
+  }
+
+  @override
+  String pdfHighlightTop(String name, String amount) {
+    return 'Lo que más te deja: $name ($amount)';
+  }
+
+  @override
+  String get pdfAskWhen => '¿Cuándo vendes?';
+
+  @override
+  String get pdfAskGiven => '¿Qué dejas de ganar?';
+
+  @override
+  String get pdfAskEarns => '¿Qué te deja dinero?';
+
+  @override
+  String get pdfAskRestock => '¿Qué repones?';
+
+  @override
+  String pdfHourSlot(String from, String to) {
+    return '$from–$to h';
+  }
+
+  @override
+  String pdfHourValue(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tickets',
+      one: '1 ticket',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String get pdfDiscountPromos => 'Promociones';
+
+  @override
+  String get pdfDiscountCombos => 'Combos';
+
+  @override
+  String get pdfDiscountManual => 'A mano en una línea';
+
+  @override
+  String get pdfDiscountTotal => 'Acordadas en el total';
+
+  @override
+  String pdfRefunds(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count devoluciones',
+      one: '1 devolución',
+    );
+    return '$_temp0 por $amount, ya restadas de la caja';
+  }
+
+  @override
+  String get pdfLowMarginTitle => 'Productos con poco margen o a pérdida';
+
+  @override
+  String get pdfAllMarginOk =>
+      'Todos los productos vendidos con coste dejan al menos un 20 % de margen.';
+
+  @override
+  String get pdfPacksTitle => 'Packs';
+
+  @override
+  String get pdfRestockTitle => 'Se te acaban (estimación)';
+
+  @override
+  String get pdfRestockPerDay => 'Vendes al día';
+
+  @override
+  String get pdfRestockLeft => 'Te quedan';
+
+  @override
+  String get pdfRestockDays => 'Aguanta';
+
+  @override
+  String get pdfRestockOut => 'Agotado';
+
+  @override
+  String pdfRestockFor(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+      zero: 'menos de 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfRestockNote =>
+      'Estimación según lo vendido por día con ventas. No cuenta lo que salió dentro de packs.';
+
+  @override
+  String get playPromoMoreTitle => 'Y además';
+
+  @override
+  String get playPromoReport =>
+      'Informe PDF completo, con gráficas y el color de tu app';
+
+  @override
+  String get playPromoColors => 'Elige el color de la app';
+
+  @override
+  String get playPromoSounds => 'Sonidos al tocar y al cobrar';
+
+  @override
+  String get playPromoPayments => 'Elige los métodos de pago de la caja';
+
+  @override
+  String get playPromoReportProblem => 'Avísanos de un fallo desde el menú';
 }

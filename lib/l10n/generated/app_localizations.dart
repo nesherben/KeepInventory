@@ -6606,6 +6606,198 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Resumen básico para leer o imprimir.'**
   String get exportFormatPdfHintBasic;
+
+  /// No description provided for @pdfAdvancedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Informe avanzado'**
+  String get pdfAdvancedTitle;
+
+  /// No description provided for @pdfAppendixTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Anexo de datos'**
+  String get pdfAppendixTitle;
+
+  /// No description provided for @pdfHighlightHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendes sobre todo de {from} a {to} h ({share} de la caja)'**
+  String pdfHighlightHour(String from, String to, String share);
+
+  /// No description provided for @pdfHighlightDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Has dejado en rebajas {amount} ({share} de lo que habrías cobrado)'**
+  String pdfHighlightDiscounts(String amount, String share);
+
+  /// No description provided for @pdfHighlightTop.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que más te deja: {name} ({amount})'**
+  String pdfHighlightTop(String name, String amount);
+
+  /// No description provided for @pdfAskWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuándo vendes?'**
+  String get pdfAskWhen;
+
+  /// No description provided for @pdfAskGiven.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué dejas de ganar?'**
+  String get pdfAskGiven;
+
+  /// No description provided for @pdfAskEarns.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué te deja dinero?'**
+  String get pdfAskEarns;
+
+  /// No description provided for @pdfAskRestock.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué repones?'**
+  String get pdfAskRestock;
+
+  /// No description provided for @pdfHourSlot.
+  ///
+  /// In es, this message translates to:
+  /// **'{from}–{to} h'**
+  String pdfHourSlot(String from, String to);
+
+  /// No description provided for @pdfHourValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} · {count, plural, =1{1 ticket} other{{count} tickets}}'**
+  String pdfHourValue(String amount, int count);
+
+  /// No description provided for @pdfDiscountPromos.
+  ///
+  /// In es, this message translates to:
+  /// **'Promociones'**
+  String get pdfDiscountPromos;
+
+  /// No description provided for @pdfDiscountCombos.
+  ///
+  /// In es, this message translates to:
+  /// **'Combos'**
+  String get pdfDiscountCombos;
+
+  /// No description provided for @pdfDiscountManual.
+  ///
+  /// In es, this message translates to:
+  /// **'A mano en una línea'**
+  String get pdfDiscountManual;
+
+  /// No description provided for @pdfDiscountTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Acordadas en el total'**
+  String get pdfDiscountTotal;
+
+  /// No description provided for @pdfRefunds.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 devolución} other{{count} devoluciones}} por {amount}, ya restadas de la caja'**
+  String pdfRefunds(int count, String amount);
+
+  /// No description provided for @pdfLowMarginTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos con poco margen o a pérdida'**
+  String get pdfLowMarginTitle;
+
+  /// No description provided for @pdfAllMarginOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los productos vendidos con coste dejan al menos un 20 % de margen.'**
+  String get pdfAllMarginOk;
+
+  /// No description provided for @pdfPacksTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Packs'**
+  String get pdfPacksTitle;
+
+  /// No description provided for @pdfRestockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se te acaban (estimación)'**
+  String get pdfRestockTitle;
+
+  /// No description provided for @pdfRestockPerDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Vendes al día'**
+  String get pdfRestockPerDay;
+
+  /// No description provided for @pdfRestockLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Te quedan'**
+  String get pdfRestockLeft;
+
+  /// No description provided for @pdfRestockDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Aguanta'**
+  String get pdfRestockDays;
+
+  /// No description provided for @pdfRestockOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get pdfRestockOut;
+
+  /// No description provided for @pdfRestockFor.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{menos de 1 día} =1{1 día} other{{count} días}}'**
+  String pdfRestockFor(int count);
+
+  /// No description provided for @pdfRestockNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Estimación según lo vendido por día con ventas. No cuenta lo que salió dentro de packs.'**
+  String get pdfRestockNote;
+
+  /// No description provided for @playPromoMoreTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Y además'**
+  String get playPromoMoreTitle;
+
+  /// No description provided for @playPromoReport.
+  ///
+  /// In es, this message translates to:
+  /// **'Informe PDF completo, con gráficas y el color de tu app'**
+  String get playPromoReport;
+
+  /// No description provided for @playPromoColors.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el color de la app'**
+  String get playPromoColors;
+
+  /// No description provided for @playPromoSounds.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonidos al tocar y al cobrar'**
+  String get playPromoSounds;
+
+  /// No description provided for @playPromoPayments.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige los métodos de pago de la caja'**
+  String get playPromoPayments;
+
+  /// No description provided for @playPromoReportProblem.
+  ///
+  /// In es, this message translates to:
+  /// **'Avísanos de un fallo desde el menú'**
+  String get playPromoReportProblem;
 }
 
 class _AppLocalizationsDelegate

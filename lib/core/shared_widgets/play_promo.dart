@@ -82,6 +82,15 @@ class _PlayPromoDialog extends StatelessWidget {
           perk(Icons.cloud_outlined, l10n.playPromoDrive),
           perk(Icons.system_update_outlined, l10n.playPromoUpdates),
           perk(Icons.folder_off_outlined, l10n.playPromoNoFiles),
+          SectionLabel(
+            l10n.playPromoMoreTitle,
+            padding: const EdgeInsets.only(top: 12, bottom: 4),
+          ),
+          perk(Icons.picture_as_pdf_outlined, l10n.playPromoReport),
+          perk(Icons.palette_outlined, l10n.playPromoColors),
+          perk(Icons.volume_up_outlined, l10n.playPromoSounds),
+          perk(Icons.payments_outlined, l10n.playPromoPayments),
+          perk(Icons.bug_report_outlined, l10n.playPromoReportProblem),
           perk(Icons.favorite_outline, l10n.playPromoSupport),
           if (!live) ...[
             const SizedBox(height: 8),

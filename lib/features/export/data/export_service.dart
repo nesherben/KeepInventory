@@ -56,14 +56,15 @@ class ExportService {
     String locale, {
     int? accent,
   }) async {
+    var needProducts = options.inventory;
     final data = ExportData(
       sales: options.sales
           ? await SaleRepositoryImpl(SaleLocalDatasource()).getSales()
           : const [],
-      products: options.inventory
+      products: needProducts
           ? await ProductRepositoryImpl(ProductLocalDatasource()).getProducts()
           : const [],
-      categoryNames: options.inventory
+      categoryNames: needProducts
           ? {
               for (final c in await CategoryRepositoryImpl(
                 CategoryLocalDatasource(),
@@ -142,6 +143,7 @@ class ExportService {
         ];
       case ExportFormat.pdf:
         final listed = options.ticketList && selection != null;
+        var period = describePeriod(options.period, l, locale);
         final report = PdfReport(
           summary: ReportSummary.from(
             options: options,
@@ -149,9 +151,7 @@ class ExportService {
             all: options.sales ? data.sales : null,
             products: options.inventory ? data.products : null,
           ),
-          subtitle: options.sales
-              ? l.exportPdfPeriod(describePeriod(options.period, l, locale))
-              : null,
+          subtitle: options.sales ? l.exportPdfPeriod(period) : null,
           created: l.exportPdfCreated(_dateTime(now)),
           hiddenNote: selection == null || selection.hiddenExcluded == 0
               ? null

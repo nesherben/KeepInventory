@@ -2328,5 +2328,107 @@
   "pdfStateLow": "Poco",
   "exportTicketList": "Incluir lista de tickets",
   "exportTicketListHint": "Cada ticket con lo que llevó",
-  "exportFormatPdfHintBasic": "Resumen básico para leer o imprimir."
+  "exportFormatPdfHintBasic": "Resumen básico para leer o imprimir.",
+  "pdfAdvancedTitle": "Informe avanzado",
+  "pdfAppendixTitle": "Anexo de datos",
+  "pdfHighlightHour": "Vendes sobre todo de {from} a {to} h ({share} de la caja)",
+  "@pdfHighlightHour": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfHighlightDiscounts": "Has dejado en rebajas {amount} ({share} de lo que habrías cobrado)",
+  "@pdfHighlightDiscounts": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfHighlightTop": "Lo que más te deja: {name} ({amount})",
+  "@pdfHighlightTop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfAskWhen": "¿Cuándo vendes?",
+  "pdfAskGiven": "¿Qué dejas de ganar?",
+  "pdfAskEarns": "¿Qué te deja dinero?",
+  "pdfAskRestock": "¿Qué repones?",
+  "pdfHourSlot": "{from}–{to} h",
+  "@pdfHourSlot": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfHourValue": "{amount} · {count, plural, =1{1 ticket} other{{count} tickets}}",
+  "@pdfHourValue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfDiscountPromos": "Promociones",
+  "pdfDiscountCombos": "Combos",
+  "pdfDiscountManual": "A mano en una línea",
+  "pdfDiscountTotal": "Acordadas en el total",
+  "pdfRefunds": "{count, plural, =1{1 devolución} other{{count} devoluciones}} por {amount}, ya restadas de la caja",
+  "@pdfRefunds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfLowMarginTitle": "Productos con poco margen o a pérdida",
+  "pdfAllMarginOk": "Todos los productos vendidos con coste dejan al menos un 20 % de margen.",
+  "pdfPacksTitle": "Packs",
+  "pdfRestockTitle": "Se te acaban (estimación)",
+  "pdfRestockPerDay": "Vendes al día",
+  "pdfRestockLeft": "Te quedan",
+  "pdfRestockDays": "Aguanta",
+  "pdfRestockOut": "Agotado",
+  "pdfRestockFor": "{count, plural, =0{menos de 1 día} =1{1 día} other{{count} días}}",
+  "@pdfRestockFor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfRestockNote": "Estimación según lo vendido por día con ventas. No cuenta lo que salió dentro de packs.",
+  "playPromoMoreTitle": "Y además",
+  "playPromoReport": "Informe PDF completo, con gráficas y el color de tu app",
+  "playPromoColors": "Elige el color de la app",
+  "playPromoSounds": "Sonidos al tocar y al cobrar",
+  "playPromoPayments": "Elige los métodos de pago de la caja",
+  "playPromoReportProblem": "Avísanos de un fallo desde el menú"
 }
