@@ -5,11 +5,18 @@ class SaleHistoryGroup {
     required this.key,
     required this.datePrefix,
     required this.sales,
-  });
+    List<Sale>? allSales,
+  }) : allSales = allSales ?? sales;
 
   final String key;
   final String datePrefix;
+
+  /// Tickets que se pintan (sin los ocultos, salvo con «Mostrar ocultos»).
   final List<Sale> sales;
+
+  /// Todos los tickets del grupo, ocultos incluidos: son los que cuentan
+  /// en el total y en el desglose (SALES-023).
+  final List<Sale> allSales;
 
   /// Clave interna: `fair:nombre` o `day:dd/mm/aaaa`.
   bool get isFair => key.startsWith('fair:');
@@ -19,13 +26,17 @@ class SaleHistoryGroup {
   /// Lo que se muestra: nombre de la feria o la fecha.
   String get label => key.substring(key.indexOf(':') + 1);
 
-  double get total => sales.fold(0, (sum, sale) => sum + sale.totalAmount);
+  double get total => allSales.fold(0, (sum, sale) => sum + sale.totalAmount);
+
+  /// Ocultos que cuentan en el total pero no se pintan.
+  int get hiddenCount => allSales.length - sales.length;
 }
 
 List<SaleHistoryGroup> filterAndGroupSales(
   List<Sale> sales,
-  String searchQuery,
-) {
+  String searchQuery, {
+  bool showHidden = false,
+}) {
   final query = searchQuery.toLowerCase();
   final filteredSales = sales.where((sale) {
     final matchesFair =
@@ -59,10 +70,20 @@ List<SaleHistoryGroup> filterAndGroupSales(
 
   return [
     for (final entry in groupedSales.entries)
-      SaleHistoryGroup(
-        key: entry.key,
-        datePrefix: groupDatePrefixes[entry.key]!,
-        sales: entry.value,
-      ),
+      if (_visible(entry.value, showHidden) case final shown
+          when shown.isNotEmpty)
+        SaleHistoryGroup(
+          key: entry.key,
+          datePrefix: groupDatePrefixes[entry.key]!,
+          sales: shown,
+          allSales: entry.value,
+        ),
   ];
 }
+
+List<Sale> _visible(List<Sale> sales, bool showHidden) => showHidden
+    ? sales
+    : [
+        for (final s in sales)
+          if (!s.hidden) s,
+      ];

@@ -32,6 +32,7 @@ void main() {
     String? assignedDate;
     String? assignedFair;
     Sale? refundedSale;
+    Sale? toggledSale;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -46,6 +47,8 @@ void main() {
               assignedFair = fair;
             },
             onRefund: (sale) => refundedSale = sale,
+            onToggleHidden: (sale) => toggledSale = sale,
+            onExport: (_) {},
           ),
         ),
       ),
@@ -77,6 +80,9 @@ void main() {
     await tester.tap(find.text(localizations.refund));
     await tester.pump();
     expect(refundedSale, sale);
+    await tester.tap(find.text(localizations.historyHideTicket));
+    await tester.pump();
+    expect(toggledSale, sale);
   });
 
   testWidgets('shows the manual discount label on a discounted line', (
@@ -117,6 +123,8 @@ void main() {
               group: group,
               onAssignFair: (_, _) {},
               onRefund: (_) {},
+              onToggleHidden: (_) {},
+              onExport: (_) {},
             ),
           ),
         ),
@@ -127,5 +135,75 @@ void main() {
 
     expect(find.text(localizations.lineDiscountTag('−10 %')), findsOneWidget);
     expect(find.text(localizations.discountApplied), findsNothing);
+  });
+  testWidgets('hidden tickets count in the total and are tagged', (
+    tester,
+  ) async {
+    const locale = Locale('es');
+    final localizations = await AppLocalizations.delegate.load(locale);
+    Sale sale(int id, {bool hidden = false}) => Sale(
+      id: id,
+      date: DateTime(2026, 10, 2, 14, 5),
+      totalAmount: 10,
+      hidden: hidden,
+      items: [
+        SaleItem(
+          productId: id,
+          productName: 'Taza',
+          quantity: 1,
+          historicalPrice: 10,
+        ),
+      ],
+    );
+    final visible = sale(1);
+    final hidden = sale(2, hidden: true);
+
+    Future<void> pump(SaleHistoryGroup group) => tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SaleHistoryGroupCard(
+              group: group,
+              onAssignFair: (_, _) {},
+              onRefund: (_) {},
+              onToggleHidden: (_) {},
+              onExport: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Oculto escondido: no se ve, pero cuenta en el total y se avisa
+    await pump(
+      SaleHistoryGroup(
+        key: 'day:02/10/2026',
+        datePrefix: '2026-10-02',
+        sales: [visible],
+        allSales: [visible, hidden],
+      ),
+    );
+    expect(
+      find.textContaining(localizations.historyGroupIncludesHidden(1)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('20,00'), findsWidgets);
+    expect(find.text(localizations.ticketTitle('2')), findsNothing);
+
+    // Con los ocultos visibles: etiqueta «Oculto» y botón «Mostrar»
+    await pump(
+      SaleHistoryGroup(
+        key: 'day:02/10/2026',
+        datePrefix: '2026-10-02',
+        sales: [visible, hidden],
+      ),
+    );
+    expect(find.text(localizations.historyHiddenLabel), findsOneWidget);
+    await tester.tap(find.text(localizations.ticketTitle('2')));
+    await tester.pumpAndSettle();
+    expect(find.text(localizations.historyShowTicket), findsOneWidget);
   });
 }

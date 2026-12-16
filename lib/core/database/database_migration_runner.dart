@@ -32,7 +32,26 @@ class DatabaseMigrationRunner {
     await _upgradePackActivity(oldVersion, execute);
     await _upgradeManualDiscounts(oldVersion, execute);
     await _upgradeChangeLog(oldVersion, execute);
+    await _upgradeSaleHidden(oldVersion, execute);
   }
+
+  /// v22: tickets ocultos en el historial (0 = visible; siguen contando).
+  static Future<void> _upgradeSaleHidden(
+    int oldVersion,
+    DatabaseSqlExecutor execute,
+  ) async {
+    if (oldVersion >= 22) return;
+    try {
+      await execute(saleHiddenAlter);
+    } catch (error) {
+      if (!error.toString().toLowerCase().contains('duplicate column')) {
+        rethrow;
+      }
+    }
+  }
+
+  static const saleHiddenAlter =
+      'ALTER TABLE sales ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0';
 
   /// v21: historial de cambios de configuración. Solo se crea la tabla: no se
   /// escribe nada (el historial empieza vacío en una BD migrada).

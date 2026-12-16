@@ -18,6 +18,8 @@ class SaleHistoryGroupCard extends StatelessWidget {
     required this.group,
     required this.onAssignFair,
     required this.onRefund,
+    required this.onToggleHidden,
+    required this.onExport,
     this.selectedSaleId,
     this.onSelectSale,
   });
@@ -29,6 +31,12 @@ class SaleHistoryGroupCard extends StatelessWidget {
   final SaleHistoryGroup group;
   final void Function(String datePrefix, String currentFairName) onAssignFair;
   final ValueChanged<Sale> onRefund;
+
+  /// Oculta o vuelve a mostrar un ticket (SALES-023).
+  final ValueChanged<Sale> onToggleHidden;
+
+  /// Exporta los tickets de este grupo (EXP-001).
+  final ValueChanged<SaleHistoryGroup> onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +94,11 @@ class SaleHistoryGroupCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    context.l10n.ticketCount(group.sales.length),
+                    // Los ocultos no se ven pero cuentan en el total: se avisa
+                    group.hiddenCount > 0
+                        ? '${context.l10n.ticketCount(group.sales.length)} · '
+                              '${context.l10n.historyGroupIncludesHidden(group.hiddenCount)}'
+                        : context.l10n.ticketCount(group.sales.length),
                     style: TextStyle(
                       fontSize: 13,
                       color: theme.colorScheme.onSurfaceVariant,
@@ -115,33 +127,51 @@ class SaleHistoryGroupCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             // Recuento por método para cuadrar la caja de la feria/día
-            PaymentMethodTotals(totals: PaymentMethod.totalsOf(group.sales)),
+            PaymentMethodTotals(totals: PaymentMethod.totalsOf(group.allSales)),
           ],
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: ActionChip(
-              avatar: Icon(
-                group.isFair ? Icons.edit : Icons.add_circle,
-                size: 16,
-                color: baseColor,
-              ),
-              label: Text(
-                group.isFair
-                    ? context.l10n.changeFair
-                    : context.l10n.groupIntoFair,
-                style: TextStyle(
-                  color: theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ActionChip(
+                avatar: Icon(
+                  group.isFair ? Icons.edit : Icons.add_circle,
+                  size: 16,
+                  color: baseColor,
                 ),
+                label: Text(
+                  group.isFair
+                      ? context.l10n.changeFair
+                      : context.l10n.groupIntoFair,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                visualDensity: VisualDensity.compact,
+                backgroundColor: theme.colorScheme.surface,
+                side: BorderSide(color: baseColor.withValues(alpha: 0.5)),
+                onPressed: () => onAssignFair(group.datePrefix, group.fairName),
               ),
-              visualDensity: VisualDensity.compact,
-              backgroundColor: theme.colorScheme.surface,
-              side: BorderSide(color: baseColor.withValues(alpha: 0.5)),
-              onPressed: () => onAssignFair(group.datePrefix, group.fairName),
-            ),
+              // Exportar solo esta feria o este día (EXP-001)
+              ActionChip(
+                avatar: Icon(Icons.ios_share, size: 16, color: baseColor),
+                label: Text(
+                  context.l10n.historyExportGroup,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                visualDensity: VisualDensity.compact,
+                backgroundColor: theme.colorScheme.surface,
+                side: BorderSide(color: baseColor.withValues(alpha: 0.5)),
+                onPressed: () => onExport(group),
+              ),
+            ],
           ),
         ),
         children: [
@@ -155,15 +185,18 @@ class SaleHistoryGroupCard extends StatelessWidget {
                   .map(
                     (sale) => onSelectSale != null
                         ? SaleTicketRow(
+                            key: ValueKey(sale.id),
                             sale: sale,
                             selected: sale.id == selectedSaleId,
                             onTap: () => onSelectSale!(sale),
                           )
                         : _SaleTicketCard(
+                            key: ValueKey(sale.id),
                             sale: sale,
                             headerColor: headerColor,
                             headerTextColor: baseColor,
                             onRefund: () => onRefund(sale),
+                            onToggleHidden: () => onToggleHidden(sale),
                           ),
                   )
                   .toList(),
@@ -177,16 +210,19 @@ class SaleHistoryGroupCard extends StatelessWidget {
 
 class _SaleTicketCard extends StatelessWidget {
   const _SaleTicketCard({
+    super.key,
     required this.sale,
     required this.headerColor,
     required this.headerTextColor,
     required this.onRefund,
+    required this.onToggleHidden,
   });
 
   final Sale sale;
   final Color headerColor;
   final Color headerTextColor;
   final VoidCallback onRefund;
+  final VoidCallback onToggleHidden;
 
   /// Devoluciones parciales ya hechas: importe, cuándo y qué se devolvió.
   List<Widget> _buildRefunds(BuildContext context) {
@@ -476,51 +512,60 @@ class _SaleTicketCard extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           shape: const Border(),
           collapsedShape: const Border(),
-          leading: IconBadge(Icons.receipt_long, color: headerTextColor),
-          title: Text(
-            context.l10n.ticketTitle(sale.id.toString()),
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+          leading: _dimIfHidden(
+            IconBadge(Icons.receipt_long, color: headerTextColor),
           ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.access_time,
-                      size: 14,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 4),
+          title: _dimIfHidden(
+            Text(
+              context.l10n.ticketTitle(sale.id.toString()),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            ),
+          ),
+          subtitle: _dimIfHidden(
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.access_time,
+                        size: 14,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _formatDateTime(sale.date),
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  PaymentMethodBadge(method: sale.paymentMethod),
+                  if (isFullyRefunded)
                     Text(
-                      _formatDateTime(sale.date),
+                      context.l10n.ticketFullyRefunded,
                       style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                  ],
-                ),
-                PaymentMethodBadge(method: sale.paymentMethod),
-                if (isFullyRefunded)
-                  Text(
-                    context.l10n.ticketFullyRefunded,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
+                  if (sale.hidden) const HiddenTicketTag(),
+                ],
+              ),
             ),
           ),
-          trailing: Text(
-            context.money(sale.totalAmount),
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+          trailing: _dimIfHidden(
+            Text(
+              context.money(sale.totalAmount),
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+            ),
           ),
           children: [
             Container(
@@ -553,22 +598,84 @@ class _SaleTicketCard extends StatelessWidget {
         if (sale.packItems.isNotEmpty && sale.items.isNotEmpty)
           const SizedBox(height: 8),
         ...sale.packItems.map((packItem) => _buildPackItem(context, packItem)),
-        if (!isFullyRefunded) ...[
-          const SizedBox(height: 16),
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(
-                backgroundColor: theme.colorScheme.errorContainer,
-                foregroundColor: theme.colorScheme.onErrorContainer,
+        const SizedBox(height: 16),
+        // Ocultar/Mostrar a la izquierda; Devolver (si queda algo) a la derecha
+        Align(
+          alignment: Alignment.centerRight,
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              TextButton.icon(
+                icon: Icon(
+                  sale.hidden
+                      ? Icons.unarchive_outlined
+                      : Icons.archive_outlined,
+                  size: 18,
+                ),
+                label: Text(
+                  sale.hidden
+                      ? context.l10n.historyShowTicket
+                      : context.l10n.historyHideTicket,
+                ),
+                onPressed: onToggleHidden,
               ),
-              icon: const Icon(Icons.undo, size: 18),
-              label: Text(context.l10n.refund),
-              onPressed: onRefund,
+              if (!isFullyRefunded)
+                FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.errorContainer,
+                    foregroundColor: theme.colorScheme.onErrorContainer,
+                  ),
+                  icon: const Icon(Icons.undo, size: 18),
+                  label: Text(context.l10n.refund),
+                  onPressed: onRefund,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Un ticket oculto se ve atenuado (solo la cabecera: los botones no).
+  Widget _dimIfHidden(Widget child) =>
+      sale.hidden ? Opacity(opacity: 0.55, child: child) : child;
+}
+
+/// Etiqueta «Oculto» de un ticket oculto en el historial.
+class HiddenTicketTag extends StatelessWidget {
+  const HiddenTicketTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: colors.outline),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.archive_outlined,
+            size: 12,
+            color: colors.onSurfaceVariant,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            context.l10n.historyHiddenLabel,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: colors.onSurfaceVariant,
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }
@@ -580,10 +687,12 @@ class SaleTicketDetail extends StatelessWidget {
     super.key,
     required this.sale,
     required this.onRefund,
+    required this.onToggleHidden,
   });
 
   final Sale sale;
   final VoidCallback onRefund;
+  final VoidCallback onToggleHidden;
 
   @override
   Widget build(BuildContext context) {
@@ -593,6 +702,7 @@ class SaleTicketDetail extends StatelessWidget {
       headerColor: Colors.transparent,
       headerTextColor: theme.colorScheme.primary,
       onRefund: onRefund,
+      onToggleHidden: onToggleHidden,
     ).buildDetailBody(context);
   }
 }
@@ -636,56 +746,60 @@ class SaleTicketRow extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.lg),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                IconBadge(Icons.receipt_long, color: colors.primary),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.ticketTitle(sale.id.toString()),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            time,
-                            style: TextStyle(color: colors.onSurfaceVariant),
+          child: Opacity(
+            opacity: sale.hidden ? 0.55 : 1,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  IconBadge(Icons.receipt_long, color: colors.primary),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.ticketTitle(sale.id.toString()),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
                           ),
-                          PaymentMethodBadge(method: sale.paymentMethod),
-                          if (refunded)
+                        ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
                             Text(
-                              context.l10n.ticketFullyRefunded,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: colors.onSurfaceVariant,
-                              ),
+                              time,
+                              style: TextStyle(color: colors.onSurfaceVariant),
                             ),
-                        ],
-                      ),
-                    ],
+                            PaymentMethodBadge(method: sale.paymentMethod),
+                            if (refunded)
+                              Text(
+                                context.l10n.ticketFullyRefunded,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            if (sale.hidden) const HiddenTicketTag(),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Text(
-                  context.money(sale.totalAmount),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
+                  Text(
+                    context.money(sale.totalAmount),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

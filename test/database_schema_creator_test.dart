@@ -16,6 +16,7 @@ void main() {
     expect(statements[2], contains('image_bytes BLOB'));
     expect(statements[3], contains('CREATE TABLE sales'));
     expect(statements[3], contains('payment_method TEXT'));
+    expect(statements[3], contains('hidden INTEGER NOT NULL DEFAULT 0'));
     expect(statements[4], contains('CREATE TABLE sale_items'));
     expect(statements[5], contains('CREATE TABLE packs'));
     expect(statements[5], contains('image_bytes BLOB'));

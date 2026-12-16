@@ -2007,5 +2007,154 @@
   "navDashboardSubtitle": "Resumen y balance",
   "navSalesSubtitle": "Cobrar productos y packs",
   "navPacksSubtitle": "Varios productos en uno",
-  "navDataManagementSubtitle": "Guardar y pasar tus datos"
+  "navDataManagementSubtitle": "Guardar y pasar tus datos",
+  "historyHideTicket": "Ocultar",
+  "historyShowTicket": "Mostrar",
+  "historyShowHidden": "Mostrar ocultos",
+  "historyHideHidden": "Esconder ocultos",
+  "historyHiddenLabel": "Oculto",
+  "historyGroupIncludesHidden": "{count, plural, =1{incluye 1 oculto} other{incluye {count} ocultos}}",
+  "@historyGroupIncludesHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTicketHidden": "Ticket oculto",
+  "historyTicketShown": "Ticket visible de nuevo",
+  "historyHideFailed": "No se pudo cambiar el ticket",
+  "historyAllHidden": "Todos los tickets están ocultos",
+  "exportTitle": "Exportar datos",
+  "exportWhatSection": "Qué exportar",
+  "exportSales": "Ventas",
+  "exportSalesHint": "Resumen, tickets y líneas vendidas",
+  "exportInventory": "Inventario",
+  "exportInventoryHint": "Productos con su stock y su valor",
+  "exportPickOne": "Elige al menos uno",
+  "exportPeriodSection": "Periodo de las ventas",
+  "exportPeriodAll": "Todo",
+  "exportPeriodThisMonth": "Este mes",
+  "exportPeriodLastMonth": "Mes anterior",
+  "exportPeriodThisYear": "Este año",
+  "exportPeriodRange": "Rango de fechas",
+  "exportPeriodFair": "Una feria",
+  "exportPeriodDay": "Día {date}",
+  "@exportPeriodDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPeriodFairNamed": "Feria: {name}",
+  "@exportPeriodFairNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPeriodRangeValue": "Del {start} al {end}",
+  "@exportPeriodRangeValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "exportHiddenTitle": "Incluir tickets ocultos",
+  "exportHiddenHint": "Por defecto se dejan fuera",
+  "exportFormatSection": "Formato",
+  "exportFormatXlsx": "Excel (.xlsx)",
+  "exportFormatXlsxHint": "Hoja de cálculo ordenada, una pestaña por tabla. Se abre en Excel, Google Sheets o LibreOffice.",
+  "exportRecommended": "Recomendado",
+  "exportFormatPdf": "PDF",
+  "exportFormatPdfHint": "Informe para leer, enviar o imprimir.",
+  "exportFormatCsv": "CSV",
+  "exportFormatCsvHint": "Texto plano, un archivo por tabla, para otros programas.",
+  "exportButton": "Exportar",
+  "exportNoFairs": "Aún no hay ferias",
+  "exportPickFair": "Elige una feria",
+  "historyExportGroup": "Exportar",
+  "dataExportSection": "Exportar",
+  "dataExportRowHint": "Excel, PDF o CSV para leer o imprimir",
+  "exportSheetSummary": "Resumen",
+  "exportSheetTickets": "Tickets",
+  "exportSheetLines": "Líneas",
+  "exportSheetInventory": "Inventario",
+  "exportFileSales": "ventas",
+  "exportFileInventory": "inventario",
+  "exportFileData": "datos",
+  "exportFileAll": "todo",
+  "exportColGroup": "Feria o día",
+  "exportColDate": "Fecha",
+  "exportColTime": "Hora",
+  "exportColTickets": "Tickets",
+  "exportColTotal": "Total",
+  "exportColTicket": "Nº ticket",
+  "exportColFair": "Feria",
+  "exportColPayment": "Forma de pago",
+  "exportColRefunded": "Devuelto",
+  "exportColHidden": "Oculto",
+  "exportColType": "Tipo",
+  "exportColName": "Nombre",
+  "exportColCombo": "Combo",
+  "exportColQuantity": "Cantidad",
+  "exportColUnitPrice": "Precio unidad",
+  "exportColOriginalPrice": "Precio original",
+  "exportColAmount": "Importe",
+  "exportColCategory": "Categoría",
+  "exportColUnits": "Unidades",
+  "exportColCost": "Coste",
+  "exportColPrice": "Precio",
+  "exportColCostValue": "Valor a coste",
+  "exportColSaleValue": "Valor de venta",
+  "exportTypeProduct": "Producto",
+  "exportTypePack": "Pack",
+  "exportYes": "Sí",
+  "exportTotalRow": "Total",
+  "exportPdfTitle": "Informe de KeepInventory",
+  "exportPdfPeriod": "Periodo: {period}",
+  "@exportPdfPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPdfCreated": "Creado el {date}",
+  "@exportPdfCreated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPdfTicketAvg": "Ticket medio",
+  "exportPdfStockValue": "Inventario a precio de venta",
+  "exportPdfNoSales": "No hay ventas en este periodo.",
+  "exportPdfPage": "Página {page} de {total}",
+  "@exportPdfPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "exportHiddenExcluded": "{count, plural, =1{1 ticket oculto no incluido} other{{count} tickets ocultos no incluidos}}",
+  "@exportHiddenExcluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportDataFailed": "No se pudo exportar"
 }

@@ -16,4 +16,7 @@ abstract class SaleRepository {
   Future<void> reassignFair(String fairName, String? newFairName);
   Future<int> countSalesForFair(String fairName);
   Future<void> deleteFair(String fairName);
+
+  /// Oculta o vuelve a mostrar un ticket (SALES-023); no toca nada más.
+  Future<void> setSaleHidden(int saleId, bool hidden);
 }

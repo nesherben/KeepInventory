@@ -18,6 +18,10 @@ import '../data/repositories/sale_repository_imp.dart';
 import '../domain/sale.dart';
 import '../data/datasources/sale_local_datasource.dart';
 import 'sale_history_group.dart';
+import '../../export/domain/export_options.dart';
+import '../../export/domain/export_period.dart';
+import '../../export/presentation/export_screen.dart';
+import 'widgets/archived_tickets_toggle.dart';
 import 'widgets/partial_refund_dialog.dart';
 import 'widgets/sale_history_group_card.dart';
 import '../../../core/services/feedback_service.dart';
@@ -50,6 +54,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
   bool _loadFailed = false;
   List<Sale> _sales = [];
   String _searchQuery = '';
+
+  /// «Mostrar ocultos» (SALES-023): solo dura mientras se está en la pantalla.
+  bool _showHidden = false;
 
   /// Tablet: ticket cuyo detalle se ve en el panel de la derecha.
   int? _selectedSaleId;
@@ -241,6 +248,66 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return true;
   }
 
+  /// Oculta o vuelve a mostrar un ticket. Solo cambia la marca: se actualiza
+  /// en la lista sin recargar y los totales no cambian (siguen contando).
+  Future<void> _toggleHidden(Sale sale) async {
+    final id = sale.id;
+    if (id == null) return;
+    final hide = !sale.hidden;
+    try {
+      await _saleRepository.setSaleHidden(id, hide);
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (mounted) AppAlerts.showError(context, context.l10n.historyHideFailed);
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _sales = [for (final s in _sales) s.id == id ? s.withHidden(hide) : s];
+    });
+    // El aviso ya suena solo (AlertSound)
+    AppAlerts.showSuccess(
+      context,
+      hide ? context.l10n.historyTicketHidden : context.l10n.historyTicketShown,
+    );
+  }
+
+  /// Interruptor «Mostrar ocultos» al lado del buscador: marcado mientras se
+  /// ven, con el número de ocultos (SALES-023).
+  Widget _hiddenToggle(int count) {
+    return ArchivedTicketsToggle(
+      count: count,
+      selected: _showHidden,
+      tooltip: _showHidden
+          ? context.l10n.historyHideHidden
+          : context.l10n.historyShowHidden,
+      onPressed: () {
+        FeedbackService.toggle();
+        setState(() => _showHidden = !_showHidden);
+      },
+    );
+  }
+
+  /// Abre «Exportar datos» con el periodo de este grupo (su feria o su día)
+  /// y solo ventas; si se están viendo los ocultos, también los incluye.
+  void _exportGroup(SaleHistoryGroup group) {
+    FeedbackService.tap();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ExportScreen(
+          initial: ExportOptions(
+            inventory: false,
+            includeHidden: _showHidden,
+            period: group.isFair
+                ? ExportPeriod.fair(group.fairName)
+                : ExportPeriod.day(DateTime.parse(group.datePrefix)),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Tablet: lista de tickets a la izquierda y detalle del seleccionado a la
   /// derecha (devolver sin perder de vista la lista).
   Widget _buildTwoPanes(List<SaleHistoryGroup> groups) {
@@ -261,6 +328,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
               group: groups[index],
               onAssignFair: _showAssignFairDialog,
               onRefund: _showPartialRefundDialog,
+              onToggleHidden: _toggleHidden,
+              onExport: _exportGroup,
               selectedSaleId: selected.id,
               onSelectSale: (sale) => setState(() => _selectedSaleId = sale.id),
             ),
@@ -275,12 +344,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
               const EdgeInsets.all(AppSpacing.xl),
             ),
             children: [
-              Text(
-                context.l10n.ticketTitle(selected.id.toString()),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 22,
-                ),
+              Wrap(
+                spacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    context.l10n.ticketTitle(selected.id.toString()),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 22,
+                    ),
+                  ),
+                  if (selected.hidden) const HiddenTicketTag(),
+                ],
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
@@ -293,6 +369,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               SaleTicketDetail(
                 sale: selected,
                 onRefund: () => _showPartialRefundDialog(selected),
+                onToggleHidden: () => _toggleHidden(selected),
               ),
             ],
           ),
@@ -303,7 +380,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final groups = filterAndGroupSales(_sales, _searchQuery);
+    final groups = filterAndGroupSales(
+      _sales,
+      _searchQuery,
+      showHidden: _showHidden,
+    );
+    final hiddenCount = _sales.where((s) => s.hidden).length;
+    final hasHidden = hiddenCount > 0;
 
     return Listener(
       onPointerDown: (event) {
@@ -352,38 +435,65 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   // --- BARRA DE BÚSQUEDA ---
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child: TextField(
-                      key: _targetKey,
-                      controller: _searchController,
-                      onChanged: (value) =>
-                          setState(() => _searchQuery = value),
-                      decoration: InputDecoration(
-                        hintText: context.l10n.searchHistory,
-                        prefixIcon: const Icon(Icons.search, size: 20),
-                        suffixIcon: _searchQuery.isNotEmpty
-                            ? IconButton(
-                                tooltip: context.l10n.clearSearchTooltip,
-                                icon: const Icon(Icons.close, size: 18),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  setState(() => _searchQuery = '');
-                                },
-                              )
-                            : null,
-                        fillColor: Theme.of(context).cardColor,
-                      ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: _targetKey,
+                            controller: _searchController,
+                            onChanged: (value) =>
+                                setState(() => _searchQuery = value),
+                            decoration: InputDecoration(
+                              hintText: context.l10n.searchHistory,
+                              prefixIcon: const Icon(Icons.search, size: 20),
+                              suffixIcon: _searchQuery.isNotEmpty
+                                  ? IconButton(
+                                      tooltip: context.l10n.clearSearchTooltip,
+                                      icon: const Icon(Icons.close, size: 18),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() => _searchQuery = '');
+                                      },
+                                    )
+                                  : null,
+                              fillColor: Theme.of(context).cardColor,
+                            ),
+                          ),
+                        ),
+                        // Interruptor de ocultos junto al buscador, solo si
+                        // hay alguno: así también recuerda que existen
+                        if (hasHidden) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          _hiddenToggle(hiddenCount),
+                        ],
+                      ],
                     ),
                   ),
 
                   // --- LISTADO DE HISTORIAL ---
                   Expanded(
                     child: groups.isEmpty
-                        ? EmptyState(
-                            icon: Icons.receipt_long_outlined,
-                            title: _sales.isEmpty
-                                ? context.l10n.salesHistoryEmpty
-                                : context.l10n.historyNoResults,
-                          )
+                        ? (_searchQuery.isEmpty && hasHidden && !_showHidden
+                              // Hay tickets, pero todos ocultos: no es una
+                              // búsqueda sin resultados (SALES-023)
+                              ? EmptyState(
+                                  icon: Icons.archive_outlined,
+                                  title: context.l10n.historyAllHidden,
+                                  action: FilledButton.tonalIcon(
+                                    icon: const Icon(Icons.unarchive_outlined),
+                                    label: Text(context.l10n.historyShowHidden),
+                                    onPressed: () {
+                                      FeedbackService.toggle();
+                                      setState(() => _showHidden = true);
+                                    },
+                                  ),
+                                )
+                              : EmptyState(
+                                  icon: Icons.receipt_long_outlined,
+                                  title: _sales.isEmpty
+                                      ? context.l10n.salesHistoryEmpty
+                                      : context.l10n.historyNoResults,
+                                ))
                         : MediaQuery.sizeOf(context).width >= _twoPaneMinWidth
                         ? _buildTwoPanes(groups)
                         : ListView.builder(
@@ -402,6 +512,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   group: groups[index],
                                   onAssignFair: _showAssignFairDialog,
                                   onRefund: _showPartialRefundDialog,
+                                  onToggleHidden: _toggleHidden,
+                                  onExport: _exportGroup,
                                 ),
                               );
                             },

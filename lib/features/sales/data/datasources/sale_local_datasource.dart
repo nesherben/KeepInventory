@@ -225,6 +225,7 @@ class SaleLocalDatasource {
           adjustmentFactor:
               (saleMap['adjustment_factor'] as num?)?.toDouble() ?? 1.0,
           fairName: saleMap['fair_name'] as String?,
+          hidden: ((saleMap['hidden'] as num?) ?? 0) == 1,
           items: itemsList,
           packItems: packItemsList,
           paymentMethod: PaymentMethod.fromDb(saleMap['payment_method']),
@@ -474,6 +475,18 @@ class SaleLocalDatasource {
         [newFairName, fairName],
       );
     });
+  }
+
+  /// Oculta o vuelve a mostrar un ticket. Solo cambia la marca: ni stock,
+  /// ni importes, ni historial de cambios (que deja fuera las ventas).
+  Future<void> setSaleHidden(int saleId, bool hidden) async {
+    final database = await db;
+    await database.update(
+      'sales',
+      {'hidden': hidden ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [saleId],
+    );
   }
 
   /// Catálogo de ferias (también las que aún no tienen tickets).

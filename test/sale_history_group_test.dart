@@ -55,6 +55,45 @@ void main() {
       expect(groups.single.isFair, isTrue);
       expect(groups.single.sales, [recentFairSale]);
     });
+
+    group('hidden tickets', () {
+      final hiddenFairSale = olderFairSale.withHidden(true);
+      final hiddenStandalone = standaloneSale.withHidden(true);
+      final sales = [recentFairSale, hiddenFairSale, hiddenStandalone];
+
+      test('keep counting in the total but are not shown', () {
+        final groups = filterAndGroupSales(sales, '');
+
+        expect(groups, hasLength(1));
+        final fair = groups.single;
+        expect(fair.sales, [recentFairSale]);
+        expect(fair.allSales, [recentFairSale, hiddenFairSale]);
+        expect(fair.total, 15);
+        expect(fair.hiddenCount, 1);
+      });
+
+      test('a group with every ticket hidden disappears', () {
+        final groups = filterAndGroupSales(sales, '');
+
+        expect(groups.map((g) => g.label), isNot(contains('01/10/2026')));
+      });
+
+      test('are shown with showHidden', () {
+        final groups = filterAndGroupSales(sales, '', showHidden: true);
+
+        expect(groups, hasLength(2));
+        expect(groups.first.sales, [recentFairSale, hiddenFairSale]);
+        expect(groups.first.hiddenCount, 0);
+        expect(groups.last.sales, [hiddenStandalone]);
+      });
+
+      test('are only found by number with showHidden', () {
+        expect(filterAndGroupSales(sales, '1'), isEmpty);
+        expect(filterAndGroupSales(sales, '1', showHidden: true).single.sales, [
+          hiddenStandalone,
+        ]);
+      });
+    });
   });
 }
 

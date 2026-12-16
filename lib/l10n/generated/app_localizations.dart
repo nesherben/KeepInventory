@@ -5599,6 +5599,528 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar y pasar tus datos'**
   String get navDataManagementSubtitle;
+
+  /// No description provided for @historyHideTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar'**
+  String get historyHideTicket;
+
+  /// No description provided for @historyShowTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar'**
+  String get historyShowTicket;
+
+  /// No description provided for @historyShowHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar ocultos'**
+  String get historyShowHidden;
+
+  /// No description provided for @historyHideHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Esconder ocultos'**
+  String get historyHideHidden;
+
+  /// No description provided for @historyHiddenLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculto'**
+  String get historyHiddenLabel;
+
+  /// No description provided for @historyGroupIncludesHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{incluye 1 oculto} other{incluye {count} ocultos}}'**
+  String historyGroupIncludesHidden(int count);
+
+  /// No description provided for @historyTicketHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket oculto'**
+  String get historyTicketHidden;
+
+  /// No description provided for @historyTicketShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket visible de nuevo'**
+  String get historyTicketShown;
+
+  /// No description provided for @historyHideFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar el ticket'**
+  String get historyHideFailed;
+
+  /// No description provided for @historyAllHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los tickets están ocultos'**
+  String get historyAllHidden;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar datos'**
+  String get exportTitle;
+
+  /// No description provided for @exportWhatSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué exportar'**
+  String get exportWhatSection;
+
+  /// No description provided for @exportSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas'**
+  String get exportSales;
+
+  /// No description provided for @exportSalesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen, tickets y líneas vendidas'**
+  String get exportSalesHint;
+
+  /// No description provided for @exportInventory.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario'**
+  String get exportInventory;
+
+  /// No description provided for @exportInventoryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos con su stock y su valor'**
+  String get exportInventoryHint;
+
+  /// No description provided for @exportPickOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos uno'**
+  String get exportPickOne;
+
+  /// No description provided for @exportPeriodSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo de las ventas'**
+  String get exportPeriodSection;
+
+  /// No description provided for @exportPeriodAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get exportPeriodAll;
+
+  /// No description provided for @exportPeriodThisMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes'**
+  String get exportPeriodThisMonth;
+
+  /// No description provided for @exportPeriodLastMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes anterior'**
+  String get exportPeriodLastMonth;
+
+  /// No description provided for @exportPeriodThisYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Este año'**
+  String get exportPeriodThisYear;
+
+  /// No description provided for @exportPeriodRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango de fechas'**
+  String get exportPeriodRange;
+
+  /// No description provided for @exportPeriodFair.
+  ///
+  /// In es, this message translates to:
+  /// **'Una feria'**
+  String get exportPeriodFair;
+
+  /// No description provided for @exportPeriodDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día {date}'**
+  String exportPeriodDay(String date);
+
+  /// No description provided for @exportPeriodFairNamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Feria: {name}'**
+  String exportPeriodFairNamed(String name);
+
+  /// No description provided for @exportPeriodRangeValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Del {start} al {end}'**
+  String exportPeriodRangeValue(String start, String end);
+
+  /// No description provided for @exportHiddenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir tickets ocultos'**
+  String get exportHiddenTitle;
+
+  /// No description provided for @exportHiddenHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto se dejan fuera'**
+  String get exportHiddenHint;
+
+  /// No description provided for @exportFormatSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato'**
+  String get exportFormatSection;
+
+  /// No description provided for @exportFormatXlsx.
+  ///
+  /// In es, this message translates to:
+  /// **'Excel (.xlsx)'**
+  String get exportFormatXlsx;
+
+  /// No description provided for @exportFormatXlsxHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoja de cálculo ordenada, una pestaña por tabla. Se abre en Excel, Google Sheets o LibreOffice.'**
+  String get exportFormatXlsxHint;
+
+  /// No description provided for @exportRecommended.
+  ///
+  /// In es, this message translates to:
+  /// **'Recomendado'**
+  String get exportRecommended;
+
+  /// No description provided for @exportFormatPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'PDF'**
+  String get exportFormatPdf;
+
+  /// No description provided for @exportFormatPdfHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Informe para leer, enviar o imprimir.'**
+  String get exportFormatPdfHint;
+
+  /// No description provided for @exportFormatCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'CSV'**
+  String get exportFormatCsv;
+
+  /// No description provided for @exportFormatCsvHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto plano, un archivo por tabla, para otros programas.'**
+  String get exportFormatCsvHint;
+
+  /// No description provided for @exportButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get exportButton;
+
+  /// No description provided for @exportNoFairs.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay ferias'**
+  String get exportNoFairs;
+
+  /// No description provided for @exportPickFair.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una feria'**
+  String get exportPickFair;
+
+  /// No description provided for @historyExportGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get historyExportGroup;
+
+  /// No description provided for @dataExportSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get dataExportSection;
+
+  /// No description provided for @dataExportRowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Excel, PDF o CSV para leer o imprimir'**
+  String get dataExportRowHint;
+
+  /// No description provided for @exportSheetSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get exportSheetSummary;
+
+  /// No description provided for @exportSheetTickets.
+  ///
+  /// In es, this message translates to:
+  /// **'Tickets'**
+  String get exportSheetTickets;
+
+  /// No description provided for @exportSheetLines.
+  ///
+  /// In es, this message translates to:
+  /// **'Líneas'**
+  String get exportSheetLines;
+
+  /// No description provided for @exportSheetInventory.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario'**
+  String get exportSheetInventory;
+
+  /// No description provided for @exportFileSales.
+  ///
+  /// In es, this message translates to:
+  /// **'ventas'**
+  String get exportFileSales;
+
+  /// No description provided for @exportFileInventory.
+  ///
+  /// In es, this message translates to:
+  /// **'inventario'**
+  String get exportFileInventory;
+
+  /// No description provided for @exportFileData.
+  ///
+  /// In es, this message translates to:
+  /// **'datos'**
+  String get exportFileData;
+
+  /// No description provided for @exportFileAll.
+  ///
+  /// In es, this message translates to:
+  /// **'todo'**
+  String get exportFileAll;
+
+  /// No description provided for @exportColGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Feria o día'**
+  String get exportColGroup;
+
+  /// No description provided for @exportColDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get exportColDate;
+
+  /// No description provided for @exportColTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora'**
+  String get exportColTime;
+
+  /// No description provided for @exportColTickets.
+  ///
+  /// In es, this message translates to:
+  /// **'Tickets'**
+  String get exportColTickets;
+
+  /// No description provided for @exportColTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get exportColTotal;
+
+  /// No description provided for @exportColTicket.
+  ///
+  /// In es, this message translates to:
+  /// **'Nº ticket'**
+  String get exportColTicket;
+
+  /// No description provided for @exportColFair.
+  ///
+  /// In es, this message translates to:
+  /// **'Feria'**
+  String get exportColFair;
+
+  /// No description provided for @exportColPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Forma de pago'**
+  String get exportColPayment;
+
+  /// No description provided for @exportColRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Devuelto'**
+  String get exportColRefunded;
+
+  /// No description provided for @exportColHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculto'**
+  String get exportColHidden;
+
+  /// No description provided for @exportColType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get exportColType;
+
+  /// No description provided for @exportColName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get exportColName;
+
+  /// No description provided for @exportColCombo.
+  ///
+  /// In es, this message translates to:
+  /// **'Combo'**
+  String get exportColCombo;
+
+  /// No description provided for @exportColQuantity.
+  ///
+  /// In es, this message translates to:
+  /// **'Cantidad'**
+  String get exportColQuantity;
+
+  /// No description provided for @exportColUnitPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio unidad'**
+  String get exportColUnitPrice;
+
+  /// No description provided for @exportColOriginalPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio original'**
+  String get exportColOriginalPrice;
+
+  /// No description provided for @exportColAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe'**
+  String get exportColAmount;
+
+  /// No description provided for @exportColCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get exportColCategory;
+
+  /// No description provided for @exportColUnits.
+  ///
+  /// In es, this message translates to:
+  /// **'Unidades'**
+  String get exportColUnits;
+
+  /// No description provided for @exportColCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Coste'**
+  String get exportColCost;
+
+  /// No description provided for @exportColPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get exportColPrice;
+
+  /// No description provided for @exportColCostValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor a coste'**
+  String get exportColCostValue;
+
+  /// No description provided for @exportColSaleValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Valor de venta'**
+  String get exportColSaleValue;
+
+  /// No description provided for @exportTypeProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get exportTypeProduct;
+
+  /// No description provided for @exportTypePack.
+  ///
+  /// In es, this message translates to:
+  /// **'Pack'**
+  String get exportTypePack;
+
+  /// No description provided for @exportYes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí'**
+  String get exportYes;
+
+  /// No description provided for @exportTotalRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get exportTotalRow;
+
+  /// No description provided for @exportPdfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Informe de KeepInventory'**
+  String get exportPdfTitle;
+
+  /// No description provided for @exportPdfPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo: {period}'**
+  String exportPdfPeriod(String period);
+
+  /// No description provided for @exportPdfCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Creado el {date}'**
+  String exportPdfCreated(String date);
+
+  /// No description provided for @exportPdfTicketAvg.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket medio'**
+  String get exportPdfTicketAvg;
+
+  /// No description provided for @exportPdfStockValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Inventario a precio de venta'**
+  String get exportPdfStockValue;
+
+  /// No description provided for @exportPdfNoSales.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ventas en este periodo.'**
+  String get exportPdfNoSales;
+
+  /// No description provided for @exportPdfPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {page} de {total}'**
+  String exportPdfPage(int page, int total);
+
+  /// No description provided for @exportHiddenExcluded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ticket oculto no incluido} other{{count} tickets ocultos no incluidos}}'**
+  String exportHiddenExcluded(int count);
+
+  /// No description provided for @exportDataFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo exportar'**
+  String get exportDataFailed;
 }
 
 class _AppLocalizationsDelegate

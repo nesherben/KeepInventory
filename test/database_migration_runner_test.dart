@@ -15,6 +15,7 @@ void main() {
       DatabaseMigrationRunner.packActivityAlter,
       ...DatabaseMigrationRunner.manualDiscountAlters,
       ...DatabaseSchemaCreator.changeLogStatements,
+      DatabaseMigrationRunner.saleHiddenAlter,
     ];
     const fairStatements = [
       DatabaseSchemaCreator.fairsTable,
@@ -123,6 +124,7 @@ void main() {
         DatabaseMigrationRunner.packActivityAlter,
         ...DatabaseMigrationRunner.manualDiscountAlters,
         ...DatabaseSchemaCreator.changeLogStatements,
+        DatabaseMigrationRunner.saleHiddenAlter,
       ]);
     });
 
@@ -140,6 +142,7 @@ void main() {
         DatabaseMigrationRunner.packActivityAlter,
         ...DatabaseMigrationRunner.manualDiscountAlters,
         ...DatabaseSchemaCreator.changeLogStatements,
+        DatabaseMigrationRunner.saleHiddenAlter,
       ]);
     });
 
@@ -156,6 +159,7 @@ void main() {
         DatabaseMigrationRunner.packActivityAlter,
         ...DatabaseMigrationRunner.manualDiscountAlters,
         ...DatabaseSchemaCreator.changeLogStatements,
+        DatabaseMigrationRunner.saleHiddenAlter,
       ]);
     });
 
@@ -171,6 +175,7 @@ void main() {
       expect(statements, [
         ...DatabaseMigrationRunner.manualDiscountAlters,
         ...DatabaseSchemaCreator.changeLogStatements,
+        DatabaseMigrationRunner.saleHiddenAlter,
       ]);
     });
 
@@ -186,7 +191,7 @@ void main() {
       );
     });
 
-    test('adds only the change log from version 20', () async {
+    test('adds the change log and hidden tickets from version 20', () async {
       final statements = <String>[];
 
       await DatabaseMigrationRunner.upgrade(
@@ -195,14 +200,48 @@ void main() {
         query: (_) async => [],
       );
 
-      expect(statements, DatabaseSchemaCreator.changeLogStatements);
+      expect(statements, [
+        ...DatabaseSchemaCreator.changeLogStatements,
+        DatabaseMigrationRunner.saleHiddenAlter,
+      ]);
     });
 
-    test('runs nothing for version 21', () async {
+    test('adds only hidden tickets from version 21', () async {
       final statements = <String>[];
 
       await DatabaseMigrationRunner.upgrade(
         oldVersion: 21,
+        execute: (sql) async => statements.add(sql),
+        query: (_) async => [],
+      );
+
+      expect(statements, [DatabaseMigrationRunner.saleHiddenAlter]);
+    });
+
+    test('ignores hidden column already existing', () async {
+      await DatabaseMigrationRunner.upgrade(
+        oldVersion: 21,
+        execute: (_) async => throw StateError('duplicate column name'),
+        query: (_) async => [],
+      );
+    });
+
+    test('rethrows other errors adding hidden tickets', () async {
+      expect(
+        () => DatabaseMigrationRunner.upgrade(
+          oldVersion: 21,
+          execute: (_) async => throw StateError('disk I/O error'),
+          query: (_) async => [],
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('runs nothing for version 22', () async {
+      final statements = <String>[];
+
+      await DatabaseMigrationRunner.upgrade(
+        oldVersion: 22,
         execute: (sql) async => statements.add(sql),
         query: (_) async => [],
       );

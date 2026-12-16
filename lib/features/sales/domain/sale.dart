@@ -127,6 +127,9 @@ class Sale {
   /// Devoluciones parciales ya hechas (la más antigua primero).
   final List<SaleRefund> refunds;
 
+  /// Oculto en el historial (SALES-023): no se borra y sigue contando.
+  final bool hidden;
+
   Sale({
     this.id,
     required this.date,
@@ -138,7 +141,23 @@ class Sale {
     this.combos = const [],
     this.adjustmentFactor = 1.0,
     this.refunds = const [],
+    this.hidden = false,
   });
 
   double get refundedAmount => refunds.fold(0.0, (t, r) => t + r.amount);
+
+  /// Copia del ticket con otra marca de oculto.
+  Sale withHidden(bool value) => Sale(
+    id: id,
+    date: date,
+    totalAmount: totalAmount,
+    fairName: fairName,
+    items: items,
+    packItems: packItems,
+    paymentMethod: paymentMethod,
+    combos: combos,
+    adjustmentFactor: adjustmentFactor,
+    refunds: refunds,
+    hidden: value,
+  );
 }

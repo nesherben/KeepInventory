@@ -153,7 +153,8 @@ class DatabaseSchemaCreator {
         total_amount $realType,
         adjustment_factor REAL NOT NULL DEFAULT 1.0,
         fair_name TEXT,
-        payment_method TEXT
+        payment_method TEXT,
+        hidden INTEGER NOT NULL DEFAULT 0
       )
     ''');
 

@@ -3424,4 +3424,295 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navDataManagementSubtitle => 'Save and move your data';
+
+  @override
+  String get historyHideTicket => 'Hide';
+
+  @override
+  String get historyShowTicket => 'Show';
+
+  @override
+  String get historyShowHidden => 'Show hidden';
+
+  @override
+  String get historyHideHidden => 'Hide hidden';
+
+  @override
+  String get historyHiddenLabel => 'Hidden';
+
+  @override
+  String historyGroupIncludesHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'includes $count hidden',
+      one: 'includes 1 hidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyTicketHidden => 'Ticket hidden';
+
+  @override
+  String get historyTicketShown => 'Ticket visible again';
+
+  @override
+  String get historyHideFailed => 'Couldn\'t update the ticket';
+
+  @override
+  String get historyAllHidden => 'All tickets are hidden';
+
+  @override
+  String get exportTitle => 'Export data';
+
+  @override
+  String get exportWhatSection => 'What to export';
+
+  @override
+  String get exportSales => 'Sales';
+
+  @override
+  String get exportSalesHint => 'Summary, tickets and sold lines';
+
+  @override
+  String get exportInventory => 'Inventory';
+
+  @override
+  String get exportInventoryHint => 'Products with their stock and value';
+
+  @override
+  String get exportPickOne => 'Choose at least one';
+
+  @override
+  String get exportPeriodSection => 'Sales period';
+
+  @override
+  String get exportPeriodAll => 'All time';
+
+  @override
+  String get exportPeriodThisMonth => 'This month';
+
+  @override
+  String get exportPeriodLastMonth => 'Last month';
+
+  @override
+  String get exportPeriodThisYear => 'This year';
+
+  @override
+  String get exportPeriodRange => 'Date range';
+
+  @override
+  String get exportPeriodFair => 'A fair';
+
+  @override
+  String exportPeriodDay(String date) {
+    return 'Day $date';
+  }
+
+  @override
+  String exportPeriodFairNamed(String name) {
+    return 'Fair: $name';
+  }
+
+  @override
+  String exportPeriodRangeValue(String start, String end) {
+    return 'From $start to $end';
+  }
+
+  @override
+  String get exportHiddenTitle => 'Include hidden tickets';
+
+  @override
+  String get exportHiddenHint => 'Left out by default';
+
+  @override
+  String get exportFormatSection => 'Format';
+
+  @override
+  String get exportFormatXlsx => 'Excel (.xlsx)';
+
+  @override
+  String get exportFormatXlsxHint =>
+      'Tidy spreadsheet, one tab per table. Opens in Excel, Google Sheets or LibreOffice.';
+
+  @override
+  String get exportRecommended => 'Recommended';
+
+  @override
+  String get exportFormatPdf => 'PDF';
+
+  @override
+  String get exportFormatPdfHint => 'Report to read, send or print.';
+
+  @override
+  String get exportFormatCsv => 'CSV';
+
+  @override
+  String get exportFormatCsvHint =>
+      'Plain text, one file per table, for other programs.';
+
+  @override
+  String get exportButton => 'Export';
+
+  @override
+  String get exportNoFairs => 'No fairs yet';
+
+  @override
+  String get exportPickFair => 'Choose a fair';
+
+  @override
+  String get historyExportGroup => 'Export';
+
+  @override
+  String get dataExportSection => 'Export';
+
+  @override
+  String get dataExportRowHint => 'Excel, PDF or CSV to read or print';
+
+  @override
+  String get exportSheetSummary => 'Summary';
+
+  @override
+  String get exportSheetTickets => 'Tickets';
+
+  @override
+  String get exportSheetLines => 'Lines';
+
+  @override
+  String get exportSheetInventory => 'Inventory';
+
+  @override
+  String get exportFileSales => 'sales';
+
+  @override
+  String get exportFileInventory => 'inventory';
+
+  @override
+  String get exportFileData => 'data';
+
+  @override
+  String get exportFileAll => 'all';
+
+  @override
+  String get exportColGroup => 'Fair or day';
+
+  @override
+  String get exportColDate => 'Date';
+
+  @override
+  String get exportColTime => 'Time';
+
+  @override
+  String get exportColTickets => 'Tickets';
+
+  @override
+  String get exportColTotal => 'Total';
+
+  @override
+  String get exportColTicket => 'Ticket no.';
+
+  @override
+  String get exportColFair => 'Fair';
+
+  @override
+  String get exportColPayment => 'Payment method';
+
+  @override
+  String get exportColRefunded => 'Refunded';
+
+  @override
+  String get exportColHidden => 'Hidden';
+
+  @override
+  String get exportColType => 'Type';
+
+  @override
+  String get exportColName => 'Name';
+
+  @override
+  String get exportColCombo => 'Combo';
+
+  @override
+  String get exportColQuantity => 'Quantity';
+
+  @override
+  String get exportColUnitPrice => 'Unit price';
+
+  @override
+  String get exportColOriginalPrice => 'Original price';
+
+  @override
+  String get exportColAmount => 'Amount';
+
+  @override
+  String get exportColCategory => 'Category';
+
+  @override
+  String get exportColUnits => 'Units';
+
+  @override
+  String get exportColCost => 'Cost';
+
+  @override
+  String get exportColPrice => 'Price';
+
+  @override
+  String get exportColCostValue => 'Value at cost';
+
+  @override
+  String get exportColSaleValue => 'Sale value';
+
+  @override
+  String get exportTypeProduct => 'Product';
+
+  @override
+  String get exportTypePack => 'Pack';
+
+  @override
+  String get exportYes => 'Yes';
+
+  @override
+  String get exportTotalRow => 'Total';
+
+  @override
+  String get exportPdfTitle => 'KeepInventory report';
+
+  @override
+  String exportPdfPeriod(String period) {
+    return 'Period: $period';
+  }
+
+  @override
+  String exportPdfCreated(String date) {
+    return 'Created on $date';
+  }
+
+  @override
+  String get exportPdfTicketAvg => 'Average ticket';
+
+  @override
+  String get exportPdfStockValue => 'Inventory at sale price';
+
+  @override
+  String get exportPdfNoSales => 'No sales in this period.';
+
+  @override
+  String exportPdfPage(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String exportHiddenExcluded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hidden tickets not included',
+      one: '1 hidden ticket not included',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportDataFailed => 'Couldn\'t export';
 }

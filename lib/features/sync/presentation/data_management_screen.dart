@@ -20,6 +20,7 @@ import '../../../core/services/drive_backup_service.dart';
 import '../../../core/services/local_backup_service.dart';
 import 'backup_restore_flow.dart';
 import 'sync_screen.dart';
+import '../../export/presentation/export_screen.dart';
 import 'widgets/settings_group.dart';
 import 'widgets/auto_backup_section.dart';
 import 'widgets/drive_backup_section.dart';
@@ -330,6 +331,28 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
       onPickFile: _handleImport,
       showStatusCard: false,
     );
+    // Exportar a Excel, PDF o CSV para leer (EXP-001)
+    final exportSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DataSectionLabel(context.l10n.dataExportSection),
+        SettingsGroup(
+          children: [
+            SettingsRow(
+              icon: Icons.ios_share,
+              title: context.l10n.exportTitle,
+              subtitle: context.l10n.dataExportRowHint,
+              onTap: busy
+                  ? null
+                  : () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ExportScreen()),
+                    ),
+            ),
+          ],
+        ),
+      ],
+    );
     final dangerSection = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -386,6 +409,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
             if (DriveBackupService.isConfigured)
               DriveBackupSection(enabled: !busy),
           ],
+          exportSection,
           dangerSection,
         ],
       ),
