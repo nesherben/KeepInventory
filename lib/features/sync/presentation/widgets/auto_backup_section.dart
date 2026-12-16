@@ -31,6 +31,9 @@ class AutoBackupSection extends StatefulWidget {
     this.onPickFile,
     this.showStatusCard = true,
     this.showLocalBackups = true,
+    this.firstLabel = false,
+    this.showAutoCopy = true,
+    this.showRestore = true,
   });
 
   /// Se desactivan las acciones mientras otra operación de datos está en curso.
@@ -44,6 +47,14 @@ class AutoBackupSection extends StatefulWidget {
 
   /// Permite colocar las acciones locales en una columna distinta.
   final bool showLocalBackups;
+
+  /// Su primer título va pegado arriba (arranca una columna en tablet).
+  final bool firstLabel;
+
+  /// Dentro de [showLocalBackups]: copia diaria y fila de restaurar, por
+  /// separado para repartirlas en tablet.
+  final bool showAutoCopy;
+  final bool showRestore;
 
   @override
   State<AutoBackupSection> createState() => _AutoBackupSectionState();
@@ -397,7 +408,7 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.showStatusCard) ...[
-          DataSectionLabel(l10n.dataBackupSection),
+          DataSectionLabel(l10n.dataBackupSection, first: widget.firstLabel),
           _StatusCard(
             unsaved: _unsaved,
             busy: _busy,
@@ -418,7 +429,7 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
             onBackup: canAct ? () => _backupNow(includeDrive: true) : null,
           ),
         ],
-        if (widget.showLocalBackups) ...[
+        if (widget.showLocalBackups && widget.showAutoCopy) ...[
           DataSectionLabel(l10n.backupAutoSectionTitle),
           SettingsGroup(
             children: [
@@ -482,6 +493,8 @@ class _AutoBackupSectionState extends State<AutoBackupSection>
                 ),
             ],
           ),
+        ],
+        if (widget.showLocalBackups && widget.showRestore) ...[
           DataSectionLabel(l10n.backupRestoreTitle),
           SettingsGroup(
             children: [
@@ -889,7 +902,10 @@ class _BackupTile extends StatelessWidget {
               ShareParams(files: [XFile(backup.file.path)]),
             ),
           ),
-          enabled: info?.isValid ?? false,
+          // Las dañadas también: al tocarlas se ofrece recuperarlas (BKP-019)
+          enabled:
+              info != null &&
+              (info.isValid || info.problem == BackupProblem.corrupt),
           onTap: () => Navigator.pop(context, _LocalChoice(backup)),
         );
       },

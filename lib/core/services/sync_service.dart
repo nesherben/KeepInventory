@@ -14,6 +14,7 @@ import '../database/database_helper.dart';
 import 'backup_validator.dart';
 import 'database_file_installer.dart';
 import 'local_backup_service.dart';
+import 'restore_guard.dart';
 import 'app_version.dart';
 import 'sync_approval.dart';
 import 'sync_invite.dart';
@@ -401,9 +402,10 @@ class SyncService {
             }
           }
 
-          // La BD recibida se comprueba igual que una copia de seguridad: si
-          // está dañada o es de otra versión, no se toca la de este móvil
-          final received = await BackupValidator.inspect(tempFile);
+          // La BD recibida se comprueba a fondo, igual que una copia de
+          // seguridad (BKP-017): si está dañada o es de una versión más nueva,
+          // no se toca la de este móvil. Queda migrada en el temporal
+          final received = await BackupValidator.verifyDeep(tempFile);
           if (!received.isValid) {
             if (await tempFile.exists()) await tempFile.delete();
             onProgress(l10n.syncApplyFailed, -1.0);
@@ -417,9 +419,12 @@ class SyncService {
 
           // Copia persistente de los datos actuales (como al restaurar una
           // copia): si la sincronización no era lo que se quería, se recuperan
+          // y vigilancia del siguiente arranque (BKP-018)
           try {
             await LocalBackupService.saveBeforeRestore();
+            await RestoreGuard.arm(expectData: !received.isEmpty);
           } catch (_) {
+            await RestoreGuard.disarm();
             if (await tempFile.exists()) await tempFile.delete();
             onProgress(l10n.syncApplyFailed, -1.0);
             return false;
@@ -433,7 +438,7 @@ class SyncService {
             await realFile.copy(backupFile.path);
           }
 
-          return await DatabaseFileInstaller.installDownloadedFile(
+          final installed = await DatabaseFileInstaller.installDownloadedFile(
             temporaryFile: tempFile,
             databaseFile: realFile,
             backupFile: backupFile,
@@ -441,6 +446,9 @@ class SyncService {
             completedMessage: l10n.syncCompleted,
             failedMessage: l10n.syncApplyFailed,
           );
+          // Si no se instaló, siguen los datos de antes: nada que vigilar
+          if (!installed) await RestoreGuard.disarm();
+          return installed;
         } else {
           client.close();
           if (attempt < maxRetries) {

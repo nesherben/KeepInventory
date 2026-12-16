@@ -328,7 +328,7 @@ class InventoryPromotionChip extends StatelessWidget {
   /// Sin recuadro (tarjeta): solo icono y nombre.
   final bool plain;
 
-  /// Sin promoción, solo un icono discreto (tabla).
+  /// Sin promoción, sin recuadro: icono atenuado y «Sin promoción» (tabla).
   final bool compactEmpty;
 
   final Promotion? promotion;
@@ -339,21 +339,28 @@ class InventoryPromotionChip extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final has = promotion != null;
     if (!has && compactEmpty) {
-      return IconButton(
-        tooltip: context.l10n.noPromotion,
-        // Alineado con la cabecera y con las etiquetas de las otras filas
-        alignment: Alignment.centerLeft,
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: 48, height: 32),
-        style: IconButton.styleFrom(
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      final muted = colors.onSurfaceVariant.withValues(alpha: 0.7);
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.local_offer_outlined, size: 16, color: muted),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  context.l10n.noPromotion,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: muted),
+                ),
+              ),
+            ],
+          ),
         ),
-        icon: Icon(
-          Icons.local_offer_outlined,
-          size: 18,
-          color: colors.onSurfaceVariant.withValues(alpha: 0.6),
-        ),
-        onPressed: onTap,
       );
     }
     return InkWell(
@@ -379,7 +386,7 @@ class InventoryPromotionChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              has ? Icons.local_offer : Icons.add,
+              has ? Icons.local_offer : Icons.local_offer_outlined,
               size: 14,
               color: has ? AppColors.warning : colors.onSurfaceVariant,
             ),
@@ -390,11 +397,7 @@ class InventoryPromotionChip extends StatelessWidget {
                   maxWidth: plain ? double.infinity : 130,
                 ),
                 child: Text(
-                  has
-                      ? promotion!.name
-                      : plain
-                      ? context.l10n.inventoryPromotionLabel
-                      : context.l10n.noPromotion,
+                  has ? promotion!.name : context.l10n.noPromotion,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

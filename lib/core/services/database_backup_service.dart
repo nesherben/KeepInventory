@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../database/database_helper.dart';
 import 'app_version.dart';
 import 'backup_validator.dart';
 import 'local_backup_service.dart';
+import 'restore_guard.dart';
 
 /// Resultado de restaurar un backup.
 enum BackupImportStatus {
@@ -29,11 +31,20 @@ enum BackupImportStatus {
 }
 
 class BackupImportResult {
-  const BackupImportResult(this.status, {this.backupVersion, this.appVersion});
+  const BackupImportResult(
+    this.status, {
+    this.backupVersion,
+    this.appVersion,
+    this.rejectedFile,
+  });
 
   final BackupImportStatus status;
   final String? backupVersion;
   final String? appVersion;
+
+  /// Copia temporal (en la caché) del archivo rechazado por dañado, para
+  /// intentar recuperarlo (BKP-019). Quien la recibe la borra.
+  final File? rejectedFile;
 }
 
 class DatabaseBackupService {
@@ -51,8 +62,8 @@ class DatabaseBackupService {
       File(join(await getDatabasesPath(), 'keepinventory_restore_failsafe.db'));
 
   /// IMPORTAR / RESTAURAR. Se guarda una copia de los datos actuales y, tras
-  /// restaurar, se comprueba que el backup sea de la misma versión de la app;
-  /// si no lo es, se vuelve a la copia.
+  /// restaurar, se comprueba a fondo el backup (BKP-017) y su versión; si no
+  /// pasa, se vuelve a la copia.
   static Future<BackupImportResult> importDatabase() async {
     final dbFile = File(await _getDatabasePath());
     final failsafe = await _failsafeFile();
@@ -68,39 +79,51 @@ class DatabaseBackupService {
       } catch (e) {
         debugPrint('No se pudo guardar la copia previa: $e');
       }
+      // Vigilancia del siguiente arranque (BKP-018); si falla, no se sigue
+      await RestoreGuard.arm(database: dbFile);
 
       // 2. Android sustituye el archivo por el backup elegido
       final bool success = await platform.invokeMethod('restoreDatabase');
       if (!success) {
         await _discardFailsafe();
+        await RestoreGuard.disarm(database: dbFile);
         return const BackupImportResult(BackupImportStatus.failed);
       }
 
-      // 3. ¿De qué versión es el backup?
+      // 3. Comprobación a fondo (BKP-017) sobre una copia temporal, sea de
+      //    la versión que sea: si no pasa, vuelven los datos de antes
       final mine = await AppVersion.current();
       final theirs = await DatabaseHelper.readAppVersionOf(dbFile.path);
+      final check = File('${dbFile.path}.check');
+      final BackupInfo info;
+      try {
+        if (await check.exists()) await check.delete();
+        await dbFile.copy(check.path);
+        info = await BackupValidator.verifyDeep(check);
+      } finally {
+        if (await check.exists()) await check.delete();
+      }
+      if (!info.isValid) {
+        final rejected = info.problem == BackupProblem.corrupt
+            ? await _keepRejected(dbFile)
+            : null;
+        await rollbackPendingImport();
+        return BackupImportResult(
+          rejectedFile: rejected,
+          info.problem == BackupProblem.newer
+              ? BackupImportStatus.versionMismatch
+              : BackupImportStatus.failed,
+          backupVersion: theirs,
+          appVersion: mine,
+        );
+      }
+      if (!info.isEmpty) await RestoreGuard.markExpectsData();
+
+      // 4. ¿De qué versión es el backup?
       switch (AppVersion.compare(theirs, mine)) {
         case VersionMatch.same:
-          await _discardFailsafe();
-          return BackupImportResult(
-            BackupImportStatus.restored,
-            backupVersion: theirs,
-            appVersion: mine,
-          );
         case VersionMatch.different:
-          // Una copia más antigua se acepta y se migra al abrirla; solo se
-          // rechaza si es de una versión más nueva o está dañada
-          final info = await BackupValidator.inspect(dbFile);
-          if (!info.isValid) {
-            await rollbackPendingImport();
-            return BackupImportResult(
-              info.problem == BackupProblem.newer
-                  ? BackupImportStatus.versionMismatch
-                  : BackupImportStatus.failed,
-              backupVersion: theirs,
-              appVersion: mine,
-            );
-          }
+          // Una copia más antigua se acepta y se migra al abrirla
           await _discardFailsafe();
           return BackupImportResult(
             BackupImportStatus.restored,
@@ -108,16 +131,6 @@ class DatabaseBackupService {
             appVersion: mine,
           );
         case VersionMatch.unknown:
-          final unknownInfo = await BackupValidator.inspect(dbFile);
-          if (!unknownInfo.isValid) {
-            await rollbackPendingImport();
-            return BackupImportResult(
-              unknownInfo.problem == BackupProblem.newer
-                  ? BackupImportStatus.versionMismatch
-                  : BackupImportStatus.failed,
-              appVersion: mine,
-            );
-          }
           return BackupImportResult(
             BackupImportStatus.unknownVersion,
             appVersion: mine,
@@ -143,6 +156,21 @@ class DatabaseBackupService {
       await failsafe.delete();
     } else if (!_hadOriginal && await dbFile.exists()) {
       await dbFile.delete();
+    }
+    await RestoreGuard.disarm(database: dbFile);
+  }
+
+  /// Guarda en la caché el archivo elegido que se ha rechazado por dañado.
+  static Future<File?> _keepRejected(File dbFile) async {
+    try {
+      final dir = await getTemporaryDirectory();
+      final copy = File(
+        join(dir.path, 'rechazada_${DateTime.now().millisecondsSinceEpoch}.db'),
+      );
+      return await dbFile.copy(copy.path);
+    } catch (e) {
+      debugPrint('No se pudo guardar el archivo rechazado: $e');
+      return null;
     }
   }
 

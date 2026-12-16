@@ -1,12 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:sqflite/sqflite.dart';
 
 import '../database/database_helper.dart';
-import '../database/database_migration_runner.dart';
 import 'backup_validator.dart';
 import 'local_backup_service.dart';
+import 'restore_guard.dart';
 import 'sync_service.dart';
 
 enum RestoreStatus {
@@ -41,8 +40,22 @@ class BackupRestoreService {
   const BackupRestoreService._();
 
   static Future<RestoreResult> restoreFrom(File source) async {
-    final info = await BackupValidator.inspect(source);
+    final dbFile = await LocalBackupService.databaseFile();
+    final temp = File('${dbFile.path}.restore');
+    BackupInfo info;
+    try {
+      // Se comprueba a fondo (BKP-017) y se migra un temporal: si algo falla,
+      // la BD actual ni se ha cerrado
+      if (await temp.exists()) await temp.delete();
+      await source.copy(temp.path);
+      info = await BackupValidator.verifyDeep(temp);
+    } catch (e) {
+      debugPrint('No se pudo preparar la copia: $e');
+      await _deleteTemp(temp);
+      return const RestoreResult(RestoreStatus.failed);
+    }
     if (!info.isValid) {
+      await _deleteTemp(temp);
       return RestoreResult(
         info.problem == BackupProblem.newer
             ? RestoreStatus.newer
@@ -52,22 +65,26 @@ class BackupRestoreService {
     }
 
     File? saved;
+    var armed = false;
     try {
       // Una restauración no puede cruzarse con un envío por sincronización
       await SyncService.stopServer();
       await DatabaseHelper.instance.resetDatabase();
-      saved = await LocalBackupService.saveBeforeRestore();
-
-      final dbFile = await LocalBackupService.databaseFile();
-      final temp = File('${dbFile.path}.restore');
-      await source.copy(temp.path);
-      // Una copia de un esquema anterior se migra AHORA, sobre la copia: si la
-      // migración falla no se toca la BD actual
-      if (info.needsMigration && !await _migrates(temp)) {
-        await temp.delete();
-        await _putBack(saved);
-        return RestoreResult(RestoreStatus.invalid, info: info);
+      // Vigilancia del siguiente arranque (BKP-018); si falla, no se sigue
+      await RestoreGuard.arm(database: dbFile, expectData: !info.isEmpty);
+      armed = true;
+      try {
+        saved = await LocalBackupService.saveBeforeRestore();
+      } catch (e) {
+        // Si la BD actual ni se puede leer (p. ej. al rescatar desde la
+        // pantalla de error), no hay nada que guardar: se sigue sin copia
+        if (await dbFile.exists() &&
+            (await BackupValidator.inspect(dbFile)).isValid) {
+          rethrow;
+        }
+        debugPrint('BD actual ilegible, se restaura sin copia previa: $e');
       }
+
       // Restos de la BD anterior que SQLite mezclaría con la nueva
       for (final suffix in const ['-journal', '-wal', '-shm']) {
         final leftover = File('${dbFile.path}$suffix');
@@ -82,34 +99,17 @@ class BackupRestoreService {
       );
     } catch (e) {
       debugPrint('Error al restaurar la copia: $e');
+      await _deleteTemp(temp);
       await _putBack(saved);
+      if (armed) await RestoreGuard.disarm(database: dbFile);
       return RestoreResult(RestoreStatus.failed, info: info);
     }
   }
 
-  /// Abre [file] con el esquema actual (lo migra) y comprueba que funcione.
-  static Future<bool> _migrates(File file) async {
-    Database? db;
+  static Future<void> _deleteTemp(File temp) async {
     try {
-      db = await openDatabase(
-        file.path,
-        version: DatabaseHelper.schemaVersion,
-        singleInstance: false,
-        onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-        onUpgrade: (db, oldVersion, newVersion) =>
-            DatabaseMigrationRunner.upgrade(
-              oldVersion: oldVersion,
-              execute: (sql) => db.execute(sql),
-              query: (sql) => db.rawQuery(sql),
-            ),
-      );
-      return true;
-    } catch (e) {
-      debugPrint('La copia no se pudo migrar: $e');
-      return false;
-    } finally {
-      await db?.close();
-    }
+      if (await temp.exists()) await temp.delete();
+    } catch (_) {}
   }
 
   /// Si la restauración falla a medias, vuelven los datos de antes.

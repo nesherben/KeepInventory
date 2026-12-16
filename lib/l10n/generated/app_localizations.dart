@@ -5384,12 +5384,6 @@ abstract class AppLocalizations {
   /// **'Gris'**
   String get themeNameGray;
 
-  /// No description provided for @inventoryPromotionLabel.
-  ///
-  /// In es, this message translates to:
-  /// **'Promoción'**
-  String get inventoryPromotionLabel;
-
   /// No description provided for @saveAndAddAnother.
   ///
   /// In es, this message translates to:
@@ -6121,6 +6115,155 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo exportar'**
   String get exportDataFailed;
+
+  /// No description provided for @restoreRolledBackTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hemos recuperado tus datos'**
+  String get restoreRolledBackTitle;
+
+  /// No description provided for @restoreRolledBackMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'La copia restaurada no funcionaba; hemos recuperado tus datos de antes.'**
+  String get restoreRolledBackMessage;
+
+  /// No description provided for @startupRestoreButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a una copia anterior'**
+  String get startupRestoreButton;
+
+  /// No description provided for @startupRestoreSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una copia'**
+  String get startupRestoreSheetTitle;
+
+  /// No description provided for @repairDamagedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La copia está dañada'**
+  String get repairDamagedTitle;
+
+  /// No description provided for @repairDamagedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede restaurar tal cual. Podemos intentar salvar lo que se pueda leer en una copia nueva; el archivo original no se toca.'**
+  String get repairDamagedMessage;
+
+  /// No description provided for @repairTry.
+  ///
+  /// In es, this message translates to:
+  /// **'Intentar recuperar'**
+  String get repairTry;
+
+  /// No description provided for @repairProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperando la copia…'**
+  String get repairProgress;
+
+  /// No description provided for @repairResultTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esto es lo que se ha recuperado'**
+  String get repairResultTitle;
+
+  /// No description provided for @repairSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos: {products} de {expectedProducts} · Ventas: {sales} de {expectedSales}'**
+  String repairSummary(
+    int products,
+    int expectedProducts,
+    int sales,
+    int expectedSales,
+  );
+
+  /// No description provided for @repairSummaryKnownOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos: {products} · Ventas: {sales}'**
+  String repairSummaryKnownOnly(int products, int sales);
+
+  /// No description provided for @repairDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Se ha descartado 1 fila suelta (por ejemplo, una línea de un ticket que no se ha podido leer).} other{Se han descartado {count} filas sueltas (por ejemplo, líneas de tickets que no se han podido leer).}}'**
+  String repairDiscarded(int count);
+
+  /// No description provided for @repairReplaceNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Si lo restauras, sustituirá los datos de este móvil. Antes se guardará una copia de tus datos actuales.'**
+  String get repairReplaceNote;
+
+  /// No description provided for @repairRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar lo recuperado'**
+  String get repairRestore;
+
+  /// No description provided for @repairNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido recuperar nada de esta copia.'**
+  String get repairNothing;
+
+  /// No description provided for @syncByQrRowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'A un móvil cercano con un QR, sin Wi‑Fi. Sustituye sus datos.'**
+  String get syncByQrRowHint;
+
+  /// No description provided for @exportDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportado'**
+  String get exportDoneTitle;
+
+  /// No description provided for @exportDoneFiles.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 archivo} other{{count} archivos}}'**
+  String exportDoneFiles(int count);
+
+  /// No description provided for @exportSavedShared.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en Documentos › KeepInventory › Exportaciones'**
+  String get exportSavedShared;
+
+  /// No description provided for @exportSavedPrivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en la carpeta de la app (Exportaciones). Se borra si desinstalas la app.'**
+  String get exportSavedPrivate;
+
+  /// No description provided for @exportOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get exportOpen;
+
+  /// No description provided for @exportShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get exportShare;
+
+  /// No description provided for @exportChooseFile.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué archivo abres?'**
+  String get exportChooseFile;
+
+  /// No description provided for @exportNoAppToOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ninguna app para abrir este archivo. Compártelo para abrirlo en otro sitio.'**
+  String get exportNoAppToOpen;
 }
 
 class _AppLocalizationsDelegate

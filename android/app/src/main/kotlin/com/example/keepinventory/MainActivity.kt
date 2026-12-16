@@ -86,6 +86,12 @@ class MainActivity: FlutterActivity() {
                         result.success(false)
                     }
                 }
+                // Abre un archivo exportado con otra app (EXP-006)
+                "openFile" -> {
+                    val path = call.argument<String>("path")
+                    val mime = call.argument<String>("mime") ?: "*/*"
+                    result.success(path != null && openFile(path, mime))
+                }
                 else -> {
                     result.notImplemented()
                 }
@@ -110,6 +116,29 @@ class MainActivity: FlutterActivity() {
         true
     } catch (e: android.content.ActivityNotFoundException) {
         false
+    }
+
+    /** Abre [filePath] con la app que elija el usuario; false si no hay ninguna. */
+    private fun openFile(filePath: String, mime: String): Boolean {
+        return try {
+            val uri = FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                File(filePath)
+            )
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, mime)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            true
+        } catch (e: android.content.ActivityNotFoundException) {
+            false
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
     }
 
     private fun shareFile(filePath: String) {

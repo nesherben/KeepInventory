@@ -1902,7 +1902,6 @@
   "themeNameBrown": "Marrón",
   "themeNamePink": "Rosa",
   "themeNameGray": "Gris",
-  "inventoryPromotionLabel": "Promoción",
   "saveAndAddAnother": "Guardar y otro",
   "salesPreviewPromoMissing": "{count, plural, =1{Falta 1 ud.} other{Faltan {count} uds.}}",
   "@salesPreviewPromoMissing": {
@@ -2156,5 +2155,69 @@
       }
     }
   },
-  "exportDataFailed": "No se pudo exportar"
+  "exportDataFailed": "No se pudo exportar",
+  "restoreRolledBackTitle": "Hemos recuperado tus datos",
+  "restoreRolledBackMessage": "La copia restaurada no funcionaba; hemos recuperado tus datos de antes.",
+  "startupRestoreButton": "Volver a una copia anterior",
+  "startupRestoreSheetTitle": "Elige una copia",
+  "repairDamagedTitle": "La copia está dañada",
+  "repairDamagedMessage": "No se puede restaurar tal cual. Podemos intentar salvar lo que se pueda leer en una copia nueva; el archivo original no se toca.",
+  "repairTry": "Intentar recuperar",
+  "repairProgress": "Recuperando la copia…",
+  "repairResultTitle": "Esto es lo que se ha recuperado",
+  "repairSummary": "Productos: {products} de {expectedProducts} · Ventas: {sales} de {expectedSales}",
+  "@repairSummary": {
+    "placeholders": {
+      "products": {
+        "type": "int"
+      },
+      "expectedProducts": {
+        "type": "int"
+      },
+      "sales": {
+        "type": "int"
+      },
+      "expectedSales": {
+        "type": "int"
+      }
+    }
+  },
+  "repairSummaryKnownOnly": "Productos: {products} · Ventas: {sales}",
+  "@repairSummaryKnownOnly": {
+    "placeholders": {
+      "products": {
+        "type": "int"
+      },
+      "sales": {
+        "type": "int"
+      }
+    }
+  },
+  "repairDiscarded": "{count, plural, =1{Se ha descartado 1 fila suelta (por ejemplo, una línea de un ticket que no se ha podido leer).} other{Se han descartado {count} filas sueltas (por ejemplo, líneas de tickets que no se han podido leer).}}",
+  "@repairDiscarded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repairReplaceNote": "Si lo restauras, sustituirá los datos de este móvil. Antes se guardará una copia de tus datos actuales.",
+  "repairRestore": "Restaurar lo recuperado",
+  "repairNothing": "No se ha podido recuperar nada de esta copia.",
+  "syncByQrRowHint": "A un móvil cercano con un QR, sin Wi‑Fi. Sustituye sus datos.",
+  "exportDoneTitle": "Exportado",
+  "exportDoneFiles": "{count, plural, =1{1 archivo} other{{count} archivos}}",
+  "@exportDoneFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSavedShared": "Guardado en Documentos › KeepInventory › Exportaciones",
+  "exportSavedPrivate": "Guardado en la carpeta de la app (Exportaciones). Se borra si desinstalas la app.",
+  "exportOpen": "Abrir",
+  "exportShare": "Compartir",
+  "exportChooseFile": "¿Qué archivo abres?",
+  "exportNoAppToOpen": "No hay ninguna app para abrir este archivo. Compártelo para abrirlo en otro sitio."
 }

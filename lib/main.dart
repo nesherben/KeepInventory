@@ -2,6 +2,7 @@ import 'package:keepinventory/core/shared_widgets/coach_marks.dart';
 import 'package:keepinventory/core/shared_widgets/app_back_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
 import 'core/config/app_flavor.dart';
@@ -11,6 +12,7 @@ import 'core/services/backup_coordinator.dart';
 import 'core/services/backup_scheduler.dart';
 import 'core/services/backup_validator.dart';
 import 'core/services/image_migration_service.dart';
+import 'core/services/restore_guard.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_locale_resolution.dart';
 
@@ -26,6 +28,7 @@ import 'features/sales/presentation/sales_screen.dart';
 import 'core/shared_widgets/app_drawer.dart';
 import 'core/shared_widgets/app_side_rail.dart';
 import 'core/shared_widgets/app_text_scale.dart';
+import 'core/shared_widgets/app_dialogs.dart';
 import 'core/shared_widgets/app_ui.dart';
 import 'core/shared_widgets/startup_error_app.dart';
 import 'core/shared_widgets/system_bars.dart';
@@ -43,15 +46,41 @@ void main() async {
 /// en vez de quedarse para siempre en la portada (CORE-034).
 Future<void> _start() async {
   final bool firstRun;
+  var rolledBack = false;
   try {
-    firstRun = await _prepare();
+    firstRun = await _prepareWatched(onRolledBack: () => rolledBack = true);
   } catch (e, stack) {
     reportLoadError(e, stack);
     runApp(const StartupErrorApp(onRetry: _start));
     return;
   }
-  runApp(KeepInventoryApp(firstRun: firstRun));
+  runApp(KeepInventoryApp(firstRun: firstRun, rolledBack: rolledBack));
   BackupCoordinator.onAppStarted();
+}
+
+/// Arranque vigilado tras restaurar una copia (BKP-018): si la BD nueva no
+/// abre o no se lee entera, se vuelve sola a los datos de antes. Sin marca de
+/// vigilancia es un arranque normal y no se toca nada.
+Future<bool> _prepareWatched({required void Function() onRolledBack}) async {
+  var watched = false;
+  try {
+    watched = await RestoreGuard.isArmed();
+  } catch (e) {
+    debugPrint('No se pudo leer la marca de vigilancia: $e');
+  }
+  if (!watched) return _prepare();
+  try {
+    final firstRun = await _prepare();
+    await RestoreGuard.verifyLive(await DatabaseHelper.instance.database);
+    await RestoreGuard.disarm();
+    return firstRun;
+  } catch (e, stack) {
+    reportLoadError(e, stack);
+    // Si esto también falla, se ve la pantalla de error (CORE-034)
+    await RestoreGuard.rollBack();
+    onRolledBack();
+    return _prepare();
+  }
 }
 
 /// Todo lo que hace falta antes de la interfaz. Devuelve si hay que ofrecer
@@ -80,10 +109,18 @@ Future<bool> _prepare() async {
 }
 
 class KeepInventoryApp extends StatefulWidget {
-  const KeepInventoryApp({super.key, this.firstRun = false});
+  const KeepInventoryApp({
+    super.key,
+    this.firstRun = false,
+    this.rolledBack = false,
+  });
 
   /// Abre la pantalla de "¿Tienes una copia?" antes del tutorial.
   final bool firstRun;
+
+  /// La copia restaurada no arrancaba y se volvió a los datos de antes: se
+  /// avisa al abrir (BKP-018).
+  final bool rolledBack;
 
   @override
   State<KeepInventoryApp> createState() => _KeepInventoryAppState();
@@ -95,6 +132,29 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.rolledBack) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showRolledBack());
+    }
+  }
+
+  void _showRolledBack() {
+    final context = appNavigatorKey.currentContext;
+    if (context == null) return;
+    showAppDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.settings_backup_restore),
+        title: Text(context.l10n.restoreRolledBackTitle),
+        content: Text(context.l10n.restoreRolledBackMessage),
+        actions: [
+          FilledButton(
+            autofocus: true,
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.l10n.understood),
+          ),
+        ],
+      ),
+    );
   }
 
   @override

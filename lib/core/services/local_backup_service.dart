@@ -260,6 +260,28 @@ class LocalBackupService {
   static Future<Directory> _privateFolder() async =>
       await _externalPrivateFolder() ?? await _internalFolder();
 
+  /// Carpeta de las exportaciones (EXP-006): `Exportaciones` dentro de la
+  /// compartida si hay permiso; si no, en la carpeta externa propia de la app
+  /// (no pide permisos) o, si Android no la da, en la interna.
+  static Future<({Directory dir, bool shared})> exportsFolder() async {
+    const name = 'Exportaciones';
+    if (await canWriteSharedFolder()) {
+      final dir = Directory(join(sharedFolderPath, name));
+      await dir.create(recursive: true);
+      return (dir: dir, shared: true);
+    }
+    Directory? base;
+    try {
+      base = await getExternalStorageDirectory();
+    } catch (e) {
+      debugPrint('Carpeta externa de la app no disponible: $e');
+    }
+    base ??= await getApplicationSupportDirectory();
+    final dir = Directory(join(base.path, name));
+    await dir.create(recursive: true);
+    return (dir: dir, shared: false);
+  }
+
   /// Carpeta donde se guarda ahora: la compartida si hay permiso.
   static Future<({Directory dir, bool shared})> _targetFolder() async {
     if (await canWriteSharedFolder()) {

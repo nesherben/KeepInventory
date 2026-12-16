@@ -41,8 +41,8 @@ void main() {
     expect(restore.dy, lessThan(delete.dy));
   });
 
-  testWidgets('en tablet la tarjeta de copias queda a la izquierda; '
-      'copia diaria y restauración a la derecha', (tester) async {
+  testWidgets('en tablet la copia (estado y diaria) va a la izquierda; QR, '
+      'exportar y restaurar a la derecha y borrar al final', (tester) async {
     final l10n = await _pump(tester, const Size(1280, 900));
 
     final qr = tester.getTopLeft(find.text(l10n.syncByQrTitle));
@@ -53,12 +53,32 @@ void main() {
     );
     final delete = tester.getTopLeft(find.text(l10n.databaseDeleteTitle));
 
-    expect(backup.dy, greaterThan(qr.dy));
-    expect(backup.dx, lessThan(daily.dx));
-    expect(restore.dy, greaterThan(daily.dy));
-    expect(restore.dx, greaterThan(backup.dx));
-    expect(delete.dy, greaterThan(backup.dy));
+    final export = tester.getTopLeft(find.text(l10n.exportTitle));
+
+    // Las dos columnas empiezan a la misma altura
+    expect(
+      tester.getTopLeft(find.text(l10n.dataBackupSection.toUpperCase())).dy,
+      tester.getTopLeft(find.text(l10n.dataSyncSection.toUpperCase())).dy,
+    );
+    expect(qr.dx, greaterThan(backup.dx));
+    expect(daily.dx, lessThan(qr.dx));
+    expect(daily.dy, greaterThan(backup.dy));
+    expect(export.dx, greaterThan(daily.dx));
+    expect(export.dy, greaterThan(qr.dy));
+    expect(restore.dx, export.dx);
+    expect(restore.dy, greaterThan(export.dy));
+    // Borrar, al final y desde la izquierda
+    expect(delete.dx, lessThan(qr.dx));
     expect(delete.dy, greaterThan(restore.dy));
+    expect(delete.dy, greaterThan(daily.dy));
+    // Rejilla: la copia diaria y restaurar empiezan a la misma altura.
+    final dailyLabel = tester.getTopLeft(
+      find.text(l10n.backupAutoSectionTitle.toUpperCase()),
+    );
+    final restoreLabel = tester.getTopLeft(
+      find.text(l10n.backupRestoreTitle.toUpperCase()),
+    );
+    expect(dailyLabel.dy, restoreLabel.dy);
   });
 
   testWidgets('en la versión de GitHub no aparece Google Drive', (

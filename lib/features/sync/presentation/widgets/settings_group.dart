@@ -5,16 +5,25 @@ import '../../../../core/shared_widgets/app_ui.dart';
 /// Grupo de filas dentro de una sola tarjeta, separadas por líneas finas
 /// (estilo ajustes). Evita una tarjeta grande por cada acción.
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({super.key, required this.children, this.borderColor});
+  const SettingsGroup({
+    super.key,
+    required this.children,
+    this.borderColor,
+    this.color,
+  });
 
   final List<Widget> children;
   final Color? borderColor;
+
+  /// Fondo teñido para destacar el grupo (p. ej. la sincronización por QR).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
       borderColor: borderColor,
+      color: color,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -32,6 +41,13 @@ class SettingsGroup extends StatelessWidget {
 /// control o flecha. [danger] la pinta en rojo; [loading] cambia el icono por
 /// un indicador de progreso.
 class SettingsRow extends StatelessWidget {
+  /// Todas las filas miden lo mismo, con flecha, interruptor o un subtítulo
+  /// de dos líneas.
+  static const minHeight = 80.0;
+
+  /// Altura de la fila destacada (función clave, p. ej. sincronizar por QR).
+  static const prominentMinHeight = 100.0;
+
   const SettingsRow({
     super.key,
     required this.icon,
@@ -43,6 +59,7 @@ class SettingsRow extends StatelessWidget {
     this.loading = false,
     this.danger = false,
     this.iconColor,
+    this.prominent = false,
   });
 
   final IconData icon;
@@ -58,6 +75,9 @@ class SettingsRow extends StatelessWidget {
   final bool danger;
   final Color? iconColor;
 
+  /// Más alta, con icono y título más grandes, para la función clave.
+  final bool prominent;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -70,63 +90,74 @@ class SettingsRow extends StatelessWidget {
       scale: 0.98,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: prominent ? prominentMinHeight : minHeight,
           ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 36,
-                height: 36,
-                child: loading
-                    ? Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: prominent ? 52 : 36,
+                  height: prominent ? 52 : 36,
+                  child: loading
+                      ? Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: accent,
+                          ),
+                        )
+                      : IconBadge(
+                          icon,
                           color: accent,
+                          size: prominent ? 28 : 18,
                         ),
-                      )
-                    : IconBadge(icon, color: accent, size: 18),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Opacity(
-                  opacity: disabled ? 0.6 : 1,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: danger ? colors.error : colors.onSurface,
-                        ),
-                      ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: 2),
+                ),
+                SizedBox(width: prominent ? AppSpacing.lg : AppSpacing.md),
+                Expanded(
+                  child: Opacity(
+                    opacity: disabled ? 0.6 : 1,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          subtitle!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          title,
                           style: TextStyle(
-                            fontSize: 12,
-                            color: subtitleColor ?? colors.onSurfaceVariant,
+                            fontWeight: prominent
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                            fontSize: prominent ? 18 : 15,
+                            color: danger ? colors.error : colors.onSurface,
                           ),
                         ),
+                        if (subtitle != null) ...[
+                          SizedBox(height: prominent ? 4 : 2),
+                          Text(
+                            subtitle!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: prominent ? 13 : 12,
+                              color: subtitleColor ?? colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              if (trailing != null) ...[
-                const SizedBox(width: AppSpacing.sm),
-                trailing!,
-              ] else if (onTap != null)
-                Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
-            ],
+                if (trailing != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  trailing!,
+                ] else if (onTap != null)
+                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+              ],
+            ),
           ),
         ),
       ),

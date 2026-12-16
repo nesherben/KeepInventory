@@ -3318,9 +3318,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get themeNameGray => 'Gris';
 
   @override
-  String get inventoryPromotionLabel => 'Promoción';
-
-  @override
   String get saveAndAddAnother => 'Guardar y otro';
 
   @override
@@ -3746,4 +3743,109 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportDataFailed => 'No se pudo exportar';
+
+  @override
+  String get restoreRolledBackTitle => 'Hemos recuperado tus datos';
+
+  @override
+  String get restoreRolledBackMessage =>
+      'La copia restaurada no funcionaba; hemos recuperado tus datos de antes.';
+
+  @override
+  String get startupRestoreButton => 'Volver a una copia anterior';
+
+  @override
+  String get startupRestoreSheetTitle => 'Elige una copia';
+
+  @override
+  String get repairDamagedTitle => 'La copia está dañada';
+
+  @override
+  String get repairDamagedMessage =>
+      'No se puede restaurar tal cual. Podemos intentar salvar lo que se pueda leer en una copia nueva; el archivo original no se toca.';
+
+  @override
+  String get repairTry => 'Intentar recuperar';
+
+  @override
+  String get repairProgress => 'Recuperando la copia…';
+
+  @override
+  String get repairResultTitle => 'Esto es lo que se ha recuperado';
+
+  @override
+  String repairSummary(
+    int products,
+    int expectedProducts,
+    int sales,
+    int expectedSales,
+  ) {
+    return 'Productos: $products de $expectedProducts · Ventas: $sales de $expectedSales';
+  }
+
+  @override
+  String repairSummaryKnownOnly(int products, int sales) {
+    return 'Productos: $products · Ventas: $sales';
+  }
+
+  @override
+  String repairDiscarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se han descartado $count filas sueltas (por ejemplo, líneas de tickets que no se han podido leer).',
+      one: 'Se ha descartado 1 fila suelta (por ejemplo, una línea de un ticket que no se ha podido leer).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repairReplaceNote =>
+      'Si lo restauras, sustituirá los datos de este móvil. Antes se guardará una copia de tus datos actuales.';
+
+  @override
+  String get repairRestore => 'Restaurar lo recuperado';
+
+  @override
+  String get repairNothing => 'No se ha podido recuperar nada de esta copia.';
+
+  @override
+  String get syncByQrRowHint =>
+      'A un móvil cercano con un QR, sin Wi‑Fi. Sustituye sus datos.';
+
+  @override
+  String get exportDoneTitle => 'Exportado';
+
+  @override
+  String exportDoneFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportSavedShared =>
+      'Guardado en Documentos › KeepInventory › Exportaciones';
+
+  @override
+  String get exportSavedPrivate =>
+      'Guardado en la carpeta de la app (Exportaciones). Se borra si desinstalas la app.';
+
+  @override
+  String get exportOpen => 'Abrir';
+
+  @override
+  String get exportShare => 'Compartir';
+
+  @override
+  String get exportChooseFile => '¿Qué archivo abres?';
+
+  @override
+  String get exportNoAppToOpen =>
+      'No hay ninguna app para abrir este archivo. Compártelo para abrirlo en otro sitio.';
 }

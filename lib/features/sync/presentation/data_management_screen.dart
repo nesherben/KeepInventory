@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'widgets/slide_to_trash_sheet.dart';
 
 import '../../../core/shared_widgets/app_ui.dart';
+import '../../../core/shared_widgets/equal_height_row.dart';
 
 import 'package:restart_app/restart_app.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
@@ -111,7 +112,13 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
         }
         _showRestartDialog();
       case BackupImportStatus.failed:
-        AppAlerts.showWarning(context, l10n.restoreFailed);
+        // Dañado: se puede intentar salvar lo legible (BKP-019)
+        final rejected = result.rejectedFile;
+        if (rejected != null) {
+          await offerRepair(context, rejected, deleteSourceAfter: true);
+        } else {
+          AppAlerts.showWarning(context, l10n.restoreFailed);
+        }
       case BackupImportStatus.versionMismatch:
         await _showVersionDialog(
           l10n.versionMismatchTitle,
@@ -288,12 +295,25 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
 
   void _showRestartDialog() => showRestoredDialog(context);
 
+  /// Una fila de la rejilla de tablet: dos columnas con la misma altura.
+  /// Si una sobra, el hueco se reparte entre sus bloques para que el último
+  /// acabe a ras del de la otra columna.
+  Widget _gridRow({required List<Widget> left, required List<Widget> right}) =>
+      EqualHeightRow(
+        gap: AppSpacing.xl,
+        children: [
+          StretchColumn(children: left),
+          StretchColumn(children: right),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final busy = _isImporting || _isDeleting;
     final width = MediaQuery.sizeOf(context).width;
     final page = AppSpacing.page(context);
-    // Tablet: dos columnas para copias. QR y borrado ocupan todo el ancho.
+    // Tablet: dos columnas desde arriba. Izquierda, la copia (estado y copia
+    // diaria); derecha, QR, Drive, exportar y restaurar. Borrar, al final.
     final twoColumns = width >= 840;
     final side = math.max(page, (width - (twoColumns ? 1100 : 720)) / 2);
     final bottom = page + MediaQuery.paddingOf(context).bottom;
@@ -324,12 +344,21 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
       enabled: !busy,
       onPickFile: _handleImport,
       showLocalBackups: false,
+      firstLabel: true,
     );
     final localBackupSection = AutoBackupSection(
       key: const ValueKey('local-backups'),
       enabled: !busy,
       onPickFile: _handleImport,
       showStatusCard: false,
+      showRestore: false,
+    );
+    final restoreSection = AutoBackupSection(
+      key: const ValueKey('restore'),
+      enabled: !busy,
+      onPickFile: _handleImport,
+      showStatusCard: false,
+      showAutoCopy: false,
     );
     // Exportar a Excel, PDF o CSV para leer (EXP-001)
     final exportSection = Column(
@@ -342,12 +371,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
               icon: Icons.ios_share,
               title: context.l10n.exportTitle,
               subtitle: context.l10n.dataExportRowHint,
-              onTap: busy
-                  ? null
-                  : () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ExportScreen()),
-                    ),
+              onTap: busy ? null : () => ExportScreen.open(context),
             ),
           ],
         ),
@@ -379,38 +403,32 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          syncSection,
+          // Rejilla por filas: cada fila empieza a la misma altura en las dos
+          // columnas y, en la primera, «Exportar» acaba al pie del estado.
           if (twoColumns) ...[
-            const SizedBox(height: AppSpacing.xl),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: KeyedSubtree(
-                    key: _backupKey,
-                    child: backupStatusSection,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xl),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      localBackupSection,
-                      if (DriveBackupService.isConfigured)
-                        DriveBackupSection(enabled: !busy),
-                    ],
-                  ),
-                ),
-              ],
+            _gridRow(
+              left: [KeyedSubtree(key: _backupKey, child: backupStatusSection)],
+              right: [syncSection, exportSection],
             ),
-          ] else ...[
+            _gridRow(left: [localBackupSection], right: [restoreSection]),
+            // Con Drive (play) la última fila es Drive | borrar; sin él, el
+            // borrado va solo a ancho completo.
+            if (DriveBackupService.isConfigured)
+              _gridRow(
+                left: [DriveBackupSection(enabled: !busy)],
+                right: [dangerSection],
+              )
+            else
+              dangerSection,
+          ],
+          if (!twoColumns) ...[
+            syncSection,
             KeyedSubtree(key: _backupKey, child: backupSection),
             if (DriveBackupService.isConfigured)
               DriveBackupSection(enabled: !busy),
+            exportSection,
+            dangerSection,
           ],
-          exportSection,
-          dangerSection,
         ],
       ),
     );
@@ -461,44 +479,22 @@ class _SyncCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppCard(
-      onTap: onTap,
+    // Función clave: fila destacada (más grande) y teñida
+    return SettingsGroup(
       borderColor: colors.primary.withValues(alpha: 0.4),
       color: Color.alphaBlend(
         colors.primary.withValues(alpha: 0.06),
         Theme.of(context).cardColor,
       ),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Row(
-        children: [
-          const IconBadge(Icons.qr_code_2, size: 28),
-          const SizedBox(width: AppSpacing.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.syncByQrTitle,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  context.l10n.syncByQrDescription,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Icon(Icons.chevron_right, color: colors.primary),
-        ],
-      ),
+      children: [
+        SettingsRow(
+          icon: Icons.qr_code_2,
+          title: context.l10n.syncByQrTitle,
+          subtitle: context.l10n.syncByQrRowHint,
+          prominent: true,
+          onTap: onTap,
+        ),
+      ],
     );
   }
 }

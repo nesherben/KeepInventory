@@ -3289,9 +3289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeNameGray => 'Gray';
 
   @override
-  String get inventoryPromotionLabel => 'Promotion';
-
-  @override
   String get saveAndAddAnother => 'Save & add more';
 
   @override
@@ -3715,4 +3712,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportDataFailed => 'Couldn\'t export';
+
+  @override
+  String get restoreRolledBackTitle => 'Your data has been recovered';
+
+  @override
+  String get restoreRolledBackMessage =>
+      'The restored backup didn\'t work, so we\'ve brought back your previous data.';
+
+  @override
+  String get startupRestoreButton => 'Go back to an earlier backup';
+
+  @override
+  String get startupRestoreSheetTitle => 'Choose a backup';
+
+  @override
+  String get repairDamagedTitle => 'The backup is damaged';
+
+  @override
+  String get repairDamagedMessage =>
+      'It can\'t be restored as it is. We can try to save whatever can still be read into a new copy; the original file isn\'t touched.';
+
+  @override
+  String get repairTry => 'Try to recover';
+
+  @override
+  String get repairProgress => 'Recovering the backup…';
+
+  @override
+  String get repairResultTitle => 'Here\'s what was recovered';
+
+  @override
+  String repairSummary(
+    int products,
+    int expectedProducts,
+    int sales,
+    int expectedSales,
+  ) {
+    return 'Products: $products of $expectedProducts · Sales: $sales of $expectedSales';
+  }
+
+  @override
+  String repairSummaryKnownOnly(int products, int sales) {
+    return 'Products: $products · Sales: $sales';
+  }
+
+  @override
+  String repairDiscarded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count loose rows were discarded (for example, lines from tickets that couldn\'t be read).',
+      one: '1 loose row was discarded (for example, a line from a ticket that couldn\'t be read).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repairReplaceNote =>
+      'If you restore it, it will replace the data on this phone. A copy of your current data will be saved first.';
+
+  @override
+  String get repairRestore => 'Restore what was recovered';
+
+  @override
+  String get repairNothing => 'Nothing could be recovered from this backup.';
+
+  @override
+  String get syncByQrRowHint =>
+      'To a nearby phone with a QR code, no Wi‑Fi. Replaces its data.';
+
+  @override
+  String get exportDoneTitle => 'Exported';
+
+  @override
+  String exportDoneFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportSavedShared =>
+      'Saved in Documents › KeepInventory › Exportaciones';
+
+  @override
+  String get exportSavedPrivate =>
+      'Saved in the app\'s folder (Exportaciones). It\'s deleted if you uninstall the app.';
+
+  @override
+  String get exportOpen => 'Open';
+
+  @override
+  String get exportShare => 'Share';
+
+  @override
+  String get exportChooseFile => 'Which file do you want to open?';
+
+  @override
+  String get exportNoAppToOpen =>
+      'No app can open this file. Share it to open it somewhere else.';
 }

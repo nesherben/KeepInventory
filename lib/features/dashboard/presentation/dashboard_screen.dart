@@ -31,6 +31,7 @@ import '../../../core/shared_widgets/app_alerts.dart'; // 💡 Importamos tus Ap
 import '../../../core/config/app_flavor.dart';
 import '../../../core/services/app_preferences.dart';
 import '../../../core/shared_widgets/app_ui.dart';
+import '../../../core/shared_widgets/equal_height_row.dart';
 import '../../../core/shared_widgets/blinking_eye_icon.dart';
 import '../../../core/shared_widgets/privacy_toggle.dart';
 import '../data/datasources/dashboard_local_datasource.dart';
@@ -707,36 +708,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     const BackupReminderBanner(),
                     if (isWideScreen) ...[
-                      // Dos columnas independientes, cada una con su flujo
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      // Rejilla por filas (DASH-010): la caja y el gráfico
+                      // acaban a ras del resumen; los dos paneles, iguales
+                      EqualHeightRow(
+                        gap: 20,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                KeyedSubtree(
-                                  key: _mainKey,
-                                  child: _buildMainCard(true),
-                                ),
-                                const SizedBox(height: 12),
-                                _buildChartButton(),
-                                const SizedBox(height: 20),
-                                _buildOverviewPanels(OverviewPart.tickets),
-                              ],
-                            ),
+                          StretchColumn(
+                            grow: 0,
+                            children: [
+                              KeyedSubtree(
+                                key: _mainKey,
+                                child: _buildMainCard(true),
+                              ),
+                              const SizedBox(height: 12),
+                              _buildChartButton(),
+                            ],
                           ),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                _buildSummaryGrid(),
-                                const SizedBox(height: 20),
-                                _buildOverviewPanels(OverviewPart.stock),
-                              ],
-                            ),
-                          ),
+                          StretchColumn(children: [_buildSummaryGrid()]),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      EqualHeightRow(
+                        gap: 20,
+                        children: [
+                          _buildOverviewPanels(OverviewPart.tickets),
+                          _buildOverviewPanels(OverviewPart.stock),
                         ],
                       ),
                     ] else ...[

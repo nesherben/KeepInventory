@@ -292,18 +292,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
   /// y solo ventas; si se están viendo los ocultos, también los incluye.
   void _exportGroup(SaleHistoryGroup group) {
     FeedbackService.tap();
-    Navigator.push(
+    ExportScreen.open(
       context,
-      MaterialPageRoute(
-        builder: (_) => ExportScreen(
-          initial: ExportOptions(
-            inventory: false,
-            includeHidden: _showHidden,
-            period: group.isFair
-                ? ExportPeriod.fair(group.fairName)
-                : ExportPeriod.day(DateTime.parse(group.datePrefix)),
-          ),
-        ),
+      initial: ExportOptions(
+        inventory: false,
+        includeHidden: _showHidden,
+        period: group.isFair
+            ? ExportPeriod.fair(group.fairName)
+            : ExportPeriod.day(DateTime.parse(group.datePrefix)),
       ),
     );
   }

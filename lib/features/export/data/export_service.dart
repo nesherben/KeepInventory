@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../../core/utils/app_numbers.dart';
@@ -173,16 +172,45 @@ class ExportService {
     }
   }
 
-  /// Guarda los archivos en una carpeta temporal propia (se vacía antes) y
-  /// devuelve sus rutas, para compartirlos.
-  Future<List<File>> writeTemp(List<ExportFile> files) async {
-    final dir = Directory('${(await getTemporaryDirectory()).path}/export');
-    if (await dir.exists()) await dir.delete(recursive: true);
+  /// Guarda los archivos en [dir] sin pisar ninguno (EXP-006) y devuelve
+  /// sus rutas.
+  Future<List<File>> save(List<ExportFile> files, Directory dir) async {
     await dir.create(recursive: true);
-    return [
-      for (final f in files)
-        await File('${dir.path}/${f.name}').writeAsBytes(f.bytes, flush: true),
-    ];
+    final saved = <File>[];
+    for (final f in files) {
+      final name = uniqueName(
+        f.name,
+        (n) => File('${dir.path}/$n').existsSync(),
+      );
+      saved.add(
+        await File('${dir.path}/$name').writeAsBytes(f.bytes, flush: true),
+      );
+    }
+    return saved;
+  }
+
+  /// [name] si no existe; si no, con `_2`, `_3`… antes de la extensión.
+  static String uniqueName(String name, bool Function(String) exists) {
+    if (!exists(name)) return name;
+    final dot = name.lastIndexOf('.');
+    final base = dot > 0 ? name.substring(0, dot) : name;
+    final ext = dot > 0 ? name.substring(dot) : '';
+    var n = 2;
+    while (exists('${base}_$n$ext')) {
+      n++;
+    }
+    return '${base}_$n$ext';
+  }
+
+  /// Tipo MIME para abrir el archivo con otra app.
+  static String mimeOf(String path) {
+    final p = path.toLowerCase();
+    if (p.endsWith('.xlsx')) {
+      return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    }
+    if (p.endsWith('.pdf')) return 'application/pdf';
+    if (p.endsWith('.csv')) return 'text/csv';
+    return '*/*';
   }
 
   /// Parte del nombre que dice el periodo; solo inventario → la fecha de hoy.

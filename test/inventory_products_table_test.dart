@@ -189,15 +189,16 @@ void main() {
       );
     });
 
-    testWidgets('promoción vacía como icono y categoría bajo el nombre', (
-      tester,
-    ) async {
-      await pump(tester, 1200);
-      expect(find.text(l10n.noPromotion), findsNothing);
-      await tester.tap(find.byTooltip(l10n.noPromotion).first);
-      await tester.tap(find.text(l10n.productCategory).first);
-      expect(edited, ['promo', 'categoria']);
-    });
+    testWidgets(
+      'promoción vacía como «Sin promoción» y categoría bajo el nombre',
+      (tester) async {
+        await pump(tester, 1200);
+        expect(find.text(l10n.noPromotion), findsWidgets);
+        await tester.tap(find.text(l10n.noPromotion).first);
+        await tester.tap(find.text(l10n.productCategory).first);
+        expect(edited, ['promo', 'categoria']);
+      },
+    );
 
     testWidgets('letra grande sin desbordes', (tester) async {
       await pump(tester, 900, scale: 2);

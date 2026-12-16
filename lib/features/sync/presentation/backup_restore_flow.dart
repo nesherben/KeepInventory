@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import 'package:restart_app/restart_app.dart';
 
+import '../../../core/services/backup_repair_service.dart';
 import '../../../core/services/backup_restore_service.dart';
 import '../../../core/services/app_preferences.dart';
 import '../../../core/services/backup_validator.dart';
@@ -115,6 +116,10 @@ Future<bool> _confirmAndRestore(
   final info = await BackupValidator.inspect(file);
   if (!context.mounted) return false;
   if (!info.isValid) {
+    // Dañada: se puede intentar salvar lo legible (BKP-019)
+    if (info.problem == BackupProblem.corrupt) {
+      return offerRepair(context, file);
+    }
     final message = info.problem == BackupProblem.newer
         ? context.l10n.backupRestoreNewer
         : context.l10n.backupRestoreInvalid;
@@ -196,6 +201,10 @@ Future<bool> _confirmAndRestore(
       await showRestoredDialog(context);
       return true;
     case RestoreStatus.invalid:
+      // No pasó la comprobación a fondo (BKP-017): se ofrece recuperar
+      if (result.info?.problem == BackupProblem.corrupt) {
+        return offerRepair(context, file);
+      }
       AppAlerts.showError(context, context.l10n.backupRestoreInvalid);
     case RestoreStatus.newer:
       AppAlerts.showError(context, context.l10n.backupRestoreNewer);
@@ -203,6 +212,161 @@ Future<bool> _confirmAndRestore(
       AppAlerts.showError(context, context.l10n.restoreFailed);
   }
   return false;
+}
+
+/// Copia dañada (BKP-019): ofrece salvar lo que se pueda leer en una BD nueva,
+/// enseña lo recuperado y, si el usuario quiere, lo restaura. El archivo
+/// original no se toca; con [deleteSourceAfter] (temporal de la caché) se
+/// borra al terminar. Devuelve true si se restauró.
+Future<bool> offerRepair(
+  BuildContext context,
+  File source, {
+  bool deleteSourceAfter = false,
+}) async {
+  try {
+    final wants = await showAppDialog<bool>(
+      context: context,
+      builder: (context) {
+        final l10n = context.l10n;
+        return AlertDialog(
+          icon: Icon(
+            Icons.healing,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          title: Text(l10n.repairDamagedTitle),
+          content: Text(l10n.repairDamagedMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.close),
+            ),
+            FilledButton(
+              autofocus: true,
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.repairTry),
+            ),
+          ],
+        );
+      },
+    );
+    if (wants != true || !context.mounted) return false;
+    final result = await runWithBlockingProgress(
+      context,
+      title: context.l10n.repairProgress,
+      task: (_) => BackupRepairService.repair(source),
+    );
+    // El origen ya no hace falta: se borra antes de que un reinicio lo impida
+    if (deleteSourceAfter) await _deleteQuietly(source);
+    try {
+      if (!context.mounted) return false;
+      if (!result.hasData) {
+        AppAlerts.showError(context, context.l10n.repairNothing);
+        return false;
+      }
+      if (!await showRepairSummary(context, result) || !context.mounted) {
+        return false;
+      }
+      final status = await runWithBlockingProgress(
+        context,
+        title: context.l10n.backupOperationRestoring,
+        task: (_) async {
+          final restored = await BackupRestoreService.restoreFrom(result.file!);
+          // Lo recuperado no está guardado en ninguna copia: no se anota
+          if (restored.status == RestoreStatus.restored) {
+            await AppPreferences.markTutorialSeen();
+          }
+          return restored.status;
+        },
+      );
+      // restoreFrom ya copió la BD recuperada: los temporales sobran, y tras
+      // el diálogo de reinicio no habría ocasión de borrarlos
+      await result.dispose();
+      if (!context.mounted) return false;
+      switch (status) {
+        case RestoreStatus.restored:
+          await showRestoredDialog(context);
+          return true;
+        case RestoreStatus.invalid:
+        case RestoreStatus.newer:
+          AppAlerts.showError(context, context.l10n.backupRestoreInvalid);
+        case RestoreStatus.failed:
+          AppAlerts.showError(context, context.l10n.restoreFailed);
+      }
+      return false;
+    } finally {
+      await result.dispose();
+    }
+  } finally {
+    if (deleteSourceAfter) await _deleteQuietly(source);
+  }
+}
+
+Future<void> _deleteQuietly(File file) async {
+  try {
+    if (await file.exists()) await file.delete();
+  } catch (_) {}
+}
+
+/// Resumen de lo recuperado; true si el usuario decide restaurarlo.
+Future<bool> showRepairSummary(
+  BuildContext context,
+  RepairResult result,
+) async {
+  final confirmed = await showAppDialog<bool>(
+    context: context,
+    builder: (context) {
+      final l10n = context.l10n;
+      final colors = Theme.of(context).colorScheme;
+      final known =
+          result.expectedProducts != null && result.expectedSales != null;
+      return AlertDialog(
+        icon: Icon(Icons.healing, color: colors.primary),
+        title: Text(l10n.repairResultTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              known
+                  ? l10n.repairSummary(
+                      result.products,
+                      result.expectedProducts!,
+                      result.sales,
+                      result.expectedSales!,
+                    )
+                  : l10n.repairSummaryKnownOnly(result.products, result.sales),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            if (result.discarded > 0) ...[
+              const SizedBox(height: 12),
+              Text(l10n.repairDiscarded(result.discarded)),
+            ],
+            const SizedBox(height: 12),
+            Text(
+              l10n.repairReplaceNote,
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.error,
+              foregroundColor: colors.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.repairRestore),
+          ),
+        ],
+      );
+    },
+  );
+  return confirmed == true;
 }
 
 /// Mensaje para un fallo de Drive (cancelado, sin conexión, sin configurar…).

@@ -140,7 +140,12 @@ class _FirstRunRestoreScreenState extends State<FirstRunRestoreScreen> {
       case BackupImportStatus.versionMismatch:
         AppAlerts.showError(context, l10n.backupRestoreNewer);
       case BackupImportStatus.failed:
-        AppAlerts.showWarning(context, l10n.restoreFailed);
+        final rejected = result.rejectedFile;
+        if (rejected != null) {
+          await offerRepair(context, rejected, deleteSourceAfter: true);
+        } else {
+          AppAlerts.showWarning(context, l10n.restoreFailed);
+        }
     }
   }
 

@@ -127,7 +127,7 @@ En **Copias y sincronización → Exportar datos** (o con el botón **Exportar**
 - **Tickets ocultos**: se dejan fuera salvo que actives *Incluir tickets ocultos* (el resumen avisa de cuántos faltan).
 - **Formato**: **Excel** (recomendado: una pestaña por tabla, cabecera fija con filtros e importes como números que puedes sumar; se abre en Excel, Google Sheets o LibreOffice), **PDF** (un informe A4 con las cifras clave, el resumen, los tickets con lo que llevó cada uno y el inventario) o **CSV** (un archivo por tabla, para otros programas).
 
-Al pulsar **Exportar** se abre el menú de compartir de Android para guardarlo en Archivos, mandarlo por correo o WhatsApp, subirlo a la nube… La exportación solo lee los datos: no cambia nada.
+Al pulsar **Exportar** el archivo se guarda siempre en la carpeta **Exportaciones** (en *Documentos › KeepInventory* si la app tiene acceso a archivos; si no, en su carpeta propia) sin borrar las anteriores, y un aviso te deja **Abrirlo** con tu app de hojas de cálculo o de PDF o **Compartirlo** por correo, WhatsApp, la nube… La exportación solo lee los datos: no cambia nada.
 
 ---
 
@@ -166,6 +166,8 @@ Solo está en la versión de Google Play; la de GitHub guarda las copias en `Doc
 
 ### Más información
 - Se pueden restaurar copias de **versiones anteriores** de la app (se actualizan solas); las de una versión más nueva se rechazan sin cambiar nada.
+- Antes de restaurar, la copia se **comprueba a fondo**: si está dañada o incompleta se rechaza y tus datos no cambian. Si aun así la copia restaurada no arranca, la app **vuelve sola a tus datos de antes** y te avisa. Y si la app no puede abrir tus datos, la pantalla de error ofrece **Volver a una copia anterior** del móvil.
+- Si una copia está **dañada**, puedes pulsar **Intentar recuperar**: la app salva en una copia nueva todo lo que se pueda leer (sin tocar el archivo original), te dice cuánto ha recuperado («23 de 25 productos · 140 de 143 ventas») y decides si restaurarlo.
 - **Borrar la base de datos** (en la *Zona peligrosa*) no borra las copias del móvil ni la de Drive, y ofrece hacer una copia antes.
 - En tablet la pantalla se organiza en dos columnas: la tarjeta de estado y copia manual a la izquierda; copia diaria, restauración y conexión con Google Drive a la derecha. El QR queda arriba y la zona peligrosa al final.
 

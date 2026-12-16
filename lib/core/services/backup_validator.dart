@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../database/database_helper.dart';
+import '../database/database_migration_runner.dart';
+import '../database/database_schema_creator.dart';
 
 /// Por qué una copia no se puede restaurar.
 enum BackupProblem {
@@ -90,7 +92,7 @@ class BackupValidator {
 
   /// Productos que se ven en el inventario (los borrados son lógicos). Las
   /// copias muy antiguas no tienen `is_active`: ahí cuentan todos.
-  static Future<int> _countActiveProducts(DatabaseExecutor db) async {
+  static Future<int> countActiveProducts(DatabaseExecutor db) async {
     final columns = await db.rawQuery('PRAGMA table_info(products)');
     final hasActive = columns.any((c) => c['name'] == 'is_active');
     return Sqflite.firstIntValue(
@@ -148,7 +150,7 @@ class BackupValidator {
         sizeBytes: stat.size,
         appVersion: appVersion,
         schemaVersion: schema,
-        products: await _countActiveProducts(db),
+        products: await countActiveProducts(db),
         sales:
             Sqflite.firstIntValue(
               await db.rawQuery('SELECT COUNT(*) FROM sales'),
@@ -167,9 +169,134 @@ class BackupValidator {
     }
   }
 
-  /// ¿La BD actual tiene algún dato? (decide si es "instalación nueva")
-  static Future<bool> currentDatabaseHasData() async {
-    final db = await DatabaseHelper.instance.database;
-    return await _countRows(db, ['products', 'sales', ..._otherDataTables]) > 0;
+  /// Comprobación a fondo (BKP-017) de una copia antes de instalarla.
+  ///
+  /// [file] tiene que ser un temporal propio: se MIGRA en el sitio al esquema
+  /// actual, así que tras un resultado válido se puede instalar tal cual.
+  /// Pasos: [inspect], integridad completa, migración, todas las tablas y
+  /// columnas del esquema actual y lectura entera de cada tabla. Las
+  /// referencias huérfanas solo se registran en el log.
+  static Future<BackupInfo> verifyDeep(File file) async {
+    final info = await inspect(file);
+    if (!info.isValid) return info;
+    final stat = await file.stat();
+    final damaged = BackupInfo(
+      path: file.path,
+      modified: stat.modified,
+      sizeBytes: stat.size,
+      problem: BackupProblem.corrupt,
+      appVersion: info.appVersion,
+      schemaVersion: info.schemaVersion,
+    );
+
+    // 1. Integridad completa: quick_check no revisa índices ni el contenido
+    //    de todas las páginas
+    Database? db;
+    try {
+      db = await openDatabase(file.path, readOnly: true, singleInstance: false);
+      final check = await db.rawQuery('PRAGMA integrity_check');
+      if (check.length != 1 || check.first.values.first != 'ok') {
+        debugPrint('Copia dañada (integrity_check): ${check.take(3).toList()}');
+        return damaged;
+      }
+    } catch (e) {
+      debugPrint('Copia dañada (integrity_check): $e');
+      return damaged;
+    } finally {
+      await db?.close();
+    }
+
+    // 2. Migrar al esquema actual (con la misma versión no ejecuta nada)
+    db = null;
+    try {
+      db = await openDatabase(
+        file.path,
+        version: DatabaseHelper.schemaVersion,
+        singleInstance: false,
+        onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+        onUpgrade: (db, oldVersion, newVersion) =>
+            DatabaseMigrationRunner.upgrade(
+              oldVersion: oldVersion,
+              execute: (sql) => db.execute(sql),
+              query: (sql) => db.rawQuery(sql),
+            ),
+      );
+      // 3. Esquema completo y lectura entera de cada tabla
+      final problem = await checkSchemaAndRead(db);
+      if (problem != null) {
+        debugPrint('Copia dañada: $problem');
+        return damaged;
+      }
+      // 4. Huérfanos: copias reales antiguas pueden tenerlos y funcionar
+      final orphans = await db.rawQuery('PRAGMA foreign_key_check');
+      if (orphans.isNotEmpty) {
+        debugPrint('La copia tiene ${orphans.length} referencias huérfanas');
+      }
+      return info;
+    } catch (e) {
+      debugPrint('La copia no se pudo migrar o leer: $e');
+      return damaged;
+    } finally {
+      await db?.close();
+    }
   }
+
+  /// Tablas y columnas del esquema actual, sacadas de una BD de referencia en
+  /// memoria creada como en una instalación nueva.
+  static Future<Map<String, Set<String>>> referenceSchema() async {
+    final ref = await openDatabase(inMemoryDatabasePath, singleInstance: false);
+    try {
+      await DatabaseSchemaCreator.create(execute: (sql) => ref.execute(sql));
+      return await schemaOf(ref);
+    } finally {
+      await ref.close();
+    }
+  }
+
+  static Future<Map<String, Set<String>>> schemaOf(DatabaseExecutor db) async {
+    final tables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' "
+      "AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata'",
+    );
+    final schema = <String, Set<String>>{};
+    for (final row in tables) {
+      final name = row['name'] as String;
+      final columns = await db.rawQuery('PRAGMA table_info("$name")');
+      schema[name] = columns.map((c) => c['name'] as String).toSet();
+    }
+    return schema;
+  }
+
+  /// Solo lecturas: comprueba que [db] tenga todas las tablas y columnas del
+  /// esquema actual y que cada tabla se lea entera. Devuelve el problema, o
+  /// null si está bien. No escribe nada (no cambia la firma de cambios).
+  static Future<String?> checkSchemaAndRead(DatabaseExecutor db) async {
+    final reference = await referenceSchema();
+    final actual = await schemaOf(db);
+    for (final entry in reference.entries) {
+      final columns = actual[entry.key];
+      if (columns == null) return 'falta la tabla ${entry.key}';
+      final missing = entry.value.difference(columns);
+      if (missing.isNotEmpty) {
+        return 'faltan columnas en ${entry.key}: ${missing.join(', ')}';
+      }
+    }
+    for (final table in reference.keys) {
+      // Se recorre cada fila y cada valor: un registro que SQLite no puede
+      // descodificar lanza aquí
+      final rows = await db.rawQuery('SELECT * FROM "$table"');
+      for (final row in rows) {
+        for (final _ in row.values) {}
+      }
+    }
+    return null;
+  }
+
+  /// ¿La BD actual tiene algún dato? (decide si es "instalación nueva")
+  static Future<bool> currentDatabaseHasData() async =>
+      hasData(await DatabaseHelper.instance.database);
+
+  /// ¿[db] tiene algún dato del usuario?
+  static Future<bool> hasData(DatabaseExecutor db) async =>
+      await _countRows(db, ['products', 'sales', ..._otherDataTables]) > 0;
 }

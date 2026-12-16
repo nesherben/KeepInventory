@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/services/feedback_service.dart';
+import '../../../core/services/file_opener.dart';
+import '../../../core/services/local_backup_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/shared_widgets/pull_to_close.dart';
@@ -13,6 +15,7 @@ import '../../sales/data/repositories/sale_repository_imp.dart';
 import '../data/export_service.dart';
 import '../domain/export_options.dart';
 import '../domain/export_period.dart';
+import 'widgets/export_done_dialog.dart';
 
 /// Pantalla «Exportar datos» (EXP-001): qué, periodo, ocultos y formato.
 class ExportScreen extends StatefulWidget {
@@ -30,6 +33,19 @@ class ExportScreen extends StatefulWidget {
   /// Para tests.
   final ExportService? service;
   final Future<List<String>> Function()? loadFairs;
+
+  /// Abre la pantalla como modal que sube desde abajo y se cierra tirando
+  /// hacia abajo, igual que el gráfico del Inicio (DASH-017).
+  static Future<void> open(
+    BuildContext context, {
+    ExportOptions initial = const ExportOptions(),
+  }) => Navigator.push(
+    context,
+    PullToCloseRoute<void>(
+      context: context,
+      builder: (_) => ExportScreen(initial: initial),
+    ),
+  );
 
   @override
   State<ExportScreen> createState() => _ExportScreenState();
@@ -99,10 +115,20 @@ class _ExportScreenState extends State<ExportScreen> {
     setState(() => _busy = true);
     try {
       final files = await _service.export(_options, l10n, locale);
-      final written = await _service.writeTemp(files);
+      // Siempre se guarda una copia en Exportaciones (EXP-006)
+      final folder = await LocalBackupService.exportsFolder();
+      final written = await _service.save(files, folder.dir);
       if (!mounted) return;
-      await SharePlus.instance.share(
-        ShareParams(files: [for (final f in written) XFile(f.path)]),
+      setState(() => _busy = false);
+      FeedbackService.success();
+      await showExportDone(
+        context,
+        files: written,
+        shared: folder.shared,
+        open: (f) => FileOpener.open(f.path, ExportService.mimeOf(f.path)),
+        share: (all) => SharePlus.instance.share(
+          ShareParams(files: [for (final f in all) XFile(f.path)]),
+        ),
       );
     } catch (e, stack) {
       reportLoadError(e, stack);
@@ -140,154 +166,210 @@ class _ExportScreenState extends State<ExportScreen> {
     final fairSelected =
         o.period.kind == ExportPeriodKind.fair && o.period != _origin;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.exportTitle)),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(side, page, side, page),
-        children: [
-          SectionLabel(l10n.exportWhatSection),
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                CheckboxListTile(
-                  value: o.sales,
-                  onChanged: _busy
-                      ? null
-                      : (v) => _set(o.copyWith(sales: v ?? false)),
-                  secondary: const Icon(Icons.receipt_long_outlined),
-                  title: Text(l10n.exportSales),
-                  subtitle: Text(l10n.exportSalesHint),
-                ),
-                const Divider(height: 1),
-                CheckboxListTile(
-                  value: o.inventory,
-                  onChanged: _busy
-                      ? null
-                      : (v) => _set(o.copyWith(inventory: v ?? false)),
-                  secondary: const Icon(Icons.inventory_2_outlined),
-                  title: Text(l10n.exportInventory),
-                  subtitle: Text(l10n.exportInventoryHint),
-                ),
-              ],
+    // Botón fijo de exportar, abajo
+    final exportButton = FilledButton.icon(
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      onPressed: !o.hasContent || _busy ? null : _export,
+      icon: _busy
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.ios_share),
+      label: Text(l10n.exportButton),
+    );
+    // Qué exportar, periodo y ocultos
+    final whatSection = <Widget>[
+      SectionLabel(l10n.exportWhatSection),
+      AppCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            CheckboxListTile(
+              value: o.sales,
+              onChanged: _busy
+                  ? null
+                  : (v) => _set(o.copyWith(sales: v ?? false)),
+              secondary: const Icon(Icons.receipt_long_outlined),
+              title: Text(l10n.exportSales),
+              subtitle: Text(l10n.exportSalesHint),
             ),
-          ),
-          if (!o.hasContent)
-            Padding(
-              padding: const EdgeInsets.only(
-                top: AppSpacing.sm,
-                left: AppSpacing.lg,
-              ),
-              child: Text(
-                l10n.exportPickOne,
-                style: TextStyle(color: theme.colorScheme.error, fontSize: 12),
-              ),
-            ),
-          if (o.sales) ...[
-            const SizedBox(height: AppSpacing.lg),
-            SectionLabel(l10n.exportPeriodSection),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final (period, label, onTap) in periods)
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: o.period == period,
-                    onSelected: _busy ? null : (_) => onTap(),
-                  ),
-                ChoiceChip(
-                  avatar: rangeSelected
-                      ? null
-                      : const Icon(Icons.date_range_outlined, size: 18),
-                  label: Text(
-                    rangeSelected
-                        ? _periodLabel(o.period)
-                        : l10n.exportPeriodRange,
-                  ),
-                  selected: rangeSelected,
-                  onSelected: _busy ? null : (_) => _pickRange(),
-                ),
-                ChoiceChip(
-                  avatar: fairSelected
-                      ? null
-                      : const Icon(Icons.storefront_outlined, size: 18),
-                  label: Text(
-                    fairSelected
-                        ? _periodLabel(o.period)
-                        : l10n.exportPeriodFair,
-                  ),
-                  selected: fairSelected,
-                  onSelected: _busy ? null : (_) => _pickFair(),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: SwitchListTile(
-                value: o.includeHidden,
-                onChanged: _busy
-                    ? null
-                    : (v) => _set(o.copyWith(includeHidden: v)),
-                secondary: const Icon(Icons.archive_outlined),
-                title: Text(l10n.exportHiddenTitle),
-                subtitle: Text(l10n.exportHiddenHint),
-              ),
+            const Divider(height: 1),
+            CheckboxListTile(
+              value: o.inventory,
+              onChanged: _busy
+                  ? null
+                  : (v) => _set(o.copyWith(inventory: v ?? false)),
+              secondary: const Icon(Icons.inventory_2_outlined),
+              title: Text(l10n.exportInventory),
+              subtitle: Text(l10n.exportInventoryHint),
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
-          SectionLabel(l10n.exportFormatSection),
-          for (final (format, icon, title, hint) in [
-            (
-              ExportFormat.xlsx,
-              Icons.table_chart_outlined,
-              l10n.exportFormatXlsx,
-              l10n.exportFormatXlsxHint,
-            ),
-            (
-              ExportFormat.pdf,
-              Icons.picture_as_pdf_outlined,
-              l10n.exportFormatPdf,
-              l10n.exportFormatPdfHint,
-            ),
-            (
-              ExportFormat.csv,
-              Icons.description_outlined,
-              l10n.exportFormatCsv,
-              l10n.exportFormatCsvHint,
-            ),
-          ])
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _FormatCard(
-                icon: icon,
-                title: title,
-                hint: hint,
-                recommended: format == ExportFormat.xlsx,
-                selected: o.format == format,
-                onTap: _busy ? null : () => _set(o.copyWith(format: format)),
-              ),
-            ),
-        ],
+        ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(side, AppSpacing.sm, side, page),
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-            ),
-            onPressed: !o.hasContent || _busy ? null : _export,
-            icon: _busy
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.ios_share),
-            label: Text(l10n.exportButton),
+      if (!o.hasContent)
+        Padding(
+          padding: const EdgeInsets.only(
+            top: AppSpacing.sm,
+            left: AppSpacing.lg,
+          ),
+          child: Text(
+            l10n.exportPickOne,
+            style: TextStyle(color: theme.colorScheme.error, fontSize: 12),
           ),
         ),
+      if (o.sales) ...[
+        const SizedBox(height: AppSpacing.lg),
+        SectionLabel(l10n.exportPeriodSection),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final (period, label, onTap) in periods)
+              ChoiceChip(
+                label: Text(label),
+                selected: o.period == period,
+                onSelected: _busy ? null : (_) => onTap(),
+              ),
+            ChoiceChip(
+              avatar: rangeSelected
+                  ? null
+                  : const Icon(Icons.date_range_outlined, size: 18),
+              label: Text(
+                rangeSelected ? _periodLabel(o.period) : l10n.exportPeriodRange,
+              ),
+              selected: rangeSelected,
+              onSelected: _busy ? null : (_) => _pickRange(),
+            ),
+            ChoiceChip(
+              avatar: fairSelected
+                  ? null
+                  : const Icon(Icons.storefront_outlined, size: 18),
+              label: Text(
+                fairSelected ? _periodLabel(o.period) : l10n.exportPeriodFair,
+              ),
+              selected: fairSelected,
+              onSelected: _busy ? null : (_) => _pickFair(),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: SwitchListTile(
+            value: o.includeHidden,
+            onChanged: _busy ? null : (v) => _set(o.copyWith(includeHidden: v)),
+            secondary: const Icon(Icons.archive_outlined),
+            title: Text(l10n.exportHiddenTitle),
+            subtitle: Text(l10n.exportHiddenHint),
+          ),
+        ),
+      ],
+    ];
+    final formatSection = <Widget>[
+      SectionLabel(l10n.exportFormatSection),
+      for (final (format, icon, title, hint) in [
+        (
+          ExportFormat.xlsx,
+          Icons.table_chart_outlined,
+          l10n.exportFormatXlsx,
+          l10n.exportFormatXlsxHint,
+        ),
+        (
+          ExportFormat.pdf,
+          Icons.picture_as_pdf_outlined,
+          l10n.exportFormatPdf,
+          l10n.exportFormatPdfHint,
+        ),
+        (
+          ExportFormat.csv,
+          Icons.description_outlined,
+          l10n.exportFormatCsv,
+          l10n.exportFormatCsvHint,
+        ),
+      ])
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: _FormatCard(
+            icon: icon,
+            title: title,
+            hint: hint,
+            recommended: format == ExportFormat.xlsx,
+            selected: o.format == format,
+            onTap: _busy ? null : () => _set(o.copyWith(format: format)),
+          ),
+        ),
+    ];
+
+    // Tablet / pantalla ancha: dos columnas como el gráfico del Inicio
+    // (opciones a la izquierda; formato y botón a la derecha)
+    final wide = width >= 700;
+
+    return PullToCloseScreen(
+      title: Text(l10n.exportTitle),
+      body: Builder(
+        // Por debajo de PullToCloseScreen, para que las listas cedan el
+        // gesto de cerrar (DASH-017)
+        builder: (context) {
+          final physics = PullToCloseScreen.physicsOf(context);
+          Widget bottom(double h) => SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(h, AppSpacing.sm, h, page),
+              child: exportButton,
+            ),
+          );
+          if (wide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: ListView(
+                    physics: physics,
+                    padding: AppSpacing.navSafe(
+                      context,
+                      const EdgeInsets.all(20),
+                    ),
+                    children: whatSection,
+                  ),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ListView(
+                          physics: physics,
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                          children: formatSection,
+                        ),
+                      ),
+                      bottom(20),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  physics: physics,
+                  padding: EdgeInsets.fromLTRB(side, page, side, page),
+                  children: [
+                    ...whatSection,
+                    const SizedBox(height: AppSpacing.lg),
+                    ...formatSection,
+                  ],
+                ),
+              ),
+              bottom(side),
+            ],
+          );
+        },
       ),
     );
   }

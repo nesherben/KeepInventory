@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/database/database_helper.dart';
+import 'package:keepinventory/core/database/database_schema_creator.dart';
 import 'package:keepinventory/core/services/backup_validator.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -138,5 +139,138 @@ void main() {
     final info = await BackupValidator.inspect(file);
 
     expect(info.problem, BackupProblem.corrupt);
+  });
+
+  group('verifyDeep (BKP-017)', () {
+    /// BD completa del esquema actual, con datos para ocupar varias páginas.
+    Future<File> makeFullDb(
+      String name, {
+      Future<void> Function(Database db)? tweak,
+    }) async {
+      final path = '${dir.path}/$name';
+      final db = await databaseFactory.openDatabase(path);
+      await DatabaseSchemaCreator.create(execute: (sql) => db.execute(sql));
+      for (var i = 1; i <= 300; i++) {
+        await db.insert('sales', {
+          'id': i,
+          'date': '2026-12-16T10:00:00',
+          'total_amount': i * 1.5,
+          'fair_name': 'Feria de prueba con un nombre largo $i',
+        });
+      }
+      await tweak?.call(db);
+      final version =
+          (await db.rawQuery('PRAGMA user_version')).first.values.first as int;
+      if (version == 0) {
+        await db.execute(
+          'PRAGMA user_version = ${DatabaseHelper.schemaVersion}',
+        );
+      }
+      await db.close();
+      return File(path);
+    }
+
+    Future<Set<String>> columnsOf(File file, String table) async {
+      final db = await databaseFactory.openDatabase(file.path);
+      final rows = await db.rawQuery('PRAGMA table_info($table)');
+      await db.close();
+      return rows.map((r) => r['name'] as String).toSet();
+    }
+
+    test('acepta una copia sana del esquema actual', () async {
+      final file = await makeFullDb('sana.db');
+
+      final info = await BackupValidator.verifyDeep(file);
+
+      expect(info.problem, isNull);
+      expect(info.sales, 300);
+    });
+
+    test('migra en el sitio una copia sana de la v21', () async {
+      final file = await makeFullDb(
+        'v21.db',
+        tweak: (db) async {
+          await db.execute('ALTER TABLE sales DROP COLUMN hidden');
+          await db.execute('PRAGMA user_version = 21');
+        },
+      );
+
+      final info = await BackupValidator.verifyDeep(file);
+
+      expect(info.problem, isNull);
+      expect(info.needsMigration, isTrue);
+      expect(await columnsOf(file, 'sales'), contains('hidden'));
+    });
+
+    test('rechaza una copia con páginas dañadas', () async {
+      final file = await makeFullDb('rota.db');
+      final bytes = file.readAsBytesSync();
+      // Se machaca el contenido de una página del medio, dejando la cabecera
+      for (var i = bytes.length ~/ 2; i < bytes.length ~/ 2 + 2048; i++) {
+        bytes[i] = 0x5A;
+      }
+      file.writeAsBytesSync(bytes);
+
+      final info = await BackupValidator.verifyDeep(file);
+
+      expect(info.problem, BackupProblem.corrupt);
+    });
+
+    test('rechaza una copia a la que le falta una tabla', () async {
+      final file = await makeFullDb(
+        'sin_ferias.db',
+        tweak: (db) => db.execute('DROP TABLE fairs'),
+      );
+
+      final info = await BackupValidator.verifyDeep(file);
+
+      expect(info.problem, BackupProblem.corrupt);
+    });
+
+    test(
+      'rechaza una copia del esquema actual a la que le falta una columna',
+      () async {
+        final file = await makeFullDb(
+          'sin_oculto.db',
+          tweak: (db) => db.execute('ALTER TABLE sales DROP COLUMN hidden'),
+        );
+
+        final info = await BackupValidator.verifyDeep(file);
+
+        expect(info.problem, BackupProblem.corrupt);
+      },
+    );
+
+    test('no rechaza una copia con referencias huérfanas', () async {
+      final file = await makeFullDb(
+        'huerfanos.db',
+        tweak: (db) async {
+          await db.execute('PRAGMA foreign_keys = OFF');
+          await db.insert('sale_refunds', {
+            'sale_id': 9999,
+            'date': '2026-12-16',
+            'amount': 1.0,
+            'summary': 'x',
+          });
+        },
+      );
+
+      final info = await BackupValidator.verifyDeep(file);
+
+      expect(info.problem, isNull);
+    });
+
+    test('checkSchemaAndRead no escribe en la BD', () async {
+      final file = await makeFullDb('lectura.db');
+      final before = file.statSync();
+      final db = await databaseFactory.openDatabase(file.path);
+
+      final problem = await BackupValidator.checkSchemaAndRead(db);
+      await db.close();
+
+      expect(problem, isNull);
+      expect(file.statSync().size, before.size);
+      expect(file.statSync().modified, before.modified);
+    });
   });
 }

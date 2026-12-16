@@ -139,13 +139,13 @@ void main() {
       ],
       width: 360,
     );
-    await tester.tap(find.text(l10n.inventoryPromotionLabel));
+    await tester.tap(find.text(l10n.noPromotion));
     await tester.tap(find.text(l10n.productCategory));
     expect(calls, ['promo', 'categoria']);
     // Y no se repiten en el menú
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.inventoryPromotionLabel), findsOneWidget);
+    expect(find.text(l10n.noPromotion), findsOneWidget);
     expect(find.text(l10n.productCategory), findsOneWidget);
   });
 
