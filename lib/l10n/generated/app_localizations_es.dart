@@ -4184,4 +4184,421 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get playPromoReportProblem => 'Avísanos de un fallo desde el menú';
+
+  @override
+  String get exportTickets => 'Tickets';
+
+  @override
+  String get exportTicketsHint =>
+      'Un PDF con cada ticket como recibo, para imprimir';
+
+  @override
+  String get exportPaperSection => 'Papel de los tickets';
+
+  @override
+  String get exportPaperA4 => 'A4, varios por hoja';
+
+  @override
+  String get exportPaperRoll => 'Rollo térmico';
+
+  @override
+  String get exportTicketsEmpty => 'No hay tickets en este periodo';
+
+  @override
+  String get exportFileTickets => 'tickets';
+
+  @override
+  String get exportTicketsPdfTitle => 'Tickets';
+
+  @override
+  String ticketNumber(int number) {
+    return 'Ticket nº $number';
+  }
+
+  @override
+  String get ticketTotal => 'Total';
+
+  @override
+  String get ticketRefunded => 'Devuelto';
+
+  @override
+  String get ticketNet => 'Cobrado neto';
+
+  @override
+  String get exportRoll58 => '58 mm · portátil';
+
+  @override
+  String get exportRoll80 => '80 mm · TPV';
+
+  @override
+  String get exportRoll112 => '112 mm · ancho';
+
+  @override
+  String exportPaperRollWidth(int mm) {
+    return 'Rollo térmico · $mm mm';
+  }
+
+  @override
+  String get exportModeData => 'Datos';
+
+  @override
+  String exportSummaryTickets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tickets',
+      one: '1 ticket',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportSummaryCounting => 'Contando…';
+
+  @override
+  String get exportSummaryUnavailable => 'No se pudieron contar los tickets';
+
+  @override
+  String get exportSummaryData => 'Ventas e inventario';
+
+  @override
+  String get exportSummaryExcel => 'Excel';
+
+  @override
+  String exportSummaryCsv(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count CSV',
+      one: '1 CSV',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportPeriodTitle => 'Periodo';
+
+  @override
+  String get exportPeriodRangeMore => 'Rango de fechas…';
+
+  @override
+  String get exportPeriodFairs => 'Ferias';
+
+  @override
+  String get exportPreview => 'Vista previa';
+
+  @override
+  String get exportPreviewHint => 'Cómo saldrá antes de exportar';
+
+  @override
+  String exportPreviewOf(int index, int count) {
+    return '$index de $count';
+  }
+
+  @override
+  String get exportPreviewPrev => 'Ticket anterior';
+
+  @override
+  String get exportPreviewNext => 'Ticket siguiente';
+
+  @override
+  String get exportPreviewFiles => 'Archivos que saldrán';
+
+  @override
+  String get exportPreviewEmpty => 'Sin tickets que mostrar en este periodo';
+
+  @override
+  String get exportPreviewFailed =>
+      'No se pudo preparar la vista previa. Puedes exportar igual.';
+
+  @override
+  String exportPreviewPage(int page, int count) {
+    return 'Página $page de $count';
+  }
+
+  @override
+  String exportPreviewMorePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'y $count páginas más',
+      one: 'y 1 página más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportPaperA4Hint =>
+      'Con líneas discontinuas para recortar. Para cualquier impresora.';
+
+  @override
+  String get exportPaperRollHint =>
+      'Un ticket por página, para impresoras de tickets. Toca para elegir el ancho.';
+
+  @override
+  String get coachExportMode =>
+      'Elige qué sacar: tus datos (ventas e inventario) o los tickets para imprimir.';
+
+  @override
+  String get coachExportPeriod =>
+      'Toca para elegir el periodo o una feria. Verás cuántos tickets entran.';
+
+  @override
+  String get coachExportFormat =>
+      'El PDF es el informe para leer o enviar; Excel, para trabajar los números; CSV, para otros programas.';
+
+  @override
+  String get coachExportPaper =>
+      'Elige A4 para cualquier impresora o el ancho de tu impresora de tickets.';
+
+  @override
+  String get coachExportPreview => 'Mira cómo saldrá antes de exportar.';
+
+  @override
+  String get coachExportButton =>
+      'Aquí ves qué archivo saldrá. Exportar lo guarda y te deja compartirlo o abrirlo.';
+
+  @override
+  String get exportRoll58Hint => 'Impresoras portátiles por Bluetooth';
+
+  @override
+  String get exportRoll80Hint => 'Impresoras de TPV de mostrador';
+
+  @override
+  String get exportRoll112Hint => 'Impresoras de tickets anchas';
+
+  @override
+  String get historyFieldBarcode => 'Código de barras';
+
+  @override
+  String get scanCameraDenied =>
+      'Para escanear hace falta permiso para usar la cámara.';
+
+  @override
+  String get scanCameraFailed => 'No se pudo abrir la cámara.';
+
+  @override
+  String get scanOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get scanTitleOne => 'Escanear código';
+
+  @override
+  String get scanTitleCart => 'Escanear para cobrar';
+
+  @override
+  String get scanTorch => 'Linterna';
+
+  @override
+  String get scanHint => 'Pon el código dentro del marco';
+
+  @override
+  String get scanDone => 'Listo';
+
+  @override
+  String scanAdded(String name) {
+    return '+1 $name';
+  }
+
+  @override
+  String scanUnknown(String code) {
+    return 'Ningún artículo con el código $code';
+  }
+
+  @override
+  String scanNoStock(String name) {
+    return '$name: no quedan más';
+  }
+
+  @override
+  String get scanButton => 'Escanear código';
+
+  @override
+  String get barcodeField => 'Código de barras';
+
+  @override
+  String get barcodeFieldHint => 'Opcional. Escanéalo, escríbelo o genera uno';
+
+  @override
+  String get barcodeGenerate => 'Generar';
+
+  @override
+  String get barcodeScan => 'Escanear';
+
+  @override
+  String barcodeTaken(String name) {
+    return 'Ese código ya lo usa «$name»';
+  }
+
+  @override
+  String get exportLabelsPdfTitle => 'Pegatinas';
+
+  @override
+  String get exportFileLabels => 'pegatinas';
+
+  @override
+  String get labelsNoItems => 'No hay productos ni packs a la venta';
+
+  @override
+  String labelsInStock(int count) {
+    return '$count en stock';
+  }
+
+  @override
+  String get labelsNoMatch => 'Nada coincide con la búsqueda';
+
+  @override
+  String get labelsItemsTitle => 'Artículos con pegatina';
+
+  @override
+  String get labelsPacks => 'Packs';
+
+  @override
+  String get labelsOneEach => 'Una de cada';
+
+  @override
+  String get labelsByStock => 'Según stock';
+
+  @override
+  String get labelsNone => 'Ninguna';
+
+  @override
+  String labelsCount(int items, int labels) {
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items artículos',
+      one: '1 artículo',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      labels,
+      locale: localeName,
+      other: '$labels pegatinas',
+      one: '1 pegatina',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get exportLabels => 'Pegatinas';
+
+  @override
+  String get labelsItemsSection => 'Artículos';
+
+  @override
+  String get labelsChooseItems => 'Elegir artículos';
+
+  @override
+  String get labelsItemsHint => 'Cuántas pegatinas de cada producto o pack';
+
+  @override
+  String get labelsPickOne => 'Elige al menos un artículo';
+
+  @override
+  String get labelsCodeSection => 'Código';
+
+  @override
+  String get labelsCodeBarcode => 'Barras';
+
+  @override
+  String get labelsCodeQr => 'QR';
+
+  @override
+  String get labelsShowName => 'Nombre';
+
+  @override
+  String get labelsShowNameHint => 'El nombre del artículo encima del código';
+
+  @override
+  String get labelsShowPrice => 'Precio';
+
+  @override
+  String get labelsShowPriceHint => 'El precio de venta en grande';
+
+  @override
+  String get labelsPaperSection => 'Papel de las pegatinas';
+
+  @override
+  String get labelsPaperSheet => 'Hoja A4 de etiquetas';
+
+  @override
+  String get labelsPaperSheetHint =>
+      'Hojas adhesivas para cualquier impresora. Toca para elegir el tamaño.';
+
+  @override
+  String get labelsPaperRoll => 'Rollo de etiquetas';
+
+  @override
+  String get labelsPaperRollHint =>
+      'Para impresoras térmicas de etiquetas. Toca para elegir el tamaño.';
+
+  @override
+  String get labelsA4x24 => 'A4 · 24 por hoja (70×37 mm)';
+
+  @override
+  String get labelsA4x24Hint =>
+      'Las más comunes: nombre, precio y código grandes';
+
+  @override
+  String get labelsA4x40 => 'A4 · 40 por hoja (52,5×29,7 mm)';
+
+  @override
+  String get labelsA4x40Hint => 'Más pegatinas por hoja y aún fáciles de leer';
+
+  @override
+  String get labelsA4x65 => 'A4 · 65 por hoja (38×21 mm)';
+
+  @override
+  String get labelsA4x65Hint => 'Pequeñas, para piezas pequeñas';
+
+  @override
+  String get labelsRoll40x30 => 'Rollo · 40×30 mm';
+
+  @override
+  String get labelsRoll40x30Hint => 'Impresoras de etiquetas pequeñas';
+
+  @override
+  String get labelsRoll50x30 => 'Rollo · 50×30 mm';
+
+  @override
+  String get labelsRoll50x30Hint => 'La más común en impresoras de etiquetas';
+
+  @override
+  String get labelsRoll58x40 => 'Rollo · 58×40 mm';
+
+  @override
+  String get labelsRoll58x40Hint =>
+      'Grande; cabe en impresoras de tickets de 58 mm';
+
+  @override
+  String get labelsStart => 'Empezar en la etiqueta';
+
+  @override
+  String get labelsStartHint => 'Para aprovechar una hoja ya empezada';
+
+  @override
+  String get coachExportLabels =>
+      'Elige qué artículos llevan pegatina y cuántas de cada uno. Los que no tengan código lo reciben al exportar.';
+
+  @override
+  String get coachExportLabelPaper =>
+      'Elige hoja A4 de etiquetas o rollo para impresora térmica, y su tamaño.';
+
+  @override
+  String get inventoryLabels => 'Imprimir pegatinas';
+
+  @override
+  String get coachSalesScan =>
+      'Escanea el código de un artículo con la cámara y se añade al carrito. También vale un lector USB o Bluetooth.';
+
+  @override
+  String get coachInventorySelectPlay =>
+      'Marca varios productos para cambiarles la categoría, la promoción, el precio o el coste de una vez, o para imprimir sus pegatinas con código.';
+
+  @override
+  String get tutorialBarcodesTitle => 'Códigos y pegatinas';
+
+  @override
+  String get tutorialBarcodesBody =>
+      'Pon a cada producto o pack el código de barras que ya trae, o genera uno en su ficha. Imprime pegatinas desde Exportar → Pegatinas (o seleccionando productos en Inventario) y en la Caja pulsa escanear: el artículo entra en el carrito con la cámara o con un lector.';
 }

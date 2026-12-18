@@ -24,6 +24,7 @@ import '../../../../core/shared_widgets/adaptive_form.dart';
 
 import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
+
 class ProductFormDialog extends StatefulWidget {
   final Product? productToEdit;
   final Map<int, Promotion> promotionsMap;
@@ -70,6 +71,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   Uint8List? _selectedImageBytes;
   String? _oldImagePath;
 
+  /// Código de barras (INV-015). En GitHub no se ve y se conserva tal cual.
+  String? _barcode;
+
   /// Precio y coste mientras se escriben (para el margen en vivo).
   double? _livePrice;
   double? _liveCost;
@@ -96,7 +100,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         changed(_unitsText, p == null ? '' : '${p.units}') ||
         _categoryId != _initialCategoryId ||
         _selectedPromotionId != p?.promotionId ||
-        _selectedImageBytes != p?.imageBytes;
+        _selectedImageBytes != p?.imageBytes ||
+        _barcode != p?.barcode;
   }
 
   /// Tras el primer intento fallido de guardar, los errores se recalculan al
@@ -116,6 +121,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     _categoryName = widget.categoryNames[p?.categoryId];
     _selectedImageBytes = p?.imageBytes;
     _oldImagePath = p?.imagePath;
+    _barcode = p?.barcode;
     _livePrice = p?.price;
     _liveCost = p?.cost;
   }
@@ -222,6 +228,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       imageBytes: _selectedImageBytes,
       promotionId: _selectedPromotionId,
       categoryId: _categoryId,
+      barcode: _barcode,
     );
   }
 
@@ -274,6 +281,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       _selectedPromotionId = null;
       _selectedImageBytes = null;
       _oldImagePath = null;
+      _barcode = null;
       _initialCategoryId = _categoryId;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -120,7 +120,7 @@ Future<ProductOrCategory?> showProductOrCategoryPicker(
                       child: Row(
                         children: [
                           Icon(
-                            Icons.sell_outlined,
+                            Icons.category_outlined,
                             size: 18,
                             color: Theme.of(context).colorScheme.primary,
                           ),
@@ -165,7 +165,7 @@ Future<ProductOrCategory?> showProductOrCategoryPicker(
                                 final c = visibleCategories[index - 1];
                                 final selected = c.id == selectedCategoryId;
                                 return ListTile(
-                                  leading: const Icon(Icons.sell_outlined),
+                                  leading: const Icon(Icons.category_outlined),
                                   selected: selected,
                                   title: Text(
                                     context.l10n.comboSlotAnyOf(c.name),

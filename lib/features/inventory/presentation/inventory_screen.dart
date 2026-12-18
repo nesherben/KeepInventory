@@ -2,6 +2,7 @@ import 'package:keepinventory/core/shared_widgets/app_back_scope.dart';
 
 import '../../../core/shared_widgets/app_side_rail.dart';
 import 'categories_screen.dart';
+
 import '../data/datasources/category_local_datasource.dart';
 import '../data/repositories/category_repository_impl.dart';
 
@@ -253,8 +254,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
       CoachStep(target: _fabKey, text: l10n.coachInventoryAdd),
       _itemStep(),
       CoachStep(target: _filtersKey, text: l10n.coachInventoryFilters),
-      CoachStep(target: _selectKey, text: l10n.coachInventorySelect),
+      CoachStep(
+        target: _selectKey,
+        text: _selectText(l10n.coachInventorySelect),
+      ),
     ];
+  }
+
+  /// En Play, la selección también imprime pegatinas (INV-015).
+  String _selectText(String text) {
+    return text;
   }
 
   // ------------------------------------------------------------------
@@ -292,6 +301,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     for (final p in _products)
       if (_selected.contains(p.id)) p,
   ];
+
 
   Future<void> _bulkEdit() async {
     final products = _selectedProducts;
@@ -614,7 +624,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       ),
                     IconButton(
                       tooltip: context.l10n.categoriesTitle,
-                      icon: const Icon(Icons.sell_outlined),
+                      icon: const Icon(Icons.category_outlined),
                       onPressed: () async {
                         await Navigator.push(
                           context,

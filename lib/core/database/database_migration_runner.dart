@@ -34,7 +34,38 @@ class DatabaseMigrationRunner {
     await _upgradeChangeLog(oldVersion, execute);
     await _upgradeSaleHidden(oldVersion, execute);
     await _upgradeSaleCost(oldVersion, execute);
+    await _upgradeBarcodes(oldVersion, execute);
   }
+
+  /// v24: código de barras opcional de productos y packs (INV-015).
+  static Future<void> _upgradeBarcodes(
+    int oldVersion,
+    DatabaseSqlExecutor execute,
+  ) async {
+    if (oldVersion >= 24) return;
+    for (final sql in barcodeAlters) {
+      try {
+        await execute(sql);
+      } catch (error) {
+        if (!error.toString().toLowerCase().contains('duplicate column')) {
+          rethrow;
+        }
+      }
+    }
+    for (final sql in DatabaseSchemaCreator.barcodeIndexes) {
+      await execute(sql);
+    }
+  }
+
+  static const barcodeAlters = [
+    'ALTER TABLE products ADD COLUMN barcode TEXT',
+    'ALTER TABLE packs ADD COLUMN barcode TEXT',
+  ];
+
+  static const barcodeStatements = [
+    ...barcodeAlters,
+    ...DatabaseSchemaCreator.barcodeIndexes,
+  ];
 
   /// v23: coste guardado en cada línea vendida (SALES-024). Las ventas de
   /// antes se rellenan con el coste actual, que es lo que ya se veía.

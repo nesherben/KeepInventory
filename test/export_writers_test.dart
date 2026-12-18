@@ -157,10 +157,7 @@ void main() {
       String part(String name) =>
           utf8.decode(zip.findFile(name)!.content as List<int>);
       final sheet = part('xl/worksheets/sheet1.xml');
-      expect(
-        sheet,
-        contains('<f>A1*&quot;x&quot;&lt;2</f><v>3.0</v></c>'),
-      );
+      expect(sheet, contains('<f>A1*&quot;x&quot;&lt;2</f><v>3.0</v></c>'));
       expect(
         sheet,
         contains('<c r="A2" t="inlineStr"><is><t xml:space="preserve">=2+2'),
@@ -208,7 +205,11 @@ void main() {
 
     test('file names', () async {
       final xlsx = await service.build(
-        const ExportOptions(inventory: false, period: ExportPeriod.thisMonth()),
+        const ExportOptions(
+          inventory: false,
+          period: ExportPeriod.thisMonth(),
+          format: ExportFormat.xlsx,
+        ),
         data,
         l,
         'es',
@@ -216,7 +217,7 @@ void main() {
       expect(xlsx.single.name, 'KeepInventory_ventas_2026-12.xlsx');
 
       final inventoryOnly = await service.build(
-        const ExportOptions(sales: false),
+        const ExportOptions(sales: false, format: ExportFormat.xlsx),
         data,
         l,
         'es',

@@ -6798,6 +6798,690 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Avísanos de un fallo desde el menú'**
   String get playPromoReportProblem;
+
+  /// No description provided for @exportTickets.
+  ///
+  /// In es, this message translates to:
+  /// **'Tickets'**
+  String get exportTickets;
+
+  /// No description provided for @exportTicketsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un PDF con cada ticket como recibo, para imprimir'**
+  String get exportTicketsHint;
+
+  /// No description provided for @exportPaperSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Papel de los tickets'**
+  String get exportPaperSection;
+
+  /// No description provided for @exportPaperA4.
+  ///
+  /// In es, this message translates to:
+  /// **'A4, varios por hoja'**
+  String get exportPaperA4;
+
+  /// No description provided for @exportPaperRoll.
+  ///
+  /// In es, this message translates to:
+  /// **'Rollo térmico'**
+  String get exportPaperRoll;
+
+  /// No description provided for @exportTicketsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay tickets en este periodo'**
+  String get exportTicketsEmpty;
+
+  /// No description provided for @exportFileTickets.
+  ///
+  /// In es, this message translates to:
+  /// **'tickets'**
+  String get exportFileTickets;
+
+  /// No description provided for @exportTicketsPdfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tickets'**
+  String get exportTicketsPdfTitle;
+
+  /// No description provided for @ticketNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket nº {number}'**
+  String ticketNumber(int number);
+
+  /// No description provided for @ticketTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get ticketTotal;
+
+  /// No description provided for @ticketRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Devuelto'**
+  String get ticketRefunded;
+
+  /// No description provided for @ticketNet.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado neto'**
+  String get ticketNet;
+
+  /// No description provided for @exportRoll58.
+  ///
+  /// In es, this message translates to:
+  /// **'58 mm · portátil'**
+  String get exportRoll58;
+
+  /// No description provided for @exportRoll80.
+  ///
+  /// In es, this message translates to:
+  /// **'80 mm · TPV'**
+  String get exportRoll80;
+
+  /// No description provided for @exportRoll112.
+  ///
+  /// In es, this message translates to:
+  /// **'112 mm · ancho'**
+  String get exportRoll112;
+
+  /// No description provided for @exportPaperRollWidth.
+  ///
+  /// In es, this message translates to:
+  /// **'Rollo térmico · {mm} mm'**
+  String exportPaperRollWidth(int mm);
+
+  /// No description provided for @exportModeData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get exportModeData;
+
+  /// No description provided for @exportSummaryTickets.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ticket} other{{count} tickets}}'**
+  String exportSummaryTickets(int count);
+
+  /// No description provided for @exportSummaryCounting.
+  ///
+  /// In es, this message translates to:
+  /// **'Contando…'**
+  String get exportSummaryCounting;
+
+  /// No description provided for @exportSummaryUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron contar los tickets'**
+  String get exportSummaryUnavailable;
+
+  /// No description provided for @exportSummaryData.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas e inventario'**
+  String get exportSummaryData;
+
+  /// No description provided for @exportSummaryExcel.
+  ///
+  /// In es, this message translates to:
+  /// **'Excel'**
+  String get exportSummaryExcel;
+
+  /// No description provided for @exportSummaryCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 CSV} other{{count} CSV}}'**
+  String exportSummaryCsv(int count);
+
+  /// No description provided for @exportPeriodTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get exportPeriodTitle;
+
+  /// No description provided for @exportPeriodRangeMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Rango de fechas…'**
+  String get exportPeriodRangeMore;
+
+  /// No description provided for @exportPeriodFairs.
+  ///
+  /// In es, this message translates to:
+  /// **'Ferias'**
+  String get exportPeriodFairs;
+
+  /// No description provided for @exportPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa'**
+  String get exportPreview;
+
+  /// No description provided for @exportPreviewHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo saldrá antes de exportar'**
+  String get exportPreviewHint;
+
+  /// No description provided for @exportPreviewOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{index} de {count}'**
+  String exportPreviewOf(int index, int count);
+
+  /// No description provided for @exportPreviewPrev.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket anterior'**
+  String get exportPreviewPrev;
+
+  /// No description provided for @exportPreviewNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket siguiente'**
+  String get exportPreviewNext;
+
+  /// No description provided for @exportPreviewFiles.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivos que saldrán'**
+  String get exportPreviewFiles;
+
+  /// No description provided for @exportPreviewEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tickets que mostrar en este periodo'**
+  String get exportPreviewEmpty;
+
+  /// No description provided for @exportPreviewFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo preparar la vista previa. Puedes exportar igual.'**
+  String get exportPreviewFailed;
+
+  /// No description provided for @exportPreviewPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {page} de {count}'**
+  String exportPreviewPage(int page, int count);
+
+  /// No description provided for @exportPreviewMorePages.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{y 1 página más} other{y {count} páginas más}}'**
+  String exportPreviewMorePages(int count);
+
+  /// No description provided for @exportPaperA4Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Con líneas discontinuas para recortar. Para cualquier impresora.'**
+  String get exportPaperA4Hint;
+
+  /// No description provided for @exportPaperRollHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un ticket por página, para impresoras de tickets. Toca para elegir el ancho.'**
+  String get exportPaperRollHint;
+
+  /// No description provided for @coachExportMode.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué sacar: tus datos (ventas e inventario) o los tickets para imprimir.'**
+  String get coachExportMode;
+
+  /// No description provided for @coachExportPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca para elegir el periodo o una feria. Verás cuántos tickets entran.'**
+  String get coachExportPeriod;
+
+  /// No description provided for @coachExportFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'El PDF es el informe para leer o enviar; Excel, para trabajar los números; CSV, para otros programas.'**
+  String get coachExportFormat;
+
+  /// No description provided for @coachExportPaper.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige A4 para cualquier impresora o el ancho de tu impresora de tickets.'**
+  String get coachExportPaper;
+
+  /// No description provided for @coachExportPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Mira cómo saldrá antes de exportar.'**
+  String get coachExportPreview;
+
+  /// No description provided for @coachExportButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí ves qué archivo saldrá. Exportar lo guarda y te deja compartirlo o abrirlo.'**
+  String get coachExportButton;
+
+  /// No description provided for @exportRoll58Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Impresoras portátiles por Bluetooth'**
+  String get exportRoll58Hint;
+
+  /// No description provided for @exportRoll80Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Impresoras de TPV de mostrador'**
+  String get exportRoll80Hint;
+
+  /// No description provided for @exportRoll112Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Impresoras de tickets anchas'**
+  String get exportRoll112Hint;
+
+  /// No description provided for @historyFieldBarcode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de barras'**
+  String get historyFieldBarcode;
+
+  /// No description provided for @scanCameraDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Para escanear hace falta permiso para usar la cámara.'**
+  String get scanCameraDenied;
+
+  /// No description provided for @scanCameraFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la cámara.'**
+  String get scanCameraFailed;
+
+  /// No description provided for @scanOpenSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir ajustes'**
+  String get scanOpenSettings;
+
+  /// No description provided for @scanTitleOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear código'**
+  String get scanTitleOne;
+
+  /// No description provided for @scanTitleCart.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear para cobrar'**
+  String get scanTitleCart;
+
+  /// No description provided for @scanTorch.
+  ///
+  /// In es, this message translates to:
+  /// **'Linterna'**
+  String get scanTorch;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pon el código dentro del marco'**
+  String get scanHint;
+
+  /// No description provided for @scanDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get scanDone;
+
+  /// No description provided for @scanAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'+1 {name}'**
+  String scanAdded(String name);
+
+  /// No description provided for @scanUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún artículo con el código {code}'**
+  String scanUnknown(String code);
+
+  /// No description provided for @scanNoStock.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}: no quedan más'**
+  String scanNoStock(String name);
+
+  /// No description provided for @scanButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear código'**
+  String get scanButton;
+
+  /// No description provided for @barcodeField.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de barras'**
+  String get barcodeField;
+
+  /// No description provided for @barcodeFieldHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Escanéalo, escríbelo o genera uno'**
+  String get barcodeFieldHint;
+
+  /// No description provided for @barcodeGenerate.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar'**
+  String get barcodeGenerate;
+
+  /// No description provided for @barcodeScan.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear'**
+  String get barcodeScan;
+
+  /// No description provided for @barcodeTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese código ya lo usa «{name}»'**
+  String barcodeTaken(String name);
+
+  /// No description provided for @exportLabelsPdfTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pegatinas'**
+  String get exportLabelsPdfTitle;
+
+  /// No description provided for @exportFileLabels.
+  ///
+  /// In es, this message translates to:
+  /// **'pegatinas'**
+  String get exportFileLabels;
+
+  /// No description provided for @labelsNoItems.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos ni packs a la venta'**
+  String get labelsNoItems;
+
+  /// No description provided for @labelsInStock.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} en stock'**
+  String labelsInStock(int count);
+
+  /// No description provided for @labelsNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada coincide con la búsqueda'**
+  String get labelsNoMatch;
+
+  /// No description provided for @labelsItemsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos con pegatina'**
+  String get labelsItemsTitle;
+
+  /// No description provided for @labelsPacks.
+  ///
+  /// In es, this message translates to:
+  /// **'Packs'**
+  String get labelsPacks;
+
+  /// No description provided for @labelsOneEach.
+  ///
+  /// In es, this message translates to:
+  /// **'Una de cada'**
+  String get labelsOneEach;
+
+  /// No description provided for @labelsByStock.
+  ///
+  /// In es, this message translates to:
+  /// **'Según stock'**
+  String get labelsByStock;
+
+  /// No description provided for @labelsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna'**
+  String get labelsNone;
+
+  /// No description provided for @labelsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{items, plural, =1{1 artículo} other{{items} artículos}} · {labels, plural, =1{1 pegatina} other{{labels} pegatinas}}'**
+  String labelsCount(int items, int labels);
+
+  /// No description provided for @exportLabels.
+  ///
+  /// In es, this message translates to:
+  /// **'Pegatinas'**
+  String get exportLabels;
+
+  /// No description provided for @labelsItemsSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Artículos'**
+  String get labelsItemsSection;
+
+  /// No description provided for @labelsChooseItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir artículos'**
+  String get labelsChooseItems;
+
+  /// No description provided for @labelsItemsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuántas pegatinas de cada producto o pack'**
+  String get labelsItemsHint;
+
+  /// No description provided for @labelsPickOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos un artículo'**
+  String get labelsPickOne;
+
+  /// No description provided for @labelsCodeSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Código'**
+  String get labelsCodeSection;
+
+  /// No description provided for @labelsCodeBarcode.
+  ///
+  /// In es, this message translates to:
+  /// **'Barras'**
+  String get labelsCodeBarcode;
+
+  /// No description provided for @labelsCodeQr.
+  ///
+  /// In es, this message translates to:
+  /// **'QR'**
+  String get labelsCodeQr;
+
+  /// No description provided for @labelsShowName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get labelsShowName;
+
+  /// No description provided for @labelsShowNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre del artículo encima del código'**
+  String get labelsShowNameHint;
+
+  /// No description provided for @labelsShowPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get labelsShowPrice;
+
+  /// No description provided for @labelsShowPriceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio de venta en grande'**
+  String get labelsShowPriceHint;
+
+  /// No description provided for @labelsPaperSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Papel de las pegatinas'**
+  String get labelsPaperSection;
+
+  /// No description provided for @labelsPaperSheet.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoja A4 de etiquetas'**
+  String get labelsPaperSheet;
+
+  /// No description provided for @labelsPaperSheetHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hojas adhesivas para cualquier impresora. Toca para elegir el tamaño.'**
+  String get labelsPaperSheetHint;
+
+  /// No description provided for @labelsPaperRoll.
+  ///
+  /// In es, this message translates to:
+  /// **'Rollo de etiquetas'**
+  String get labelsPaperRoll;
+
+  /// No description provided for @labelsPaperRollHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para impresoras térmicas de etiquetas. Toca para elegir el tamaño.'**
+  String get labelsPaperRollHint;
+
+  /// No description provided for @labelsA4x24.
+  ///
+  /// In es, this message translates to:
+  /// **'A4 · 24 por hoja (70×37 mm)'**
+  String get labelsA4x24;
+
+  /// No description provided for @labelsA4x24Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las más comunes: nombre, precio y código grandes'**
+  String get labelsA4x24Hint;
+
+  /// No description provided for @labelsA4x40.
+  ///
+  /// In es, this message translates to:
+  /// **'A4 · 40 por hoja (52,5×29,7 mm)'**
+  String get labelsA4x40;
+
+  /// No description provided for @labelsA4x40Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Más pegatinas por hoja y aún fáciles de leer'**
+  String get labelsA4x40Hint;
+
+  /// No description provided for @labelsA4x65.
+  ///
+  /// In es, this message translates to:
+  /// **'A4 · 65 por hoja (38×21 mm)'**
+  String get labelsA4x65;
+
+  /// No description provided for @labelsA4x65Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pequeñas, para piezas pequeñas'**
+  String get labelsA4x65Hint;
+
+  /// No description provided for @labelsRoll40x30.
+  ///
+  /// In es, this message translates to:
+  /// **'Rollo · 40×30 mm'**
+  String get labelsRoll40x30;
+
+  /// No description provided for @labelsRoll40x30Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Impresoras de etiquetas pequeñas'**
+  String get labelsRoll40x30Hint;
+
+  /// No description provided for @labelsRoll50x30.
+  ///
+  /// In es, this message translates to:
+  /// **'Rollo · 50×30 mm'**
+  String get labelsRoll50x30;
+
+  /// No description provided for @labelsRoll50x30Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'La más común en impresoras de etiquetas'**
+  String get labelsRoll50x30Hint;
+
+  /// No description provided for @labelsRoll58x40.
+  ///
+  /// In es, this message translates to:
+  /// **'Rollo · 58×40 mm'**
+  String get labelsRoll58x40;
+
+  /// No description provided for @labelsRoll58x40Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Grande; cabe en impresoras de tickets de 58 mm'**
+  String get labelsRoll58x40Hint;
+
+  /// No description provided for @labelsStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar en la etiqueta'**
+  String get labelsStart;
+
+  /// No description provided for @labelsStartHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para aprovechar una hoja ya empezada'**
+  String get labelsStartHint;
+
+  /// No description provided for @coachExportLabels.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige qué artículos llevan pegatina y cuántas de cada uno. Los que no tengan código lo reciben al exportar.'**
+  String get coachExportLabels;
+
+  /// No description provided for @coachExportLabelPaper.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige hoja A4 de etiquetas o rollo para impresora térmica, y su tamaño.'**
+  String get coachExportLabelPaper;
+
+  /// No description provided for @inventoryLabels.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir pegatinas'**
+  String get inventoryLabels;
+
+  /// No description provided for @coachSalesScan.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanea el código de un artículo con la cámara y se añade al carrito. También vale un lector USB o Bluetooth.'**
+  String get coachSalesScan;
+
+  /// No description provided for @coachInventorySelectPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca varios productos para cambiarles la categoría, la promoción, el precio o el coste de una vez, o para imprimir sus pegatinas con código.'**
+  String get coachInventorySelectPlay;
+
+  /// No description provided for @tutorialBarcodesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Códigos y pegatinas'**
+  String get tutorialBarcodesTitle;
+
+  /// No description provided for @tutorialBarcodesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Pon a cada producto o pack el código de barras que ya trae, o genera uno en su ficha. Imprime pegatinas desde Exportar → Pegatinas (o seleccionando productos en Inventario) y en la Caja pulsa escanear: el artículo entra en el carrito con la cámara o con un lector.'**
+  String get tutorialBarcodesBody;
 }
 
 class _AppLocalizationsDelegate

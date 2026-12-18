@@ -21,6 +21,9 @@ class Pack {
   final Uint8List? imageBytes; // <-- NUEVO: Para el binario de la foto del pack
   final List<PackItem> items;
 
+  /// Código de barras o QR opcional (INV-015); null = sin código.
+  final String? barcode;
+
   Pack({
     this.id,
     required this.name,
@@ -29,6 +32,7 @@ class Pack {
     this.imagePath,
     this.imageBytes, // <-- NUEVO
     required this.items,
+    this.barcode,
   });
 
   @override

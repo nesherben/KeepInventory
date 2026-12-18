@@ -10,6 +10,7 @@ import '../../../core/services/feedback_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 
+
 // --- IMPORTS MODULARES ---
 // Sales
 import '../../inventory/data/repositories/product_repository_impl.dart';
@@ -107,6 +108,9 @@ class _SalesScreenState extends State<SalesScreen>
 
   List<Product> _products = [];
   List<Pack> _packs = [];
+
+  /// Botón de escanear, para la guía de la caja (SALES-025).
+  final _scanKey = GlobalKey();
   Map<int, Promotion> _promotionsMap = {};
   List<Combo> _combos = [];
 
@@ -257,6 +261,7 @@ class _SalesScreenState extends State<SalesScreen>
     }
   }
 
+
   /// Paso del primer producto del catálogo.
   CoachStep _itemStep() =>
       CoachStep(target: _itemKey, text: context.l10n.coachSalesItem);
@@ -366,7 +371,12 @@ class _SalesScreenState extends State<SalesScreen>
     }
   }
 
-  void _addToCart(Product product) {
+  /// Añade una unidad; false si no queda stock (SALES-002). [feedback] es la
+  /// respuesta al toque (la del escáner es la de éxito, SALES-025).
+  bool _addToCart(
+    Product product, {
+    VoidCallback feedback = FeedbackService.tap,
+  }) {
     final currentQtyInCart = _cart[product] ?? 0;
 
     if (currentQtyInCart >= product.units) {
@@ -376,10 +386,10 @@ class _SalesScreenState extends State<SalesScreen>
         context.l10n.noMoreProductStock,
         sound: AlertSound.none,
       );
-      return;
+      return false;
     }
 
-    FeedbackService.tap();
+    feedback();
     _flyToCart();
     var agreedDropped = false;
     setState(() {
@@ -396,6 +406,7 @@ class _SalesScreenState extends State<SalesScreen>
         duration: const Duration(seconds: 2),
       );
     }
+    return true;
   }
 
   /// Una ficha vuela del último toque al icono del carrito, que bota al
@@ -467,7 +478,10 @@ class _SalesScreenState extends State<SalesScreen>
     if (agreedDropped) _notifyAgreedTotalDropped();
   }
 
-  void _addPackToCart(Pack pack) {
+  bool _addPackToCart(
+    Pack pack, {
+    VoidCallback feedback = FeedbackService.tap,
+  }) {
     final currentQtyInCart = _cartPacks[pack] ?? 0;
 
     if (currentQtyInCart >= pack.units) {
@@ -477,10 +491,10 @@ class _SalesScreenState extends State<SalesScreen>
         context.l10n.noMorePackStock,
         sound: AlertSound.none,
       );
-      return;
+      return false;
     }
 
-    FeedbackService.tap();
+    feedback();
     _flyToCart();
     var agreedDropped = false;
     setState(() {
@@ -488,7 +502,9 @@ class _SalesScreenState extends State<SalesScreen>
       agreedDropped = _dropAgreedTotal();
     });
     if (agreedDropped) _notifyAgreedTotalDropped();
+    return true;
   }
+
 
   void _removePackFromCart(Pack pack) {
     if (!_cartPacks.containsKey(pack)) return;
@@ -882,6 +898,7 @@ class _SalesScreenState extends State<SalesScreen>
           if (categoryId != _categoryFilter) FeedbackService.select();
           setState(() => _categoryFilter = categoryId);
         },
+        scanKey: _scanKey,
       ),
     );
   }

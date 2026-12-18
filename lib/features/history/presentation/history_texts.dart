@@ -45,6 +45,7 @@ extension HistoryTexts on BuildContext {
     'type' => l10n.historyFieldType,
     'threshold' => l10n.historyFieldThreshold,
     'discount_value' => l10n.historyFieldDiscount,
+    'barcode' => l10n.historyFieldBarcode,
     _ => field,
   };
 

@@ -2430,5 +2430,219 @@
   "playPromoColors": "Elige el color de la app",
   "playPromoSounds": "Sonidos al tocar y al cobrar",
   "playPromoPayments": "Elige los métodos de pago de la caja",
-  "playPromoReportProblem": "Avísanos de un fallo desde el menú"
+  "playPromoReportProblem": "Avísanos de un fallo desde el menú",
+  "exportTickets": "Tickets",
+  "exportTicketsHint": "Un PDF con cada ticket como recibo, para imprimir",
+  "exportPaperSection": "Papel de los tickets",
+  "exportPaperA4": "A4, varios por hoja",
+  "exportPaperRoll": "Rollo térmico",
+  "exportTicketsEmpty": "No hay tickets en este periodo",
+  "exportFileTickets": "tickets",
+  "exportTicketsPdfTitle": "Tickets",
+  "ticketNumber": "Ticket nº {number}",
+  "@ticketNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketTotal": "Total",
+  "ticketRefunded": "Devuelto",
+  "ticketNet": "Cobrado neto",
+  "exportRoll58": "58 mm · portátil",
+  "exportRoll80": "80 mm · TPV",
+  "exportRoll112": "112 mm · ancho",
+  "exportPaperRollWidth": "Rollo térmico · {mm} mm",
+  "@exportPaperRollWidth": {
+    "placeholders": {
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
+  "exportModeData": "Datos",
+  "exportSummaryTickets": "{count, plural, =1{1 ticket} other{{count} tickets}}",
+  "@exportSummaryTickets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSummaryCounting": "Contando…",
+  "exportSummaryUnavailable": "No se pudieron contar los tickets",
+  "exportSummaryData": "Ventas e inventario",
+  "exportSummaryExcel": "Excel",
+  "exportSummaryCsv": "{count, plural, =1{1 CSV} other{{count} CSV}}",
+  "@exportSummaryCsv": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPeriodTitle": "Periodo",
+  "exportPeriodRangeMore": "Rango de fechas…",
+  "exportPeriodFairs": "Ferias",
+  "exportPreview": "Vista previa",
+  "exportPreviewHint": "Cómo saldrá antes de exportar",
+  "exportPreviewOf": "{index} de {count}",
+  "@exportPreviewOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPreviewPrev": "Ticket anterior",
+  "exportPreviewNext": "Ticket siguiente",
+  "exportPreviewFiles": "Archivos que saldrán",
+  "exportPreviewEmpty": "Sin tickets que mostrar en este periodo",
+  "exportPreviewFailed": "No se pudo preparar la vista previa. Puedes exportar igual.",
+  "exportPreviewPage": "Página {page} de {count}",
+  "@exportPreviewPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPreviewMorePages": "{count, plural, =1{y 1 página más} other{y {count} páginas más}}",
+  "@exportPreviewMorePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportPaperA4Hint": "Con líneas discontinuas para recortar. Para cualquier impresora.",
+  "exportPaperRollHint": "Un ticket por página, para impresoras de tickets. Toca para elegir el ancho.",
+  "coachExportMode": "Elige qué sacar: tus datos (ventas e inventario) o los tickets para imprimir.",
+  "coachExportPeriod": "Toca para elegir el periodo o una feria. Verás cuántos tickets entran.",
+  "coachExportFormat": "El PDF es el informe para leer o enviar; Excel, para trabajar los números; CSV, para otros programas.",
+  "coachExportPaper": "Elige A4 para cualquier impresora o el ancho de tu impresora de tickets.",
+  "coachExportPreview": "Mira cómo saldrá antes de exportar.",
+  "coachExportButton": "Aquí ves qué archivo saldrá. Exportar lo guarda y te deja compartirlo o abrirlo.",
+  "exportRoll58Hint": "Impresoras portátiles por Bluetooth",
+  "exportRoll80Hint": "Impresoras de TPV de mostrador",
+  "exportRoll112Hint": "Impresoras de tickets anchas",
+  "historyFieldBarcode": "Código de barras",
+  "scanCameraDenied": "Para escanear hace falta permiso para usar la cámara.",
+  "scanCameraFailed": "No se pudo abrir la cámara.",
+  "scanOpenSettings": "Abrir ajustes",
+  "scanTitleOne": "Escanear código",
+  "scanTitleCart": "Escanear para cobrar",
+  "scanTorch": "Linterna",
+  "scanHint": "Pon el código dentro del marco",
+  "scanDone": "Listo",
+  "scanAdded": "+1 {name}",
+  "@scanAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanUnknown": "Ningún artículo con el código {code}",
+  "@scanUnknown": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanNoStock": "{name}: no quedan más",
+  "@scanNoStock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanButton": "Escanear código",
+  "barcodeField": "Código de barras",
+  "barcodeFieldHint": "Opcional. Escanéalo, escríbelo o genera uno",
+  "barcodeGenerate": "Generar",
+  "barcodeScan": "Escanear",
+  "barcodeTaken": "Ese código ya lo usa «{name}»",
+  "@barcodeTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportLabelsPdfTitle": "Pegatinas",
+  "exportFileLabels": "pegatinas",
+  "labelsNoItems": "No hay productos ni packs a la venta",
+  "labelsInStock": "{count} en stock",
+  "@labelsInStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "labelsNoMatch": "Nada coincide con la búsqueda",
+  "labelsItemsTitle": "Artículos con pegatina",
+  "labelsPacks": "Packs",
+  "labelsOneEach": "Una de cada",
+  "labelsByStock": "Según stock",
+  "labelsNone": "Ninguna",
+  "labelsCount": "{items, plural, =1{1 artículo} other{{items} artículos}} · {labels, plural, =1{1 pegatina} other{{labels} pegatinas}}",
+  "@labelsCount": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "labels": {
+        "type": "int"
+      }
+    }
+  },
+  "exportLabels": "Pegatinas",
+  "labelsItemsSection": "Artículos",
+  "labelsChooseItems": "Elegir artículos",
+  "labelsItemsHint": "Cuántas pegatinas de cada producto o pack",
+  "labelsPickOne": "Elige al menos un artículo",
+  "labelsCodeSection": "Código",
+  "labelsCodeBarcode": "Barras",
+  "labelsCodeQr": "QR",
+  "labelsShowName": "Nombre",
+  "labelsShowNameHint": "El nombre del artículo encima del código",
+  "labelsShowPrice": "Precio",
+  "labelsShowPriceHint": "El precio de venta en grande",
+  "labelsPaperSection": "Papel de las pegatinas",
+  "labelsPaperSheet": "Hoja A4 de etiquetas",
+  "labelsPaperSheetHint": "Hojas adhesivas para cualquier impresora. Toca para elegir el tamaño.",
+  "labelsPaperRoll": "Rollo de etiquetas",
+  "labelsPaperRollHint": "Para impresoras térmicas de etiquetas. Toca para elegir el tamaño.",
+  "labelsA4x24": "A4 · 24 por hoja (70×37 mm)",
+  "labelsA4x24Hint": "Las más comunes: nombre, precio y código grandes",
+  "labelsA4x40": "A4 · 40 por hoja (52,5×29,7 mm)",
+  "labelsA4x40Hint": "Más pegatinas por hoja y aún fáciles de leer",
+  "labelsA4x65": "A4 · 65 por hoja (38×21 mm)",
+  "labelsA4x65Hint": "Pequeñas, para piezas pequeñas",
+  "labelsRoll40x30": "Rollo · 40×30 mm",
+  "labelsRoll40x30Hint": "Impresoras de etiquetas pequeñas",
+  "labelsRoll50x30": "Rollo · 50×30 mm",
+  "labelsRoll50x30Hint": "La más común en impresoras de etiquetas",
+  "labelsRoll58x40": "Rollo · 58×40 mm",
+  "labelsRoll58x40Hint": "Grande; cabe en impresoras de tickets de 58 mm",
+  "labelsStart": "Empezar en la etiqueta",
+  "labelsStartHint": "Para aprovechar una hoja ya empezada",
+  "coachExportLabels": "Elige qué artículos llevan pegatina y cuántas de cada uno. Los que no tengan código lo reciben al exportar.",
+  "coachExportLabelPaper": "Elige hoja A4 de etiquetas o rollo para impresora térmica, y su tamaño.",
+  "inventoryLabels": "Imprimir pegatinas",
+  "coachSalesScan": "Escanea el código de un artículo con la cámara y se añade al carrito. También vale un lector USB o Bluetooth.",
+  "coachInventorySelectPlay": "Marca varios productos para cambiarles la categoría, la promoción, el precio o el coste de una vez, o para imprimir sus pegatinas con código.",
+  "tutorialBarcodesTitle": "Códigos y pegatinas",
+  "tutorialBarcodesBody": "Pon a cada producto o pack el código de barras que ya trae, o genera uno en su ficha. Imprime pegatinas desde Exportar → Pegatinas (o seleccionando productos en Inventario) y en la Caja pulsa escanear: el artículo entra en el carrito con la cámara o con un lector."
 }

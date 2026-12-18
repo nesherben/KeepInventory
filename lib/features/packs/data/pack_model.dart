@@ -38,6 +38,7 @@ class PackModel {
   final String? imagePath;
   final Uint8List? imageBytes; // Variable para el binario
   final List<PackItemModel> items;
+  final String? barcode;
 
   PackModel({
     this.id,
@@ -47,10 +48,12 @@ class PackModel {
     this.imagePath,
     this.imageBytes,
     required this.items,
+    this.barcode,
   });
 
   Map<String, dynamic> toMap() {
     return {
+      'barcode': barcode,
       'name': name,
       'price': price,
       'units': units, // 💡 ¡AÑADIDO al mapa de SQLite!
@@ -71,6 +74,7 @@ class PackModel {
       imagePath: map['image_path'],
       imageBytes: map['image_bytes'] as Uint8List?, // Lee el BLOB de SQLite
       items: items,
+      barcode: map['barcode'] as String?,
     );
   }
 }

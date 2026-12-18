@@ -52,6 +52,7 @@ class PackLocalDatasource {
               pMap['image_bytes']
                   as Uint8List?, // 💡 ¡AÑADIDO AQUÍ: Lee el BLOB!
           items: items,
+          barcode: pMap['barcode'] as String?,
         ),
       );
     }
@@ -69,6 +70,7 @@ class PackLocalDatasource {
         'units': pack.units,
         'image_path': pack.imagePath,
         'image_bytes': pack.imageBytes, // 💡 ¡AÑADIDO AQUÍ: Guarda el BLOB!
+        'barcode': pack.barcode,
       });
 
       // 2. Insertar componentes y descontar del inventario principal
@@ -121,6 +123,7 @@ class PackLocalDatasource {
           'image_path': newPack.imagePath,
           'image_bytes':
               newPack.imageBytes, // 💡 ¡AÑADIDO AQUÍ: Actualiza el BLOB!
+          'barcode': newPack.barcode,
         },
         where: 'id = ?',
         whereArgs: [oldPack.id],

@@ -285,7 +285,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.sell_outlined),
+              leading: const Icon(Icons.category_outlined),
               title: Text(l10n.promotionAssignCategory),
               onTap: () => Navigator.pop(context, 'category'),
             ),
@@ -605,7 +605,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                                       onTap: () => _chooseProducts(promo),
                                     ),
                                     KebabAction(
-                                      icon: Icons.sell_outlined,
+                                      icon: Icons.category_outlined,
                                       label:
                                           context.l10n.promotionApplyToCategory,
                                       onTap: () => _applyToCategory(promo),

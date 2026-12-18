@@ -110,6 +110,12 @@ class DatabaseSchemaCreator {
   /// Tabla del historial y sus índices, en el orden en que se crean.
   static const changeLogStatements = [changeLogTable, ...changeLogIndexes];
 
+  /// Índices para buscar un artículo por su código de barras (INV-015).
+  static const barcodeIndexes = [
+    'CREATE INDEX IF NOT EXISTS idx_products_barcode ON products (barcode)',
+    'CREATE INDEX IF NOT EXISTS idx_packs_barcode ON packs (barcode)',
+  ];
+
   static Future<void> create({
     required Future<void> Function(String sql) execute,
   }) async {
@@ -142,6 +148,7 @@ class DatabaseSchemaCreator {
         promotion_id INTEGER,
         is_active INTEGER NOT NULL DEFAULT 1,
         category_id INTEGER REFERENCES categories (id) ON DELETE SET NULL,
+        barcode TEXT,
         FOREIGN KEY (promotion_id) REFERENCES promotions (id) ON DELETE SET NULL
       )
     ''');
@@ -187,7 +194,8 @@ class DatabaseSchemaCreator {
         units INTEGER NOT NULL DEFAULT 1,
         image_path TEXT,
         image_bytes BLOB,
-        is_active INTEGER NOT NULL DEFAULT 1
+        is_active INTEGER NOT NULL DEFAULT 1,
+        barcode TEXT
       )
     ''');
 
@@ -223,6 +231,9 @@ class DatabaseSchemaCreator {
     await execute(fairsTable);
     await execute(saleRefundsTable);
     for (final sql in changeLogStatements) {
+      await execute(sql);
+    }
+    for (final sql in barcodeIndexes) {
       await execute(sql);
     }
   }

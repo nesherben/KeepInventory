@@ -1,4 +1,5 @@
 import '../../../core/shared_widgets/app_side_rail.dart';
+import '../../inventory/domain/barcode_generator.dart';
 import '../../../core/shared_widgets/adaptive_form.dart';
 
 import 'package:flutter/material.dart';
@@ -160,6 +161,7 @@ class _PacksScreenState extends State<PacksScreen> {
         imagePath: pack.imagePath,
         imageBytes: pack.imageBytes,
         items: pack.items,
+        barcode: pack.barcode,
       );
 
       await _packRepository.updatePack(pack, updatedPack);
@@ -200,6 +202,7 @@ class _PacksScreenState extends State<PacksScreen> {
         imagePath: pack.imagePath,
         imageBytes: pack.imageBytes,
         items: pack.items,
+        barcode: pack.barcode,
       );
 
       await _packRepository.updatePack(pack, updatedPack);
@@ -284,7 +287,9 @@ class _PacksScreenState extends State<PacksScreen> {
         (item) => (item.productName ?? '').toLowerCase().contains(query),
       );
 
-      return matchesPackName || matchesItemName;
+      return matchesPackName ||
+          matchesItemName ||
+          ItemBarcode.sameCode(pack.barcode, _searchQuery);
     }).toList();
 
     return Listener(

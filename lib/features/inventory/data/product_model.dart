@@ -14,6 +14,7 @@ class ProductModel extends Product {
     super.promotionId,
     super.isActive,
     super.categoryId,
+    super.barcode,
   });
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
@@ -28,6 +29,7 @@ class ProductModel extends Product {
       promotionId: map['promotion_id'] as int?,
       isActive: (map['is_active'] as int? ?? 1) == 1, // Lee de SQLite
       categoryId: map['category_id'] as int?,
+      barcode: map['barcode'] as String?,
     );
   }
 
@@ -43,6 +45,7 @@ class ProductModel extends Product {
       'promotion_id': promotionId,
       'is_active': isActive ? 1 : 0,
       'category_id': categoryId,
+      'barcode': barcode,
     };
   }
 }

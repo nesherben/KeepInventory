@@ -14,6 +14,9 @@ class Product {
   /// Categoría opcional ("Camisetas", "Tazas"…).
   final int? categoryId;
 
+  /// Código de barras o QR opcional (INV-015); null = sin código.
+  final String? barcode;
+
   Product({
     this.id,
     required this.name,
@@ -25,6 +28,7 @@ class Product {
     this.promotionId,
     this.isActive = true,
     this.categoryId,
+    this.barcode,
   });
 
   Product copyWith({
@@ -38,6 +42,7 @@ class Product {
     int? promotionId,
     bool? isActive,
     int? categoryId,
+    String? barcode,
   }) {
     return Product(
       id: id ?? this.id,
@@ -50,6 +55,7 @@ class Product {
       promotionId: promotionId ?? this.promotionId,
       isActive: isActive ?? this.isActive,
       categoryId: categoryId ?? this.categoryId,
+      barcode: barcode ?? this.barcode,
     );
   }
 }

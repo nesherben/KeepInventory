@@ -28,6 +28,7 @@ import '../../domain/pack.dart';
 
 import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
+
 class PackFormDialog extends StatefulWidget {
   final Pack? existingPack;
   final List<Product> availableProducts;
@@ -54,6 +55,9 @@ class _PackFormDialogState extends State<PackFormDialog> {
   Uint8List? selectedImageBytes;
   String? oldImagePath;
 
+  /// Código de barras (INV-015). En GitHub no se ve y se conserva tal cual.
+  String? barcode;
+
   late Map<Product, int> selectedItems;
 
   @override
@@ -64,6 +68,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
     packUnits = widget.existingPack?.units ?? 1;
 
     selectedImageBytes = widget.existingPack?.imageBytes;
+    barcode = widget.existingPack?.barcode;
     oldImagePath =
         (widget.existingPack?.imagePath != null &&
             File(widget.existingPack!.imagePath!).existsSync())
@@ -160,6 +165,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
       imagePath: oldImagePath,
       imageBytes: selectedImageBytes,
       items: packItemsList,
+      barcode: barcode,
     );
 
     widget.onSave(newPack);
@@ -408,6 +414,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
     if (_priceText != null && _priceText != _initialPriceText) return true;
     if (_unitsText != null && _unitsText != '${pack?.units ?? 1}') return true;
     if (selectedImageBytes != pack?.imageBytes) return true;
+    if (barcode != pack?.barcode) return true;
     final initial = {
       for (final item in pack?.items ?? <PackItem>[])
         item.productId: item.quantity,

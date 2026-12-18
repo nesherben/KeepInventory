@@ -8,31 +8,63 @@ import '../../../core/services/file_opener.dart';
 import '../../../core/services/local_backup_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_ui.dart';
+import '../../../core/shared_widgets/coach_marks.dart';
 import '../../../core/shared_widgets/pull_to_close.dart';
+import '../../../core/utils/app_numbers.dart';
 import '../../../l10n/app_localizations_ext.dart';
 import '../../sales/data/datasources/sale_local_datasource.dart';
 import '../../sales/data/repositories/sale_repository_imp.dart';
+import '../../sales/domain/sale.dart';
+import '../../inventory/domain/product.dart';
+import '../../inventory/domain/product_category.dart';
+import '../../packs/domain/pack.dart';
+import '../../sync/presentation/widgets/settings_group.dart';
 import '../data/export_service.dart';
 import '../domain/export_options.dart';
 import '../domain/export_period.dart';
+import '../domain/export_summary.dart';
 import 'widgets/export_done_dialog.dart';
+import 'widgets/export_option_widgets.dart';
+import 'widgets/export_period_sheet.dart';
 
-/// Pantalla «Exportar datos» (EXP-001): qué, periodo, ocultos y formato.
+/// Pantalla «Exportar datos» (EXP-001). En Google Play, dos modos: Datos
+/// (ventas e inventario en Excel, PDF o CSV) y Tickets (EXP-012). Abajo, fijo,
+/// el resumen de lo que saldrá y «Exportar»; en tablet, la vista previa al
+/// lado.
 class ExportScreen extends StatefulWidget {
   const ExportScreen({
     super.key,
     this.initial = const ExportOptions(),
     this.service,
     this.loadFairs,
+    this.loadSales,
+    this.livePdfPreview = true,
+    this.loadLabelCatalog,
   });
 
   /// Opciones de partida: desde un grupo del historial llega con su feria
-  /// o su día y solo Ventas.
+  /// o su día y solo Ventas (en Play, en modo Tickets).
   final ExportOptions initial;
 
   /// Para tests.
   final ExportService? service;
   final Future<List<String>> Function()? loadFairs;
+  final Future<List<Sale>> Function()? loadSales;
+
+  /// En tablet, las páginas del PDF de verdad. Los tests lo apagan: dibujarlo
+  /// necesita el motor nativo de `printing`.
+  final bool livePdfPreview;
+
+  /// Para tests: productos, packs y categorías de la hoja de pegatinas.
+  final Future<
+    ({
+      List<Product> products,
+      List<Pack> packs,
+      List<ProductCategory> categories,
+    })
+  >
+  Function()?
+  loadLabelCatalog;
 
   /// Abre la pantalla como modal que sube desde abajo y se cierra tirando
   /// hacia abajo, igual que el gráfico del Inicio (DASH-017).
@@ -56,18 +88,74 @@ class _ExportScreenState extends State<ExportScreen> {
   late final ExportService _service = widget.service ?? ExportService();
   bool _busy = false;
 
+  // Guía de la pantalla (CORE-014): elementos que se iluminan
+  final _modeKey = GlobalKey();
+  final _periodKey = GlobalKey();
+  final _outputKey = GlobalKey();
+  final _previewKey = GlobalKey();
+  final _exportKey = GlobalKey();
+
+  List<CoachStep> _guideSteps() {
+    final l10n = context.l10n;
+    final labels = _options.isLabels;
+    return [
+      CoachStep(target: _modeKey, text: l10n.coachExportMode),
+      CoachStep(
+        target: _periodKey,
+        text: labels ? l10n.coachExportLabels : l10n.coachExportPeriod,
+      ),
+      CoachStep(
+        target: _outputKey,
+        text: labels
+            ? l10n.coachExportLabelPaper
+            : (_options.isTickets
+                  ? l10n.coachExportPaper
+                  : l10n.coachExportFormat),
+      ),
+      CoachStep(target: _previewKey, text: l10n.coachExportPreview),
+      CoachStep(target: _exportKey, text: l10n.coachExportButton),
+    ];
+  }
+
+  /// Todas las ventas, leídas una vez para el resumen y la exportación.
+  List<Sale>? _sales;
+  bool _salesFailed = false;
+
+
   /// Periodo con el que se abrió si era un día o una feria concretos: se
-  /// ofrece como una opción más para poder volver a él.
+  /// ofrece el primero en la hoja para poder volver a él.
   late final ExportPeriod? _origin =
       widget.initial.period.kind == ExportPeriodKind.day ||
           widget.initial.period.kind == ExportPeriodKind.fair
       ? widget.initial.period
       : null;
 
+  @override
+  void initState() {
+    super.initState();
+    _loadSales();
+    CoachGuide.showOnce(context, 'export', _guideSteps);
+  }
+
+  Future<void> _loadSales() async {
+    try {
+      final load =
+          widget.loadSales ??
+          () => SaleRepositoryImpl(SaleLocalDatasource()).getSales();
+      final sales = await load();
+      if (mounted) setState(() => _sales = sales);
+    } catch (e, stack) {
+      // Sin cifras, pero se puede exportar igual (lee la BD de nuevo)
+      reportLoadError(e, stack);
+      if (mounted) setState(() => _salesFailed = true);
+    }
+  }
+
   void _set(ExportOptions options) {
     FeedbackService.select();
     setState(() => _options = options);
   }
+
 
   String _periodLabel(ExportPeriod p) => ExportService.describePeriod(
     p,
@@ -75,38 +163,28 @@ class _ExportScreenState extends State<ExportScreen> {
     Localizations.localeOf(context).toString(),
   );
 
-  Future<void> _pickRange() async {
-    final now = DateTime.now();
-    final current = _options.period.kind == ExportPeriodKind.range
-        ? DateTimeRange(
-            start: _options.period.start!,
-            end: _options.period.end!,
-          )
-        : null;
-    final range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(now.year + 1, 12, 31),
-      initialDateRange: current,
-    );
-    if (range == null || !mounted) return;
-    _set(_options.copyWith(period: ExportPeriod.range(range.start, range.end)));
-  }
-
-  Future<void> _pickFair() async {
+  Future<void> _pickPeriod() async {
+    FeedbackService.tap();
     final load =
         widget.loadFairs ??
         () => SaleRepositoryImpl(SaleLocalDatasource()).getAvailableFairs();
     final fairs = await load();
     if (!mounted) return;
-    final chosen = await showAppSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => _FairSheet(fairs: fairs),
+    final chosen = await showExportPeriodSheet(
+      context,
+      current: _options.period,
+      origin: _origin,
+      fairs: fairs,
+      ticketsByFair: ExportSummary.ticketsByFair(
+        _sales ?? const [],
+        includeHidden: _options.includeHidden,
+      ),
+      describe: _periodLabel,
     );
     if (chosen == null || !mounted) return;
-    _set(_options.copyWith(period: ExportPeriod.fair(chosen)));
+    _set(_options.copyWith(period: chosen));
   }
+
 
   Future<void> _export() async {
     final l10n = context.l10n;
@@ -121,6 +199,7 @@ class _ExportScreenState extends State<ExportScreen> {
         l10n,
         locale,
         accent: accent,
+        sales: _sales,
       );
       // Siempre se guarda una copia en Exportaciones (EXP-006)
       final folder = await LocalBackupService.exportsFolder();
@@ -137,6 +216,8 @@ class _ExportScreenState extends State<ExportScreen> {
           ShareParams(files: [for (final f in all) XFile(f.path)]),
         ),
       );
+    } on NoTicketsException {
+      if (mounted) AppAlerts.showError(context, l10n.exportTicketsEmpty);
     } catch (e, stack) {
       reportLoadError(e, stack);
       if (mounted) AppAlerts.showError(context, l10n.exportDataFailed);
@@ -145,38 +226,76 @@ class _ExportScreenState extends State<ExportScreen> {
     }
   }
 
+  /// Lo que saldrá, en una línea: «PDF · 16 tickets · 1.255,20 €».
+  String _summaryLine(ExportSummary? s) {
+    final l10n = context.l10n;
+    final o = _options;
+    final parts = <String>[
+      if (o.isTickets)
+        l10n.exportFormatPdf
+      else
+        switch (o.format) {
+          ExportFormat.xlsx => l10n.exportSummaryExcel,
+          ExportFormat.pdf => l10n.exportFormatPdf,
+          ExportFormat.csv => l10n.exportSummaryCsv(
+            ExportService.plannedFiles(o, l10n, DateTime.now()).length,
+          ),
+        },
+      if (!o.isTickets)
+        o.sales && o.inventory
+            ? l10n.exportSummaryData
+            : (o.sales ? l10n.exportSales : l10n.exportInventory),
+    ];
+    if (o.needsSales) {
+      if (_salesFailed) {
+        parts.add(l10n.exportSummaryUnavailable);
+      } else if (s == null) {
+        parts.add(l10n.exportSummaryCounting);
+      } else if (s.isEmpty && o.isTickets) {
+        return l10n.exportTicketsEmpty;
+      } else {
+        parts.add(l10n.exportSummaryTickets(s.tickets));
+        if (s.tickets > 0) parts.add(context.money(s.total));
+      }
+    }
+    return parts.join(' · ');
+  }
+
+
+  /// Dos columnas en pantalla ancha, solo con vista previa (Play). En GitHub,
+  /// sin vistas previas, siempre una columna centrada.
+  bool _wideLayout(double width) {
+    return false;
+  }
+
+  /// Selector «Datos | Tickets»: cabecera fija, no hace scroll con el
+  /// contenido. Solo en Google Play (EXP-012).
+  Widget? _modeHeader() {
+    return null;
+  }
+
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final width = MediaQuery.sizeOf(context).width;
     final page = AppSpacing.page(context);
+    // Tablet / pantalla ancha: dos columnas como el gráfico del Inicio
+    // (opciones a la izquierda; vista previa, resumen y botón a la derecha)
+    final wide = _wideLayout(width);
     final side = math.max(page, (width - 720) / 2);
     final o = _options;
+    final summary = _sales == null
+        ? null
+        : ExportSummary.from(_sales!, o, DateTime.now());
+    final blocked = o.isTickets && summary != null && summary.isEmpty;
 
-    final periods = <(ExportPeriod, String, VoidCallback)>[
-      if (_origin != null)
-        (
-          _origin,
-          _periodLabel(_origin),
-          () => _set(o.copyWith(period: _origin)),
-        ),
-      for (final p in const [
-        ExportPeriod.all(),
-        ExportPeriod.thisMonth(),
-        ExportPeriod.lastMonth(),
-        ExportPeriod.thisYear(),
-      ])
-        (p, _periodLabel(p), () => _set(o.copyWith(period: p))),
-    ];
-    final rangeSelected = o.period.kind == ExportPeriodKind.range;
-    final fairSelected =
-        o.period.kind == ExportPeriodKind.fair && o.period != _origin;
-
-    // Botón fijo de exportar, abajo
+    // Abajo, fijo: lo que saldrá y el botón
     final exportButton = FilledButton.icon(
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-      onPressed: !o.hasContent || _busy ? null : _export,
+      onPressed: !o.hasContent || blocked || _busy ? null : _export,
       icon: _busy
           ? const SizedBox.square(
               dimension: 18,
@@ -185,193 +304,281 @@ class _ExportScreenState extends State<ExportScreen> {
           : const Icon(Icons.ios_share),
       label: Text(l10n.exportButton),
     );
-    // Qué exportar, periodo y ocultos
-    final whatSection = <Widget>[
-      SectionLabel(l10n.exportWhatSection),
-      AppCard(
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            CheckboxListTile(
-              value: o.sales,
-              onChanged: _busy
-                  ? null
-                  : (v) => _set(o.copyWith(sales: v ?? false)),
-              secondary: const Icon(Icons.receipt_long_outlined),
-              title: Text(l10n.exportSales),
-              subtitle: Text(l10n.exportSalesHint),
-            ),
-            const Divider(height: 1),
-            CheckboxListTile(
-              value: o.inventory,
-              onChanged: _busy
-                  ? null
-                  : (v) => _set(o.copyWith(inventory: v ?? false)),
-              secondary: const Icon(Icons.inventory_2_outlined),
-              title: Text(l10n.exportInventory),
-              subtitle: Text(l10n.exportInventoryHint),
-            ),
+    final hidden = summary == null || !o.needsSales
+        ? 0
+        : summary.hiddenExcluded;
+    final fileIcon = o.isTickets || o.isLabels || o.format == ExportFormat.pdf
+        ? Icons.picture_as_pdf_outlined
+        : (o.format == ExportFormat.xlsx
+              ? Icons.table_chart_outlined
+              : Icons.description_outlined);
+    final summaryBox = Semantics(
+      liveRegion: true,
+      child: Row(
+        children: [
+          if (o.hasContent) ...[
+            IconBadge(fileIcon, color: colors.primary),
+            const SizedBox(width: AppSpacing.md),
           ],
-        ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Sin nada marcado el aviso va bajo la lista (CORE-013)
+                if (o.hasContent)
+                  Text(
+                    _summaryLine(summary),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: blocked
+                          ? colors.onSurfaceVariant
+                          : colors.onSurface,
+                    ),
+                  ),
+                if (hidden > 0)
+                  Text(
+                    l10n.exportHiddenExcluded(hidden),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
-      if (!o.hasContent)
-        Padding(
-          padding: const EdgeInsets.only(
-            top: AppSpacing.sm,
-            left: AppSpacing.lg,
-          ),
-          child: Text(
-            l10n.exportPickOne,
-            style: TextStyle(color: theme.colorScheme.error, fontSize: 12),
-          ),
-        ),
-      if (o.sales) ...[
-        const SizedBox(height: AppSpacing.lg),
-        SectionLabel(l10n.exportPeriodSection),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+    );
+
+    final modeHeader = _modeHeader();
+    // Qué exportar (modo Datos)
+    final whatSection = <Widget>[
+      if (o.mode == ExportMode.data) ...[
+        SectionLabel(l10n.exportWhatSection),
+        // Mismo estilo de fila que el periodo, con la casilla a la derecha
+        SettingsGroup(
           children: [
-            for (final (period, label, onTap) in periods)
-              ChoiceChip(
-                label: Text(label),
-                selected: o.period == period,
-                onSelected: _busy ? null : (_) => onTap(),
+            for (final (icon, title, hint, value, toggle) in [
+              (
+                // Los mismos iconos que el menú: Caja e Inventario
+                Icons.point_of_sale_outlined,
+                l10n.exportSales,
+                l10n.exportSalesHint,
+                o.sales,
+                () => o.copyWith(sales: !o.sales),
               ),
-            ChoiceChip(
-              avatar: rangeSelected
-                  ? null
-                  : const Icon(Icons.date_range_outlined, size: 18),
-              label: Text(
-                rangeSelected ? _periodLabel(o.period) : l10n.exportPeriodRange,
+              (
+                Icons.inventory_2_outlined,
+                l10n.exportInventory,
+                l10n.exportInventoryHint,
+                o.inventory,
+                () => o.copyWith(inventory: !o.inventory),
               ),
-              selected: rangeSelected,
-              onSelected: _busy ? null : (_) => _pickRange(),
+            ])
+              MergeSemantics(
+                child: SettingsRow(
+                  icon: icon,
+                  title: title,
+                  subtitle: hint,
+                  onTap: _busy ? null : () => _set(toggle()),
+                  trailing: Checkbox(
+                    value: value,
+                    onChanged: _busy ? null : (_) => _set(toggle()),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        if (!o.hasContent)
+          Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpacing.sm,
+              left: AppSpacing.lg,
             ),
-            ChoiceChip(
-              avatar: fairSelected
+            child: Text(
+              l10n.exportPickOne,
+              style: TextStyle(color: colors.error, fontSize: 12),
+            ),
+          ),
+        const SizedBox(height: AppSpacing.lg),
+      ],
+    ];
+    // Periodo y ocultos, en un grupo estilo Ajustes
+    final periodSection = <Widget>[
+      if (o.needsSales) ...[
+        SectionLabel(l10n.exportPeriodSection),
+        SettingsGroup(
+          key: _periodKey,
+          children: [
+            SettingsRow(
+              icon: o.period.kind == ExportPeriodKind.fair
+                  ? Icons.storefront_outlined
+                  : Icons.date_range_outlined,
+              title: _periodLabel(o.period),
+              subtitle: _salesFailed
                   ? null
-                  : const Icon(Icons.storefront_outlined, size: 18),
-              label: Text(
-                fairSelected ? _periodLabel(o.period) : l10n.exportPeriodFair,
+                  : (summary == null
+                        ? l10n.exportSummaryCounting
+                        : l10n.exportSummaryTickets(summary.tickets)),
+              onTap: _busy ? null : _pickPeriod,
+            ),
+            MergeSemantics(
+              child: SettingsRow(
+                icon: Icons.archive_outlined,
+                title: l10n.exportHiddenTitle,
+                subtitle: l10n.exportHiddenHint,
+                onTap: _busy
+                    ? null
+                    : () => _set(o.copyWith(includeHidden: !o.includeHidden)),
+                trailing: Switch(
+                  value: o.includeHidden,
+                  onChanged: _busy
+                      ? null
+                      : (v) => _set(o.copyWith(includeHidden: v)),
+                ),
               ),
-              selected: fairSelected,
-              onSelected: _busy ? null : (_) => _pickFair(),
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.md),
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: SwitchListTile(
-            value: o.includeHidden,
-            onChanged: _busy ? null : (v) => _set(o.copyWith(includeHidden: v)),
-            secondary: const Icon(Icons.archive_outlined),
-            title: Text(l10n.exportHiddenTitle),
-            subtitle: Text(l10n.exportHiddenHint),
-          ),
-        ),
+        const SizedBox(height: AppSpacing.lg),
       ],
     ];
     var pdfHint = l10n.exportFormatPdfHintBasic;
     final formatSection = <Widget>[
-      SectionLabel(l10n.exportFormatSection),
-      for (final (format, icon, title, hint) in [
-        (
-          ExportFormat.xlsx,
-          Icons.table_chart_outlined,
-          l10n.exportFormatXlsx,
-          l10n.exportFormatXlsxHint,
-        ),
-        (
-          ExportFormat.pdf,
-          Icons.picture_as_pdf_outlined,
-          l10n.exportFormatPdf,
-          pdfHint,
-        ),
-        (
-          ExportFormat.csv,
-          Icons.description_outlined,
-          l10n.exportFormatCsv,
-          l10n.exportFormatCsvHint,
-        ),
-      ]) ...[
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: _FormatCard(
-            icon: icon,
-            title: title,
-            hint: hint,
-            recommended: format == ExportFormat.xlsx,
-            selected: o.format == format,
-            onTap: _busy ? null : () => _set(o.copyWith(format: format)),
+      if (o.mode == ExportMode.data) ...[
+        SectionLabel(l10n.exportFormatSection),
+        // Móvil: un desplegable con el formato elegido
+        if (!wide)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: ExportDropdownRow<ExportFormat>(
+              key: _outputKey,
+              tooltip: l10n.exportFormatSection,
+              value: o.format,
+              onChanged: _busy
+                  ? null
+                  : (format) => _set(o.copyWith(format: format)),
+              options: [
+                (
+                  ExportFormat.pdf,
+                  Icons.picture_as_pdf_outlined,
+                  '${l10n.exportFormatPdf} · ${l10n.exportRecommended}',
+                  pdfHint,
+                ),
+                (
+                  ExportFormat.xlsx,
+                  Icons.table_chart_outlined,
+                  l10n.exportFormatXlsx,
+                  l10n.exportFormatXlsxHint,
+                ),
+                (
+                  ExportFormat.csv,
+                  Icons.description_outlined,
+                  l10n.exportFormatCsv,
+                  l10n.exportFormatCsvHint,
+                ),
+              ],
+            ),
           ),
-        ),
+        // Por importancia: PDF, Excel y CSV
+        for (final (format, icon, title, hint) in [
+          (
+            ExportFormat.pdf,
+            Icons.picture_as_pdf_outlined,
+            l10n.exportFormatPdf,
+            pdfHint,
+          ),
+          (
+            ExportFormat.xlsx,
+            Icons.table_chart_outlined,
+            l10n.exportFormatXlsx,
+            l10n.exportFormatXlsxHint,
+          ),
+          (
+            ExportFormat.csv,
+            Icons.description_outlined,
+            l10n.exportFormatCsv,
+            l10n.exportFormatCsvHint,
+          ),
+        ]) ...[
+          if (wide)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: ExportOptionCard(
+                key: format == ExportFormat.pdf ? _outputKey : null,
+                icon: icon,
+                title: title,
+                hint: hint,
+                recommended: format == ExportFormat.pdf,
+                selected: o.format == format,
+                onTap: _busy ? null : () => _set(o.copyWith(format: format)),
+              ),
+            ),
+        ],
       ],
     ];
-
-    // Tablet / pantalla ancha: dos columnas como el gráfico del Inicio
-    // (opciones a la izquierda; formato y botón a la derecha)
-    final wide = width >= 700;
+    // El papel (Tickets) o el formato (Datos)
+    final outputSection = <Widget>[
+      ...formatSection,
+    ];
+    final leading = <Widget>[...whatSection, ...periodSection];
 
     return PullToCloseScreen(
       title: Text(l10n.exportTitle),
+      actions: [
+        HelpButton(
+          onPressed: () => CoachGuide.replay(context, 'export', _guideSteps),
+        ),
+      ],
       body: Builder(
         // Por debajo de PullToCloseScreen, para que las listas cedan el
         // gesto de cerrar (DASH-017)
         builder: (context) {
           final physics = PullToCloseScreen.physicsOf(context);
-          Widget bottom(double h) => SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(h, AppSpacing.sm, h, page),
-              child: exportButton,
+          Widget? header(double h) => modeHeader == null
+              ? null
+              : Padding(
+                  padding: EdgeInsets.fromLTRB(h, page, h, AppSpacing.sm),
+                  child: KeyedSubtree(key: _modeKey, child: modeHeader),
+                );
+          Widget bottom(double h) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border(top: BorderSide(color: colors.outlineVariant)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(h, AppSpacing.md, h, page),
+                child: Column(
+                  key: _exportKey,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    summaryBox,
+                    const SizedBox(height: AppSpacing.sm),
+                    exportButton,
+                  ],
+                ),
+              ),
             ),
           );
-          if (wide) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: ListView(
-                    physics: physics,
-                    padding: AppSpacing.navSafe(
-                      context,
-                      const EdgeInsets.all(20),
-                    ),
-                    children: whatSection,
-                  ),
-                ),
-                const VerticalDivider(width: 1),
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ListView(
-                          physics: physics,
-                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-                          children: formatSection,
-                        ),
-                      ),
-                      bottom(20),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          }
           return Column(
             children: [
+              ?header(side),
               Expanded(
                 child: ListView(
                   physics: physics,
-                  padding: EdgeInsets.fromLTRB(side, page, side, page),
+                  padding: EdgeInsets.fromLTRB(
+                    side,
+                    modeHeader == null ? page : AppSpacing.sm,
+                    side,
+                    page,
+                  ),
                   children: [
-                    ...whatSection,
-                    const SizedBox(height: AppSpacing.lg),
-                    ...formatSection,
+                    ...leading,
+                    ...outputSection,
                   ],
                 ),
               ),
@@ -379,164 +586,6 @@ class _ExportScreenState extends State<ExportScreen> {
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-/// Opción de formato: tarjeta seleccionable con icono, nombre y para qué
-/// sirve.
-class _FormatCard extends StatelessWidget {
-  const _FormatCard({
-    required this.icon,
-    required this.title,
-    required this.hint,
-    required this.recommended,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String hint;
-  final bool recommended;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      button: true,
-      child: AppCard(
-        selected: selected,
-        onTap: onTap,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          children: [
-            IconBadge(icon, color: colors.primary),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
-                      if (recommended)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.primaryContainer,
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
-                          ),
-                          child: Text(
-                            context.l10n.exportRecommended,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: colors.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    hint,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Icon(
-              selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? colors.primary : colors.onSurfaceVariant,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Hoja para elegir una feria del catálogo.
-class _FairSheet extends StatelessWidget {
-  const _FairSheet({required this.fairs});
-
-  final List<String> fairs;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                0,
-                AppSpacing.xl,
-                AppSpacing.sm,
-              ),
-              child: Text(
-                l10n.exportPickFair,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            if (fairs.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Text(
-                  l10n.exportNoFairs,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              )
-            else
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final fair in fairs)
-                      ListTile(
-                        leading: const Icon(Icons.storefront_outlined),
-                        title: Text(fair),
-                        onTap: () => Navigator.pop(context, fair),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }

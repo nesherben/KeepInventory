@@ -10,6 +10,7 @@ import '../../inventory/data/datasources/product_local_datasource.dart';
 import '../../inventory/data/repositories/category_repository_impl.dart';
 import '../../inventory/data/repositories/product_repository_impl.dart';
 import '../../inventory/domain/product.dart';
+import '../../packs/domain/pack.dart';
 import '../../sales/data/datasources/sale_local_datasource.dart';
 import '../../sales/data/repositories/sale_repository_imp.dart';
 import '../../sales/domain/sale.dart';
@@ -37,30 +38,43 @@ class ExportData {
     this.sales = const [],
     this.products = const [],
     this.categoryNames = const {},
+    this.packs = const [],
   });
   final List<Sale> sales;
   final List<Product> products;
   final Map<int, String> categoryNames;
+
+  /// Packs activos (solo para las pegatinas, EXP-013).
+  final List<Pack> packs;
 }
 
-/// Exportación de ventas e inventario (EXP-002…EXP-006). Solo lee la BD.
+/// El periodo no tiene tickets que exportar (EXP-012).
+class NoTicketsException implements Exception {
+  const NoTicketsException();
+}
+
+/// Exportación de ventas e inventario (EXP-002…EXP-006). Solo lee la BD,
+/// salvo las pegatinas, que guardan el código que se les genere (EXP-013).
 class ExportService {
   ExportService({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
 
-  /// Lee la BD y genera los archivos (en memoria).
+  /// Lee la BD y genera los archivos (en memoria). [sales]: las ventas que
+  /// la pantalla ya leyó para el resumen, para no leerlas dos veces.
   Future<List<ExportFile>> export(
     ExportOptions options,
     AppLocalizations l,
     String locale, {
     int? accent,
+    List<Sale>? sales,
+    bool saveCodes = true,
   }) async {
-    var needProducts = options.inventory;
+    var needProducts = !options.isTickets && options.inventory;
     final data = ExportData(
-      sales: options.sales
-          ? await SaleRepositoryImpl(SaleLocalDatasource()).getSales()
-          : const [],
+      sales: !options.needsSales
+          ? const []
+          : sales ?? await SaleRepositoryImpl(SaleLocalDatasource()).getSales(),
       products: needProducts
           ? await ProductRepositoryImpl(ProductLocalDatasource()).getProducts()
           : const [],
@@ -73,7 +87,7 @@ class ExportService {
             }
           : const {},
     );
-    final fonts = options.format == ExportFormat.pdf
+    final fonts = options.format == ExportFormat.pdf || options.isTickets
         ? (
             pw.Font.ttf(
               await rootBundle.load('assets/fonts/Roboto-Regular.ttf'),
@@ -86,6 +100,27 @@ class ExportService {
 
   /// Genera los archivos a partir de datos ya leídos (testeable).
   Future<List<ExportFile>> build(
+    ExportOptions options,
+    ExportData data,
+    AppLocalizations l,
+    String locale, {
+    (pw.Font, pw.Font)? pdfFonts,
+    int? accent,
+  }) async {
+    if (options.isTickets || options.isLabels || !options.hasContent) {
+      return const [];
+    }
+    return _buildTables(
+      options,
+      data,
+      l,
+      locale,
+      pdfFonts: pdfFonts,
+      accent: accent,
+    );
+  }
+
+  Future<List<ExportFile>> _buildTables(
     ExportOptions options,
     ExportData data,
     AppLocalizations l,
@@ -217,10 +252,67 @@ class ExportService {
 
   /// Parte del nombre que dice el periodo; solo inventario → la fecha de hoy.
   static String fileTag(ExportOptions o, AppLocalizations l, DateTime now) {
-    if (!o.sales) {
+    if (!o.needsSales) {
       return '${now.year}-${_two(now.month)}-${_two(now.day)}';
     }
     return o.period.fileTag(now, allTag: l.exportFileAll);
+  }
+
+  /// `KeepInventory_tickets_<periodo>.pdf` (EXP-012).
+  static String ticketsFileName(
+    ExportOptions o,
+    AppLocalizations l,
+    DateTime now,
+  ) => 'KeepInventory_${l.exportFileTickets}_${fileTag(o, l, now)}.pdf';
+
+  /// Nombre del PDF de pegatinas (EXP-013), con la fecha del día.
+  static String labelsFileName(AppLocalizations l, DateTime now) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return 'KeepInventory_${l.exportFileLabels}_'
+        '${now.year}-${two(now.month)}-${two(now.day)}.pdf';
+  }
+
+  /// Los nombres de los archivos que saldrán, sin generarlos (vista previa).
+  static List<String> plannedFiles(
+    ExportOptions o,
+    AppLocalizations l,
+    DateTime now,
+  ) {
+    if (o.isTickets) return [ticketsFileName(o, l, now)];
+    if (!o.hasContent) return const [];
+    if (o.isLabels) return [labelsFileName(l, now)];
+    final tag = fileTag(o, l, now);
+    if (o.format != ExportFormat.csv) return [fileName(o, l, tag)];
+    return [
+      for (final id in [
+        if (o.sales) ...[
+          l.exportSheetSummary,
+          l.exportSheetTickets,
+          l.exportSheetLines,
+        ],
+        if (o.inventory) l.exportSheetInventory,
+      ])
+        'KeepInventory_${safeFileName(id.toLowerCase())}_$tag.csv',
+    ];
+  }
+
+  /// Hojas (Excel) o apartados (PDF) del archivo de datos.
+  static List<String> plannedParts(ExportOptions o, AppLocalizations l) {
+    if (o.isTickets || o.isLabels || o.format == ExportFormat.csv) {
+      return const [];
+    }
+    final pdf = o.format == ExportFormat.pdf;
+    return [
+      if (o.sales) ...[
+        l.exportSheetSummary,
+        if (!pdf || o.ticketList) l.exportSheetTickets,
+        if (!pdf) l.exportSheetLines,
+      ],
+      if (o.inventory) ...[
+        l.exportSheetInventory,
+        if (!pdf) l.exportSheetSimulator,
+      ],
+    ];
   }
 
   /// `KeepInventory_<ventas|inventario|datos>_<periodo>.<ext>` (EXP-006).

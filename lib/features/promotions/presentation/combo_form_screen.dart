@@ -321,7 +321,7 @@ class _ComboFormScreenState extends State<ComboFormScreen> {
                   children: [
                     Icon(
                       categoryName != null
-                          ? Icons.sell_outlined
+                          ? Icons.category_outlined
                           : Icons.inventory_2_outlined,
                       size: 18,
                       color: colors.onSurfaceVariant,

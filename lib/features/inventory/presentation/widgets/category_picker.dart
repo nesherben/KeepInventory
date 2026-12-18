@@ -34,7 +34,7 @@ Future<CategoryPick?> pickCategory(
     createLabel: l10n.categoryCreate,
     current: current?.name,
     removeLabel: l10n.categoryRemove,
-    icon: Icons.sell_outlined,
+    icon: Icons.category_outlined,
   );
 
   if (chosen == null) return null;
@@ -68,7 +68,7 @@ class CategoryField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label ?? context.l10n.productCategory,
-          prefixIcon: const Icon(Icons.sell_outlined, size: 20),
+          prefixIcon: const Icon(Icons.category_outlined, size: 20),
           suffixIcon: const Icon(Icons.arrow_drop_down),
         ),
         child: Text(

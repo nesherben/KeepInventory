@@ -147,6 +147,7 @@ class HistoryRecorder {
       'cost': r['cost'],
       'category_id': categoryId,
       'promotion_id': promotionId,
+      'barcode': r['barcode'],
       ChangeTracking.imageField: _imageHash(r['image_bytes']),
       // Nombres resueltos AHORA: si la categoría o la promoción se borra justo
       // después, la entrada sigue diciendo cómo se llamaba
@@ -228,6 +229,7 @@ class HistoryRecorder {
             'quantity': i['quantity'],
           },
       ],
+      'barcode': r['barcode'],
       ChangeTracking.imageField: _imageHash(r['image_bytes']),
     };
   }

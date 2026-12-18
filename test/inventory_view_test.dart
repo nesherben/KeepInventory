@@ -71,6 +71,28 @@ void main() {
       ]);
     });
 
+    test('search finds the whole barcode (INV-015)', () {
+      final withCode = [
+        ...products,
+        Product(
+          id: 9,
+          name: 'Llavero',
+          units: 3,
+          price: 4,
+          cost: 1,
+          barcode: '036000291452',
+        ),
+      ];
+      expect(
+        InventoryView.apply(
+          withCode,
+          query: '0036000291452',
+        ).map((p) => p.name),
+        ['Llavero'],
+      );
+      expect(InventoryView.apply(withCode, query: '03600029'), isEmpty);
+    });
+
     test('filters by stock level', () {
       expect(
         InventoryView.apply(

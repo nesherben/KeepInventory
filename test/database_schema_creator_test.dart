@@ -9,7 +9,7 @@ void main() {
       execute: (sql) async => statements.add(sql),
     );
 
-    expect(statements, hasLength(18));
+    expect(statements, hasLength(20));
     expect(statements[0], contains('categories ('));
     expect(statements[1], contains('CREATE TABLE promotions'));
     expect(statements[2], contains('CREATE TABLE products'));
@@ -35,5 +35,9 @@ void main() {
     expect(statements[15], contains('before_json TEXT NOT NULL'));
     expect(statements[16], contains('idx_change_log_created'));
     expect(statements[17], contains('idx_change_log_entity'));
+    expect(statements[2], contains('barcode TEXT'));
+    expect(statements[5], contains('barcode TEXT'));
+    expect(statements[18], contains('idx_products_barcode'));
+    expect(statements[19], contains('idx_packs_barcode'));
   });
 }

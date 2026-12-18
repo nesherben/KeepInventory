@@ -1,4 +1,5 @@
 import 'product.dart';
+import 'barcode_generator.dart';
 
 /// Nivel de stock de un producto o pack, para avisos visuales.
 enum StockLevel {
@@ -80,7 +81,12 @@ abstract final class InventoryView {
   }) {
     final q = query.trim().toLowerCase();
     final result = products.where((p) {
-      if (q.isNotEmpty && !p.name.toLowerCase().contains(q)) return false;
+      // Por nombre o por el código de barras entero (INV-015)
+      if (q.isNotEmpty &&
+          !p.name.toLowerCase().contains(q) &&
+          !ItemBarcode.sameCode(p.barcode, query)) {
+        return false;
+      }
       if (categoryId != null && p.categoryId != categoryId) return false;
       return switch (filter) {
         InventoryFilter.all => true,

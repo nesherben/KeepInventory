@@ -13,7 +13,7 @@ class DatabaseHelper {
   DatabaseHelper._init();
 
   /// Versión del esquema (`PRAGMA user_version`) que entiende esta app.
-  static const schemaVersion = 23;
+  static const schemaVersion = 24;
 
   Future<Database> get database async {
     if (_database != null) return _database!;
@@ -27,7 +27,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: schemaVersion, // 22: tickets ocultos
+      version: schemaVersion, // 24: código de barras de productos y packs
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
       onConfigure: _onConfigure,

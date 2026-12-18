@@ -48,7 +48,7 @@ Funciona 100 % sin conexión: tus datos viven en tu móvil.
 | 🏠 **Inicio** | Ingresos, beneficio y desglose por método de pago, con gráfica de ventas a pantalla completa. |
 | 🔄 **Sincronización** | Pasa toda la base de datos a otro móvil con un QR. **No hace falta Wi‑Fi compartida**: la app crea su propio punto de acceso. |
 | 💾 **Backups** | Copia automática diaria (a las 00:00) en el móvil, copia manual en el móvil (y en Google Drive en la versión de Google Play), restauración unificada y exportación / importación de la base de datos. |
-| 📤 **Exportar** | Ventas e inventario en **Excel** (con fórmulas y un simulador de feria), **PDF** (resumen para imprimir) o **CSV**, por periodo o por feria, para compartir, guardar o enviar a la gestoría. |
+| 📤 **Exportar** | Ventas e inventario en **Excel** (con fórmulas y un simulador de feria), **PDF** (resumen para imprimir) o **CSV**, por periodo o por feria, para compartir, guardar o enviar a la gestoría. En Google Play, además, un **PDF de tickets** como recibos para imprimir y **pegatinas con código de barras o QR** para tus productos, que la caja lee con la cámara o un lector. |
 | 🎨 **Personalización** | Tema claro / oscuro (color fijo; los colores dinámicos de Material You son de la versión de Google Play), español e inglés (idioma del móvil; inglés si no está traducido). La app responde a cada toque: los botones y tarjetas se hunden al pulsarlos, el producto vuela al carrito, los totales y cantidades ruedan al cambiar, vibración breve al añadir y en ＋ / −, sacudida cuando no se puede ir más allá y check animado al cobrar. Las listas entran en cascada (lo borrado sale deslizándose), los diálogos aparecen creciendo, el botón ＋ se convierte en el formulario y los tres puntos ⋮ en los iconos del menú, los avisos bajan desde arriba con una barra del tiempo que les queda (tócalos o deslízalos para quitarlos; mantén el dedo para pausarlos), el gráfico de balance hace crecer sus barras, el ojo de privacidad cierra el párpado y funde los importes, y las guías deslizan su foco de un elemento al siguiente. Los precios y cantidades admiten hasta 9.999.999,99. En los móviles compatibles, cada acción tiene su propia vibración (un tic suave, un golpe en el límite, un clic al cobrar). |
 | ⬆️ **Actualizaciones** | La app avisa cuando hay una nueva versión publicada en GitHub Releases. |
 
@@ -123,12 +123,14 @@ Si sales de la caja por el menú, el carrito se conserva al volver (se pierde si
 ### 7. Exporta tus datos
 En **Copias y sincronización → Exportar datos** (o con el botón **Exportar** de cualquier día o feria en **Tickets y ferias**) eliges:
 - **Qué**: *Ventas* (resumen por feria o día con el desglose por forma de pago, cada ticket y cada línea vendida) y/o *Inventario* (productos con sus unidades, coste, precio y lo que vale el almacén).
-- **Periodo** de las ventas: todo, este mes, el mes anterior, este año, un rango de fechas o una feria. Desde un grupo del historial ya viene puesto su día o su feria.
+- **Periodo** de las ventas: toca la fila del periodo y elige todo, este mes, el mes anterior, este año, un rango de fechas o una feria (cada una con su nº de tickets). Desde un grupo del historial ya viene puesto su día o su feria.
 - **Tickets ocultos**: se dejan fuera salvo que actives *Incluir tickets ocultos* (el resumen avisa de cuántos faltan).
 - **Formato**:
-  - **Excel** (recomendado): una pestaña por tabla, con filtros, y los importes, costes, beneficios y totales como **fórmulas**: si cambias una cantidad o un precio en *Líneas*, los tickets y el resumen se recalculan. Si exportas el inventario lleva además una pestaña **Simulador**: cambia en las celdas amarillas el precio, el descuento, cuánto esperas vender, los gastos de la feria, los días o la comisión de la tarjeta, y verás el beneficio previsto y las unidades que hacen falta para cubrir gastos.
-  - **PDF**: un resumen para leer o imprimir: caja, tickets, ticket medio y beneficio del periodo, las ventas por feria o día y los productos con sus unidades y precio.
+  - **PDF** (recomendado): un resumen para leer o imprimir: caja, tickets, ticket medio y beneficio del periodo, las ventas por feria o día y los productos con sus unidades y precio.
+  - **Excel**: una pestaña por tabla, con filtros, y los importes, costes, beneficios y totales como **fórmulas**: si cambias una cantidad o un precio en *Líneas*, los tickets y el resumen se recalculan. Si exportas el inventario lleva además una pestaña **Simulador**: cambia en las celdas amarillas el precio, el descuento, cuánto esperas vender, los gastos de la feria, los días o la comisión de la tarjeta, y verás el beneficio previsto y las unidades que hacen falta para cubrir gastos.
   - **CSV**: un archivo por tabla, sin fórmulas y con códigos de ticket y de producto para cruzarlas.
+- **Guía**: la primera vez que abres Exportar (o con el botón **?**) se iluminan una a una las opciones, la vista previa y el botón.
+- **Antes de exportar**: abajo ves siempre qué saldrá («PDF · Ventas · 16 tickets · 1.255,20 €»).
 
 El beneficio se calcula con el coste que tenía cada producto **cuando lo vendiste**: cambiar un coste no altera los informes antiguos (las ventas anteriores a esta versión usan el coste que tenían al actualizar).
 

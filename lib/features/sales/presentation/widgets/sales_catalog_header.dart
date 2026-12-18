@@ -17,6 +17,9 @@ class SalesCatalogHeader extends StatelessWidget {
     required this.onProductSearchChanged,
     required this.onPackSearchChanged,
     required this.onCategoryChanged,
+    this.onScan,
+    this.onSubmitted,
+    this.scanKey,
   });
 
   final bool isProductTab;
@@ -30,6 +33,15 @@ class SalesCatalogHeader extends StatelessWidget {
   final ValueChanged<String> onPackSearchChanged;
   final ValueChanged<int?> onCategoryChanged;
 
+  /// Abre la cámara para escanear (null = sin botón).
+  final VoidCallback? onScan;
+
+  /// Intro en el buscador (lector de códigos que escribe como teclado).
+  final ValueChanged<String>? onSubmitted;
+
+  /// Clave del botón de escanear (guía de la caja).
+  final GlobalKey? scanKey;
+
   @override
   Widget build(BuildContext context) {
     final controller = isProductTab
@@ -42,32 +54,59 @@ class SalesCatalogHeader extends StatelessWidget {
 
     final searchField = Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      child: TextField(
-        controller: controller,
-        onChanged: onSearchChanged,
-        // Tocar fuera (un producto, el carrito) suelta el foco: así el
-        // teclado no vuelve a abrirse al cerrar cada diálogo
-        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-        decoration: InputDecoration(
-          hintText: isProductTab
-              ? context.l10n.searchProducts
-              : context.l10n.searchPacksOrComponents,
-          prefixIcon: const Icon(Icons.search, size: 20),
-          suffixIcon: query.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: context.l10n.clearSearchTooltip,
-                  icon: const Icon(Icons.close, size: 18),
-                  onPressed: () {
-                    controller.clear();
-                    onSearchChanged('');
-                  },
-                ),
-          fillColor: Theme.of(context).cardColor,
-        ),
+      child: Row(
+        children: [
+          Expanded(child: _field(context, controller, query, onSearchChanged)),
+          if (onScan != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            IconButton.filledTonal(
+              key: scanKey,
+              tooltip: context.l10n.scanButton,
+              onPressed: onScan,
+              icon: const Icon(Icons.qr_code_scanner),
+            ),
+          ],
+        ],
       ),
     );
 
+    return _withCategories(context, searchField);
+  }
+
+  Widget _field(
+    BuildContext context,
+    TextEditingController controller,
+    String query,
+    ValueChanged<String> onSearchChanged,
+  ) {
+    return TextField(
+      controller: controller,
+      onChanged: onSearchChanged,
+      onSubmitted: onSubmitted,
+      // Tocar fuera (un producto, el carrito) suelta el foco: así el
+      // teclado no vuelve a abrirse al cerrar cada diálogo
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      decoration: InputDecoration(
+        hintText: isProductTab
+            ? context.l10n.searchProducts
+            : context.l10n.searchPacksOrComponents,
+        prefixIcon: const Icon(Icons.search, size: 20),
+        suffixIcon: query.isEmpty
+            ? null
+            : IconButton(
+                tooltip: context.l10n.clearSearchTooltip,
+                icon: const Icon(Icons.close, size: 18),
+                onPressed: () {
+                  controller.clear();
+                  onSearchChanged('');
+                },
+              ),
+        fillColor: Theme.of(context).cardColor,
+      ),
+    );
+  }
+
+  Widget _withCategories(BuildContext context, Widget searchField) {
     if (!isProductTab || categories.isEmpty) return searchField;
 
     Widget chip(int? id, String label) => Padding(

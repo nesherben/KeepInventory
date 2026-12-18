@@ -343,7 +343,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
           ? LoadErrorState(onRetry: _load)
           : _categories.isEmpty
           ? EmptyState(
-              icon: Icons.sell_outlined,
+              icon: Icons.category_outlined,
               title: context.l10n.categoriesEmpty,
             )
           : ListView.builder(
@@ -365,7 +365,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     onTap: () => _editProducts(category),
                     child: Row(
                       children: [
-                        const IconBadge(Icons.sell_outlined),
+                        const IconBadge(Icons.category_outlined),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(

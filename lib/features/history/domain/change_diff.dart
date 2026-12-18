@@ -29,11 +29,12 @@ abstract final class ChangeTracking {
       'cost',
       'category_id',
       'promotion_id',
+      'barcode',
       imageField,
     ],
     ChangeEntity.category: ['name'],
     ChangeEntity.promotion: ['name', 'type', 'threshold', 'discount_value'],
-    ChangeEntity.pack: ['name', 'price', 'items', imageField],
+    ChangeEntity.pack: ['name', 'price', 'items', 'barcode', imageField],
     ChangeEntity.combo: ['name', 'price', 'slots'],
   };
 

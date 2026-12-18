@@ -69,7 +69,7 @@ class InventoryFiltersBar extends StatelessWidget {
       ],
       child: IgnorePointer(
         child: FilterChip(
-          avatar: const Icon(Icons.sell_outlined, size: 16),
+          avatar: const Icon(Icons.category_outlined, size: 16),
           label: Text(
             selected == null
                 ? context.l10n.productCategory

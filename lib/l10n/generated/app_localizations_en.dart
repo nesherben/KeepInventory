@@ -4155,4 +4155,418 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playPromoReportProblem => 'Report a problem from the menu';
+
+  @override
+  String get exportTickets => 'Tickets';
+
+  @override
+  String get exportTicketsHint =>
+      'A PDF with each ticket as a receipt, ready to print';
+
+  @override
+  String get exportPaperSection => 'Ticket paper';
+
+  @override
+  String get exportPaperA4 => 'A4, several per sheet';
+
+  @override
+  String get exportPaperRoll => 'Thermal roll';
+
+  @override
+  String get exportTicketsEmpty => 'There are no tickets in this period';
+
+  @override
+  String get exportFileTickets => 'tickets';
+
+  @override
+  String get exportTicketsPdfTitle => 'Tickets';
+
+  @override
+  String ticketNumber(int number) {
+    return 'Ticket no. $number';
+  }
+
+  @override
+  String get ticketTotal => 'Total';
+
+  @override
+  String get ticketRefunded => 'Refunded';
+
+  @override
+  String get ticketNet => 'Net charged';
+
+  @override
+  String get exportRoll58 => '58 mm · portable';
+
+  @override
+  String get exportRoll80 => '80 mm · POS';
+
+  @override
+  String get exportRoll112 => '112 mm · wide';
+
+  @override
+  String exportPaperRollWidth(int mm) {
+    return 'Thermal roll · $mm mm';
+  }
+
+  @override
+  String get exportModeData => 'Data';
+
+  @override
+  String exportSummaryTickets(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tickets',
+      one: '1 ticket',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportSummaryCounting => 'Counting…';
+
+  @override
+  String get exportSummaryUnavailable => 'Couldn\'t count the tickets';
+
+  @override
+  String get exportSummaryData => 'Sales and inventory';
+
+  @override
+  String get exportSummaryExcel => 'Excel';
+
+  @override
+  String exportSummaryCsv(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count CSVs',
+      one: '1 CSV',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportPeriodTitle => 'Period';
+
+  @override
+  String get exportPeriodRangeMore => 'Date range…';
+
+  @override
+  String get exportPeriodFairs => 'Fairs';
+
+  @override
+  String get exportPreview => 'Preview';
+
+  @override
+  String get exportPreviewHint => 'How it will look before exporting';
+
+  @override
+  String exportPreviewOf(int index, int count) {
+    return '$index of $count';
+  }
+
+  @override
+  String get exportPreviewPrev => 'Previous ticket';
+
+  @override
+  String get exportPreviewNext => 'Next ticket';
+
+  @override
+  String get exportPreviewFiles => 'Files to be created';
+
+  @override
+  String get exportPreviewEmpty => 'No tickets to show in this period';
+
+  @override
+  String get exportPreviewFailed =>
+      'Couldn\'t prepare the preview. You can still export.';
+
+  @override
+  String exportPreviewPage(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String exportPreviewMorePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more pages',
+      one: 'and 1 more page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportPaperA4Hint =>
+      'With dashed lines to cut along. For any printer.';
+
+  @override
+  String get exportPaperRollHint =>
+      'One ticket per page, for receipt printers. Tap to choose the width.';
+
+  @override
+  String get coachExportMode =>
+      'Choose what to export: your data (sales and inventory) or the tickets to print.';
+
+  @override
+  String get coachExportPeriod =>
+      'Tap to choose the period or a fair. You\'ll see how many tickets it has.';
+
+  @override
+  String get coachExportFormat =>
+      'PDF is the report to read or send; Excel, to work with the numbers; CSV, for other programs.';
+
+  @override
+  String get coachExportPaper =>
+      'Choose A4 for any printer or the width of your receipt printer.';
+
+  @override
+  String get coachExportPreview => 'See how it will look before exporting.';
+
+  @override
+  String get coachExportButton =>
+      'Here you see which file will come out. Export saves it and lets you share or open it.';
+
+  @override
+  String get exportRoll58Hint => 'Portable Bluetooth printers';
+
+  @override
+  String get exportRoll80Hint => 'Countertop POS printers';
+
+  @override
+  String get exportRoll112Hint => 'Wide receipt printers';
+
+  @override
+  String get historyFieldBarcode => 'Barcode';
+
+  @override
+  String get scanCameraDenied => 'Camera permission is needed to scan.';
+
+  @override
+  String get scanCameraFailed => 'The camera couldn\'t be opened.';
+
+  @override
+  String get scanOpenSettings => 'Open settings';
+
+  @override
+  String get scanTitleOne => 'Scan code';
+
+  @override
+  String get scanTitleCart => 'Scan to checkout';
+
+  @override
+  String get scanTorch => 'Flashlight';
+
+  @override
+  String get scanHint => 'Place the code inside the frame';
+
+  @override
+  String get scanDone => 'Done';
+
+  @override
+  String scanAdded(String name) {
+    return '+1 $name';
+  }
+
+  @override
+  String scanUnknown(String code) {
+    return 'No item with code $code';
+  }
+
+  @override
+  String scanNoStock(String name) {
+    return '$name: no more in stock';
+  }
+
+  @override
+  String get scanButton => 'Scan code';
+
+  @override
+  String get barcodeField => 'Barcode';
+
+  @override
+  String get barcodeFieldHint => 'Optional. Scan it, type it or generate one';
+
+  @override
+  String get barcodeGenerate => 'Generate';
+
+  @override
+  String get barcodeScan => 'Scan';
+
+  @override
+  String barcodeTaken(String name) {
+    return 'That code is already used by “$name”';
+  }
+
+  @override
+  String get exportLabelsPdfTitle => 'Labels';
+
+  @override
+  String get exportFileLabels => 'labels';
+
+  @override
+  String get labelsNoItems => 'No products or packs for sale';
+
+  @override
+  String labelsInStock(int count) {
+    return '$count in stock';
+  }
+
+  @override
+  String get labelsNoMatch => 'Nothing matches the search';
+
+  @override
+  String get labelsItemsTitle => 'Items to label';
+
+  @override
+  String get labelsPacks => 'Packs';
+
+  @override
+  String get labelsOneEach => 'One of each';
+
+  @override
+  String get labelsByStock => 'By stock';
+
+  @override
+  String get labelsNone => 'None';
+
+  @override
+  String labelsCount(int items, int labels) {
+    String _temp0 = intl.Intl.pluralLogic(
+      items,
+      locale: localeName,
+      other: '$items items',
+      one: '1 item',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      labels,
+      locale: localeName,
+      other: '$labels labels',
+      one: '1 label',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get exportLabels => 'Labels';
+
+  @override
+  String get labelsItemsSection => 'Items';
+
+  @override
+  String get labelsChooseItems => 'Choose items';
+
+  @override
+  String get labelsItemsHint => 'How many labels for each product or pack';
+
+  @override
+  String get labelsPickOne => 'Choose at least one item';
+
+  @override
+  String get labelsCodeSection => 'Code';
+
+  @override
+  String get labelsCodeBarcode => 'Barcode';
+
+  @override
+  String get labelsCodeQr => 'QR';
+
+  @override
+  String get labelsShowName => 'Name';
+
+  @override
+  String get labelsShowNameHint => 'The item name above the code';
+
+  @override
+  String get labelsShowPrice => 'Price';
+
+  @override
+  String get labelsShowPriceHint => 'The sale price, large';
+
+  @override
+  String get labelsPaperSection => 'Label paper';
+
+  @override
+  String get labelsPaperSheet => 'A4 label sheet';
+
+  @override
+  String get labelsPaperSheetHint =>
+      'Adhesive sheets for any printer. Tap to choose the size.';
+
+  @override
+  String get labelsPaperRoll => 'Label roll';
+
+  @override
+  String get labelsPaperRollHint =>
+      'For thermal label printers. Tap to choose the size.';
+
+  @override
+  String get labelsA4x24 => 'A4 · 24 per sheet (70×37 mm)';
+
+  @override
+  String get labelsA4x24Hint => 'The most common: large name, price and code';
+
+  @override
+  String get labelsA4x40 => 'A4 · 40 per sheet (52.5×29.7 mm)';
+
+  @override
+  String get labelsA4x40Hint => 'More labels per sheet, still easy to read';
+
+  @override
+  String get labelsA4x65 => 'A4 · 65 per sheet (38×21 mm)';
+
+  @override
+  String get labelsA4x65Hint => 'Small, for small items';
+
+  @override
+  String get labelsRoll40x30 => 'Roll · 40×30 mm';
+
+  @override
+  String get labelsRoll40x30Hint => 'Small label printers';
+
+  @override
+  String get labelsRoll50x30 => 'Roll · 50×30 mm';
+
+  @override
+  String get labelsRoll50x30Hint => 'The most common on label printers';
+
+  @override
+  String get labelsRoll58x40 => 'Roll · 58×40 mm';
+
+  @override
+  String get labelsRoll58x40Hint => 'Large; fits 58 mm receipt printers';
+
+  @override
+  String get labelsStart => 'Start at label';
+
+  @override
+  String get labelsStartHint => 'To reuse a sheet you\'ve already started';
+
+  @override
+  String get coachExportLabels =>
+      'Choose which items get a label and how many. Items without a code get one when you export.';
+
+  @override
+  String get coachExportLabelPaper =>
+      'Choose an A4 label sheet or a thermal printer roll, and its size.';
+
+  @override
+  String get inventoryLabels => 'Print labels';
+
+  @override
+  String get coachSalesScan =>
+      'Scan an item\'s code with the camera and it goes into the cart. A USB or Bluetooth scanner works too.';
+
+  @override
+  String get coachInventorySelectPlay =>
+      'Select several products to change their category, promotion, price or cost at once, or to print their code labels.';
+
+  @override
+  String get tutorialBarcodesTitle => 'Codes and labels';
+
+  @override
+  String get tutorialBarcodesBody =>
+      'Give each product or pack the barcode it already has, or generate one on its form. Print labels from Export → Labels (or by selecting products in Inventory), and in Checkout tap scan: the item goes into the cart with the camera or a scanner.';
 }

@@ -79,7 +79,7 @@ class InventoryCategoryChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              has ? Icons.sell_outlined : Icons.add,
+              has ? Icons.category_outlined : Icons.add,
               size: 14,
               color: colors.onSurfaceVariant,
             ),

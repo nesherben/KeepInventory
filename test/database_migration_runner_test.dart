@@ -18,6 +18,7 @@ void main() {
       DatabaseMigrationRunner.saleHiddenAlter,
       ...DatabaseMigrationRunner.saleCostAlters,
       ...DatabaseMigrationRunner.saleCostBackfill,
+        ...DatabaseMigrationRunner.barcodeStatements,
     ];
     const fairStatements = [
       DatabaseSchemaCreator.fairsTable,
@@ -129,6 +130,7 @@ void main() {
         DatabaseMigrationRunner.saleHiddenAlter,
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
+        ...DatabaseMigrationRunner.barcodeStatements,
       ]);
     });
 
@@ -149,6 +151,7 @@ void main() {
         DatabaseMigrationRunner.saleHiddenAlter,
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
+        ...DatabaseMigrationRunner.barcodeStatements,
       ]);
     });
 
@@ -168,6 +171,7 @@ void main() {
         DatabaseMigrationRunner.saleHiddenAlter,
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
+        ...DatabaseMigrationRunner.barcodeStatements,
       ]);
     });
 
@@ -186,6 +190,7 @@ void main() {
         DatabaseMigrationRunner.saleHiddenAlter,
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
+        ...DatabaseMigrationRunner.barcodeStatements,
       ]);
     });
 
@@ -215,6 +220,7 @@ void main() {
         DatabaseMigrationRunner.saleHiddenAlter,
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
+        ...DatabaseMigrationRunner.barcodeStatements,
       ]);
     });
 
@@ -231,6 +237,7 @@ void main() {
         DatabaseMigrationRunner.saleHiddenAlter,
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
+        ...DatabaseMigrationRunner.barcodeStatements,
       ]);
     });
 
@@ -257,11 +264,38 @@ void main() {
       );
     });
 
-    test('runs nothing for version 23', () async {
+    test('adds only barcodes from version 23', () async {
       final statements = <String>[];
 
       await DatabaseMigrationRunner.upgrade(
         oldVersion: 23,
+        execute: (sql) async => statements.add(sql),
+        query: (_) async => [],
+      );
+
+      expect(statements, DatabaseMigrationRunner.barcodeStatements);
+    });
+
+    test('ignores barcode columns already existing', () async {
+      final statements = <String>[];
+      await DatabaseMigrationRunner.upgrade(
+        oldVersion: 23,
+        execute: (sql) async {
+          if (sql.startsWith('ALTER')) {
+            throw StateError('duplicate column name');
+          }
+          statements.add(sql);
+        },
+        query: (_) async => [],
+      );
+      expect(statements, DatabaseSchemaCreator.barcodeIndexes);
+    });
+
+    test('runs nothing for version 24', () async {
+      final statements = <String>[];
+
+      await DatabaseMigrationRunner.upgrade(
+        oldVersion: 24,
         execute: (sql) async => statements.add(sql),
         query: (_) async => [],
       );

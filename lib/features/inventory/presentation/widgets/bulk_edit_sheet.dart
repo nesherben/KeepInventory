@@ -142,7 +142,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
           ),
           const SizedBox(height: AppSpacing.lg),
           _PickerField(
-            icon: Icons.sell_outlined,
+            icon: Icons.category_outlined,
             label: l10n.productCategory,
             value: !_categoryChanged
                 ? null
