@@ -158,7 +158,7 @@ class SaleHistoryGroupCard extends StatelessWidget {
               ),
               // Exportar solo esta feria o este día (EXP-001)
               ActionChip(
-                avatar: Icon(Icons.ios_share, size: 16, color: baseColor),
+                avatar: Icon(Icons.folder_copy_outlined, size: 16, color: baseColor),
                 label: Text(
                   context.l10n.historyExportGroup,
                   style: TextStyle(

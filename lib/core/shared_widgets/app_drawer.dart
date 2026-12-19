@@ -211,9 +211,12 @@ class AppMenu extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Center(child: toggle),
           ),
-      ] else
+      ] else ...[
+        // Desplegada, el botón de plegar queda donde está plegada (arriba a
+        // la izquierda), con el nombre y la versión a su lado.
         // El color ya no cambia al tocar la cabecera: va en Ajustes
-        _DrawerHeader(onTap: null, trailing: toggle),
+        _DrawerHeader(onTap: null, toggle: toggle),
+      ],
       const Padding(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: Divider(),
@@ -229,148 +232,148 @@ class AppMenu extends StatelessWidget {
           children: [
             if (pinEnds) ...header,
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                children: [
-                  if (!pinEnds) ...header,
-                  // Inicio va suelto arriba: es lo primero que se ve
-                  const SizedBox(height: AppSpacing.sm),
-                  item(
-                    '/',
-                    Icons.home_outlined,
-                    Icons.home,
-                    context.l10n.navDashboard,
-                    subtitle: context.l10n.navDashboardSubtitle,
-                  ),
-                  section(context.l10n.navSectionSell),
-                  item(
-                    '/sales',
-                    Icons.point_of_sale_outlined,
-                    Icons.point_of_sale,
-                    context.l10n.navSales,
-                    subtitle: context.l10n.navSalesSubtitle,
-                  ),
-                  item(
-                    '/history',
-                    Icons.receipt_long_outlined,
-                    Icons.receipt_long,
-                    context.l10n.navHistory,
-                    subtitle: context.l10n.navHistorySubtitle,
-                  ),
-                  section(context.l10n.navSectionCatalog),
-                  ValueListenableBuilder<bool>(
-                    valueListenable: AppDrawer.catalogEmpty,
-                    builder: (context, empty, _) {
-                      // En la barra de tablet no late: el aviso de «empieza aquí» sale
-                      // con el menú que se abre junto al tutorial (móvil)
-                      if (!empty || inRail) {
-                        return item(
-                          '/inventory',
-                          Icons.inventory_2_outlined,
-                          Icons.inventory_2,
-                          context.l10n.navInventory,
-                          subtitle: context.l10n.navInventorySubtitle,
-                        );
-                      }
-                      return _PulsingHint(
-                        child: _NavItem(
-                          icon: Icons.inventory_2_outlined,
-                          selectedIcon: Icons.inventory_2,
-                          label: context.l10n.navInventory,
-                          subtitle: context.l10n.drawerStartHint,
-                          selected: currentRoute == '/inventory',
-                          padded: false,
-                          collapsed: collapsed,
-                          onTap: () {
-                            if (currentRoute != '/inventory') {
-                              FeedbackService.select();
+              // El pie va dentro del desplazamiento: abajo del todo si cabe
+              // y, si no (tablet apaisada), detrás de las opciones, para no
+              // tapar DATOS ni APP
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    sliver: SliverList.list(
+                      children: [
+                        if (!pinEnds) ...header,
+                        // Inicio va suelto arriba: es lo primero que se ve
+                        const SizedBox(height: AppSpacing.sm),
+                        item(
+                          '/',
+                          Icons.home_outlined,
+                          Icons.home,
+                          context.l10n.navDashboard,
+                          subtitle: context.l10n.navDashboardSubtitle,
+                        ),
+                        section(context.l10n.navSectionSell),
+                        item(
+                          '/sales',
+                          Icons.point_of_sale_outlined,
+                          Icons.point_of_sale,
+                          context.l10n.navSales,
+                          subtitle: context.l10n.navSalesSubtitle,
+                        ),
+                        item(
+                          '/history',
+                          Icons.receipt_long_outlined,
+                          Icons.receipt_long,
+                          context.l10n.navHistory,
+                          subtitle: context.l10n.navHistorySubtitle,
+                        ),
+                        section(context.l10n.navSectionCatalog),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: AppDrawer.catalogEmpty,
+                          builder: (context, empty, _) {
+                            // En la barra de tablet no late: el aviso de «empieza aquí» sale
+                            // con el menú que se abre junto al tutorial (móvil)
+                            if (!empty || inRail) {
+                              return item(
+                                '/inventory',
+                                Icons.inventory_2_outlined,
+                                Icons.inventory_2,
+                                context.l10n.navInventory,
+                                subtitle: context.l10n.navInventorySubtitle,
+                              );
                             }
-                            go('/inventory');
+                            return _PulsingHint(
+                              child: _NavItem(
+                                icon: Icons.inventory_2_outlined,
+                                selectedIcon: Icons.inventory_2,
+                                label: context.l10n.navInventory,
+                                subtitle: context.l10n.drawerStartHint,
+                                selected: currentRoute == '/inventory',
+                                padded: false,
+                                collapsed: collapsed,
+                                onTap: () {
+                                  if (currentRoute != '/inventory') {
+                                    FeedbackService.select();
+                                  }
+                                  go('/inventory');
+                                },
+                              ),
+                            );
                           },
                         ),
-                      );
-                    },
+                        item(
+                          '/promotions',
+                          Icons.local_offer_outlined,
+                          Icons.local_offer,
+                          context.l10n.navPromotions,
+                          subtitle: context.l10n.navPromotionsSubtitle,
+                        ),
+                        item(
+                          '/packs',
+                          Icons.card_giftcard_outlined,
+                          Icons.card_giftcard,
+                          context.l10n.navPacks,
+                          subtitle: context.l10n.navPacksSubtitle,
+                        ),
+                        section(context.l10n.navSectionData),
+                        // Como sus hermanas: ruta del menú con ☰ y gesto (EXP-001)
+                        item(
+                          ExportScreen.routeName,
+                          Icons.folder_copy_outlined,
+                          Icons.folder_copy,
+                          context.l10n.exportTitle,
+                          subtitle: context.l10n.navExportSubtitle,
+                        ),
+                        item(
+                          '/data-management',
+                          Icons.storage_outlined,
+                          Icons.storage,
+                          context.l10n.navDataManagement,
+                          subtitle: context.l10n.navDataManagementSubtitle,
+                        ),
+                        item(
+                          '/changes',
+                          Icons.history,
+                          Icons.history,
+                          context.l10n.navHistoryChanges,
+                          subtitle: context.l10n.navHistoryChangesSubtitle,
+                        ),
+                        section(context.l10n.navSectionApp),
+                        // El tutorial se abre encima de la pantalla actual (push, no replace)
+                        _NavItem(
+                          icon: Icons.school_outlined,
+                          selectedIcon: Icons.school,
+                          label: context.l10n.navTutorial,
+                          subtitle: context.l10n.navTutorialSubtitle,
+                          selected: false,
+                          collapsed: collapsed,
+                          onTap: () {
+                            FeedbackService.select();
+                            if (inRail) {
+                              appNavigatorKey.currentState?.pushNamed(
+                                '/tutorial',
+                              );
+                              return;
+                            }
+                            final navigator = Navigator.of(context);
+                            navigator.pop();
+                            navigator.pushNamed('/tutorial');
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                  item(
-                    '/promotions',
-                    Icons.local_offer_outlined,
-                    Icons.local_offer,
-                    context.l10n.navPromotions,
-                    subtitle: context.l10n.navPromotionsSubtitle,
-                  ),
-                  item(
-                    '/packs',
-                    Icons.card_giftcard_outlined,
-                    Icons.card_giftcard,
-                    context.l10n.navPacks,
-                    subtitle: context.l10n.navPacksSubtitle,
-                  ),
-                  section(context.l10n.navSectionData),
-                  _NavItem(
-                    icon: Icons.ios_share_outlined,
-                    selectedIcon: Icons.ios_share,
-                    label: context.l10n.exportTitle,
-                    subtitle: context.l10n.navExportSubtitle,
-                    selected: currentRoute == ExportScreen.routeName,
-                    collapsed: collapsed,
-                    onTap: () {
-                      if (currentRoute == ExportScreen.routeName) {
-                        if (!inRail) Navigator.pop(context);
-                        return;
-                      }
-                      FeedbackService.select();
-                      final navigator = inRail
-                          ? appNavigatorKey.currentState
-                          : Navigator.of(context);
-                      if (navigator == null) {
-                        throw StateError(
-                          'El navegador principal no está disponible.',
-                        );
-                      }
-                      if (!inRail) navigator.pop();
-                      ExportScreen.open(navigator.context);
-                    },
-                  ),
-                  item(
-                    '/data-management',
-                    Icons.storage_outlined,
-                    Icons.storage,
-                    context.l10n.navDataManagement,
-                    subtitle: context.l10n.navDataManagementSubtitle,
-                  ),
-                  item(
-                    '/changes',
-                    Icons.history,
-                    Icons.history,
-                    context.l10n.navHistoryChanges,
-                    subtitle: context.l10n.navHistoryChangesSubtitle,
-                  ),
-                  section(context.l10n.navSectionApp),
-                  // El tutorial se abre encima de la pantalla actual (push, no replace)
-                  _NavItem(
-                    icon: Icons.school_outlined,
-                    selectedIcon: Icons.school,
-                    label: context.l10n.navTutorial,
-                    subtitle: context.l10n.navTutorialSubtitle,
-                    selected: false,
-                    collapsed: collapsed,
-                    onTap: () {
-                      FeedbackService.select();
-                      if (inRail) {
-                        appNavigatorKey.currentState?.pushNamed('/tutorial');
-                        return;
-                      }
-                      final navigator = Navigator.of(context);
-                      navigator.pop();
-                      navigator.pushNamed('/tutorial');
-                    },
-                  ),
-                  if (!collapsed && !pinEnds) const _DrawerFooter(),
+                  // Plegada no hay pie: solo en el menú desplegado.
+                  if (!collapsed)
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [_DrawerFooter()],
+                      ),
+                    ),
                 ],
               ),
             ),
-            // Plegada no hay pie: solo en el menú desplegado.
-            if (!collapsed && pinEnds) const _DrawerFooter(),
           ],
         );
       },
@@ -378,7 +381,7 @@ class AppMenu extends StatelessWidget {
   }
 }
 
-/// Pie fijo del menú. En GitHub: autoría y, en fila, código, versión de
+/// Pie del menú (abajo si cabe; si no, tras las opciones). En GitHub: autoría y, en fila, código, versión de
 /// Google Play y donación. En las dos versiones: enlace a la política de
 /// privacidad (Google Play exige enlazarla dentro de la app). En Play solo
 /// queda ese enlace: la app es de pago (ni GitHub ni donaciones).
@@ -507,12 +510,12 @@ class _FooterButton extends StatelessWidget {
 /// Cabecera: icono de la app, nombre, versión y subtítulo.
 /// 💡 Huevo de pascua: tocarla cambia el color del tema.
 class _DrawerHeader extends StatelessWidget {
-  const _DrawerHeader({required this.onTap, this.trailing});
+  const _DrawerHeader({required this.onTap, this.toggle});
 
   final VoidCallback? onTap;
 
   /// Botón de plegar la barra lateral (solo en tablet).
-  final Widget? trailing;
+  final Widget? toggle;
 
   /// Etiqueta con la versión de la app.
   Widget _version(ColorScheme colors) => FutureBuilder<PackageInfo>(
@@ -543,6 +546,52 @@ class _DrawerHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            // Con letra grande el nombre se encoge en vez de cortarse
+            const Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'KeepInventory',
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            _version(colors),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          context.l10n.drawerSubtitle,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+        ),
+      ],
+    );
+    // Barra lateral desplegada: el botón de plegar en el mismo sitio que
+    // plegada (arriba, centrado en su ancho) y los textos a su lado
+    final toggle = this.toggle;
+    if (toggle != null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
+        child: Row(
+          children: [
+            SizedBox(
+              width: kRailCollapsedWidth,
+              child: Center(child: toggle),
+            ),
+            Expanded(child: texts),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       child: InkWell(
@@ -565,57 +614,7 @@ class _DrawerHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        // Con letra grande el nombre se encoge en vez de cortarse
-                        const Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'KeepInventory',
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ),
-                        // Con el botón de plegar (barra) la versión va en el subtítulo
-                        if (trailing == null) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          _version(colors),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            context.l10n.drawerSubtitle,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        if (trailing != null) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          _version(colors),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              ?trailing,
+              Expanded(child: texts),
             ],
           ),
         ),

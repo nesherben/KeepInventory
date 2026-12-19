@@ -289,14 +289,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   /// Abre «Exportar datos» con el periodo de este grupo (su feria o su día)
-  /// y solo ventas; si se están viendo los ocultos, también los incluye.
+  /// y solo ventas. Los ocultos entran siempre por defecto (EXP-002), se
+  /// vean o no en la lista, para que el cierre del día cuadre.
   void _exportGroup(SaleHistoryGroup group) {
     FeedbackService.tap();
     ExportScreen.open(
       context,
       initial: ExportOptions(
         inventory: false,
-        includeHidden: _showHidden,
         period: group.isFair
             ? ExportPeriod.fair(group.fairName)
             : ExportPeriod.day(DateTime.parse(group.datePrefix)),

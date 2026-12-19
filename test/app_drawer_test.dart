@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/config/app_flavor.dart';
+import 'package:keepinventory/features/export/presentation/export_screen.dart';
 import 'package:keepinventory/core/database/database_helper.dart';
 import 'package:keepinventory/core/services/app_preferences.dart';
 import 'package:keepinventory/core/services/feedback_service.dart';
@@ -192,6 +193,7 @@ void main() {
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        routes: _documentsRoute,
         home: const _HomeScreen(),
       ),
     );
@@ -199,7 +201,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -400));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(l10n.exportTitle));
@@ -209,20 +211,98 @@ void main() {
     );
     await tester.pump();
     expect(find.text(l10n.exportTitle), findsOneWidget);
-    // EXP-001: es una página con flecha de atrás, no un modal que se cierra
-    // tirando hacia abajo
-    expect(find.byType(BackButton), findsOneWidget);
+    // EXP-001: desde el menú es una página como sus hermanas, con ☰ y no un
+    // modal que se cierra tirando hacia abajo
+    expect(find.byType(BackButton), findsNothing);
+    expect(find.byIcon(Icons.menu), findsOneWidget);
     await tester.drag(find.text(l10n.exportTitle), const Offset(0, 500));
     await tester.pumpAndSettle();
     expect(find.text(l10n.exportTitle), findsOneWidget);
+    // El gesto desde el borde izquierdo abre el menú lateral
+    await tester.dragFrom(const Offset(2, 400), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('EXP-001: desde el historial Documentos lleva flecha de atrás', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    const locale = Locale('es');
+    final l10n = await AppLocalizations.delegate.load(locale);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => ExportScreen.open(context),
+              child: const Text('Abrir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Abrir'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.byIcon(Icons.menu), findsNothing);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.byType(BackButton), findsNothing);
     expect(find.text(l10n.exportTitle), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('CORE-012: el icono Documentos de la barra plegada abre Documentos', (
+  testWidgets(
+    'CORE-012: el icono Documentos de la barra plegada abre Documentos',
+    (tester) async {
+      AppFlavor.debugStoreOverride = AppStore.github;
+      addTearDown(() => AppFlavor.debugStoreOverride = null);
+      tester.view.physicalSize = const Size(2560, 1600);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      AppPreferences.railExpanded.value = false;
+      addTearDown(() => AppPreferences.railExpanded.value = false);
+      const locale = Locale('es');
+      final l10n = await AppLocalizations.delegate.load(locale);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: appNavigatorKey,
+          navigatorObservers: [appRouteObserver],
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => AppShell(child: child!),
+          routes: _documentsRoute,
+          home: const _HomeScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip(l10n.exportTitle));
+      await tester.pumpAndSettle();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+      expect(find.text(l10n.exportTitle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('CORE-012: en tablet apaisada el pie no tapa Documentos', (
     tester,
   ) async {
     AppFlavor.debugStoreOverride = AppStore.github;
@@ -231,7 +311,7 @@ void main() {
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
-    AppPreferences.railExpanded.value = false;
+    AppPreferences.railExpanded.value = true;
     addTearDown(() => AppPreferences.railExpanded.value = false);
     const locale = Locale('es');
     final l10n = await AppLocalizations.delegate.load(locale);
@@ -249,13 +329,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip(l10n.exportTitle));
-    await tester.pumpAndSettle();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
-    expect(find.text(l10n.exportTitle), findsOneWidget);
+    // Sin desplazar, Documentos se ve y se puede pulsar
+    expect(find.text(l10n.exportTitle).hitTestable(), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -338,3 +413,8 @@ class _SubmenuScreen extends StatelessWidget {
     body: const Center(child: Text('Submenú')),
   );
 }
+
+/// Documentos como ruta del menú, igual que en `main.dart`.
+final _documentsRoute = <String, WidgetBuilder>{
+  ExportScreen.routeName: (_) => const ExportScreen(fromMenu: true),
+};

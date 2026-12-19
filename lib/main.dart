@@ -32,6 +32,7 @@ import 'core/shared_widgets/app_dialogs.dart';
 import 'core/shared_widgets/app_ui.dart';
 import 'core/shared_widgets/startup_error_app.dart';
 import 'core/shared_widgets/system_bars.dart';
+import 'features/export/presentation/export_screen.dart';
 import 'features/sync/presentation/data_management_screen.dart';
 import 'features/sync/presentation/first_run_restore_screen.dart';
 import 'features/tutorial/presentation/tutorial_screen.dart';
@@ -253,6 +254,9 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
                       const AppBackScope(child: PromotionsScreen()),
                   '/packs': (context) =>
                       const AppBackScope(child: PacksScreen()),
+                  // Documentos desde el menú: con ☰ y gesto (EXP-001)
+                  ExportScreen.routeName: (context) =>
+                      const AppBackScope(child: ExportScreen(fromMenu: true)),
                   '/data-management': (context) =>
                       const AppBackScope(child: DataManagementScreen()),
                   '/tutorial': (context) => const TutorialScreen(),

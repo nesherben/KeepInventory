@@ -8,6 +8,7 @@ import '../../../core/services/feedback_service.dart';
 import '../../../core/services/file_opener.dart';
 import '../../../core/services/local_backup_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
+import '../../../core/shared_widgets/app_side_rail.dart' show appDrawer;
 import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/shared_widgets/coach_marks.dart';
 import '../../../core/utils/app_numbers.dart';
@@ -40,7 +41,12 @@ class ExportScreen extends StatefulWidget {
     this.loadSales,
     this.livePdfPreview = true,
     this.loadLabelCatalog,
+    this.fromMenu = false,
   });
+
+  /// Abierta desde el menú lateral: lleva ☰ y el gesto del borde como sus
+  /// hermanas; desde el historial o el inventario, flecha de atrás.
+  final bool fromMenu;
 
   /// Opciones de partida: desde un grupo del historial llega con su feria
   /// o su día y solo Ventas (en Play, en modo Tickets).
@@ -164,7 +170,6 @@ class _ExportScreenState extends State<ExportScreen> {
     FeedbackService.select();
     setState(() => _options = options);
   }
-
 
   String _periodLabel(ExportPeriod p) => ExportService.describePeriod(
     p,
@@ -364,7 +369,7 @@ class _ExportScreenState extends State<ExportScreen> {
     // Qué exportar (modo Datos)
     final whatSection = <Widget>[
       if (o.mode == ExportMode.data) ...[
-        SectionLabel(l10n.exportWhatSection),
+        _groupLabel(l10n.exportWhatSection),
         // Mismo estilo de fila que el periodo, con la casilla a la derecha
         SettingsGroup(
           children: [
@@ -435,12 +440,12 @@ class _ExportScreenState extends State<ExportScreen> {
     final periodSection = <Widget>[
       // Solo Inventario: los desactivados van en su propio grupo
       if (!o.needsSales && showInactive) ...[
-        SectionLabel(l10n.exportIncludeSection),
+        _groupLabel(l10n.exportIncludeSection),
         SettingsGroup(children: [inactiveRow]),
         const SizedBox(height: AppSpacing.lg),
       ],
       if (o.needsSales) ...[
-        SectionLabel(l10n.exportPeriodSection),
+        _groupLabel(l10n.exportPeriodSection),
         SettingsGroup(
           key: _periodKey,
           children: [
@@ -483,7 +488,7 @@ class _ExportScreenState extends State<ExportScreen> {
     var pdfHint = l10n.exportFormatPdfHintBasic;
     final formatSection = <Widget>[
       if (o.mode == ExportMode.data) ...[
-        SectionLabel(l10n.exportFormatSection),
+        _groupLabel(l10n.exportFormatSection),
         // Móvil: un desplegable con el formato elegido
         if (!wide)
           Padding(
@@ -570,6 +575,7 @@ class _ExportScreenState extends State<ExportScreen> {
           ),
         ],
       ),
+      drawer: widget.fromMenu ? appDrawer(context) : null,
       body: Builder(
         builder: (context) {
           Widget? header(double h) => modeHeader == null
@@ -625,3 +631,10 @@ class _ExportScreenState extends State<ExportScreen> {
     );
   }
 }
+
+/// Título de grupo con el mismo aire que Copias y Ajustes (`DataSectionLabel`):
+/// un poco de margen a los lados y separado de las filas que agrupa.
+Widget _groupLabel(String text) => SectionLabel(
+  text,
+  padding: const EdgeInsets.fromLTRB(4, 0, 4, AppSpacing.sm),
+);
