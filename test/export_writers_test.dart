@@ -234,10 +234,10 @@ void main() {
         'es',
       );
       expect(csv.map((f) => f.name), [
-        'KeepInventory_resumen_todo.csv',
-        'KeepInventory_tickets_todo.csv',
-        'KeepInventory_líneas_todo.csv',
-        'KeepInventory_inventario_todo.csv',
+        'KeepInventory_resumen_todo_2026-12-16.csv',
+        'KeepInventory_tickets_todo_2026-12-16.csv',
+        'KeepInventory_líneas_todo_2026-12-16.csv',
+        'KeepInventory_inventario_todo_2026-12-16.csv',
       ]);
     });
 
@@ -255,7 +255,7 @@ void main() {
           await font('Roboto-Bold.ttf'),
         ),
       );
-      expect(files.single.name, 'KeepInventory_datos_todo.pdf');
+      expect(files.single.name, 'KeepInventory_datos_todo_2026-12-16.pdf');
       expect(ascii.decode(files.single.bytes.sublist(0, 4)), '%PDF');
       expect(files.single.bytes.length, greaterThan(1000));
     });

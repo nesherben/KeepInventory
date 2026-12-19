@@ -124,4 +124,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(shown('80,00 €'), first);
   });
+
+  // Informe de Play: un importe infinito en un grupo rompía la escala
+  // («Infinity or NaN toInt» en _niceTicks). Ahora cuenta como 0.
+  testWidgets('un importe infinito o NaN no rompe la gráfica', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 900);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const FullScreenChartScreen(
+          dailySales: {'2026-10-02': double.infinity, 'Feria': 80},
+          dailyNetProfits: {'2026-10-02': double.nan, 'Feria': 30},
+          revenueByMethodPerGroup: {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart'; // 💡 NUEVO
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
+import 'package:keepinventory/features/export/presentation/export_screen.dart';
 
 import '../config/app_flavor.dart';
 import 'app_alerts.dart';
@@ -305,6 +306,31 @@ class AppMenu extends StatelessWidget {
                     subtitle: context.l10n.navPacksSubtitle,
                   ),
                   section(context.l10n.navSectionData),
+                  _NavItem(
+                    icon: Icons.ios_share_outlined,
+                    selectedIcon: Icons.ios_share,
+                    label: context.l10n.exportTitle,
+                    subtitle: context.l10n.navExportSubtitle,
+                    selected: currentRoute == ExportScreen.routeName,
+                    collapsed: collapsed,
+                    onTap: () {
+                      if (currentRoute == ExportScreen.routeName) {
+                        if (!inRail) Navigator.pop(context);
+                        return;
+                      }
+                      FeedbackService.select();
+                      final navigator = inRail
+                          ? appNavigatorKey.currentState
+                          : Navigator.of(context);
+                      if (navigator == null) {
+                        throw StateError(
+                          'El navegador principal no está disponible.',
+                        );
+                      }
+                      if (!inRail) navigator.pop();
+                      ExportScreen.open(navigator.context);
+                    },
+                  ),
                   item(
                     '/data-management',
                     Icons.storage_outlined,
@@ -545,13 +571,18 @@ class _DrawerHeader extends StatelessWidget {
                   children: [
                     Row(
                       children: [
+                        // Con letra grande el nombre se encoge en vez de cortarse
                         const Flexible(
-                          child: Text(
-                            'KeepInventory',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'KeepInventory',
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ),

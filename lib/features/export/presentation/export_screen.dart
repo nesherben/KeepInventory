@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/config/app_flavor.dart';
 import '../../../core/services/feedback_service.dart';
 import '../../../core/services/file_opener.dart';
 import '../../../core/services/local_backup_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/shared_widgets/coach_marks.dart';
-import '../../../core/shared_widgets/pull_to_close.dart';
 import '../../../core/utils/app_numbers.dart';
 import '../../../l10n/app_localizations_ext.dart';
 import '../../sales/data/datasources/sale_local_datasource.dart';
@@ -66,15 +66,18 @@ class ExportScreen extends StatefulWidget {
   Function()?
   loadLabelCatalog;
 
-  /// Abre la pantalla como modal que sube desde abajo y se cierra tirando
-  /// hacia abajo, igual que el gráfico del Inicio (DASH-017).
+  /// Nombre de la ruta, para que el menú lateral la marque (CORE-012).
+  static const routeName = '/documents';
+
+  /// Abre Documentos como página normal, con flecha de atrás (EXP-001).
   static Future<void> open(
     BuildContext context, {
     ExportOptions initial = const ExportOptions(),
   }) => Navigator.push(
     context,
-    PullToCloseRoute<void>(
-      context: context,
+    MaterialPageRoute<void>(
+      // Con nombre: la barra lateral marca Documentos mientras se ve
+      settings: const RouteSettings(name: ExportScreen.routeName),
       builder: (_) => ExportScreen(initial: initial),
     ),
   );
@@ -99,7 +102,10 @@ class _ExportScreenState extends State<ExportScreen> {
     final l10n = context.l10n;
     final labels = _options.isLabels;
     return [
-      CoachStep(target: _modeKey, text: l10n.coachExportMode),
+      // Modos y vista previa solo existen en Play: en GitHub el contador no
+      // los cuenta
+      if (AppFlavor.isPlay)
+        CoachStep(target: _modeKey, text: l10n.coachExportMode),
       CoachStep(
         target: _periodKey,
         text: labels ? l10n.coachExportLabels : l10n.coachExportPeriod,
@@ -112,7 +118,8 @@ class _ExportScreenState extends State<ExportScreen> {
                   ? l10n.coachExportPaper
                   : l10n.coachExportFormat),
       ),
-      CoachStep(target: _previewKey, text: l10n.coachExportPreview),
+      if (AppFlavor.isPlay)
+        CoachStep(target: _previewKey, text: l10n.coachExportPreview),
       CoachStep(target: _exportKey, text: l10n.coachExportButton),
     ];
   }
@@ -134,6 +141,8 @@ class _ExportScreenState extends State<ExportScreen> {
   void initState() {
     super.initState();
     _loadSales();
+    // Una sola guía para toda la pantalla: sus pasos se adaptan al modo
+    // (también si se abre ya en Pegatinas) y el «?» la repite (CORE-014)
     CoachGuide.showOnce(context, 'export', _guideSteps);
   }
 
@@ -201,7 +210,7 @@ class _ExportScreenState extends State<ExportScreen> {
         accent: accent,
         sales: _sales,
       );
-      // Siempre se guarda una copia en Exportaciones (EXP-006)
+      // Siempre se guarda una copia en Exports (EXP-006)
       final folder = await LocalBackupService.exportsFolder();
       final written = await _service.save(files, folder.dir);
       if (!mounted) return;
@@ -404,8 +413,32 @@ class _ExportScreenState extends State<ExportScreen> {
         const SizedBox(height: AppSpacing.lg),
       ],
     ];
-    // Periodo y ocultos, en un grupo estilo Ajustes
+    // Productos desactivados en el inventario exportado (EXP-003)
+    final inactiveRow = MergeSemantics(
+      child: SettingsRow(
+        icon: Icons.inventory_outlined,
+        title: l10n.exportInactiveTitle,
+        subtitle: o.includeInactive
+            ? l10n.exportInactiveHint
+            : l10n.exportInactiveOff,
+        onTap: _busy
+            ? null
+            : () => _set(o.copyWith(includeInactive: !o.includeInactive)),
+        trailing: Switch(
+          value: o.includeInactive,
+          onChanged: _busy ? null : (v) => _set(o.copyWith(includeInactive: v)),
+        ),
+      ),
+    );
+    final showInactive = o.mode == ExportMode.data && o.inventory;
+    // Periodo, ocultos y desactivados, en un grupo estilo Ajustes
     final periodSection = <Widget>[
+      // Solo Inventario: los desactivados van en su propio grupo
+      if (!o.needsSales && showInactive) ...[
+        SectionLabel(l10n.exportIncludeSection),
+        SettingsGroup(children: [inactiveRow]),
+        const SizedBox(height: AppSpacing.lg),
+      ],
       if (o.needsSales) ...[
         SectionLabel(l10n.exportPeriodSection),
         SettingsGroup(
@@ -427,7 +460,9 @@ class _ExportScreenState extends State<ExportScreen> {
               child: SettingsRow(
                 icon: Icons.archive_outlined,
                 title: l10n.exportHiddenTitle,
-                subtitle: l10n.exportHiddenHint,
+                subtitle: o.includeHidden
+                    ? l10n.exportHiddenHint
+                    : l10n.exportHiddenOff,
                 onTap: _busy
                     ? null
                     : () => _set(o.copyWith(includeHidden: !o.includeHidden)),
@@ -439,6 +474,7 @@ class _ExportScreenState extends State<ExportScreen> {
                 ),
               ),
             ),
+            if (showInactive) inactiveRow,
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -518,24 +554,24 @@ class _ExportScreenState extends State<ExportScreen> {
         ],
       ],
     ];
-    // El papel (Tickets) o el formato (Datos)
+    // El papel (Tickets) o el formato (Datos): siempre después del periodo,
+    // en móvil y en tablet (EXP-001)
     final outputSection = <Widget>[
       ...formatSection,
     ];
     final leading = <Widget>[...whatSection, ...periodSection];
 
-    return PullToCloseScreen(
-      title: Text(l10n.exportTitle),
-      actions: [
-        HelpButton(
-          onPressed: () => CoachGuide.replay(context, 'export', _guideSteps),
-        ),
-      ],
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.exportTitle),
+        actions: [
+          HelpButton(
+            onPressed: () => CoachGuide.replay(context, 'export', _guideSteps),
+          ),
+        ],
+      ),
       body: Builder(
-        // Por debajo de PullToCloseScreen, para que las listas cedan el
-        // gesto de cerrar (DASH-017)
         builder: (context) {
-          final physics = PullToCloseScreen.physicsOf(context);
           Widget? header(double h) => modeHeader == null
               ? null
               : Padding(
@@ -569,7 +605,6 @@ class _ExportScreenState extends State<ExportScreen> {
               ?header(side),
               Expanded(
                 child: ListView(
-                  physics: physics,
                   padding: EdgeInsets.fromLTRB(
                     side,
                     modeHeader == null ? page : AppSpacing.sm,

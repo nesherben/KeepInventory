@@ -56,10 +56,11 @@ class _TutorialScreenState extends State<TutorialScreen> {
         l10n.tutorialWelcomeTitle,
         l10n.tutorialWelcomeBody,
       ),
+      // Recorrido básico y dónde están las guías de cada pantalla (CORE-038)
       _TutorialStep(
-        Icons.lightbulb_outline,
-        l10n.tutorialGuidesTitle,
-        l10n.tutorialGuidesBody,
+        Icons.inventory_2_outlined,
+        l10n.tutorialFlowTitle,
+        l10n.tutorialFlowBody,
       ),
       _TutorialStep(
         Icons.backup_outlined,

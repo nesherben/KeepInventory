@@ -34,10 +34,12 @@ class SimulatorSheet {
     ExportTable inventory,
     AppLocalizations l, {
     SimulatorAssumptions a = const SimulatorAssumptions(),
+    bool includeInactive = true,
   }) {
+    // Mismo filtro que la hoja de inventario (EXP-003)
     final active = [
       for (final p in products)
-        if (p.isActive) p,
+        if (includeInactive || p.isActive) p,
     ];
     final units = active.fold<int>(0, (t, p) => t + p.units);
     final saleValue = active.fold<double>(0, (t, p) => t + p.price * p.units);

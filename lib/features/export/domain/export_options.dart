@@ -22,7 +22,8 @@ class ExportOptions {
     this.sales = true,
     this.inventory = true,
     this.period = const ExportPeriod.all(),
-    this.includeHidden = false,
+    this.includeHidden = true,
+    this.includeInactive = true,
     this.format = ExportFormat.pdf,
     this.ticketList = false,
     this.mode = ExportMode.data,
@@ -39,8 +40,12 @@ class ExportOptions {
   final bool inventory;
   final ExportPeriod period;
 
-  /// Los tickets ocultos (SALES-023) quedan fuera salvo que se pida.
+  /// Los tickets ocultos (SALES-023) entran salvo que se desmarque.
   final bool includeHidden;
+
+  /// Los productos desactivados (borrado lógico) entran en el inventario y
+  /// el simulador salvo que se desmarque (EXP-003).
+  final bool includeInactive;
   final ExportFormat format;
 
   /// El PDF lleva además cada ticket con sus líneas (EXP-007).
@@ -79,6 +84,7 @@ class ExportOptions {
     bool? inventory,
     ExportPeriod? period,
     bool? includeHidden,
+    bool? includeInactive,
     ExportFormat? format,
     bool? ticketList,
     ExportMode? mode,
@@ -94,6 +100,7 @@ class ExportOptions {
     inventory: inventory ?? this.inventory,
     period: period ?? this.period,
     includeHidden: includeHidden ?? this.includeHidden,
+    includeInactive: includeInactive ?? this.includeInactive,
     format: format ?? this.format,
     ticketList: ticketList ?? this.ticketList,
     mode: mode ?? this.mode,

@@ -12,8 +12,8 @@ class ProductRepositoryImpl implements ProductRepository {
   ProductRepositoryImpl(this.datasource);
 
   @override
-  Future<List<Product>> getProducts() async {
-    return await datasource.getProducts();
+  Future<List<Product>> getProducts({bool includeInactive = false}) async {
+    return await datasource.getProducts(includeInactive: includeInactive);
   }
 
   @override

@@ -42,7 +42,7 @@ void main() {
   });
 
   testWidgets('en tablet la copia (estado y diaria) va a la izquierda; QR, '
-      'exportar y restaurar a la derecha y borrar al final', (tester) async {
+      'restaurar a la derecha, sin exportar, y borrar al final', (tester) async {
     final l10n = await _pump(tester, const Size(1280, 900));
 
     final qr = tester.getTopLeft(find.text(l10n.syncByQrTitle));
@@ -53,7 +53,8 @@ void main() {
     );
     final delete = tester.getTopLeft(find.text(l10n.databaseDeleteTitle));
 
-    final export = tester.getTopLeft(find.text(l10n.exportTitle));
+    // Documentos ya no está en Copias (EXP-001, BKP-011)
+    expect(find.text(l10n.exportTitle), findsNothing);
 
     // Las dos columnas empiezan a la misma altura
     expect(
@@ -63,10 +64,8 @@ void main() {
     expect(qr.dx, greaterThan(backup.dx));
     expect(daily.dx, lessThan(qr.dx));
     expect(daily.dy, greaterThan(backup.dy));
-    expect(export.dx, greaterThan(daily.dx));
-    expect(export.dy, greaterThan(qr.dy));
-    expect(restore.dx, export.dx);
-    expect(restore.dy, greaterThan(export.dy));
+    expect(restore.dx, greaterThan(daily.dx));
+    expect(restore.dy, greaterThan(qr.dy));
     // Borrar, al final y desde la izquierda
     expect(delete.dx, lessThan(qr.dx));
     expect(delete.dy, greaterThan(restore.dy));

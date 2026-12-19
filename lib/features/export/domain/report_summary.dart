@@ -334,6 +334,7 @@ class ReportSummary {
           profit: (income - _cost(sales)) / others.length,
         );
       case ExportPeriodKind.all ||
+          ExportPeriodKind.thisWeek ||
           ExportPeriodKind.range ||
           ExportPeriodKind.day:
         return null;

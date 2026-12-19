@@ -10,12 +10,12 @@ class ProductLocalDatasource {
 
   Future<Database> get db async => await _databaseHelper.database;
 
-  Future<List<ProductModel>> getProducts() async {
+  Future<List<ProductModel>> getProducts({bool includeInactive = false}) async {
     final database = await db;
     final List<Map<String, dynamic>> maps = await database.query(
       'products',
-      where: 'is_active = ?',
-      whereArgs: [1],
+      where: includeInactive ? null : 'is_active = ?',
+      whereArgs: includeInactive ? null : [1],
     );
     return maps.map((map) => ProductModel.fromMap(map)).toList();
   }

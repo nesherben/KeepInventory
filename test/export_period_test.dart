@@ -55,4 +55,14 @@ void main() {
     expect(safeFileName(' Feria: "Año" / 2026 '), 'Feria_Año_2026');
     expect(safeFileName('///'), '_');
   });
+
+  test('this week runs Monday to Sunday', () {
+    const p = ExportPeriod.thisWeek();
+    // 16-12-2026 es miércoles: la semana va del lunes 14 al domingo 20
+    expect(p.contains(_sale(DateTime(2026, 12, 14)), now), isTrue);
+    expect(p.contains(_sale(DateTime(2026, 12, 20, 23, 59)), now), isTrue);
+    expect(p.contains(_sale(DateTime(2026, 12, 13, 23, 59)), now), isFalse);
+    expect(p.contains(_sale(DateTime(2026, 12, 21)), now), isFalse);
+    expect(p.fileTag(now, allTag: 'todo'), '2026-12-14_2026-12-20');
+  });
 }

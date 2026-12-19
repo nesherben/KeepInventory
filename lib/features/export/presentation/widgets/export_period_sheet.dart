@@ -133,6 +133,7 @@ class _PeriodSheet extends StatelessWidget {
                     ),
                   for (final p in const [
                     ExportPeriod.all(),
+                    ExportPeriod.thisWeek(),
                     ExportPeriod.thisMonth(),
                     ExportPeriod.lastMonth(),
                     ExportPeriod.thisYear(),

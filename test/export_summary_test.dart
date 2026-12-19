@@ -30,7 +30,10 @@ void main() {
   test('counts the tickets and amount of the period, hidden left out', () {
     final s = ExportSummary.from(
       all,
-      const ExportOptions(period: ExportPeriod.fair('Mercado')),
+      const ExportOptions(
+        period: ExportPeriod.fair('Mercado'),
+        includeHidden: false,
+      ),
       now,
     );
     expect(s.tickets, 2);
@@ -77,6 +80,26 @@ void main() {
     late AppLocalizations l;
     setUpAll(() async {
       l = await AppLocalizations.delegate.load(const Locale('es'));
+    });
+
+    test('EXP-006: "all" and inventory-only names carry the date', () {
+      final day = DateTime(2026, 12, 19, 10);
+      expect(
+        ExportService.fileTag(const ExportOptions(), l, day),
+        'todo_2026-12-19',
+      );
+      expect(
+        ExportService.fileTag(const ExportOptions(sales: false), l, day),
+        '2026-12-19',
+      );
+      expect(
+        ExportService.fileTag(
+          const ExportOptions(period: ExportPeriod.thisMonth()),
+          l,
+          day,
+        ),
+        '2026-12',
+      );
     });
 
     test('tickets mode: one PDF named after the period', () {

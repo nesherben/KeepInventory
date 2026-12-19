@@ -138,4 +138,22 @@ void main() {
 
     expect(await db.query('change_log'), isEmpty);
   });
+
+  // EXP-003: Documentos puede pedir también los desactivados (borrado lógico)
+  test('getProducts leaves deactivated out unless asked', () async {
+    await insertProduct('Activo', 5);
+    final gone = await insertProduct('Borrado', 6);
+    await db.update(
+      'products',
+      {'is_active': 0},
+      where: 'id = ?',
+      whereArgs: [gone],
+    );
+
+    final active = await repository.getProducts();
+    expect(active.map((p) => p.name), ['Activo']);
+    final all = await repository.getProducts(includeInactive: true);
+    expect(all.map((p) => p.name), unorderedEquals(['Activo', 'Borrado']));
+    expect(all.firstWhere((p) => p.name == 'Borrado').isActive, isFalse);
+  });
 }

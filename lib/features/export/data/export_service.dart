@@ -75,8 +75,11 @@ class ExportService {
       sales: !options.needsSales
           ? const []
           : sales ?? await SaleRepositoryImpl(SaleLocalDatasource()).getSales(),
+      // Con «Incluir desactivados» también los borrados (EXP-003)
       products: needProducts
-          ? await ProductRepositoryImpl(ProductLocalDatasource()).getProducts()
+          ? await ProductRepositoryImpl(
+              ProductLocalDatasource(),
+            ).getProducts(includeInactive: options.includeInactive)
           : const [],
       categoryNames: needProducts
           ? {
@@ -136,7 +139,12 @@ class ExportService {
         ? const <ExportTable>[]
         : SalesExportTables.build(selection, l);
     final inventory = options.inventory
-        ? InventoryExportTable.build(data.products, data.categoryNames, l)
+        ? InventoryExportTable.build(
+            data.products,
+            data.categoryNames,
+            l,
+            includeInactive: options.includeInactive,
+          )
         : null;
     final tables = [...salesTables, ?inventory];
     final tag = fileTag(options, l, now);
@@ -158,6 +166,7 @@ class ExportService {
                     data.products,
                     inventory,
                     l,
+                    includeInactive: options.includeInactive,
                     a: SimulatorAssumptions(
                       cardShare: selection == null || selection.total <= 0
                           ? 0
@@ -250,12 +259,13 @@ class ExportService {
     return '*/*';
   }
 
-  /// Parte del nombre que dice el periodo; solo inventario → la fecha de hoy.
+  /// Parte del nombre que dice el periodo; solo inventario → la fecha de hoy;
+  /// «todo» lleva además la fecha, para distinguir un archivo de otro.
   static String fileTag(ExportOptions o, AppLocalizations l, DateTime now) {
-    if (!o.needsSales) {
-      return '${now.year}-${_two(now.month)}-${_two(now.day)}';
-    }
-    return o.period.fileTag(now, allTag: l.exportFileAll);
+    final today = '${now.year}-${_two(now.month)}-${_two(now.day)}';
+    if (!o.needsSales) return today;
+    final tag = o.period.fileTag(now, allTag: l.exportFileAll);
+    return o.period.kind == ExportPeriodKind.all ? '${tag}_$today' : tag;
   }
 
   /// `KeepInventory_tickets_<periodo>.pdf` (EXP-012).
@@ -330,6 +340,7 @@ class ExportService {
     String locale,
   ) => switch (p.kind) {
     ExportPeriodKind.all => l.exportPeriodAll,
+    ExportPeriodKind.thisWeek => l.exportPeriodThisWeek,
     ExportPeriodKind.thisMonth => l.exportPeriodThisMonth,
     ExportPeriodKind.lastMonth => l.exportPeriodLastMonth,
     ExportPeriodKind.thisYear => l.exportPeriodThisYear,

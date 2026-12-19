@@ -1,11 +1,35 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/config/app_flavor.dart';
+import 'package:keepinventory/core/database/database_helper.dart';
+import 'package:keepinventory/core/services/app_preferences.dart';
 import 'package:keepinventory/core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/app_drawer.dart';
+import 'package:keepinventory/core/shared_widgets/app_side_rail.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  sqfliteFfiInit();
+  databaseFactory = databaseFactoryFfi;
+  late Directory databaseDirectory;
+
+  setUpAll(() async {
+    databaseDirectory = await Directory.systemTemp.createTemp(
+      'ki_app_drawer_test',
+    );
+    await databaseFactory.setDatabasesPath(databaseDirectory.path);
+  });
+
+  tearDownAll(() async {
+    await DatabaseHelper.instance.close();
+    await databaseDirectory.delete(recursive: true);
+  });
+
   testWidgets('unnamed submenu does not select Home and Home navigates there', (
     tester,
   ) async {
@@ -123,9 +147,10 @@ void main() {
   ) async {
     AppFlavor.debugStoreOverride = AppStore.github;
     addTearDown(() => AppFlavor.debugStoreOverride = null);
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.6;
+    tester.view.physicalSize = const Size(400, 923);
+    tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
     const locale = Locale('es');
     final l10n = await AppLocalizations.delegate.load(locale);
 
@@ -149,6 +174,89 @@ void main() {
     );
     expect(find.text(l10n.navSettings), findsNothing);
     expect(find.byType(Switch), findsNothing);
+  });
+
+  testWidgets('CORE-012: Documentos se abre desde DATOS en móvil', (
+    tester,
+  ) async {
+    AppFlavor.debugStoreOverride = AppStore.github;
+    addTearDown(() => AppFlavor.debugStoreOverride = null);
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    const locale = Locale('es');
+    final l10n = await AppLocalizations.delegate.load(locale);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const _HomeScreen(),
+      ),
+    );
+    await tester.tap(find.text('Abrir submenú'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l10n.exportTitle));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(find.text(l10n.exportTitle), findsOneWidget);
+    // EXP-001: es una página con flecha de atrás, no un modal que se cierra
+    // tirando hacia abajo
+    expect(find.byType(BackButton), findsOneWidget);
+    await tester.drag(find.text(l10n.exportTitle), const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.exportTitle), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(BackButton), findsNothing);
+    expect(find.text(l10n.exportTitle), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('CORE-012: el icono Documentos de la barra plegada abre Documentos', (
+    tester,
+  ) async {
+    AppFlavor.debugStoreOverride = AppStore.github;
+    addTearDown(() => AppFlavor.debugStoreOverride = null);
+    tester.view.physicalSize = const Size(2560, 1600);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    AppPreferences.railExpanded.value = false;
+    addTearDown(() => AppPreferences.railExpanded.value = false);
+    const locale = Locale('es');
+    final l10n = await AppLocalizations.delegate.load(locale);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: appNavigatorKey,
+        navigatorObservers: [appRouteObserver],
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => AppShell(child: child!),
+        home: const _HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(l10n.exportTitle));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(find.text(l10n.exportTitle), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('CORE-012: orden y grupos del menú', (tester) async {
@@ -183,6 +291,7 @@ void main() {
       l10n.navPromotions,
       l10n.navPacks,
       l10n.navSectionData,
+      l10n.exportTitle,
       l10n.navDataManagement,
       l10n.navHistoryChanges,
       l10n.navSectionApp,

@@ -21,7 +21,6 @@ import '../../../core/services/drive_backup_service.dart';
 import '../../../core/services/local_backup_service.dart';
 import 'backup_restore_flow.dart';
 import 'sync_screen.dart';
-import '../../export/presentation/export_screen.dart';
 import 'widgets/settings_group.dart';
 import 'widgets/auto_backup_section.dart';
 import 'widgets/drive_backup_section.dart';
@@ -313,7 +312,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
     final width = MediaQuery.sizeOf(context).width;
     final page = AppSpacing.page(context);
     // Tablet: dos columnas desde arriba. Izquierda, la copia (estado y copia
-    // diaria); derecha, QR, Drive, exportar y restaurar. Borrar, al final.
+    // diaria); derecha, QR, Drive y restaurar. Borrar, al final.
     final twoColumns = width >= 840;
     final side = math.max(page, (width - (twoColumns ? 1100 : 720)) / 2);
     final bottom = page + MediaQuery.paddingOf(context).bottom;
@@ -360,23 +359,6 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
       showStatusCard: false,
       showAutoCopy: false,
     );
-    // Exportar a Excel, PDF o CSV para leer (EXP-001)
-    final exportSection = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DataSectionLabel(context.l10n.dataExportSection),
-        SettingsGroup(
-          children: [
-            SettingsRow(
-              icon: Icons.ios_share,
-              title: context.l10n.exportTitle,
-              subtitle: context.l10n.dataExportRowHint,
-              onTap: busy ? null : () => ExportScreen.open(context),
-            ),
-          ],
-        ),
-      ],
-    );
     final dangerSection = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -404,11 +386,11 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Rejilla por filas: cada fila empieza a la misma altura en las dos
-          // columnas y, en la primera, «Exportar» acaba al pie del estado.
+          // columnas.
           if (twoColumns) ...[
             _gridRow(
               left: [KeyedSubtree(key: _backupKey, child: backupStatusSection)],
-              right: [syncSection, exportSection],
+              right: [syncSection],
             ),
             _gridRow(left: [localBackupSection], right: [restoreSection]),
             // Con Drive (play) la última fila es Drive | borrar; sin él, el
@@ -426,7 +408,6 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
             KeyedSubtree(key: _backupKey, child: backupSection),
             if (DriveBackupService.isConfigured)
               DriveBackupSection(enabled: !busy),
-            exportSection,
             dangerSection,
           ],
         ],

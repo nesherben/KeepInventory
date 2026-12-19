@@ -182,13 +182,15 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
       ...widget.dailySales.keys,
       ...widget.dailyNetProfits.keys,
     };
+    // Un importe infinito o NaN no se puede dibujar: cuenta como 0
+    double finite(double? v) => v == null || !v.isFinite ? 0 : v;
     return [
       for (final key in keys)
         _Group(
           key: key,
           isFair: !_Group._datePattern.hasMatch(key),
-          revenue: widget.dailySales[key] ?? 0,
-          net: widget.dailyNetProfits[key] ?? 0,
+          revenue: finite(widget.dailySales[key]),
+          net: finite(widget.dailyNetProfits[key]),
           methods: widget.revenueByMethodPerGroup[key] ?? const {},
         ),
     ];
@@ -711,6 +713,10 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
 
   /// 4–5 marcas "redondas" (1, 2, 5 × 10ⁿ) que cubren [min, max].
   static List<double> _niceTicks(double min, double max) {
+    // Un importe infinito o NaN (dato raro en la BD) no debe romper la
+    // gráfica: se cae a una escala de 0 a 1
+    if (!min.isFinite) min = 0;
+    if (!max.isFinite || max <= min) max = min + 1;
     final range = max - min;
     final rawStep = range / 4;
     final magnitude = math

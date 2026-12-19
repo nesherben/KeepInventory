@@ -76,8 +76,18 @@ void main() {
   );
   final all = [fairSale, daySale, hiddenSale];
 
-  test('hidden tickets are left out by default and noted', () {
+  test('hidden tickets are in by default (EXP-002)', () {
     final sel = SalesSelection.from(all, const ExportOptions(), now);
+    expect(sel.sales, [fairSale, daySale, hiddenSale]);
+    expect(sel.hiddenExcluded, 0);
+  });
+
+  test('hidden tickets are left out when unticked and noted', () {
+    final sel = SalesSelection.from(
+      all,
+      const ExportOptions(includeHidden: false),
+      now,
+    );
     expect(sel.sales, [fairSale, daySale]);
     expect(sel.hiddenExcluded, 1);
     final tables = SalesExportTables.build(sel, l);
@@ -104,7 +114,7 @@ void main() {
   List<Object?> plain(List<Object?> row) => row.map(Formula.plain).toList();
 
   test('summary groups by fair or day with payment columns', () {
-    final sel = SalesSelection.from(all, const ExportOptions(), now);
+    final sel = SalesSelection.from(all, const ExportOptions(includeHidden: false), now);
     final t = SalesExportTables.build(sel, l)[0];
     expect(t.columns.map((c) => c.header), [
       l.exportColGroup,
@@ -200,7 +210,7 @@ void main() {
     }
   });
 
-  test('inventory: active only, by category then name, with totals', () {
+  test('inventory: active only when asked, by category then name, totals', () {
     final t = InventoryExportTable.build(
       [
         Product(name: 'zeta', units: 2, price: 5, cost: 2, categoryId: 1),
@@ -218,6 +228,7 @@ void main() {
       ],
       {1: 'Ropa', 2: 'Accesorios'},
       l,
+      includeInactive: false,
     );
     expect(t.rows.map((r) => r[1]), ['Bolsa', 'Alfa', 'zeta', 'Sin cat']);
     expect(plain(t.rows[1]), [
@@ -230,6 +241,7 @@ void main() {
       3.0,
       12.0,
       9.0,
+      l.exportStatusActive,
     ]);
     expect(t.rows.last[2], isNull);
     expect(plain(t.totals!), [
@@ -242,6 +254,36 @@ void main() {
       9.0,
       27.0,
       18.0,
+      null,
     ]);
+  });
+
+  test('EXP-003: deactivated products are included by default, marked', () {
+    final products = [
+      Product(name: 'Taza', units: 2, price: 5, cost: 2),
+      Product(name: 'Borrado', units: 1, price: 9, cost: 4, isActive: false),
+    ];
+    final t = InventoryExportTable.build(products, const {}, l);
+    expect(t.rows.map((r) => r[1]), ['Borrado', 'Taza']);
+    expect(t.columns.last.header, l.exportColStatus);
+    expect(t.rows.map((r) => r.last), [
+      l.exportStatusInactive,
+      l.exportStatusActive,
+    ]);
+    // Cuenta en los totales
+    expect(plain(t.totals!)[3], 3);
+    final off = InventoryExportTable.build(
+      products,
+      const {},
+      l,
+      includeInactive: false,
+    );
+    expect(off.rows.map((r) => r[1]), ['Taza']);
+  });
+
+  test('EXP-002 / EXP-003: hidden and deactivated are in by default', () {
+    const o = ExportOptions();
+    expect(o.includeHidden, isTrue);
+    expect(o.includeInactive, isTrue);
   });
 }

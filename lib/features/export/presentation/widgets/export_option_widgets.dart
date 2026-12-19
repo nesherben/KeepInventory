@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/shared_widgets/pull_to_close.dart' show showAppSheet;
 import '../../../../l10n/app_localizations_ext.dart';
 import '../../../sync/presentation/widgets/settings_group.dart';
 
@@ -98,8 +99,10 @@ class ExportOptionCard extends StatelessWidget {
   }
 }
 
-/// Fila desplegable (móvil): enseña la opción elegida con su icono y para qué
-/// sirve, y al tocarla abre la lista de opciones, cada una con su explicación.
+/// Fila selectora (móvil): enseña la opción elegida con su icono y para qué
+/// sirve, y al tocarla abre una hoja con las opciones, cada una con su
+/// explicación, igual que la hoja del periodo (EXP-001). Una hoja y no un
+/// menú: así nunca queda a medias sobre el resumen y el botón fijos.
 class ExportDropdownRow<T> extends StatelessWidget {
   const ExportDropdownRow({
     super.key,
@@ -109,6 +112,7 @@ class ExportDropdownRow<T> extends StatelessWidget {
     required this.onChanged,
   });
 
+  /// Título de la hoja y nombre accesible de la fila.
   final String tooltip;
   final T value;
 
@@ -116,54 +120,113 @@ class ExportDropdownRow<T> extends StatelessWidget {
   final List<(T, IconData, String, String)> options;
   final ValueChanged<T>? onChanged;
 
+  Future<void> _pick(BuildContext context) async {
+    final chosen = await showAppSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _OptionsSheet<T>(
+        title: tooltip,
+        value: value,
+        options: options,
+      ),
+    );
+    if (chosen != null && chosen != value) onChanged?.call(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final current = options.firstWhere((o) => o.$1 == value);
-    return LayoutBuilder(
-      builder: (context, box) => SettingsGroup(
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: SettingsGroup(
         children: [
-          PopupMenuButton<T>(
-            enabled: onChanged != null,
-            tooltip: tooltip,
-            position: PopupMenuPosition.under,
-            // La lista mide lo que la fila
-            constraints: BoxConstraints.tightFor(width: box.maxWidth),
-            onSelected: (v) => onChanged?.call(v),
-            itemBuilder: (context) => [
-              for (final (v, icon, title, hint) in options)
-                PopupMenuItem<T>(
-                  value: v,
-                  padding: EdgeInsets.zero,
-                  child: ListTile(
-                    leading: Icon(icon, color: colors.primary),
-                    title: Text(
-                      title,
-                      style: TextStyle(
-                        fontWeight: v == value ? FontWeight.w700 : null,
-                      ),
-                    ),
-                    subtitle: Text(hint),
-                    trailing: v == value
-                        ? Icon(Icons.check, color: colors.primary)
-                        : null,
-                  ),
-                ),
-            ],
-            child: IgnorePointer(
-              child: SettingsRow(
-                icon: current.$2,
-                title: current.$3,
-                subtitle: current.$4,
-                trailing: Icon(
-                  Icons.unfold_more,
-                  color: colors.onSurfaceVariant,
-                ),
-                onTap: () {},
-              ),
-            ),
+          SettingsRow(
+            icon: current.$2,
+            title: current.$3,
+            subtitle: current.$4,
+            trailing: Icon(Icons.unfold_more, color: colors.onSurfaceVariant),
+            onTap: onChanged == null ? null : () => _pick(context),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Hoja con las opciones del selector, con márgenes como la del periodo.
+class _OptionsSheet<T> extends StatelessWidget {
+  const _OptionsSheet({
+    required this.title,
+    required this.value,
+    required this.options,
+  });
+
+  final String title;
+  final T value;
+  final List<(T, IconData, String, String)> options;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                0,
+                AppSpacing.xl,
+                AppSpacing.sm,
+              ),
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                children: [
+                  for (final (v, icon, name, hint) in options)
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xl,
+                        vertical: AppSpacing.xs,
+                      ),
+                      leading: Icon(
+                        icon,
+                        color: v == value ? colors.primary : null,
+                      ),
+                      title: Text(
+                        name,
+                        style: TextStyle(
+                          fontWeight: v == value ? FontWeight.w700 : null,
+                        ),
+                      ),
+                      subtitle: Text(hint),
+                      selected: v == value,
+                      trailing: v == value
+                          ? Icon(Icons.check, color: colors.primary)
+                          : null,
+                      onTap: () => Navigator.pop(context, v),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

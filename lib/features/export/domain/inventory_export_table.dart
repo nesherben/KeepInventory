@@ -3,22 +3,24 @@ import '../../inventory/domain/product.dart';
 import 'export_table.dart';
 import 'sales_export_tables.dart';
 
-/// Inventario exportado (EXP-003): productos activos por categoría y nombre,
-/// con su valor a coste y a precio de venta, y una fila de totales.
+/// Inventario exportado (EXP-003): productos por categoría y nombre, con su
+/// valor a coste y a precio de venta, su estado y una fila de totales. Los
+/// desactivados solo entran con [includeInactive].
 class InventoryExportTable {
   const InventoryExportTable._();
 
   static ExportTable build(
     List<Product> products,
     Map<int, String> categoryNames,
-    AppLocalizations l,
-  ) {
+    AppLocalizations l, {
+    bool includeInactive = true,
+  }) {
     String? category(Product p) =>
         p.categoryId == null ? null : categoryNames[p.categoryId];
 
     final active = [
       for (final p in products)
-        if (p.isActive) p,
+        if (includeInactive || p.isActive) p,
     ];
     // Sin categoría al final; dentro, por nombre sin mayúsculas
     active.sort((a, b) {
@@ -54,6 +56,8 @@ class InventoryExportTable {
         Formula('D$r*E$r', cost),
         Formula('D$r*F$r', sale),
         Formula('H$r-G$r', sale - cost),
+        // Al final, para no mover las letras que usa el simulador
+        p.isActive ? l.exportStatusActive : l.exportStatusInactive,
       ]);
     }
     return ExportTable(
@@ -69,6 +73,7 @@ class InventoryExportTable {
         ExportColumn(l.exportColCostValue, ExportCellType.money, width: 14),
         ExportColumn(l.exportColSaleValue, ExportCellType.money, width: 14),
         ExportColumn(l.exportColPotential, ExportCellType.money, width: 15),
+        ExportColumn(l.exportColStatus, ExportCellType.text, width: 13),
       ],
       rows: rows,
       totals: rows.isEmpty
@@ -83,6 +88,7 @@ class InventoryExportTable {
               SheetRefs.subtotal('G', rows.length, costValue),
               SheetRefs.subtotal('H', rows.length, saleValue),
               SheetRefs.subtotal('I', rows.length, saleValue - costValue),
+              null,
             ],
     );
   }

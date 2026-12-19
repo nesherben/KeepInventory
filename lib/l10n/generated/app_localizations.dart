@@ -1985,7 +1985,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialWelcomeBody.
   ///
   /// In es, this message translates to:
-  /// **'Tu inventario y tu caja en el móvil, sin conexión. Todo está en el menú lateral: Venta, Catálogo y Datos. Te enseñamos lo básico en un minuto.'**
+  /// **'Tu inventario y tu caja en el móvil, sin conexión. Todo está en el menú lateral.'**
   String get tutorialWelcomeBody;
 
   /// No description provided for @tutorialInventoryTitle.
@@ -4877,13 +4877,13 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialBackupBodyNoDrive.
   ///
   /// In es, this message translates to:
-  /// **'Activa la copia diaria. Si desinstalas la app se borran los datos del móvil; la copia local solo sobrevive si das permiso de archivos.'**
+  /// **'Activa la copia diaria para no perder tus datos. Necesita permiso de archivos.'**
   String get tutorialBackupBodyNoDrive;
 
   /// No description provided for @tutorialBackupBodyPlay.
   ///
   /// In es, this message translates to:
-  /// **'Activa la copia diaria. Si desinstalas la app o cambias de móvil, sube también una copia a Drive para no perder nada.'**
+  /// **'Activa la copia diaria y súbela también a Drive para no perder nada si cambias de móvil.'**
   String get tutorialBackupBodyPlay;
 
   /// No description provided for @backupAutoSubtitleShortInApp.
@@ -5657,7 +5657,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportTitle.
   ///
   /// In es, this message translates to:
-  /// **'Exportar datos'**
+  /// **'Documentos'**
   String get exportTitle;
 
   /// No description provided for @exportWhatSection.
@@ -5765,7 +5765,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportHiddenHint.
   ///
   /// In es, this message translates to:
-  /// **'Por defecto se dejan fuera'**
+  /// **'Entran por defecto'**
   String get exportHiddenHint;
 
   /// No description provided for @exportFormatSection.
@@ -5837,7 +5837,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyExportGroup.
   ///
   /// In es, this message translates to:
-  /// **'Exportar'**
+  /// **'Documentos'**
   String get historyExportGroup;
 
   /// No description provided for @dataExportSection.
@@ -6232,13 +6232,13 @@ abstract class AppLocalizations {
   /// No description provided for @exportSavedShared.
   ///
   /// In es, this message translates to:
-  /// **'Guardado en Documentos › KeepInventory › Exportaciones'**
+  /// **'Guardado en Documentos › KeepInventory › Exports'**
   String get exportSavedShared;
 
   /// No description provided for @exportSavedPrivate.
   ///
   /// In es, this message translates to:
-  /// **'Guardado en la carpeta de la app (Exportaciones). Se borra si desinstalas la app.'**
+  /// **'Guardado en la carpeta de la app (Exports). Se borra si desinstalas la app: compártelo para conservarlo.'**
   String get exportSavedPrivate;
 
   /// No description provided for @exportOpen.
@@ -7480,8 +7480,92 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialBarcodesBody.
   ///
   /// In es, this message translates to:
-  /// **'Pon a cada producto o pack el código de barras que ya trae, o genera uno en su ficha. Imprime pegatinas desde Exportar → Pegatinas (o seleccionando productos en Inventario) y en la Caja pulsa escanear: el artículo entra en el carrito con la cámara o con un lector.'**
+  /// **'Pon o genera un código en la ficha de cada artículo, imprime pegatinas en Documentos y escanéalas en la Caja.'**
   String get tutorialBarcodesBody;
+
+  /// No description provided for @barcodeLookupLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los códigos. Reintenta para comprobar que sean únicos.'**
+  String get barcodeLookupLoadFailed;
+
+  /// No description provided for @barcodeLookupLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando códigos...'**
+  String get barcodeLookupLoading;
+
+  /// No description provided for @navExportSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Informes en PDF, Excel o CSV.'**
+  String get navExportSubtitle;
+
+  /// No description provided for @tutorialFlowTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo empezar'**
+  String get tutorialFlowTitle;
+
+  /// No description provided for @tutorialFlowBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade productos en Inventario, véndelos en Caja y saca informes en Datos → Documentos. Cada pantalla tiene su guía en el icono ?.'**
+  String get tutorialFlowBody;
+
+  /// No description provided for @exportInactiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir desactivados/eliminados'**
+  String get exportInactiveTitle;
+
+  /// No description provided for @exportInactiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Entran los borrados, que pudieron tener ventas'**
+  String get exportInactiveHint;
+
+  /// No description provided for @exportIncludeSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir'**
+  String get exportIncludeSection;
+
+  /// No description provided for @exportColStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get exportColStatus;
+
+  /// No description provided for @exportStatusActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get exportStatusActive;
+
+  /// No description provided for @exportStatusInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivado'**
+  String get exportStatusInactive;
+
+  /// No description provided for @exportHiddenOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Se dejan fuera'**
+  String get exportHiddenOff;
+
+  /// No description provided for @exportInactiveOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo productos activos'**
+  String get exportInactiveOff;
+
+  /// No description provided for @exportPeriodThisWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get exportPeriodThisWeek;
 }
 
 class _AppLocalizationsDelegate

@@ -1,7 +1,16 @@
 import '../../sales/domain/sale.dart';
 
 /// Tipo de periodo de las ventas que se exportan (EXP-001).
-enum ExportPeriodKind { all, thisMonth, lastMonth, thisYear, range, fair, day }
+enum ExportPeriodKind {
+  all,
+  thisWeek,
+  thisMonth,
+  lastMonth,
+  thisYear,
+  range,
+  fair,
+  day,
+}
 
 /// Periodo de las ventas exportadas. Los relativos (este mes…) se calculan
 /// con un `now` que se pasa, para poder probarlos.
@@ -9,6 +18,9 @@ class ExportPeriod {
   const ExportPeriod._(this.kind, {this.start, this.end, this.fairName});
 
   const ExportPeriod.all() : this._(ExportPeriodKind.all);
+
+  /// De lunes a domingo de la semana en curso.
+  const ExportPeriod.thisWeek() : this._(ExportPeriodKind.thisWeek);
   const ExportPeriod.thisMonth() : this._(ExportPeriodKind.thisMonth);
   const ExportPeriod.lastMonth() : this._(ExportPeriodKind.lastMonth);
   const ExportPeriod.thisYear() : this._(ExportPeriodKind.thisYear);
@@ -41,6 +53,10 @@ class ExportPeriod {
   /// Límites `[desde, hasta)` del periodo; null = sin límite (todo, feria).
   (DateTime, DateTime)? bounds(DateTime now) => switch (kind) {
     ExportPeriodKind.all || ExportPeriodKind.fair => null,
+    ExportPeriodKind.thisWeek => (
+      DateTime(now.year, now.month, now.day - (now.weekday - 1)),
+      DateTime(now.year, now.month, now.day - (now.weekday - 1) + 7),
+    ),
     ExportPeriodKind.thisMonth => (
       DateTime(now.year, now.month),
       DateTime(now.year, now.month + 1),
@@ -78,6 +94,10 @@ class ExportPeriod {
       ExportPeriodKind.range =>
         start == end ? ymd(start!) : '${ymd(start!)}_${ymd(end!)}',
       ExportPeriodKind.thisYear => '${now.year}',
+      ExportPeriodKind.thisWeek => () {
+        final (from, to) = bounds(now)!;
+        return '${ymd(from)}_${ymd(to.subtract(const Duration(days: 1)))}';
+      }(),
       _ => () {
         final from = bounds(now)!.$1;
         return '${from.year}-${_two(from.month)}';

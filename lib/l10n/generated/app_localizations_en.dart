@@ -1131,7 +1131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialWelcomeBody =>
-      'Your inventory and till on your phone, fully offline. Everything is in the side menu: Selling, Catalog and Data. Here are the basics in one minute.';
+      'Your inventory and till on your phone, offline. Everything is in the side menu.';
 
   @override
   String get tutorialInventoryTitle => '1. Add your products';
@@ -2979,11 +2979,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialBackupBodyNoDrive =>
-      'Turn on the daily copy. Uninstalling the app deletes the phone\'s data; the local copy survives only if you grant file access.';
+      'Turn on the daily backup so you don\'t lose your data. It needs file access.';
 
   @override
   String get tutorialBackupBodyPlay =>
-      'Turn on the daily copy. In case you uninstall the app or change phones, also upload a copy to Drive so nothing is lost.';
+      'Turn on the daily backup and also upload it to Drive so nothing is lost if you change phones.';
 
   @override
   String get backupAutoSubtitleShortInApp => 'Inside the app · last 7 days';
@@ -3461,7 +3461,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyAllHidden => 'All tickets are hidden';
 
   @override
-  String get exportTitle => 'Export data';
+  String get exportTitle => 'Documents';
 
   @override
   String get exportWhatSection => 'What to export';
@@ -3521,7 +3521,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportHiddenTitle => 'Include hidden tickets';
 
   @override
-  String get exportHiddenHint => 'Left out by default';
+  String get exportHiddenHint => 'Included by default';
 
   @override
   String get exportFormatSection => 'Format';
@@ -3560,7 +3560,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPickFair => 'Choose a fair';
 
   @override
-  String get historyExportGroup => 'Export';
+  String get historyExportGroup => 'Documents';
 
   @override
   String get dataExportSection => 'Export';
@@ -3800,11 +3800,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportSavedShared =>
-      'Saved in Documents › KeepInventory › Exportaciones';
+      'Saved in Documents › KeepInventory › Exports';
 
   @override
   String get exportSavedPrivate =>
-      'Saved in the app\'s folder (Exportaciones). It\'s deleted if you uninstall the app.';
+      'Saved in the app\'s folder (Exports). It\'s deleted if you uninstall the app: share it to keep it.';
 
   @override
   String get exportOpen => 'Open';
@@ -4568,5 +4568,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialBarcodesBody =>
-      'Give each product or pack the barcode it already has, or generate one on its form. Print labels from Export → Labels (or by selecting products in Inventory), and in Checkout tap scan: the item goes into the cart with the camera or a scanner.';
+      'Add or generate a code on each item, print stickers in Documents and scan them at Checkout.';
+
+  @override
+  String get barcodeLookupLoadFailed =>
+      'Couldn\'t load barcodes. Retry to check that they\'re unique.';
+
+  @override
+  String get barcodeLookupLoading => 'Loading barcodes...';
+
+  @override
+  String get navExportSubtitle => 'PDF, Excel, or CSV reports.';
+
+  @override
+  String get tutorialFlowTitle => 'How to start';
+
+  @override
+  String get tutorialFlowBody =>
+      'Add products in Inventory, sell them at Checkout and get reports in Data → Documents. Every screen has its own guide under the ? icon.';
+
+  @override
+  String get exportInactiveTitle => 'Include deactivated/deleted';
+
+  @override
+  String get exportInactiveHint => 'Deleted ones are in; they may have sales';
+
+  @override
+  String get exportIncludeSection => 'Include';
+
+  @override
+  String get exportColStatus => 'Status';
+
+  @override
+  String get exportStatusActive => 'Active';
+
+  @override
+  String get exportStatusInactive => 'Deactivated';
+
+  @override
+  String get exportHiddenOff => 'Left out';
+
+  @override
+  String get exportInactiveOff => 'Active products only';
+
+  @override
+  String get exportPeriodThisWeek => 'This week';
 }

@@ -4,7 +4,9 @@ import '../bulk_product_edit.dart';
 import '../product.dart';
 
 abstract class ProductRepository {
-  Future<List<Product>> getProducts();
+  /// Productos activos; con [includeInactive], también los desactivados
+  /// (borrado lógico), para exportar los que tuvieron ventas (EXP-003).
+  Future<List<Product>> getProducts({bool includeInactive = false});
   Future<Product?> getProductById(int id);
   Future<int> insertProduct(Product product);
   Future<int> updateProduct(Product product);
