@@ -2692,5 +2692,51 @@
   "ticketPaymentSheetHint": "Solo corrige el registro: la app no cobra ni devuelve dinero.",
   "ticketPaymentChanged": "Método de pago cambiado",
   "ticketPaymentChangeFailed": "No se pudo cambiar el método de pago",
-  "ticketPaymentChange": "Cambiar"
+  "ticketPaymentChange": "cambiar el método de pago",
+  "backupRestoreReplaceBody": "Se sustituirán los datos de este móvil por la copia del {date}. Antes se guardará una copia de tus datos actuales.",
+  "@backupRestoreReplaceBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreDownloadSize": "Se descargarán {size}.",
+  "@backupRestoreDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCompareNow": "Ahora",
+  "backupCompareCopy": "En la copia",
+  "backupCompareLastSale": "Última venta",
+  "backupFewerSales": "La copia tiene {sales, plural, =1{1 venta} other{{sales} ventas}} menos.",
+  "@backupFewerSales": {
+    "placeholders": {
+      "sales": {
+        "type": "int"
+      }
+    }
+  },
+  "backupFewerProducts": "La copia tiene {products, plural, =1{1 producto} other{{products} productos}} menos.",
+  "@backupFewerProducts": {
+    "placeholders": {
+      "products": {
+        "type": "int"
+      }
+    }
+  },
+  "backupFewerBoth": "La copia tiene {sales, plural, =1{1 venta} other{{sales} ventas}} y {products, plural, =1{1 producto} other{{products} productos}} menos.",
+  "@backupFewerBoth": {
+    "placeholders": {
+      "sales": {
+        "type": "int"
+      },
+      "products": {
+        "type": "int"
+      }
+    }
+  }
 }

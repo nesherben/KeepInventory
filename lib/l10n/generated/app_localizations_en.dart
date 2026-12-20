@@ -4661,5 +4661,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'The payment method could not be changed';
 
   @override
-  String get ticketPaymentChange => 'Change';
+  String get ticketPaymentChange => 'change the payment method';
+
+  @override
+  String backupRestoreReplaceBody(String date) {
+    return 'This phone\'s data will be replaced with the backup from $date. A copy of your current data will be saved first.';
+  }
+
+  @override
+  String backupRestoreDownloadSize(String size) {
+    return '$size will be downloaded.';
+  }
+
+  @override
+  String get backupCompareNow => 'Now';
+
+  @override
+  String get backupCompareCopy => 'In the backup';
+
+  @override
+  String get backupCompareLastSale => 'Last sale';
+
+  @override
+  String backupFewerSales(int sales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sales,
+      locale: localeName,
+      other: '$sales sales',
+      one: '1 sale',
+    );
+    return 'The backup has $_temp0 fewer.';
+  }
+
+  @override
+  String backupFewerProducts(int products) {
+    String _temp0 = intl.Intl.pluralLogic(
+      products,
+      locale: localeName,
+      other: '$products products',
+      one: '1 product',
+    );
+    return 'The backup has $_temp0 fewer.';
+  }
+
+  @override
+  String backupFewerBoth(int sales, int products) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sales,
+      locale: localeName,
+      other: '$sales sales',
+      one: '1 sale',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      products,
+      locale: localeName,
+      other: '$products products',
+      one: '1 product',
+    );
+    return 'The backup has $_temp0 and $_temp1 fewer.';
+  }
 }

@@ -4694,5 +4694,63 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo cambiar el método de pago';
 
   @override
-  String get ticketPaymentChange => 'Cambiar';
+  String get ticketPaymentChange => 'cambiar el método de pago';
+
+  @override
+  String backupRestoreReplaceBody(String date) {
+    return 'Se sustituirán los datos de este móvil por la copia del $date. Antes se guardará una copia de tus datos actuales.';
+  }
+
+  @override
+  String backupRestoreDownloadSize(String size) {
+    return 'Se descargarán $size.';
+  }
+
+  @override
+  String get backupCompareNow => 'Ahora';
+
+  @override
+  String get backupCompareCopy => 'En la copia';
+
+  @override
+  String get backupCompareLastSale => 'Última venta';
+
+  @override
+  String backupFewerSales(int sales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sales,
+      locale: localeName,
+      other: '$sales ventas',
+      one: '1 venta',
+    );
+    return 'La copia tiene $_temp0 menos.';
+  }
+
+  @override
+  String backupFewerProducts(int products) {
+    String _temp0 = intl.Intl.pluralLogic(
+      products,
+      locale: localeName,
+      other: '$products productos',
+      one: '1 producto',
+    );
+    return 'La copia tiene $_temp0 menos.';
+  }
+
+  @override
+  String backupFewerBoth(int sales, int products) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sales,
+      locale: localeName,
+      other: '$sales ventas',
+      one: '1 venta',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      products,
+      locale: localeName,
+      other: '$products productos',
+      one: '1 producto',
+    );
+    return 'La copia tiene $_temp0 y $_temp1 menos.';
+  }
 }

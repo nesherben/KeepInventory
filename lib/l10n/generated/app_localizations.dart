@@ -7642,8 +7642,56 @@ abstract class AppLocalizations {
   /// No description provided for @ticketPaymentChange.
   ///
   /// In es, this message translates to:
-  /// **'Cambiar'**
+  /// **'cambiar el método de pago'**
   String get ticketPaymentChange;
+
+  /// No description provided for @backupRestoreReplaceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se sustituirán los datos de este móvil por la copia del {date}. Antes se guardará una copia de tus datos actuales.'**
+  String backupRestoreReplaceBody(String date);
+
+  /// No description provided for @backupRestoreDownloadSize.
+  ///
+  /// In es, this message translates to:
+  /// **'Se descargarán {size}.'**
+  String backupRestoreDownloadSize(String size);
+
+  /// No description provided for @backupCompareNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora'**
+  String get backupCompareNow;
+
+  /// No description provided for @backupCompareCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'En la copia'**
+  String get backupCompareCopy;
+
+  /// No description provided for @backupCompareLastSale.
+  ///
+  /// In es, this message translates to:
+  /// **'Última venta'**
+  String get backupCompareLastSale;
+
+  /// No description provided for @backupFewerSales.
+  ///
+  /// In es, this message translates to:
+  /// **'La copia tiene {sales, plural, =1{1 venta} other{{sales} ventas}} menos.'**
+  String backupFewerSales(int sales);
+
+  /// No description provided for @backupFewerProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'La copia tiene {products, plural, =1{1 producto} other{{products} productos}} menos.'**
+  String backupFewerProducts(int products);
+
+  /// No description provided for @backupFewerBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'La copia tiene {sales, plural, =1{1 venta} other{{sales} ventas}} y {products, plural, =1{1 producto} other{{products} productos}} menos.'**
+  String backupFewerBoth(int sales, int products);
 }
 
 class _AppLocalizationsDelegate

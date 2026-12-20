@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/database/database_helper.dart';
 import 'package:keepinventory/core/database/database_schema_creator.dart';
 import 'package:keepinventory/core/services/backup_validator.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -69,6 +70,48 @@ void main() {
     expect(info.schemaVersion, DatabaseHelper.schemaVersion);
     expect(info.needsMigration, isFalse);
     expect(info.isEmpty, isFalse);
+  });
+
+  test('lee la última venta; sin ventas, o sin fecha, es null', () async {
+    final file = await makeDb('sales.db', products: 1);
+    expect((await BackupValidator.inspect(file)).lastSale, isNull);
+
+    final db = await databaseFactory.openDatabase(file.path);
+    await db.execute('ALTER TABLE sales ADD COLUMN date TEXT');
+    expect((await BackupValidator.inspect(file)).lastSale, isNull);
+    await db.insert('sales', {'id': 1, 'date': '2026-12-18T19:30:00.000'});
+    await db.insert('sales', {'id': 2, 'date': '2026-11-02T10:00:00.000'});
+    await db.close();
+
+    final info = await BackupValidator.inspect(file);
+    expect(info.isValid, isTrue);
+    expect(info.lastSale, DateTime(2026, 12, 18, 19, 30));
+    expect(info.summary.sales, 2);
+  });
+
+  test('los datos actuales se cuentan igual que los de una copia', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    PackageInfo.setMockInitialValues(
+      appName: 'KeepInventory',
+      packageName: 'test',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+    await databaseFactory.setDatabasesPath(dir.path);
+    final db = await DatabaseHelper.instance.database;
+    addTearDown(DatabaseHelper.instance.close);
+    expect(await BackupValidator.currentSummary(), isNull);
+
+    await db.insert('sales', {
+      'date': '2026-12-18T19:30:00.000',
+      'total_amount': 5.0,
+      'hidden': 1,
+    });
+    final summary = await BackupValidator.currentSummary();
+    expect(summary?.sales, 1);
+    expect(summary?.lastSale, DateTime(2026, 12, 18, 19, 30));
+    await DatabaseHelper.instance.close();
   });
 
   test('una copia sin productos ni ventas se detecta como vacía', () async {

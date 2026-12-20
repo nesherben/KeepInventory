@@ -80,47 +80,8 @@ class _FirstRunRestoreScreenState extends State<FirstRunRestoreScreen> {
   Future<void> _restoreFromDrive() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final service = DriveBackupService();
-    try {
-      if (AppPreferences.driveEmail == null) {
-        await DriveBackupService.signIn();
-      }
-      final info = await service.findBackup();
-      if (!mounted) return;
-      if (info == null) {
-        AppAlerts.showInfo(context, context.l10n.driveNoBackups);
-      } else {
-        final file = await runWithBlockingProgress(
-          context,
-          title: context.l10n.backupOperationDownloading,
-          task: (reportProgress) =>
-              service.download(info, onProgress: reportProgress),
-        );
-        if (!mounted) return;
-        await confirmAndRestore(
-          context,
-          file,
-          date: info.modified,
-          deleteAfter: true,
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        final l10n = context.l10n;
-        final failure = e is DriveException ? e.failure : DriveFailure.failed;
-        switch (failure) {
-          case DriveFailure.cancelled:
-            AppAlerts.showInfo(context, l10n.driveSignInCancelled);
-          case DriveFailure.offline:
-            AppAlerts.showWarning(context, l10n.driveErrorOffline);
-          case DriveFailure.notConfigured:
-          case DriveFailure.failed:
-            AppAlerts.showError(context, l10n.driveErrorGeneric);
-        }
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    await restoreFromDrive(context);
+    if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _chooseFile() async {

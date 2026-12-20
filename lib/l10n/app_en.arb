@@ -1455,5 +1455,13 @@
   "ticketPaymentSheetHint": "It only corrects the record: the app does not charge or refund money.",
   "ticketPaymentChanged": "Payment method changed",
   "ticketPaymentChangeFailed": "The payment method could not be changed",
-  "ticketPaymentChange": "Change"
+  "ticketPaymentChange": "change the payment method",
+  "backupRestoreReplaceBody": "This phone's data will be replaced with the backup from {date}. A copy of your current data will be saved first.",
+  "backupRestoreDownloadSize": "{size} will be downloaded.",
+  "backupCompareNow": "Now",
+  "backupCompareCopy": "In the backup",
+  "backupCompareLastSale": "Last sale",
+  "backupFewerSales": "The backup has {sales, plural, =1{1 sale} other{{sales} sales}} fewer.",
+  "backupFewerProducts": "The backup has {products, plural, =1{1 product} other{{products} products}} fewer.",
+  "backupFewerBoth": "The backup has {sales, plural, =1{1 sale} other{{sales} sales}} and {products, plural, =1{1 product} other{{products} products}} fewer."
 }

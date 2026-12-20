@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../database/database_helper.dart';
+import 'backup_summary.dart';
 import '../database/database_migration_runner.dart';
 import '../database/database_schema_creator.dart';
 
@@ -31,6 +32,7 @@ class BackupInfo {
     this.schemaVersion = 0,
     this.products = 0,
     this.sales = 0,
+    this.lastSale,
     this.otherRows = 0,
   });
 
@@ -46,12 +48,21 @@ class BackupInfo {
   final int schemaVersion;
   final int products;
   final int sales;
+  final DateTime? lastSale;
 
   /// Filas en categorías, ferias, promociones, packs, combos y devoluciones:
   /// una BD solo con esto tampoco está vacía.
   final int otherRows;
 
   bool get isValid => problem == null;
+
+  BackupSummary get summary => BackupSummary(
+    products: products,
+    sales: sales,
+    lastSale: lastSale,
+    schemaVersion: schemaVersion,
+    appVersion: appVersion,
+  );
 
   /// La copia es de un esquema más antiguo: se migrará al abrirla.
   bool get needsMigration =>
@@ -105,6 +116,32 @@ class BackupValidator {
         0;
   }
 
+  /// Fecha de la última venta (null si no hay ninguna o no se entiende).
+  static Future<DateTime?> _lastSale(DatabaseExecutor db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(sales)');
+    if (!columns.any((c) => c['name'] == 'date')) return null;
+    final rows = await db.rawQuery('SELECT MAX(date) AS last FROM sales');
+    return DateTime.tryParse('${rows.first['last']}');
+  }
+
+  /// Los datos actuales, para compararlos con una copia. Usa la conexión de la
+  /// app y solo lee. null si no hay datos o no se pueden leer.
+  static Future<BackupSummary?> currentSummary() async {
+    try {
+      final db = await DatabaseHelper.instance.database;
+      if (!await hasData(db)) return null;
+      return BackupSummary(
+        products: await countActiveProducts(db),
+        sales: await _countRows(db, ['sales']),
+        lastSale: await _lastSale(db),
+        schemaVersion: DatabaseHelper.schemaVersion,
+      );
+    } catch (e) {
+      debugPrint('No se pudieron contar los datos actuales: $e');
+      return null;
+    }
+  }
+
   /// Abre [file] en solo lectura y comprueba que se pueda restaurar.
   static Future<BackupInfo> inspect(File file) async {
     final stat = await file.stat();
@@ -151,11 +188,8 @@ class BackupValidator {
         appVersion: appVersion,
         schemaVersion: schema,
         products: await countActiveProducts(db),
-        sales:
-            Sqflite.firstIntValue(
-              await db.rawQuery('SELECT COUNT(*) FROM sales'),
-            ) ??
-            0,
+        sales: await _countRows(db, ['sales']),
+        lastSale: await _lastSale(db),
         otherRows: await _countRows(
           db,
           _otherDataTables.where(tables.contains),

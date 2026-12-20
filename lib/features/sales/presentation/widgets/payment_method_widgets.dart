@@ -158,37 +158,57 @@ class PaymentMethodSelector extends StatelessWidget {
 
 /// Etiqueta compacta (icono + nombre) para tickets y devoluciones.
 class PaymentMethodBadge extends StatelessWidget {
-  const PaymentMethodBadge({super.key, required this.method, this.text});
+  const PaymentMethodBadge({
+    super.key,
+    required this.method,
+    this.text,
+    this.selectable = false,
+  });
 
   final PaymentMethod method;
 
   /// Texto alternativo al nombre del método.
   final String? text;
 
+  /// Más grande, con borde y «▾»: se ve que al tocarla se elige otro método.
+  final bool selectable;
+
   @override
   Widget build(BuildContext context) {
+    final color = method.colorOf(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: selectable
+          ? const EdgeInsets.fromLTRB(12, 6, 6, 6)
+          : const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: method.colorOf(context).withValues(alpha: 0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
+        border: selectable
+            ? Border.all(color: color.withValues(alpha: 0.45))
+            : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(method.icon, size: 14, color: method.colorOf(context)),
-          const SizedBox(width: 4),
+          Icon(method.icon, size: selectable ? 18 : 14, color: color),
+          SizedBox(width: selectable ? 6 : 4),
           Flexible(
             child: Text(
               text ?? method.label(context),
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: selectable ? 14 : 12,
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
+          if (selectable)
+            Icon(
+              Icons.arrow_drop_down,
+              size: 20,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
         ],
       ),
     );

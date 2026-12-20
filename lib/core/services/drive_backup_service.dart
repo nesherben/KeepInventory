@@ -1,17 +1,21 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:keepinventory/core/services/backup_summary.dart';
+
 /// Copia guardada en Drive.
 class DriveBackupInfo {
   const DriveBackupInfo({
     required this.id,
     required this.modified,
     required this.sizeBytes,
+    this.summary,
   });
 
   final String id;
   final DateTime modified;
   final int sizeBytes;
+  final BackupSummary? summary;
 }
 
 enum DriveFailure {

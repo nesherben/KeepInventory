@@ -162,7 +162,11 @@ class SaleHistoryGroupCard extends StatelessWidget {
               ),
               // Exportar solo esta feria o este día (EXP-001)
               ActionChip(
-                avatar: Icon(Icons.folder_copy_outlined, size: 16, color: baseColor),
+                avatar: Icon(
+                  Icons.folder_copy_outlined,
+                  size: 16,
+                  color: baseColor,
+                ),
                 label: Text(
                   context.l10n.historyExportGroup,
                   style: TextStyle(
@@ -648,29 +652,46 @@ class _SaleTicketCard extends StatelessWidget {
     );
   }
 
-  /// Con qué se pagó, y «Cambiar» por si se eligió mal al cobrar (SALES-026).
+  /// Con qué se pagó. Es una línea más del ticket, con el método alineado con
+  /// los importes; tocarla lo cambia, por si se eligió mal (SALES-026).
   Widget _buildPayment(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          context.l10n.ticketPaidWith,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Text(
+            context.l10n.ticketPaidWith,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: PaymentMethodBadge(
+                method: sale.paymentMethod,
+                selectable: !isFullyRefunded,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (isFullyRefunded) return row;
+    return Semantics(
+      button: true,
+      // Aparte: si no, TalkBack la lee junto con los artículos
+      container: true,
+      onTapHint: context.l10n.ticketPaymentChange,
+      child: PressScale(
+        scale: 0.98,
+        child: InkWell(
+          onTap: onChangePayment,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: row,
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: PaymentMethodBadge(method: sale.paymentMethod),
-          ),
-        ),
-        if (!isFullyRefunded)
-          TextButton(
-            onPressed: onChangePayment,
-            child: Text(context.l10n.ticketPaymentChange),
-          ),
-      ],
+      ),
     );
   }
 

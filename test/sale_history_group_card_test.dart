@@ -86,7 +86,8 @@ void main() {
     await tester.pump();
     expect(toggledSale, sale);
 
-    await tester.tap(find.text(localizations.ticketPaymentChange));
+    // Toda la fila responde, también el texto «Pagado con»
+    await tester.tap(find.text(localizations.ticketPaidWith));
     await tester.pump();
     expect(paidSale, sale);
   });
@@ -143,6 +144,46 @@ void main() {
     expect(find.text(localizations.lineDiscountTag('−10 %')), findsOneWidget);
     expect(find.text(localizations.discountApplied), findsNothing);
   });
+  testWidgets(
+    'a fully refunded ticket shows its payment but cannot change it',
+    (tester) async {
+      const locale = Locale('es');
+      final localizations = await AppLocalizations.delegate.load(locale);
+      final date = DateTime(2026, 10, 2, 14, 5);
+      var changes = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SaleTicketDetail(
+              sale: Sale(
+                id: 4,
+                date: date,
+                totalAmount: 0,
+                items: const [],
+                refunds: [
+                  SaleRefund(date: date, amount: 5, summary: '1× Taza'),
+                ],
+              ),
+              onRefund: () {},
+              onToggleHidden: () {},
+              onChangePayment: () => changes++,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.arrow_drop_down), findsNothing);
+      await tester.tap(
+        find.text(localizations.ticketPaidWith),
+        warnIfMissed: false,
+      );
+      expect(changes, 0);
+    },
+  );
+
   testWidgets('hidden tickets count in the total and are tagged', (
     tester,
   ) async {
