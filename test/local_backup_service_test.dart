@@ -1,8 +1,48 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepinventory/core/database/database_helper.dart';
 import 'package:keepinventory/core/services/backup_scheduler.dart';
 import 'package:keepinventory/core/services/local_backup_service.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path/path.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  // Con otra conexión, una lectura de la app dejaba la BD colgada (BKP-001)
+  test('la copia usa la conexión abierta de la app y no la cierra', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    PackageInfo.setMockInitialValues(
+      appName: 'KeepInventory',
+      packageName: 'test',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfiNoIsolate;
+    final dir = await Directory.systemTemp.createTemp('ki_snapshot');
+    await databaseFactory.setDatabasesPath(dir.path);
+    addTearDown(() async {
+      await DatabaseHelper.instance.close();
+      await dir.delete(recursive: true);
+    });
+    final db = await DatabaseHelper.instance.database;
+    expect(DatabaseHelper.openInstance, same(db));
+
+    final dest = join(dir.path, 'copia.db');
+    final copy = LocalBackupService.snapshot(dest);
+    // Lecturas de la app mientras se copia: esperan su turno y terminan
+    final reads = [for (var i = 0; i < 5; i++) db.query('products')];
+    await Future.wait([copy, ...reads]).timeout(const Duration(seconds: 5));
+
+    expect(db.isOpen, isTrue);
+    expect(await File('$dest.tmp').exists(), isFalse);
+    final copied = await openDatabase(dest, singleInstance: false);
+    expect(await copied.query('products'), isEmpty);
+    await copied.close();
+  });
+
   group('nombres de copia', () {
     test('la copia automática lleva fecha y hora ordenables', () {
       expect(

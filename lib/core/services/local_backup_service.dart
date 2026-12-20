@@ -7,6 +7,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../config/app_flavor.dart';
+import '../database/database_helper.dart';
 import 'app_preferences.dart';
 import 'backup_validator.dart';
 
@@ -298,15 +299,23 @@ class LocalBackupService {
 
   /// Copia consistente de la BD en [destPath]: bloquea las escrituras mientras
   /// se copia el archivo (así no queda a medias si se vende justo entonces).
+  ///
+  /// Con la app abierta usa su misma conexión: sus consultas hacen cola hasta
+  /// que termina. Con otra conexión, una lectura de la app ocuparía el único
+  /// hilo de sqflite esperando el bloqueo, el COMMIT que lo suelta no llegaría
+  /// nunca y la BD se quedaría colgada. Sin ella (tarea de las 00:00), abre y
+  /// cierra una propia.
   static Future<void> snapshot(String destPath) async {
     final source = await databaseFile();
     if (!await source.exists()) {
       throw const FileSystemException('La base de datos no existe');
     }
     final temp = File('$destPath.tmp');
-    Database? db;
+    Database? own;
     try {
-      db = await openDatabase(source.path, singleInstance: false);
+      final db =
+          DatabaseHelper.openInstance ??
+          (own = await openDatabase(source.path, singleInstance: false));
       await db.transaction((txn) async {
         await source.copy(temp.path);
       }, exclusive: true);
@@ -315,7 +324,7 @@ class LocalBackupService {
       if (await temp.exists()) await temp.delete();
       rethrow;
     } finally {
-      await db?.close();
+      await own?.close();
     }
     if (await File(destPath).exists()) await File(destPath).delete();
     await temp.rename(destPath);

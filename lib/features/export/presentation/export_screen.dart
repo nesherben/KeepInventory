@@ -152,6 +152,12 @@ class _ExportScreenState extends State<ExportScreen> {
     CoachGuide.showOnce(context, 'export', _guideSteps);
   }
 
+
+  /// Lo que entra en la exportación; null mientras se leen las ventas.
+  ExportSummary? _summary() => _sales == null
+      ? null
+      : ExportSummary.from(_sales!, _options, DateTime.now());
+
   Future<void> _loadSales() async {
     try {
       final load =
@@ -301,9 +307,7 @@ class _ExportScreenState extends State<ExportScreen> {
     final wide = _wideLayout(width);
     final side = math.max(page, (width - 720) / 2);
     final o = _options;
-    final summary = _sales == null
-        ? null
-        : ExportSummary.from(_sales!, o, DateTime.now());
+    final summary = _summary();
     final blocked = o.isTickets && summary != null && summary.isEmpty;
 
     // Abajo, fijo: lo que saldrá y el botón

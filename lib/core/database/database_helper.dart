@@ -21,6 +21,10 @@ class DatabaseHelper {
     return _database!;
   }
 
+  /// La conexión de la app si ya está abierta en este isolate (sin abrirla).
+  static Database? get openInstance =>
+      (_database?.isOpen ?? false) ? _database : null;
+
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
