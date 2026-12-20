@@ -154,6 +154,21 @@ class Sale {
 
   double get refundedAmount => refunds.fold(0.0, (t, r) => t + r.amount);
 
+  /// Con otro método de pago (corregido en el historial, SALES-026).
+  Sale withPaymentMethod(PaymentMethod value) => Sale(
+    id: id,
+    date: date,
+    totalAmount: totalAmount,
+    fairName: fairName,
+    items: items,
+    packItems: packItems,
+    paymentMethod: value,
+    combos: combos,
+    adjustmentFactor: adjustmentFactor,
+    refunds: refunds,
+    hidden: hidden,
+  );
+
   /// Copia del ticket con otra marca de oculto.
   Sale withHidden(bool value) => Sale(
     id: id,

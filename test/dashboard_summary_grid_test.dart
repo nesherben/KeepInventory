@@ -74,9 +74,9 @@ void main() {
     expectWhole(tester, '72,55 mil €');
   });
 
-  testWidgets('1,111 mill € en un móvil de 360 dp', (tester) async {
+  testWidgets('1,11 mill € en un móvil de 360 dp', (tester) async {
     await pump(tester, width: 360, cost: 1111110);
-    expectWhole(tester, '1,111 mill €');
+    expectWhole(tester, '1,11 mill €');
   });
 
   testWidgets('un importe corto sigue a 17 px, sin reducir', (tester) async {

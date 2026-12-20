@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -10,6 +11,7 @@ import '../config/app_flavor.dart';
 import '../database/database_helper.dart';
 import 'app_preferences.dart';
 import 'backup_validator.dart';
+import 'snapshot_relay.dart';
 
 enum LocalBackupStatus {
   /// Copia creada.
@@ -85,6 +87,19 @@ class LocalBackupService {
 
   static bool isBeforeRestoreName(String name) =>
       name.startsWith(_beforeRestorePrefix) && name.endsWith('.db');
+
+  /// Temporales de copias que se quedaron a medias al cerrarse la app. Los del
+  /// último día no se tocan: podrían ser de una copia en marcha.
+  static List<String> abandonedTempsToDelete(List<String> names, DateTime now) {
+    final limit = '${autoFileName(now.subtract(const Duration(days: 1)))}.tmp';
+    return [
+      for (final name in names)
+        if (name.endsWith('.tmp') &&
+            isAutoName(name.substring(0, name.length - 4)) &&
+            name.compareTo(limit) < 0)
+          name,
+    ];
+  }
 
   static bool isAutoName(String name) =>
       name.startsWith(_autoPrefix) && name.endsWith('.db');
@@ -303,9 +318,30 @@ class LocalBackupService {
   /// Con la app abierta usa su misma conexión: sus consultas hacen cola hasta
   /// que termina. Con otra conexión, una lectura de la app ocuparía el único
   /// hilo de sqflite esperando el bloqueo, el COMMIT que lo suelta no llegaría
-  /// nunca y la BD se quedaría colgada. Sin ella (tarea de las 00:00), abre y
-  /// cierra una propia.
+  /// nunca y la BD se quedaría colgada. La tarea de las 00:00 se lo pide a la
+  /// app si está abierta ([SnapshotRelay]); si no, abre y cierra una propia.
   static Future<void> snapshot(String destPath) async {
+    if (DatabaseHelper.openInstance == null &&
+        await SnapshotRelay.request(destPath)) {
+      return;
+    }
+    // De una en una: dos en el mismo minuto (la tarea y la app al pasar a
+    // segundo plano) usarían el mismo archivo temporal
+    final previous = _lastSnapshot;
+    final turn = Completer<void>();
+    _lastSnapshot = turn.future;
+    await previous;
+    try {
+      await _snapshotNow(destPath);
+    } finally {
+      turn.complete();
+    }
+  }
+
+  /// Termina cuando acaba la última copia pedida (nunca con error).
+  static Future<void> _lastSnapshot = Future.value();
+
+  static Future<void> _snapshotNow(String destPath) async {
     final source = await databaseFile();
     if (!await source.exists()) {
       throw const FileSystemException('La base de datos no existe');
@@ -409,6 +445,7 @@ class LocalBackupService {
     for (final name in [
       ...autoBackupsToDelete(names),
       ...beforeRestoreToDelete(names),
+      ...abandonedTempsToDelete(names, DateTime.now()),
     ]) {
       try {
         await File(join(dir.path, name)).delete();

@@ -7566,6 +7566,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esta semana'**
   String get exportPeriodThisWeek;
+
+  /// No description provided for @updateBackgroundHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se descarga en segundo plano: puedes seguir usando la app.'**
+  String get updateBackgroundHint;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In es, this message translates to:
+  /// **'La versión {version} está lista para instalar'**
+  String updateReady(String version);
+
+  /// No description provided for @updateReadyToast.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualización descargada. Instálala desde Inicio cuando quieras.'**
+  String get updateReadyToast;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In es, this message translates to:
+  /// **'Instalar'**
+  String get updateInstall;
+
+  /// No description provided for @updateFailedShort.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo descargar la actualización'**
+  String get updateFailedShort;
+
+  /// No description provided for @updateInstallError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el instalador.'**
+  String get updateInstallError;
+
+  /// No description provided for @updateNotificationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'KeepInventory {version}'**
+  String updateNotificationTitle(String version);
+
+  /// No description provided for @ticketPaidWith.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado con'**
+  String get ticketPaidWith;
+
+  /// No description provided for @ticketPaymentSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago del ticket #{id}'**
+  String ticketPaymentSheetTitle(String id);
+
+  /// No description provided for @ticketPaymentSheetHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo corrige el registro: la app no cobra ni devuelve dinero.'**
+  String get ticketPaymentSheetHint;
+
+  /// No description provided for @ticketPaymentChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago cambiado'**
+  String get ticketPaymentChanged;
+
+  /// No description provided for @ticketPaymentChangeFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar el método de pago'**
+  String get ticketPaymentChangeFailed;
+
+  /// No description provided for @ticketPaymentChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get ticketPaymentChange;
 }
 
 class _AppLocalizationsDelegate

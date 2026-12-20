@@ -1,16 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/features/dashboard/presentation/widgets/update_available_dialog.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
 void main() {
-  testWidgets('reports download progress and failure', (tester) async {
+  testWidgets('closes and starts the background download', (tester) async {
     const locale = Locale('es');
     final localizations = await AppLocalizations.delegate.load(locale);
-    final downloadResult = Completer<bool>();
-    var failureShown = false;
+    var started = 0;
 
     await tester.pumpWidget(
       _TestApp(
@@ -18,28 +15,19 @@ void main() {
         dialog: UpdateAvailableDialog(
           version: '2.0.0',
           notes: 'Cambios incluidos',
-          url: 'https://example.invalid/update.apk',
-          download: (url, onProgress) {
-            expect(url, 'https://example.invalid/update.apk');
-            onProgress(0.45);
-            return downloadResult.future;
-          },
-          onDownloadFailure: () => failureShown = true,
+          onUpdate: () => started++,
         ),
       ),
     );
 
     await tester.tap(find.text('Abrir'));
     await tester.pumpAndSettle();
+    expect(find.text(localizations.updateBackgroundHint), findsOneWidget);
     await tester.tap(find.text(localizations.updateNow));
-    await tester.pump();
-
-    expect(find.text(localizations.updateDownloading('45')), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-
-    downloadResult.complete(false);
     await tester.pumpAndSettle();
-    expect(failureShown, isTrue);
+
+    expect(started, 1);
+    expect(find.text(localizations.updateAvailableBody), findsNothing);
   });
 
   testWidgets('closes without starting a download when later is chosen', (
@@ -55,12 +43,7 @@ void main() {
         dialog: UpdateAvailableDialog(
           version: '2.0.0',
           notes: 'Cambios incluidos',
-          url: 'https://example.invalid/update.apk',
-          download: (_, _) async {
-            downloadStarted = true;
-            return true;
-          },
-          onDownloadFailure: () {},
+          onUpdate: () => downloadStarted = true,
         ),
       ),
     );

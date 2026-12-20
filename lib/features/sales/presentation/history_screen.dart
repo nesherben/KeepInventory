@@ -21,6 +21,7 @@ import 'sale_history_group.dart';
 import '../../export/domain/export_options.dart';
 import '../../export/domain/export_period.dart';
 import '../../export/presentation/export_screen.dart';
+import 'widgets/change_payment_sheet.dart';
 import 'widgets/archived_tickets_toggle.dart';
 import 'widgets/partial_refund_dialog.dart';
 import 'widgets/sale_history_group_card.dart';
@@ -272,6 +273,32 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
+  /// Corrige el método de pago de un ticket (SALES-026): se actualiza en la
+  /// lista sin recargar, y con él el desglose de su día o feria.
+  Future<void> _changePayment(Sale sale) async {
+    final id = sale.id;
+    if (id == null) return;
+    FeedbackService.tap();
+    final method = await showChangePaymentSheet(context, sale);
+    if (method == null || !mounted) return;
+    try {
+      await _saleRepository.setSalePaymentMethod(id, method);
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (mounted) {
+        AppAlerts.showError(context, context.l10n.ticketPaymentChangeFailed);
+      }
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _sales = [
+        for (final s in _sales) s.id == id ? s.withPaymentMethod(method) : s,
+      ];
+    });
+    AppAlerts.showSuccess(context, context.l10n.ticketPaymentChanged);
+  }
+
   /// Interruptor «Mostrar ocultos» al lado del buscador: marcado mientras se
   /// ven, con el número de ocultos (SALES-023).
   Widget _hiddenToggle(int count) {
@@ -325,6 +352,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               onAssignFair: _showAssignFairDialog,
               onRefund: _showPartialRefundDialog,
               onToggleHidden: _toggleHidden,
+              onChangePayment: _changePayment,
               onExport: _exportGroup,
               selectedSaleId: selected.id,
               onSelectSale: (sale) => setState(() => _selectedSaleId = sale.id),
@@ -366,6 +394,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 sale: selected,
                 onRefund: () => _showPartialRefundDialog(selected),
                 onToggleHidden: () => _toggleHidden(selected),
+                onChangePayment: () => _changePayment(selected),
               ),
             ],
           ),
@@ -509,6 +538,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   onAssignFair: _showAssignFairDialog,
                                   onRefund: _showPartialRefundDialog,
                                   onToggleHidden: _toggleHidden,
+                                  onChangePayment: _changePayment,
                                   onExport: _exportGroup,
                                 ),
                               );

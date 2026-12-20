@@ -19,6 +19,7 @@ class SaleHistoryGroupCard extends StatelessWidget {
     required this.onAssignFair,
     required this.onRefund,
     required this.onToggleHidden,
+    required this.onChangePayment,
     required this.onExport,
     this.selectedSaleId,
     this.onSelectSale,
@@ -34,6 +35,9 @@ class SaleHistoryGroupCard extends StatelessWidget {
 
   /// Oculta o vuelve a mostrar un ticket (SALES-023).
   final ValueChanged<Sale> onToggleHidden;
+
+  /// Corrige el método de pago de un ticket (SALES-026).
+  final ValueChanged<Sale> onChangePayment;
 
   /// Exporta los tickets de este grupo (EXP-001).
   final ValueChanged<SaleHistoryGroup> onExport;
@@ -197,6 +201,7 @@ class SaleHistoryGroupCard extends StatelessWidget {
                             headerTextColor: baseColor,
                             onRefund: () => onRefund(sale),
                             onToggleHidden: () => onToggleHidden(sale),
+                            onChangePayment: () => onChangePayment(sale),
                           ),
                   )
                   .toList(),
@@ -216,6 +221,7 @@ class _SaleTicketCard extends StatelessWidget {
     required this.headerTextColor,
     required this.onRefund,
     required this.onToggleHidden,
+    required this.onChangePayment,
   });
 
   final Sale sale;
@@ -223,6 +229,7 @@ class _SaleTicketCard extends StatelessWidget {
   final Color headerTextColor;
   final VoidCallback onRefund;
   final VoidCallback onToggleHidden;
+  final VoidCallback onChangePayment;
 
   /// Devoluciones parciales ya hechas: importe, cuándo y qué se devolvió.
   List<Widget> _buildRefunds(BuildContext context) {
@@ -598,7 +605,9 @@ class _SaleTicketCard extends StatelessWidget {
         if (sale.packItems.isNotEmpty && sale.items.isNotEmpty)
           const SizedBox(height: 8),
         ...sale.packItems.map((packItem) => _buildPackItem(context, packItem)),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+        _buildPayment(context),
+        const SizedBox(height: 8),
         // Ocultar/Mostrar a la izquierda; Devolver (si queda algo) a la derecha
         Align(
           alignment: Alignment.centerRight,
@@ -635,6 +644,32 @@ class _SaleTicketCard extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  /// Con qué se pagó, y «Cambiar» por si se eligió mal al cobrar (SALES-026).
+  Widget _buildPayment(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          context.l10n.ticketPaidWith,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: PaymentMethodBadge(method: sale.paymentMethod),
+          ),
+        ),
+        if (!isFullyRefunded)
+          TextButton(
+            onPressed: onChangePayment,
+            child: Text(context.l10n.ticketPaymentChange),
+          ),
       ],
     );
   }
@@ -688,11 +723,13 @@ class SaleTicketDetail extends StatelessWidget {
     required this.sale,
     required this.onRefund,
     required this.onToggleHidden,
+    required this.onChangePayment,
   });
 
   final Sale sale;
   final VoidCallback onRefund;
   final VoidCallback onToggleHidden;
+  final VoidCallback onChangePayment;
 
   @override
   Widget build(BuildContext context) {
@@ -703,6 +740,7 @@ class SaleTicketDetail extends StatelessWidget {
       headerTextColor: theme.colorScheme.primary,
       onRefund: onRefund,
       onToggleHidden: onToggleHidden,
+      onChangePayment: onChangePayment,
     ).buildDetailBody(context);
   }
 }

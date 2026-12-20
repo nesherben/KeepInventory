@@ -41,17 +41,6 @@ class _BackupReminderBannerState extends State<BackupReminderBanner> {
     }
   }
 
-  /// Botón compacto de la franja.
-  Widget _action(String label, VoidCallback? onPressed) => TextButton(
-    onPressed: onPressed,
-    style: TextButton.styleFrom(
-      visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    ),
-    child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-  );
-
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
@@ -61,22 +50,25 @@ class _BackupReminderBannerState extends State<BackupReminderBanner> {
         builder: (context, needed, _) {
           final l10n = context.l10n;
           if (failures >= 2 && AppPreferences.autoBackupEnabled) {
-            return _Banner(
+            return DashboardBanner(
               color: AppColors.warning,
               icon: Icons.error_outline,
               title: l10n.backupFailuresWarning(failures),
-              action: _action(
+              action: DashboardBanner.button(
                 l10n.backupOpenSettings,
                 () => Navigator.pushNamed(context, '/data-management'),
               ),
             );
           }
           if (!needed) return const SizedBox.shrink();
-          return _Banner(
+          return DashboardBanner(
             color: AppColors.warning,
             icon: Icons.backup_outlined,
             title: l10n.backupReminderShort,
-            action: _action(l10n.backupNowShort, _busy ? null : _backupNow),
+            action: DashboardBanner.button(
+              l10n.backupNowShort,
+              _busy ? null : _backupNow,
+            ),
             onClose: BackupCoordinator.dismissReminder,
           );
         },
@@ -86,14 +78,26 @@ class _BackupReminderBannerState extends State<BackupReminderBanner> {
 }
 
 /// Franja fina de una línea: icono, mensaje corto, acción y cerrar.
-class _Banner extends StatelessWidget {
-  const _Banner({
+class DashboardBanner extends StatelessWidget {
+  const DashboardBanner({
+    super.key,
     required this.color,
     required this.icon,
     required this.title,
     required this.action,
     this.onClose,
   });
+
+  /// Botón compacto de la franja.
+  static Widget button(String label, VoidCallback? onPressed) => TextButton(
+    onPressed: onPressed,
+    style: TextButton.styleFrom(
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+  );
 
   final Color color;
   final IconData icon;

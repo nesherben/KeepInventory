@@ -5,7 +5,7 @@ import 'package:keepinventory/core/shared_widgets/app_ui.dart';
 // CORE-037: la cifra entera manda; solo se abrevia si se cortaría
 void main() {
   const full = '1.001.000,00 €';
-  const short = '1,001 mill €';
+  const short = '1,00 mill €';
 
   Future<void> pump(WidgetTester tester, double width) => tester.pumpWidget(
     MaterialApp(

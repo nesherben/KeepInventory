@@ -37,12 +37,14 @@ import '../../../core/shared_widgets/privacy_toggle.dart';
 import '../data/datasources/dashboard_local_datasource.dart';
 import '../data/repositories/dashboard_repository_impl.dart';
 import '../../../../core/services/github_update_service.dart';
+import '../../../../core/services/update_download_service.dart';
 
 // Importa tu paleta de colores
 import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 import 'widgets/dashboard_chart.dart'; // Ajusta esta ruta si es distinta
 import 'widgets/update_available_dialog.dart';
+import 'widgets/update_download_banner.dart';
 
 import 'package:keepinventory/core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
@@ -150,6 +152,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // 💡 Añadido el parámetro 'manual' para distinguir si pulsaste el botón
   Future<void> _checkForAppUpdates({bool manual = false}) async {
+    // Con una descarga en marcha o lista, el botón informa de ella
+    final update = UpdateDownloadService.state.value;
+    if (manual && update.phase == UpdateDownloadPhase.downloading) {
+      AppAlerts.showInfo(
+        context,
+        context.l10n.updateDownloading(_updatePercent(update)),
+      );
+      return;
+    }
+    if (manual && update.phase == UpdateDownloadPhase.ready) {
+      await UpdateDownloadBanner.install(context);
+      return;
+    }
     try {
       if (!manual) {
         await Future.delayed(const Duration(seconds: 2));
@@ -189,21 +204,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
           updateInfo['notes']?.toString() ?? context.l10n.updateNoNotes;
       final String url = updateInfo['url']?.toString() ?? '';
 
-      if (url.isEmpty) return;
+      // Ya se está descargando o espera en la franja de Inicio
+      if (url.isEmpty || UpdateDownloadService.handles(version)) return;
 
+      final notificationTitle = context.l10n.updateNotificationTitle(version);
       showAppDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (_) => UpdateAvailableDialog(
           version: version,
           notes: notes,
-          url: url,
-          download: GithubUpdateService.downloadAndInstall,
-          onDownloadFailure: () {
-            if (mounted) {
-              AppAlerts.showError(context, context.l10n.updateDownloadError);
-            }
-          },
+          onUpdate: () => UpdateDownloadService.start(
+            url: url,
+            version: version,
+            title: notificationTitle,
+          ),
         ),
       );
     } catch (e) {
@@ -213,6 +228,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
     }
   }
+
+  static String _updatePercent(UpdateDownloadState update) =>
+      ((update.progress ?? 0) * 100).toStringAsFixed(0);
 
   Future<void> _loadMetrics() async {
     setState(() {
@@ -680,12 +698,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             // Buscar actualizaciones (en Play actualiza la tienda)
             if (AppFlavor.hasSelfUpdater)
-              IconButton(
-                icon: const Icon(
-                  Icons.system_update_alt,
-                ), // Icono más intuitivo
-                onPressed: () => _checkForAppUpdates(manual: true),
-                tooltip: context.l10n.searchUpdates,
+              ValueListenableBuilder<UpdateDownloadState>(
+                valueListenable: UpdateDownloadService.state,
+                builder: (context, update, _) {
+                  final downloading =
+                      update.phase == UpdateDownloadPhase.downloading;
+                  return IconButton(
+                    icon: downloading
+                        ? SizedBox.square(
+                            dimension: 22,
+                            child: CircularProgressIndicator(
+                              value: update.progress,
+                              strokeWidth: 3,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.outlineVariant,
+                            ),
+                          )
+                        : const Icon(Icons.system_update_alt),
+                    onPressed: () => _checkForAppUpdates(manual: true),
+                    tooltip: downloading
+                        ? context.l10n.updateDownloading(
+                            _updatePercent(update),
+                          )
+                        : context.l10n.searchUpdates,
+                  );
+                },
               ),
             const SizedBox(width: 8),
           ],
@@ -707,6 +745,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   children: [
                     const BackupReminderBanner(),
+                    if (AppFlavor.hasSelfUpdater) const UpdateDownloadBanner(),
                     if (isWideScreen) ...[
                       // Rejilla por filas (DASH-010): la caja y el gráfico
                       // acaban a ras del resumen; los dos paneles, iguales

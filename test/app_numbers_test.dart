@@ -136,18 +136,18 @@ void main() {
       expect(en(10000), '10,000.00 €');
     });
 
-    test('miles con 2 decimales y millones con 3, siempre', () {
+    test('miles y millones con 2 decimales, siempre', () {
       expect(es(10010), '10,01 mil €');
       expect(en(10010), '10.01 K €');
       expect(es(20000), '20,00 mil €');
-      expect(es(1001000), '1,001 mill €');
-      expect(en(1001000), '1.001 M €');
-      expect(es(2000000), '2,000 mill €');
+      expect(es(1247000), '1,25 mill €');
+      expect(en(1247000), '1.25 M €');
+      expect(es(2000000), '2,00 mill €');
     });
 
     test('no se ve nunca «1000,00 mil»', () {
       expect(es(999994.99), '999,99 mil €');
-      expect(es(999995), '1,000 mill €');
+      expect(es(999995), '1,00 mill €');
     });
 
     test('negativos y cantidades', () {
@@ -166,6 +166,7 @@ void main() {
       expect(short(1500, 'es'), '1,5 mil €');
       expect(short(20000, 'en'), '20 K €');
       expect(short(2000000, 'es'), '2 mill €');
+      expect(short(1250000, 'es'), '1,25 mill €');
     });
   });
 }

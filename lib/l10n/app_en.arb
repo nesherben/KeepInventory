@@ -1442,5 +1442,18 @@
   "exportStatusInactive": "Deactivated",
   "exportHiddenOff": "Left out",
   "exportInactiveOff": "Active products only",
-  "exportPeriodThisWeek": "This week"
+  "exportPeriodThisWeek": "This week",
+  "updateBackgroundHint": "It downloads in the background: you can keep using the app.",
+  "updateReady": "Version {version} is ready to install",
+  "updateReadyToast": "Update downloaded. Install it from Home whenever you like.",
+  "updateInstall": "Install",
+  "updateFailedShort": "The update could not be downloaded",
+  "updateInstallError": "Could not open the installer.",
+  "updateNotificationTitle": "KeepInventory {version}",
+  "ticketPaidWith": "Paid with",
+  "ticketPaymentSheetTitle": "Payment method of ticket #{id}",
+  "ticketPaymentSheetHint": "It only corrects the record: the app does not charge or refund money.",
+  "ticketPaymentChanged": "Payment method changed",
+  "ticketPaymentChangeFailed": "The payment method could not be changed",
+  "ticketPaymentChange": "Change"
 }

@@ -2658,5 +2658,39 @@
   "exportStatusInactive": "Desactivado",
   "exportHiddenOff": "Se dejan fuera",
   "exportInactiveOff": "Solo productos activos",
-  "exportPeriodThisWeek": "Esta semana"
+  "exportPeriodThisWeek": "Esta semana",
+  "updateBackgroundHint": "Se descarga en segundo plano: puedes seguir usando la app.",
+  "updateReady": "La versión {version} está lista para instalar",
+  "@updateReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateReadyToast": "Actualización descargada. Instálala desde Inicio cuando quieras.",
+  "updateInstall": "Instalar",
+  "updateFailedShort": "No se pudo descargar la actualización",
+  "updateInstallError": "No se pudo abrir el instalador.",
+  "updateNotificationTitle": "KeepInventory {version}",
+  "@updateNotificationTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketPaidWith": "Pagado con",
+  "ticketPaymentSheetTitle": "Método de pago del ticket #{id}",
+  "@ticketPaymentSheetTitle": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketPaymentSheetHint": "Solo corrige el registro: la app no cobra ni devuelve dinero.",
+  "ticketPaymentChanged": "Método de pago cambiado",
+  "ticketPaymentChangeFailed": "No se pudo cambiar el método de pago",
+  "ticketPaymentChange": "Cambiar"
 }

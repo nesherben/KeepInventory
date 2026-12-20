@@ -28,7 +28,16 @@ void main() {
 
   tearDownAll(() async {
     await DatabaseHelper.instance.close();
-    await databaseDirectory.delete(recursive: true);
+    // La pantalla de Documentos puede estar abriendo aún la BD en otro isolate
+    // y Windows no deja borrarla: se reintenta, y si no, queda en temporales
+    for (var i = 0; i < 10; i++) {
+      try {
+        await databaseDirectory.delete(recursive: true);
+        break;
+      } on FileSystemException {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      }
+    }
   });
 
   testWidgets('unnamed submenu does not select Home and Home navigates there', (

@@ -882,7 +882,7 @@ class _RollingNumberState extends State<RollingNumber> {
 }
 
 /// Cifra que se muestra entera siempre que quepa en su hueco; solo si se
-/// cortaría pasa a [short] («1,001 mill €», CORE-037) y, si ni así cabe, se
+/// cortaría pasa a [short] («1,25 mill €», CORE-037) y, si ni así cabe, se
 /// reduce. Necesita un ancho limitado (dentro de un `Expanded`, una tarjeta…).
 class FitAmount extends StatelessWidget {
   const FitAmount(

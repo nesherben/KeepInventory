@@ -33,6 +33,7 @@ void main() {
     String? assignedFair;
     Sale? refundedSale;
     Sale? toggledSale;
+    Sale? paidSale;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -48,6 +49,7 @@ void main() {
             },
             onRefund: (sale) => refundedSale = sale,
             onToggleHidden: (sale) => toggledSale = sale,
+            onChangePayment: (sale) => paidSale = sale,
             onExport: (_) {},
           ),
         ),
@@ -83,6 +85,10 @@ void main() {
     await tester.tap(find.text(localizations.historyHideTicket));
     await tester.pump();
     expect(toggledSale, sale);
+
+    await tester.tap(find.text(localizations.ticketPaymentChange));
+    await tester.pump();
+    expect(paidSale, sale);
   });
 
   testWidgets('shows the manual discount label on a discounted line', (
@@ -124,6 +130,7 @@ void main() {
               onAssignFair: (_, _) {},
               onRefund: (_) {},
               onToggleHidden: (_) {},
+              onChangePayment: (_) {},
               onExport: (_) {},
             ),
           ),
@@ -170,6 +177,7 @@ void main() {
               onAssignFair: (_, _) {},
               onRefund: (_) {},
               onToggleHidden: (_) {},
+              onChangePayment: (_) {},
               onExport: (_) {},
             ),
           ),

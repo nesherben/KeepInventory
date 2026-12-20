@@ -4646,4 +4646,53 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportPeriodThisWeek => 'Esta semana';
+
+  @override
+  String get updateBackgroundHint =>
+      'Se descarga en segundo plano: puedes seguir usando la app.';
+
+  @override
+  String updateReady(String version) {
+    return 'La versión $version está lista para instalar';
+  }
+
+  @override
+  String get updateReadyToast =>
+      'Actualización descargada. Instálala desde Inicio cuando quieras.';
+
+  @override
+  String get updateInstall => 'Instalar';
+
+  @override
+  String get updateFailedShort => 'No se pudo descargar la actualización';
+
+  @override
+  String get updateInstallError => 'No se pudo abrir el instalador.';
+
+  @override
+  String updateNotificationTitle(String version) {
+    return 'KeepInventory $version';
+  }
+
+  @override
+  String get ticketPaidWith => 'Pagado con';
+
+  @override
+  String ticketPaymentSheetTitle(String id) {
+    return 'Método de pago del ticket #$id';
+  }
+
+  @override
+  String get ticketPaymentSheetHint =>
+      'Solo corrige el registro: la app no cobra ni devuelve dinero.';
+
+  @override
+  String get ticketPaymentChanged => 'Método de pago cambiado';
+
+  @override
+  String get ticketPaymentChangeFailed =>
+      'No se pudo cambiar el método de pago';
+
+  @override
+  String get ticketPaymentChange => 'Cambiar';
 }

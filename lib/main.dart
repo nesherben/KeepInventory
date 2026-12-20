@@ -7,6 +7,9 @@ import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
 import 'core/config/app_flavor.dart';
 import 'core/database/database_helper.dart';
+import 'core/services/local_backup_service.dart';
+import 'core/services/snapshot_relay.dart';
+import 'core/services/update_download_service.dart';
 import 'core/services/app_preferences.dart';
 import 'core/services/backup_coordinator.dart';
 import 'core/services/backup_scheduler.dart';
@@ -25,6 +28,7 @@ import 'features/history/presentation/history_screen.dart';
 import 'features/sales/presentation/sales_screen.dart';
 
 // 💡 Importamos el Drawer para acceder a su ValueNotifier del tema
+import 'core/shared_widgets/app_alerts.dart';
 import 'core/shared_widgets/app_drawer.dart';
 import 'core/shared_widgets/app_side_rail.dart';
 import 'core/shared_widgets/app_text_scale.dart';
@@ -89,6 +93,8 @@ Future<bool> _prepareWatched({required void Function() onRolledBack}) async {
 Future<bool> _prepare() async {
   // 1. Forzamos la inicialización de la base de datos
   await DatabaseHelper.instance.database;
+  // Desde aquí la tarea de las 00:00 le pide la copia a la app (BKP-001)
+  SnapshotRelay.serve(LocalBackupService.snapshot);
 
   // 2. Ejecutamos el script de migración de imágenes. Si falla, las fotos
   // siguen en su archivo: no impide abrir la app
@@ -133,8 +139,33 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (AppFlavor.hasSelfUpdater) _watchUpdate();
     if (widget.rolledBack) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _showRolledBack());
+    }
+  }
+
+  /// Recupera la descarga de la actualización y avisa, en la pantalla en la que
+  /// se esté, cuando termine (CORE-011).
+  Future<void> _watchUpdate() async {
+    await UpdateDownloadService.restore();
+    if (!mounted) return;
+    _lastUpdatePhase = UpdateDownloadService.state.value.phase;
+    UpdateDownloadService.state.addListener(_onUpdateChanged);
+  }
+
+  UpdateDownloadPhase _lastUpdatePhase = UpdateDownloadPhase.idle;
+
+  void _onUpdateChanged() {
+    final phase = UpdateDownloadService.state.value.phase;
+    if (phase == _lastUpdatePhase) return;
+    _lastUpdatePhase = phase;
+    final context = appNavigatorKey.currentContext;
+    if (context == null) return;
+    if (phase == UpdateDownloadPhase.ready) {
+      AppAlerts.showInfo(context, context.l10n.updateReadyToast);
+    } else if (phase == UpdateDownloadPhase.failed) {
+      AppAlerts.showError(context, context.l10n.updateDownloadError);
     }
   }
 
@@ -160,6 +191,7 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
 
   @override
   void dispose() {
+    UpdateDownloadService.state.removeListener(_onUpdateChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

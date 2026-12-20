@@ -23,8 +23,8 @@ abstract final class AppNumbers {
   static const double shortThreshold = 10000;
 
   /// Cifra abreviada para cuando la entera no cabe (ver `FitAmount`): por
-  /// encima de 10.000 en miles con 2 decimales ("10,01 mil" / "10.01 K") y
-  /// desde un millón en millones con 3 ("1,001 mill" / "1.001 M").
+  /// encima de 10.000 en miles ("10,01 mil" / "10.01 K") y desde un millón en
+  /// millones ("1,25 mill" / "1.25 M"), siempre con 2 decimales.
   /// Null si no hace falta abreviar. Donde se cobra o se decide va la exacta.
   static String? _short(double value, String? locale) {
     final abs = value.abs();
@@ -36,7 +36,7 @@ abstract final class AppNumbers {
       final text = NumberFormat('0.00', loc).format(value / 1000);
       return '$text ${spanish ? 'mil' : 'K'}';
     }
-    final text = NumberFormat('#,##0.000', loc).format(value / 1000000);
+    final text = NumberFormat('#,##0.00', loc).format(value / 1000000);
     return '$text ${spanish ? 'mill' : 'M'}';
   }
 
@@ -61,7 +61,7 @@ abstract final class AppNumbers {
     final abs = value.abs();
     String f(String pattern, double v) => NumberFormat(pattern, loc).format(v);
     if (short && abs >= 1000000) {
-      return '${f('0.###', value / 1000000)} ${spanish ? 'mill' : 'M'} €';
+      return '${f('0.##', value / 1000000)} ${spanish ? 'mill' : 'M'} €';
     }
     if (short && abs >= 1000) {
       return '${f('0.##', value / 1000)} ${spanish ? 'mil' : 'K'} €';

@@ -4613,4 +4613,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportPeriodThisWeek => 'This week';
+
+  @override
+  String get updateBackgroundHint =>
+      'It downloads in the background: you can keep using the app.';
+
+  @override
+  String updateReady(String version) {
+    return 'Version $version is ready to install';
+  }
+
+  @override
+  String get updateReadyToast =>
+      'Update downloaded. Install it from Home whenever you like.';
+
+  @override
+  String get updateInstall => 'Install';
+
+  @override
+  String get updateFailedShort => 'The update could not be downloaded';
+
+  @override
+  String get updateInstallError => 'Could not open the installer.';
+
+  @override
+  String updateNotificationTitle(String version) {
+    return 'KeepInventory $version';
+  }
+
+  @override
+  String get ticketPaidWith => 'Paid with';
+
+  @override
+  String ticketPaymentSheetTitle(String id) {
+    return 'Payment method of ticket #$id';
+  }
+
+  @override
+  String get ticketPaymentSheetHint =>
+      'It only corrects the record: the app does not charge or refund money.';
+
+  @override
+  String get ticketPaymentChanged => 'Payment method changed';
+
+  @override
+  String get ticketPaymentChangeFailed =>
+      'The payment method could not be changed';
+
+  @override
+  String get ticketPaymentChange => 'Change';
 }

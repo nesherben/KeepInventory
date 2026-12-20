@@ -39,7 +39,7 @@ void backupCallbackDispatcher() {
     }
     // Queda lista la siguiente de las 00:00. Se devuelve siempre true: la
     // siguiente ya está programada y no queremos reintentos en cadena.
-    await BackupScheduler.schedule();
+    await BackupScheduler.schedule(fromNightTask: true);
     return true;
   });
 }
@@ -66,10 +66,13 @@ class BackupScheduler {
   }
 
   /// Registra la próxima copia a las 00:00 (sustituye la anterior).
-  static Future<void> schedule() async {
+  ///
+  /// [fromNightTask]: Android puede lanzar la tarea un instante antes de las
+  /// 00:00; con margen se programa la noche siguiente y no esta otra vez.
+  static Future<void> schedule({bool fromNightTask = false}) async {
     try {
       final now = DateTime.now();
-      final target = LocalBackupService.nextMidnight(now);
+      final target = nextRun(now, fromNightTask: fromNightTask);
       final delay = target.difference(now);
       await Workmanager().registerOneOffTask(
         backupTaskNameFor(target),
@@ -81,6 +84,12 @@ class BackupScheduler {
       debugPrint('No se pudo programar la copia: $e');
     }
   }
+
+  @visibleForTesting
+  static DateTime nextRun(DateTime now, {bool fromNightTask = false}) =>
+      LocalBackupService.nextMidnight(
+        fromNightTask ? now.add(const Duration(minutes: 30)) : now,
+      );
 
   static Future<void> cancel() async {
     try {

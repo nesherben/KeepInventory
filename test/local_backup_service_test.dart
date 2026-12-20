@@ -32,9 +32,12 @@ void main() {
 
     final dest = join(dir.path, 'copia.db');
     final copy = LocalBackupService.snapshot(dest);
+    // Otra copia con el mismo nombre a la vez: hace cola
+    final again = LocalBackupService.snapshot(dest);
     // Lecturas de la app mientras se copia: esperan su turno y terminan
     final reads = [for (var i = 0; i < 5; i++) db.query('products')];
-    await Future.wait([copy, ...reads]).timeout(const Duration(seconds: 5));
+    await Future.wait([copy, again, ...reads])
+        .timeout(const Duration(seconds: 5));
 
     expect(db.isOpen, isTrue);
     expect(await File('$dest.tmp').exists(), isFalse);
@@ -138,6 +141,27 @@ void main() {
         'antes_de_restaurar_2026-11-01_1000.db',
       ]);
     });
+  });
+
+  test('borra los temporales abandonados, no los recientes', () {
+    expect(
+      LocalBackupService.abandonedTempsToDelete([
+        'keepinventory_2026-12-18_0230.db.tmp',
+        'keepinventory_2026-12-20_0230.db.tmp',
+        'keepinventory_2026-12-18_0230.db',
+        'ajeno.tmp',
+      ], DateTime(2026, 12, 20, 10)),
+      ['keepinventory_2026-12-18_0230.db.tmp'],
+    );
+  });
+
+  test('la tarea lanzada un instante antes no se repite esa noche', () {
+    final early = DateTime(2026, 12, 20, 23, 59, 59, 800);
+    expect(
+      BackupScheduler.nextRun(early, fromNightTask: true),
+      DateTime(2026, 12, 22),
+    );
+    expect(BackupScheduler.nextRun(early), DateTime(2026, 12, 21));
   });
 
   group('próxima medianoche', () {

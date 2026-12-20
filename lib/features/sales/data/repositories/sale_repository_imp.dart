@@ -57,4 +57,8 @@ class SaleRepositoryImpl implements SaleRepository {
   @override
   Future<void> setSaleHidden(int saleId, bool hidden) =>
       datasource.setSaleHidden(saleId, hidden);
+
+  @override
+  Future<void> setSalePaymentMethod(int saleId, PaymentMethod method) =>
+      datasource.setSalePaymentMethod(saleId, method);
 }

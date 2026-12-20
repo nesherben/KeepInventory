@@ -19,4 +19,7 @@ abstract class SaleRepository {
 
   /// Oculta o vuelve a mostrar un ticket (SALES-023); no toca nada más.
   Future<void> setSaleHidden(int saleId, bool hidden);
+
+  /// Corrige el método de pago de un ticket ya creado (SALES-026).
+  Future<void> setSalePaymentMethod(int saleId, PaymentMethod method);
 }

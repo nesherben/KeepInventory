@@ -522,6 +522,18 @@ class SaleLocalDatasource {
     );
   }
 
+  /// Corrige el método de pago de un ticket (SALES-026). Solo cambia el
+  /// registro: ni importes, ni stock, ni devoluciones.
+  Future<void> setSalePaymentMethod(int saleId, PaymentMethod method) async {
+    final database = await db;
+    await database.update(
+      'sales',
+      {'payment_method': method.dbValue},
+      where: 'id = ?',
+      whereArgs: [saleId],
+    );
+  }
+
   /// Catálogo de ferias (también las que aún no tienen tickets).
   Future<List<String>> getAvailableFairs() async {
     final database = await db;

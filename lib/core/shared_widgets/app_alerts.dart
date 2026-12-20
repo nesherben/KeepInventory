@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 
 import '../services/feedback_service.dart';
+import 'app_side_rail.dart';
 
 /// Sonido que acompaña a un aviso (CORE-023; solo suena en Play).
 enum AlertSound { save, delete, error, none }
@@ -125,7 +126,10 @@ abstract final class AppAlerts {
     // Siempre en la capa superior: igual por encima de una hoja, un diálogo
     // o la pantalla, sin tapar el teclado ni los botones flotantes de abajo
     final overlay = task.context.mounted
-        ? Overlay.maybeOf(task.context, rootOverlay: true)
+        ? Overlay.maybeOf(task.context, rootOverlay: true) ??
+              // Avisos sin pantalla propia: desde el contexto del navegador
+              // no se ve su capa, que cuelga de él
+              appNavigatorKey.currentState?.overlay
         : null;
     if (overlay != null) await _showToast(overlay, task);
 
