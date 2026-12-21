@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_side_rail.dart';
-import 'coach_marks.dart';
+import 'drawer_swipe.dart';
 
 /// Pantalla sencilla de la app: título, menú lateral y contenido.
 class MainScaffold extends StatefulWidget {
@@ -25,27 +25,10 @@ class MainScaffold extends StatefulWidget {
 class _MainScaffoldState extends State<MainScaffold> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  /// Dónde empezó el dedo, para abrir el menú deslizando a la derecha desde
-  /// cualquier punto, como en las demás pantallas (CORE-012).
-  Offset? _start;
-
-  void _onMove(PointerMoveEvent event) {
-    final start = _start;
-    if (start == null || CoachMarks.isShowing) return;
-    final moved = event.position - start;
-    if (moved.dx > 50 && moved.dy.abs() < 30) {
-      _start = null;
-      _scaffoldKey.currentState?.openDrawer();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Listener(
-      onPointerDown: (event) => _start = event.position,
-      onPointerMove: _onMove,
-      onPointerUp: (_) => _start = null,
-      onPointerCancel: (_) => _start = null,
+    return DrawerSwipe(
+      scaffoldKey: _scaffoldKey,
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(

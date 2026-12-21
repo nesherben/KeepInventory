@@ -29,6 +29,8 @@ import '../../../core/services/feedback_service.dart';
 
 import 'package:keepinventory/core/shared_widgets/list_motion.dart';
 
+import '../../../core/shared_widgets/drawer_swipe.dart';
+
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -45,9 +47,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchController = TextEditingController();
-
-  double? _startX;
-  double? _startY;
 
   bool _isLoading = true;
 
@@ -413,26 +412,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final hiddenCount = _sales.where((s) => s.hidden).length;
     final hasHidden = hiddenCount > 0;
 
-    return Listener(
-      onPointerDown: (event) {
-        _startX = event.position.dx;
-        _startY = event.position.dy;
-      },
-      onPointerMove: (event) {
-        if (_startX == null || _startY == null) return;
-        final dx = event.position.dx - _startX!;
-        final dy = event.position.dy - _startY!;
-
-        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
-          _startX = null;
-          _startY = null;
-          _scaffoldKey.currentState?.openDrawer();
-        }
-      },
-      onPointerUp: (_) {
-        _startX = null;
-        _startY = null;
-      },
+    return DrawerSwipe(
+      scaffoldKey: _scaffoldKey,
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(

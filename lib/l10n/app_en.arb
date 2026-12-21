@@ -1463,5 +1463,6 @@
   "backupCompareLastSale": "Last sale",
   "backupFewerSales": "The backup has {sales, plural, =1{1 sale} other{{sales} sales}} fewer.",
   "backupFewerProducts": "The backup has {products, plural, =1{1 product} other{{products} products}} fewer.",
-  "backupFewerBoth": "The backup has {sales, plural, =1{1 sale} other{{sales} sales}} and {products, plural, =1{1 product} other{{products} products}} fewer."
+  "backupFewerBoth": "The backup has {sales, plural, =1{1 sale} other{{sales} sales}} and {products, plural, =1{1 product} other{{products} products}} fewer.",
+  "searchCombo": "Search combo by name..."
 }

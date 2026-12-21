@@ -2738,5 +2738,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "searchCombo": "Buscar combo por nombre..."
 }

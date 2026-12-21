@@ -19,6 +19,8 @@ import 'widgets/history_filters_bar.dart';
 
 import 'package:keepinventory/core/shared_widgets/list_motion.dart';
 
+import '../../../core/shared_widgets/drawer_swipe.dart';
+
 /// Historial de cambios de configuración: lista cronológica (lo más nuevo
 /// arriba) agrupada por día, con búsqueda, filtros y detalle de cada entrada.
 class HistoryChangesScreen extends StatefulWidget {
@@ -47,8 +49,6 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
 
   // Gesto de deslizar hacia la derecha para abrir el menú lateral
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  double? _startX;
-  double? _startY;
 
   // Guía de la pantalla (mini tutorial): elementos que se iluminan
   final _filtersKey = GlobalKey();
@@ -141,25 +141,8 @@ class _HistoryChangesScreenState extends State<HistoryChangesScreen> {
     final visible = _filter.apply(_entries);
     final groups = groupChangesByDay(visible);
 
-    return Listener(
-      onPointerDown: (event) {
-        _startX = event.position.dx;
-        _startY = event.position.dy;
-      },
-      onPointerMove: (event) {
-        if (_startX == null || _startY == null) return;
-        final dx = event.position.dx - _startX!;
-        final dy = event.position.dy - _startY!;
-        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
-          _startX = null;
-          _startY = null;
-          _scaffoldKey.currentState?.openDrawer();
-        }
-      },
-      onPointerUp: (_) {
-        _startX = null;
-        _startY = null;
-      },
+    return DrawerSwipe(
+      scaffoldKey: _scaffoldKey,
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(

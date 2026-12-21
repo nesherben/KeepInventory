@@ -39,6 +39,8 @@ import 'package:keepinventory/core/shared_widgets/list_motion.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
+import '../../../core/shared_widgets/drawer_swipe.dart';
+
 class PromotionsScreen extends StatefulWidget {
   const PromotionsScreen({super.key});
 
@@ -58,9 +60,6 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
   // Llave y variables para el gesto global de deslizamiento
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final TextEditingController _searchController = TextEditingController();
-
-  double? _startX;
-  double? _startY;
 
   List<Promotion> _promotions = [];
   bool _isLoading = true;
@@ -448,27 +447,8 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
       return promo.name.toLowerCase().contains(_searchQuery.toLowerCase());
     }).toList();
 
-    return Listener(
-      onPointerDown: (event) {
-        _startX = event.position.dx;
-        _startY = event.position.dy;
-      },
-      onPointerMove: (event) {
-        if (_startX == null || _startY == null) return;
-        final dx = event.position.dx - _startX!;
-        final dy = event.position.dy - _startY!;
-
-        // Gesto horizontal hacia la derecha de más de 50px sin desviación vertical excesiva
-        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
-          _startX = null;
-          _startY = null;
-          _scaffoldKey.currentState?.openDrawer();
-        }
-      },
-      onPointerUp: (_) {
-        _startX = null;
-        _startY = null;
-      },
+    return DrawerSwipe(
+      scaffoldKey: _scaffoldKey,
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(
@@ -488,15 +468,41 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
             ? LoadErrorState(onRetry: _loadPromotions)
             : Column(
                 children: [
+                  // Pestañas arriba, como en la Caja
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: AppTabs<int>(
+                      tabs: [
+                        AppTab(
+                          0,
+                          context.l10n.promotionsTab,
+                          Icons.local_offer_outlined,
+                        ),
+                        AppTab(
+                          1,
+                          context.l10n.combosTab,
+                          Icons.extension_outlined,
+                        ),
+                      ],
+                      selected: _tab,
+                      onChanged: (tab) {
+                        FeedbackService.select();
+                        setState(() => _tab = tab);
+                      },
+                    ),
+                  ),
+
                   // --- 💡 BARRA DE BÚSQUEDA ---
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     child: TextField(
                       controller: _searchController,
                       onChanged: (value) =>
                           setState(() => _searchQuery = value),
                       decoration: InputDecoration(
-                        hintText: context.l10n.searchPromotion,
+                        hintText: _tab == 1
+                            ? context.l10n.searchCombo
+                            : context.l10n.searchPromotion,
                         prefixIcon: const Icon(Icons.search, size: 20),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
@@ -509,33 +515,6 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                               )
                             : null,
                         fillColor: Theme.of(context).cardColor,
-                      ),
-                    ),
-                  ),
-
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<int>(
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: 0,
-                            icon: const Icon(Icons.local_offer_outlined),
-                            label: Text(context.l10n.promotionsTab),
-                          ),
-                          ButtonSegment(
-                            value: 1,
-                            icon: const Icon(Icons.extension_outlined),
-                            label: Text(context.l10n.combosTab),
-                          ),
-                        ],
-                        selected: {_tab},
-                        onSelectionChanged: (v) {
-                          FeedbackService.select();
-                          setState(() => _tab = v.first);
-                        },
                       ),
                     ),
                   ),

@@ -7692,6 +7692,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'La copia tiene {sales, plural, =1{1 venta} other{{sales} ventas}} y {products, plural, =1{1 producto} other{{products} productos}} menos.'**
   String backupFewerBoth(int sales, int products);
+
+  /// No description provided for @searchCombo.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar combo por nombre...'**
+  String get searchCombo;
 }
 
 class _AppLocalizationsDelegate

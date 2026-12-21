@@ -9,6 +9,7 @@ import '../../../core/services/file_opener.dart';
 import '../../../core/services/local_backup_service.dart';
 import '../../../core/shared_widgets/app_alerts.dart';
 import '../../../core/shared_widgets/app_side_rail.dart' show appDrawer;
+import '../../../core/shared_widgets/drawer_swipe.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/shared_widgets/coach_marks.dart';
 import '../../../core/utils/app_numbers.dart';
@@ -93,6 +94,7 @@ class ExportScreen extends StatefulWidget {
 }
 
 class _ExportScreenState extends State<ExportScreen> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
   late ExportOptions _options = widget.initial;
   late final ExportService _service = widget.service ?? ExportService();
   bool _busy = false;
@@ -175,6 +177,11 @@ class _ExportScreenState extends State<ExportScreen> {
   void _set(ExportOptions options) {
     FeedbackService.select();
     setState(() => _options = options);
+  }
+
+  /// Envuelve el contenido con el gesto de cambiar de modo deslizando.
+  Widget _modeSwipe(Widget child) {
+    return child;
   }
 
   String _periodLabel(ExportPeriod p) => ExportService.describePeriod(
@@ -570,7 +577,9 @@ class _ExportScreenState extends State<ExportScreen> {
     ];
     final leading = <Widget>[...whatSection, ...periodSection];
 
-    return Scaffold(
+    final drawer = widget.fromMenu ? appDrawer(context) : null;
+    final scaffold = Scaffold(
+      key: _scaffoldKey,
       appBar: AppBar(
         title: Text(l10n.exportTitle),
         actions: [
@@ -579,60 +588,66 @@ class _ExportScreenState extends State<ExportScreen> {
           ),
         ],
       ),
-      drawer: widget.fromMenu ? appDrawer(context) : null,
-      body: Builder(
-        builder: (context) {
-          Widget? header(double h) => modeHeader == null
-              ? null
-              : Padding(
-                  padding: EdgeInsets.fromLTRB(h, page, h, AppSpacing.sm),
-                  child: KeyedSubtree(key: _modeKey, child: modeHeader),
-                );
-          Widget bottom(double h) => DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              border: Border(top: BorderSide(color: colors.outlineVariant)),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(h, AppSpacing.md, h, page),
-                child: Column(
-                  key: _exportKey,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    summaryBox,
-                    const SizedBox(height: AppSpacing.sm),
-                    exportButton,
-                  ],
-                ),
+      drawer: drawer,
+      body: _modeSwipe(
+        Builder(
+          builder: (context) {
+            Widget? header(double h) => modeHeader == null
+                ? null
+                : Padding(
+                    padding: EdgeInsets.fromLTRB(h, page, h, AppSpacing.sm),
+                    child: KeyedSubtree(key: _modeKey, child: modeHeader),
+                  );
+            Widget bottom(double h) => DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border(top: BorderSide(color: colors.outlineVariant)),
               ),
-            ),
-          );
-          return Column(
-            children: [
-              ?header(side),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    side,
-                    modeHeader == null ? page : AppSpacing.sm,
-                    side,
-                    page,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(h, AppSpacing.md, h, page),
+                  child: Column(
+                    key: _exportKey,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      summaryBox,
+                      const SizedBox(height: AppSpacing.sm),
+                      exportButton,
+                    ],
                   ),
-                  children: [
-                    ...leading,
-                    ...outputSection,
-                  ],
                 ),
               ),
-              bottom(side),
-            ],
-          );
-        },
+            );
+            return Column(
+              children: [
+                ?header(side),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      side,
+                      modeHeader == null ? page : AppSpacing.sm,
+                      side,
+                      page,
+                    ),
+                    children: [
+                      ...leading,
+                      ...outputSection,
+                    ],
+                  ),
+                ),
+                bottom(side),
+              ],
+            );
+          },
+        ),
       ),
     );
+    // Desde el menú, deslizar a la derecha abre el menú como en sus hermanas
+    // (CORE-012); desde el historial no hay menú, solo la flecha de atrás
+    if (drawer == null) return scaffold;
+    return DrawerSwipe(scaffoldKey: _scaffoldKey, child: scaffold);
   }
 }
 

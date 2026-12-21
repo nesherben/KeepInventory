@@ -4720,4 +4720,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'The backup has $_temp0 and $_temp1 fewer.';
   }
+
+  @override
+  String get searchCombo => 'Search combo by name...';
 }

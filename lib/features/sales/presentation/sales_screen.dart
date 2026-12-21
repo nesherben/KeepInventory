@@ -64,6 +64,8 @@ import '../domain/payment_method.dart';
 
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
+import '../../../core/shared_widgets/drawer_swipe.dart';
+
 class SalesScreen extends StatefulWidget {
   const SalesScreen({super.key});
 
@@ -102,9 +104,6 @@ class _SalesScreenState extends State<SalesScreen>
   final TextEditingController _productSearchController =
       TextEditingController();
   final TextEditingController _packSearchController = TextEditingController();
-
-  double? _startX;
-  double? _startY;
 
   List<Product> _products = [];
   List<Pack> _packs = [];
@@ -1035,33 +1034,9 @@ class _SalesScreenState extends State<SalesScreen>
     _saveCartSession();
     return AppBackScope(
       onBack: _collapseCart,
-      child: Listener(
-        onPointerDown: (event) {
-          _startX = event.position.dx;
-          _startY = event.position.dy;
-        },
-        onPointerMove: (event) {
-          if (_startX == null || _startY == null) return;
-          final dx = event.position.dx - _startX!;
-          final dy = event.position.dy - _startY!;
-
-          if (!CoachMarks.isShowing &&
-              _tabController.index == 0 &&
-              dx > 50 &&
-              dy.abs() < 30) {
-            _startX = null;
-            _startY = null;
-            _scaffoldKey.currentState?.openDrawer();
-          }
-        },
-        onPointerUp: (_) {
-          _startX = null;
-          _startY = null;
-        },
-        onPointerCancel: (_) {
-          _startX = null;
-          _startY = null;
-        },
+      child: DrawerSwipe(
+        scaffoldKey: _scaffoldKey,
+        canOpen: () => _tabController.index == 0,
         // Recuerda el último toque: origen del vuelo al carrito
         child: Listener(
           onPointerDown: (event) => _lastPointer = event.position,
@@ -1077,21 +1052,33 @@ class _SalesScreenState extends State<SalesScreen>
                         CoachGuide.replay(context, 'sales', _guideSteps),
                   ),
               ],
-              bottom: TabBar(
-                key: _tabsKey,
-                controller: _tabController,
-                tabs: [
-                  // En pantallas bajas (móvil en horizontal) sin icono: deja
-                  // más alto al catálogo y al carrito
-                  Tab(
-                    icon: shortScreen ? null : const Icon(Icons.inventory_2),
-                    text: context.l10n.salesProductsTab,
+              // Mismas pestañas que Ofertas o Documentos; siguen al
+              // deslizamiento del catálogo (la vibración la pone el listener)
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(56),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: AppTabs<int>(
+                    key: _tabsKey,
+                    // En pantallas bajas (móvil en horizontal) sin icono:
+                    // deja más alto al catálogo y al carrito
+                    showIcons: !shortScreen,
+                    tabs: [
+                      AppTab(
+                        0,
+                        context.l10n.salesProductsTab,
+                        Icons.inventory_2_outlined,
+                      ),
+                      AppTab(
+                        1,
+                        context.l10n.salesPacksTab,
+                        Icons.card_giftcard_outlined,
+                      ),
+                    ],
+                    selected: _shownTab,
+                    onChanged: _tabController.animateTo,
                   ),
-                  Tab(
-                    icon: shortScreen ? null : const Icon(Icons.card_giftcard),
-                    text: context.l10n.salesPacksTab,
-                  ),
-                ],
+                ),
               ),
             ),
             drawer: appDrawer(context),

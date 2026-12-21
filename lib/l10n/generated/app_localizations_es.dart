@@ -4753,4 +4753,7 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return 'La copia tiene $_temp0 y $_temp1 menos.';
   }
+
+  @override
+  String get searchCombo => 'Buscar combo por nombre...';
 }

@@ -51,6 +51,8 @@ import '../../../core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/list_motion.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
+import '../../../core/shared_widgets/drawer_swipe.dart';
+
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
 
@@ -71,9 +73,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
   final ScrollController _horizontalScrollController = ScrollController();
   final ScrollController _verticalScrollController = ScrollController();
   final TextEditingController _searchController = TextEditingController();
-
-  double? _startX;
-  double? _startY;
 
   List<Product> _products = [];
   Map<int, Promotion> _promotionsMap = {};
@@ -538,33 +537,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
         _exitSelecting();
         return true;
       },
-      child: Listener(
-        onPointerDown: (event) {
-          _startX = event.position.dx;
-          _startY = event.position.dy;
-        },
-        onPointerMove: (event) {
-          if (_startX == null || _startY == null) return;
-          final dx = event.position.dx - _startX!;
-          final dy = event.position.dy - _startY!;
-
-          final bool isAtStartOfTable =
-              !_horizontalScrollController.hasClients ||
-              _horizontalScrollController.offset <= 0;
-
-          if (!CoachMarks.isShowing &&
-              isAtStartOfTable &&
-              dx > 50 &&
-              dy.abs() < 30) {
-            _startX = null;
-            _startY = null;
-            _scaffoldKey.currentState?.openDrawer();
-          }
-        },
-        onPointerUp: (_) {
-          _startX = null;
-          _startY = null;
-        },
+      child: DrawerSwipe(
+        scaffoldKey: _scaffoldKey,
+        // Con la tabla desplazada, el gesto es de la tabla
+        canOpen: () =>
+            !_horizontalScrollController.hasClients ||
+            _horizontalScrollController.offset <= 0,
         child: Scaffold(
           key: _scaffoldKey,
           appBar: _selecting

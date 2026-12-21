@@ -49,6 +49,8 @@ import 'widgets/update_download_banner.dart';
 import 'package:keepinventory/core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
+import '../../../core/shared_widgets/drawer_swipe.dart';
+
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -62,10 +64,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   );
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
-  // 💡 Restauradas las variables para controlar el gesto táctil
-  double? _startX;
-  double? _startY;
 
   bool _isLoading = true;
 
@@ -649,26 +647,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final bool isWideScreen = screenWidth >= 600;
 
-    return Listener(
-      onPointerDown: (event) {
-        _startX = event.position.dx;
-        _startY = event.position.dy;
-      },
-      onPointerMove: (event) {
-        if (_startX == null || _startY == null) return;
-        final dx = event.position.dx - _startX!;
-        final dy = event.position.dy - _startY!;
-
-        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
-          _startX = null;
-          _startY = null;
-          _scaffoldKey.currentState?.openDrawer();
-        }
-      },
-      onPointerUp: (_) {
-        _startX = null;
-        _startY = null;
-      },
+    return DrawerSwipe(
+      scaffoldKey: _scaffoldKey,
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(
@@ -710,17 +690,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             child: CircularProgressIndicator(
                               value: update.progress,
                               strokeWidth: 3,
-                              backgroundColor: Theme.of(
-                                context,
-                              ).colorScheme.outlineVariant,
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant,
                             ),
                           )
                         : const Icon(Icons.system_update_alt),
                     onPressed: () => _checkForAppUpdates(manual: true),
                     tooltip: downloading
-                        ? context.l10n.updateDownloading(
-                            _updatePercent(update),
-                          )
+                        ? context.l10n.updateDownloading(_updatePercent(update))
                         : context.l10n.searchUpdates,
                   );
                 },

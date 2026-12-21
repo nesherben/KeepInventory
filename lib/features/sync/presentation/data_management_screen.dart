@@ -27,6 +27,8 @@ import 'widgets/drive_backup_section.dart';
 
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
+import '../../../core/shared_widgets/drawer_swipe.dart';
+
 class DataManagementScreen extends StatefulWidget {
   const DataManagementScreen({super.key});
 
@@ -36,9 +38,6 @@ class DataManagementScreen extends StatefulWidget {
 
 class _DataManagementScreenState extends State<DataManagementScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
-  double? _startX;
-  double? _startY;
 
   bool _isImporting = false;
   bool _isDeleting = false;
@@ -414,26 +413,8 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
       ),
     );
 
-    return Listener(
-      onPointerDown: (event) {
-        _startX = event.position.dx;
-        _startY = event.position.dy;
-      },
-      onPointerMove: (event) {
-        if (_startX == null || _startY == null) return;
-        final dx = event.position.dx - _startX!;
-        final dy = event.position.dy - _startY!;
-
-        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
-          _startX = null;
-          _startY = null;
-          _scaffoldKey.currentState?.openDrawer();
-        }
-      },
-      onPointerUp: (_) {
-        _startX = null;
-        _startY = null;
-      },
+    return DrawerSwipe(
+      scaffoldKey: _scaffoldKey,
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(

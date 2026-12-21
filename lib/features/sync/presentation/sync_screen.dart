@@ -20,6 +20,8 @@ import '../../../core/theme/app_colors.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 import 'package:keepinventory/core/services/feedback_service.dart';
 
+import '../../../core/shared_widgets/drawer_swipe.dart';
+
 /// Sincronización entre dos móviles mediante QR.
 ///
 /// - "Emitir sin Wi‑Fi": el emisor crea un punto de acceso temporal y el QR
@@ -35,9 +37,6 @@ class SyncScreen extends StatefulWidget {
 
 class _SyncScreenState extends State<SyncScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
-  double? _startX;
-  double? _startY;
 
   /// Invitación activa mientras este móvil emite.
   SyncInvite? _invite;
@@ -385,25 +384,8 @@ class _SyncScreenState extends State<SyncScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Listener(
-      onPointerDown: (event) {
-        _startX = event.position.dx;
-        _startY = event.position.dy;
-      },
-      onPointerMove: (event) {
-        if (_startX == null || _startY == null) return;
-        final dx = event.position.dx - _startX!;
-        final dy = event.position.dy - _startY!;
-        if (!CoachMarks.isShowing && dx > 50 && dy.abs() < 30) {
-          _startX = null;
-          _startY = null;
-          _scaffoldKey.currentState?.openDrawer();
-        }
-      },
-      onPointerUp: (_) {
-        _startX = null;
-        _startY = null;
-      },
+    return DrawerSwipe(
+      scaffoldKey: _scaffoldKey,
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(

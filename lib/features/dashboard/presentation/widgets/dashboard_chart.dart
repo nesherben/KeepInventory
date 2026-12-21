@@ -318,26 +318,28 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
   // ---------------------------------------------------------------------------
 
   Widget _buildFilter() {
-    return SegmentedButton<_GroupFilter>(
-      showSelectedIcon: false,
-      segments: [
-        ButtonSegment(
-          value: _GroupFilter.all,
-          label: Text(context.l10n.chartFilterAll),
+    return AppTabs<_GroupFilter>(
+      tabs: [
+        AppTab(
+          _GroupFilter.all,
+          context.l10n.chartFilterAll,
+          Icons.bar_chart_outlined,
         ),
-        ButtonSegment(
-          value: _GroupFilter.fairs,
-          label: Text(context.l10n.chartFairs),
+        AppTab(
+          _GroupFilter.fairs,
+          context.l10n.chartFairs,
+          Icons.storefront_outlined,
         ),
-        ButtonSegment(
-          value: _GroupFilter.days,
-          label: Text(context.l10n.chartDays),
+        AppTab(
+          _GroupFilter.days,
+          context.l10n.chartDays,
+          Icons.calendar_today_outlined,
         ),
       ],
-      selected: {_filter},
-      onSelectionChanged: (s) {
+      selected: _filter,
+      onChanged: (filter) {
         FeedbackService.select();
-        _setFilter(s.first);
+        _setFilter(filter);
       },
     );
   }

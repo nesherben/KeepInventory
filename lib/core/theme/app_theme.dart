@@ -68,8 +68,13 @@ abstract final class AppTheme {
                   ),
                   Colors.white,
                 ),
+          // En oscuro, lo que va sobre el color (bolita de los interruptores,
+          // ✓ de las casillas, texto de los botones) es tinta oscura sin
+          // tono: el verde fijo de antes teñía todo con cualquier color
           onPrimary: isDark
-              ? AppColors.darkOnPrimary
+              ? HSLColor.fromColor(
+                  AppColors.darkOnPrimary,
+                ).withSaturation(0).toColor()
               : _onLightPrimary(legibleOnWhite(fallbackPrimary)),
           secondary: isDark ? AppColors.darkAccent : AppColors.accent,
           tertiary: AppColors.success,

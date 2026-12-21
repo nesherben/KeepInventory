@@ -1062,3 +1062,56 @@ class _BounceOnChangeState extends State<BounceOnChange>
     child: widget.child,
   );
 }
+
+/// Una pestaña de [AppTabs]: valor, nombre e icono.
+class AppTab<T> {
+  const AppTab(this.value, this.label, this.icon);
+
+  final T value;
+  final String label;
+  final IconData icon;
+}
+
+/// Pestañas de una pantalla (Caja, Ofertas, Documentos, gráfico de balance):
+/// siempre el mismo selector segmentado a todo el ancho, con icono y nombre.
+/// El sonido y la vibración al cambiar los pone cada pantalla.
+class AppTabs<T> extends StatelessWidget {
+  const AppTabs({
+    super.key,
+    required this.tabs,
+    required this.selected,
+    required this.onChanged,
+    this.showIcons = true,
+  });
+
+  final List<AppTab<T>> tabs;
+  final T selected;
+
+  /// null = desactivadas (por ejemplo, mientras se genera un archivo).
+  final ValueChanged<T>? onChanged;
+
+  /// Sin iconos en pantallas muy bajas (móvil en horizontal).
+  final bool showIcons;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<T>(
+        showSelectedIcon: false,
+        segments: [
+          for (final tab in tabs)
+            ButtonSegment(
+              value: tab.value,
+              icon: showIcons ? Icon(tab.icon) : null,
+              label: Text(tab.label, maxLines: 1),
+            ),
+        ],
+        selected: {selected},
+        onSelectionChanged: onChanged == null
+            ? null
+            : (values) => onChanged!(values.first),
+      ),
+    );
+  }
+}
