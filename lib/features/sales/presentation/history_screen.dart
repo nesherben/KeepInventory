@@ -58,6 +58,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
   /// «Mostrar ocultos» (SALES-023): solo dura mientras se está en la pantalla.
   bool _showHidden = false;
 
+  /// Días y ferias que el usuario ha abierto o cerrado (SALES-010); el resto
+  /// sigue la regla de [_isExpanded]. Solo dura mientras se está en la pantalla.
+  final Map<String, bool> _expanded = {};
+
+  /// Lo mismo durante una búsqueda: se olvida al cambiar el texto.
+  final Map<String, bool> _searchExpanded = {};
+
   /// Tablet: ticket cuyo detalle se ve en el panel de la derecha.
   int? _selectedSaleId;
 
@@ -330,6 +337,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
+  /// Solo el grupo más reciente sale abierto. Al buscar salen todos: lo
+  /// encontrado no puede quedar escondido.
+  bool _isExpanded(SaleHistoryGroup group, int index) => _searchQuery.isEmpty
+      ? _expanded[group.key] ?? index == 0
+      : _searchExpanded[group.key] ?? true;
+
+  void _setExpanded(SaleHistoryGroup group, bool expanded) => setState(
+    () => (_searchQuery.isEmpty ? _expanded : _searchExpanded)[group.key] =
+        expanded,
+  );
+
+  void _setSearch(String query) => setState(() {
+    _searchQuery = query;
+    _searchExpanded.clear();
+  });
+
   /// Tablet: lista de tickets a la izquierda y detalle del seleccionado a la
   /// derecha (devolver sin perder de vista la lista).
   Widget _buildTwoPanes(List<SaleHistoryGroup> groups) {
@@ -353,6 +376,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
               onToggleHidden: _toggleHidden,
               onChangePayment: _changePayment,
               onExport: _exportGroup,
+              expanded: _isExpanded(groups[index], index),
+              onExpandedChanged: (v) => _setExpanded(groups[index], v),
               selectedSaleId: selected.id,
               onSelectSale: (sale) => setState(() => _selectedSaleId = sale.id),
             ),
@@ -447,8 +472,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: TextField(
                             key: _targetKey,
                             controller: _searchController,
-                            onChanged: (value) =>
-                                setState(() => _searchQuery = value),
+                            onChanged: _setSearch,
                             decoration: InputDecoration(
                               hintText: context.l10n.searchHistory,
                               prefixIcon: const Icon(Icons.search, size: 20),
@@ -458,7 +482,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       icon: const Icon(Icons.close, size: 18),
                                       onPressed: () {
                                         _searchController.clear();
-                                        setState(() => _searchQuery = '');
+                                        _setSearch('');
                                       },
                                     )
                                   : null,
@@ -521,6 +545,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   onToggleHidden: _toggleHidden,
                                   onChangePayment: _changePayment,
                                   onExport: _exportGroup,
+                                  expanded: _isExpanded(groups[index], index),
+                                  onExpandedChanged: (v) =>
+                                      _setExpanded(groups[index], v),
                                 ),
                               );
                             },

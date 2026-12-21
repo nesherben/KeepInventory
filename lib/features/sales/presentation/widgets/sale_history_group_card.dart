@@ -12,7 +12,7 @@ import 'sales_ui_utils.dart';
 
 import 'package:keepinventory/core/services/feedback_service.dart';
 
-class SaleHistoryGroupCard extends StatelessWidget {
+class SaleHistoryGroupCard extends StatefulWidget {
   const SaleHistoryGroupCard({
     super.key,
     required this.group,
@@ -21,6 +21,8 @@ class SaleHistoryGroupCard extends StatelessWidget {
     required this.onToggleHidden,
     required this.onChangePayment,
     required this.onExport,
+    this.expanded = true,
+    this.onExpandedChanged,
     this.selectedSaleId,
     this.onSelectSale,
   });
@@ -42,8 +44,49 @@ class SaleHistoryGroupCard extends StatelessWidget {
   /// Exporta los tickets de este grupo (EXP-001).
   final ValueChanged<SaleHistoryGroup> onExport;
 
+  /// Si se ven sus tickets o solo la cabecera (SALES-010). Lo decide la
+  /// pantalla, que recuerda lo que el usuario abre y cierra.
+  final bool expanded;
+  final ValueChanged<bool>? onExpandedChanged;
+
+  @override
+  State<SaleHistoryGroupCard> createState() => _SaleHistoryGroupCardState();
+}
+
+class _SaleHistoryGroupCardState extends State<SaleHistoryGroupCard> {
+  late bool _shown = widget.expanded;
+
+  /// Cambia cuando la pantalla abre o cierra el grupo (p. ej. al buscar):
+  /// `ExpansionTile` solo mira `initiallyExpanded` al crearse.
+  int _generation = 0;
+
+  @override
+  void didUpdateWidget(SaleHistoryGroupCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.expanded != _shown) {
+      _shown = widget.expanded;
+      _generation++;
+    }
+  }
+
+  void _onExpansionChanged(bool expanded) {
+    FeedbackService.select();
+    _shown = expanded;
+    widget.onExpandedChanged?.call(expanded);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final SaleHistoryGroupCard(
+      :group,
+      :onAssignFair,
+      :onRefund,
+      :onToggleHidden,
+      :onChangePayment,
+      :onExport,
+      :selectedSaleId,
+      :onSelectSale,
+    ) = widget;
     final theme = Theme.of(context);
     final baseColor = group.isFair
         ? theme.colorScheme.secondary
@@ -59,8 +102,9 @@ class SaleHistoryGroupCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: ExpansionTile(
-        onExpansionChanged: (_) => FeedbackService.select(),
-        initiallyExpanded: true,
+        key: ValueKey((group.key, _generation)),
+        onExpansionChanged: _onExpansionChanged,
+        initiallyExpanded: _shown,
         backgroundColor: theme.colorScheme.surface,
         collapsedBackgroundColor: headerColor,
         shape: const Border(),
@@ -196,7 +240,7 @@ class SaleHistoryGroupCard extends StatelessWidget {
                             key: ValueKey(sale.id),
                             sale: sale,
                             selected: sale.id == selectedSaleId,
-                            onTap: () => onSelectSale!(sale),
+                            onTap: () => onSelectSale(sale),
                           )
                         : _SaleTicketCard(
                             key: ValueKey(sale.id),

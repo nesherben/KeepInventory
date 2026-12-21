@@ -184,6 +184,68 @@ void main() {
     },
   );
 
+  testWidgets('a group follows the screen and reports taps', (tester) async {
+    const locale = Locale('es');
+    final localizations = await AppLocalizations.delegate.load(locale);
+    final group = SaleHistoryGroup(
+      key: 'day:02/10/2026',
+      datePrefix: '2026-10-02',
+      sales: [
+        Sale(
+          id: 5,
+          date: DateTime(2026, 10, 2, 14, 5),
+          totalAmount: 10,
+          items: const [],
+        ),
+      ],
+    );
+    final changes = <bool>[];
+    Future<void> pump(bool expanded) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: SaleHistoryGroupCard(
+                group: group,
+                expanded: expanded,
+                onExpandedChanged: changes.add,
+                onAssignFair: (_, _) {},
+                onRefund: (_) {},
+                onToggleHidden: (_) {},
+                onChangePayment: (_) {},
+                onExport: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final ticket = find.text(localizations.ticketTitle('5'));
+    // Plegado: cabecera con su total, sin tickets
+    await pump(false);
+    expect(find.text(group.label), findsOneWidget);
+    expect(find.textContaining('10,00'), findsWidgets);
+    expect(ticket, findsNothing);
+
+    await tester.tap(find.text(group.label));
+    await tester.pumpAndSettle();
+    expect(ticket, findsOneWidget);
+    expect(changes, [true]);
+
+    // La pantalla lo pliega y lo abre (p. ej. al buscar) sin avisar de vuelta
+    await pump(true);
+    await pump(false);
+    expect(ticket, findsNothing);
+    await pump(true);
+    expect(ticket, findsOneWidget);
+    expect(changes, [true]);
+  });
+
   testWidgets('hidden tickets count in the total and are tagged', (
     tester,
   ) async {
