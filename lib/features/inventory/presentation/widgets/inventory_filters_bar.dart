@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/shared_widgets/app_ui.dart';
+import 'package:keepinventory/core/shared_widgets/menu_option.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../domain/inventory_view.dart';
@@ -56,17 +57,16 @@ class InventoryFiltersBar extends StatelessWidget {
         onCategoryChanged(id == -1 ? null : id);
       },
       itemBuilder: (context) => [
-        CheckedPopupMenuItem(
+        MenuOption(
           value: -1,
-          checked: selected == null,
-          child: Text(context.l10n.categoryAll),
+          selected: selected == null,
+          label: context.l10n.categoryAll,
         ),
-        const PopupMenuDivider(),
         for (final entry in names)
-          CheckedPopupMenuItem(
+          MenuOption(
             value: entry.key,
-            checked: selected == entry.key,
-            child: Text(entry.value),
+            selected: selected == entry.key,
+            label: entry.value,
           ),
       ],
       child: IgnorePointer(
@@ -91,30 +91,12 @@ class InventoryFiltersBar extends StatelessWidget {
     final arrow = ascending ? Icons.arrow_upward : Icons.arrow_downward;
     const defaultChoice = -1;
 
-    PopupMenuItem<int> option(int value, String label, bool selected) =>
-        PopupMenuItem<int>(
+    MenuOption<int> option(int value, String label, bool selected) =>
+        MenuOption(
           value: value,
-          child: Row(
-            children: [
-              SizedBox(
-                width: 28,
-                child: selected
-                    ? Icon(
-                        value == defaultChoice ? Icons.check : arrow,
-                        size: 18,
-                        color: colors.primary,
-                      )
-                    : null,
-              ),
-              Text(
-                label,
-                style: TextStyle(
-                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                  color: selected ? colors.primary : null,
-                ),
-              ),
-            ],
-          ),
+          label: label,
+          selected: selected,
+          selectedIcon: value == defaultChoice ? Icons.check : arrow,
         );
 
     return PopupMenuButton<int>(
@@ -131,7 +113,6 @@ class InventoryFiltersBar extends StatelessWidget {
           context.l10n.inventorySortDefault,
           active == null,
         ),
-        const PopupMenuDivider(),
         for (final criterion in InventorySort.values)
           option(
             criterion.index,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/shared_widgets/menu_option.dart';
 import '../../domain/change_entry.dart';
 import '../../domain/change_log_filter.dart';
 import '../history_texts.dart';
@@ -94,7 +95,6 @@ class HistoryFiltersBar extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               PopupMenuButton<HistoryDateRange>(
                 tooltip: _rangeLabel(context, dateRange),
-                initialValue: dateRange,
                 onSelected: (range) {
                   FeedbackService.select();
                   onDateRangeChanged(range);
@@ -107,9 +107,10 @@ class HistoryFiltersBar extends StatelessWidget {
                 ),
                 itemBuilder: (context) => [
                   for (final range in HistoryDateRange.values)
-                    PopupMenuItem(
+                    MenuOption(
                       value: range,
-                      child: Text(_rangeLabel(context, range)),
+                      selected: range == dateRange,
+                      label: _rangeLabel(context, range),
                     ),
                 ],
               ),

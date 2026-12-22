@@ -37,21 +37,21 @@ class AppDrawer extends StatelessWidget {
     'gray',
   ];
 
-  /// Paleta suave y armónica (la misma familia que los iconos de Play):
-  /// tonos pastel en el tema claro y más sobrios (menos saturados) en el
-  /// oscuro. Los iconos usan los colores base (`tool/icons`).
+  /// Paleta limpia y armónica: en claro, tonos intensos que se leen sobre
+  /// blanco (4,5:1); en oscuro, los mismos en luminoso. Se eligen a mano:
+  /// oscurecer un pastel los dejaba embarrados (el amarillo salía oliva).
   static Color? colorForKey(String key, {bool dark = false}) => switch (key) {
-    'blue' => dark ? const Color(0xFF8FA2CF) : const Color(0xFFA7B9E8),
-    'teal' => dark ? const Color(0xFF7FADA5) : const Color(0xFF9CCFC5),
-    'purple' => dark ? const Color(0xFFA89CCB) : const Color(0xFFC3B5E8),
-    'red' => dark ? const Color(0xFFC4958B) : const Color(0xFFE9B3A7),
-    'orange' => dark ? const Color(0xFFC4A982) : const Color(0xFFEBC890),
-    'sky' => dark ? const Color(0xFF82ABBC) : const Color(0xFF9DCFE3),
-    'green' => dark ? const Color(0xFF93B085) : const Color(0xFFAFD3A0),
-    'yellow' => dark ? const Color(0xFFBDB379) : const Color(0xFFE6DA8F),
-    'brown' => dark ? const Color(0xFFB39E8C) : const Color(0xFFD3BBA6),
-    'pink' => dark ? const Color(0xFFC792A9) : const Color(0xFFEBB0C9),
-    'gray' => dark ? const Color(0xFFA0A6AD) : const Color(0xFFBFC5CC),
+    'blue' => dark ? const Color(0xFFB4C5FF) : const Color(0xFF3B5FC0),
+    'sky' => dark ? const Color(0xFF8FD0EC) : const Color(0xFF0E7396),
+    'teal' => dark ? const Color(0xFF86D3C4) : const Color(0xFF14776C),
+    'green' => dark ? const Color(0xFFA8D597) : const Color(0xFF3F7D34),
+    'yellow' => dark ? const Color(0xFFF0CF6B) : const Color(0xFF8F6A00),
+    'orange' => dark ? const Color(0xFFFFB784) : const Color(0xFFB4540F),
+    'brown' => dark ? const Color(0xFFE0BFA9) : const Color(0xFF80594A),
+    'red' => dark ? const Color(0xFFFFB4A6) : const Color(0xFFB8473A),
+    'pink' => dark ? const Color(0xFFFFB0CD) : const Color(0xFFB53C74),
+    'purple' => dark ? const Color(0xFFCFBDFF) : const Color(0xFF7050BC),
+    'gray' => dark ? const Color(0xFFBEC7D2) : const Color(0xFF566373),
     _ => null,
   };
 
@@ -232,8 +232,9 @@ class AppMenu extends StatelessWidget {
       ),
     ];
 
-    // La cabecera y el pie no se mueven. En pantallas bajas (pantalla
-    // partida) dejarían sitio para dos opciones: ahí se desplazan con la lista.
+    // La cabecera y el pie no se mueven, tampoco en la barra de tablet:
+    // siempre a la vista, y las opciones se desplazan entre los dos. En pantallas bajas (pantalla partida) dejarían sitio para dos
+    // opciones: ahí se desplazan con la lista.
     return LayoutBuilder(
       builder: (context, constraints) {
         final pinEnds = constraints.maxHeight >= 560;
@@ -241,9 +242,6 @@ class AppMenu extends StatelessWidget {
           children: [
             if (pinEnds) ...header,
             Expanded(
-              // El pie va dentro del desplazamiento: abajo del todo si cabe
-              // y, si no (tablet apaisada), detrás de las opciones, para no
-              // tapar DATOS ni APP
               child: CustomScrollView(
                 // Todas las opciones montadas: la actual tiene que poder
                 // traerse a la vista aunque quede lejos
@@ -375,7 +373,7 @@ class AppMenu extends StatelessWidget {
                     ),
                   ),
                   // El pie, solo con el menú ya desplegado del todo
-                  if (expansion == 1)
+                  if (!pinEnds && expansion == 1)
                     const SliverFillRemaining(
                       hasScrollBody: false,
                       child: Column(
@@ -386,6 +384,13 @@ class AppMenu extends StatelessWidget {
                 ],
               ),
             ),
+            // Plegada no hay pie; al desplegarla se abre desde abajo
+            if (pinEnds)
+              _Unfold(
+                expansion: expansion,
+                width: kRailExpandedWidth,
+                child: const _DrawerFooter(),
+              ),
           ],
         );
       },
@@ -393,7 +398,7 @@ class AppMenu extends StatelessWidget {
   }
 }
 
-/// Pie del menú (abajo si cabe; si no, tras las opciones). En GitHub: autoría y, en fila, código, versión de
+/// Pie del menú, fijo abajo (en pantallas bajas, tras las opciones). En GitHub: autoría y, en fila, código, versión de
 /// Google Play y donación. En las dos versiones: enlace a la política de
 /// privacidad (Google Play exige enlazarla dentro de la app). En Play solo
 /// queda ese enlace: la app es de pago (ni GitHub ni donaciones).
@@ -405,80 +410,112 @@ class _DrawerFooter extends StatelessWidget {
   Future<void> _open(BuildContext context, Uri url) =>
       AppDrawer.openLink(context, url);
 
+  /// Enlace de texto del pie. Con letra grande se encoge en vez de cortarse.
+  Widget _link(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) => Tooltip(
+    message: tooltip,
+    excludeFromSemantics: true,
+    child: TextButton.icon(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        textStyle: const TextStyle(fontSize: 12.5),
+      ),
+      onPressed: onPressed,
+      icon: Icon(icon, size: 16),
+      label: Semantics(
+        label: tooltip,
+        excludeSemantics: true,
+        child: Text(label, maxLines: 1),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final privacy = _link(
+      context,
+      icon: Icons.privacy_tip_outlined,
+      label: l10n.drawerPrivacyShort,
+      tooltip: l10n.navPrivacyPolicy,
+      onPressed: () => _open(context, AppDrawer.privacyUrl),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Divider(height: 1),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 2, 8, 6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Constante: en Play el compilador quita autoría, GitHub y donación
-              if (AppFlavor.showsCredits) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Text(
-                    context.l10n.drawerMadeBy(_authorName),
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+        // Constante: en Play el compilador quita autoría, GitHub y donación
+        if (AppFlavor.showsCredits && !AppFlavor.isPlay)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Column(
+              children: [
+                // Autoría y privacidad en la misma línea
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.drawerMadeBy(_authorName),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                  ),
+                    privacy,
+                  ],
                 ),
-                // Código, versión de Google Play y donación, en fila
-                Padding(
-                  padding: const EdgeInsets.only(right: 12),
-                  child: Row(
-                    children: [
-                      _FooterButton(
-                        icon: Icons.code,
-                        label: context.l10n.drawerCodeShort,
-                        tooltip: context.l10n.drawerSourceCode,
-                        onPressed: () => _open(context, AppDrawer.repoUrl),
-                      ),
-                      const SizedBox(width: 6),
-                      _FooterButton(
-                        icon: Icons.shop_outlined,
-                        label: context.l10n.drawerPlayShort,
-                        tooltip: PlayPromo.playStoreLive
-                            ? context.l10n.playPromoLiveTitle
-                            : context.l10n.playPromoSoonTitle,
-                        onPressed: () => PlayPromo.show(context),
-                      ),
-                      const SizedBox(width: 6),
-                      _FooterButton(
-                        icon: Icons.coffee_outlined,
-                        label: context.l10n.drawerDonateShort,
-                        tooltip: context.l10n.drawerDonate,
-                        onPressed: () => _open(context, AppDrawer.donateUrl),
-                      ),
-                    ],
-                  ),
+                // Código, versión de Google Play y donación
+                Row(
+                  children: [
+                    _FooterButton(
+                      icon: Icons.code,
+                      label: l10n.drawerCodeShort,
+                      tooltip: l10n.drawerSourceCode,
+                      onPressed: () => _open(context, AppDrawer.repoUrl),
+                    ),
+                    const SizedBox(width: 6),
+                    _FooterButton(
+                      icon: Icons.shop_outlined,
+                      label: l10n.drawerPlayShort,
+                      tooltip: PlayPromo.playStoreLive
+                          ? l10n.playPromoLiveTitle
+                          : l10n.playPromoSoonTitle,
+                      onPressed: () => PlayPromo.show(context),
+                    ),
+                    const SizedBox(width: 6),
+                    _FooterButton(
+                      icon: Icons.coffee_outlined,
+                      label: l10n.drawerDonateShort,
+                      tooltip: l10n.drawerDonate,
+                      onPressed: () => _open(context, AppDrawer.donateUrl),
+                    ),
+                  ],
                 ),
               ],
-              // Enlaces de texto en una línea (pasan a otra si no caben)
-              Wrap(
-                spacing: 8,
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
                 children: [
-                  TextButton.icon(
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      textStyle: const TextStyle(fontSize: 13),
-                    ),
-                    onPressed: () => _open(context, AppDrawer.privacyUrl),
-                    icon: const Icon(Icons.privacy_tip_outlined, size: 18),
-                    label: Text(context.l10n.navPrivacyPolicy),
-                  ),
+                  privacy,
                 ],
               ),
-            ],
+            ),
           ),
-        ),
       ],
     );
   }
@@ -504,11 +541,13 @@ class _FooterButton extends StatelessWidget {
     child: Tooltip(
       message: tooltip,
       child: SizedBox(
-        height: 42,
+        height: 36,
         child: FilledButton.tonalIcon(
           style: FilledButton.styleFrom(
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            textStyle: const TextStyle(fontSize: 13),
+            textStyle: const TextStyle(fontSize: 12.5),
           ),
           onPressed: onPressed,
           icon: Icon(icon, size: 18),

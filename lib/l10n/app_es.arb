@@ -2584,5 +2584,6 @@
   "exportSheetPacks": "Packs",
   "exportColContents": "Contenido",
   "exportTotalWithPacks": "Total con packs",
-  "pdfTicketContinued": "(sigue)"
+  "pdfTicketContinued": "(sigue)",
+  "drawerPrivacyShort": "Privacidad"
 }

@@ -7236,6 +7236,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'(sigue)'**
   String get pdfTicketContinued;
+
+  /// No description provided for @drawerPrivacyShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad'**
+  String get drawerPrivacyShort;
 }
 
 class _AppLocalizationsDelegate

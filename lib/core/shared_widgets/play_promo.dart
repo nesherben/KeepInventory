@@ -10,10 +10,10 @@ import 'coach_marks.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
 /// Aviso de la versión de Google Play, solo en la versión de GitHub: sale al
-/// abrir la app y desde el botón "Play" del menú.
+/// abrir la app (cuando ya esté publicada) y desde el botón "Play" del menú.
 abstract final class PlayPromo {
-  /// false hasta que la app esté publicada en Google Play: el aviso dice
-  /// "Próximamente" y no enlaza. Ponerlo a true en la release de ese día.
+  /// false hasta que la app esté publicada en Google Play: el aviso no sale
+  /// al arrancar y, desde el menú, dice "Próximamente" y no enlaza. Ponerlo a true en la release de ese día.
   static const bool playStoreLive = false;
 
   static final playStoreUrl = Uri.parse(
@@ -26,7 +26,7 @@ abstract final class PlayPromo {
   /// muestre (tutorial pendiente, otra pantalla encima…), así nunca sale al
   /// volver más tarde a Inicio.
   static Future<void> showOnLaunch(BuildContext context) async {
-    if (!AppFlavor.showsCredits || _launchChecked) return;
+    if (!AppFlavor.showsCredits || !playStoreLive || _launchChecked) return;
     _launchChecked = true;
     if (!AppPreferences.tutorialSeen ||
         !AppPreferences.isCoachSeen('dashboard')) {

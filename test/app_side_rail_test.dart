@@ -203,6 +203,32 @@ void main() {
     expect(tester.getCenter(packs), from);
   });
 
+  testWidgets('CORE-019: en tablet apaisada el pie se ve y no tapa opciones', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.privacy_tip_outlined), findsNothing);
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    final footer = tester.getRect(find.byIcon(Icons.privacy_tip_outlined));
+    expect(footer.bottom, lessThanOrEqualTo(800));
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -900),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byIcon(Icons.privacy_tip_outlined)), footer);
+    expect(
+      tester.getRect(find.byIcon(Icons.school_outlined)).bottom,
+      lessThan(footer.top),
+    );
+  });
+
   testWidgets('CORE-015: con «quitar animaciones» se despliega al instante', (
     tester,
   ) async {

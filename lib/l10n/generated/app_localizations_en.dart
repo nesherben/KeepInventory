@@ -4436,4 +4436,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfTicketContinued => '(continued)';
+
+  @override
+  String get drawerPrivacyShort => 'Privacy';
 }

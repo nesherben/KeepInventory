@@ -134,19 +134,21 @@ void main() {
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
 
-      // El pie queda fijo abajo: código, Google Play y donación en fila y,
-      // debajo, el enlace a la política de privacidad
+      // El pie queda fijo abajo y en dos líneas: autoría con el enlace a la
+      // política de privacidad y, debajo, código, Google Play y donación
       final donate = find.text(l10n.drawerDonateShort);
-      final privacy = find.text(l10n.navPrivacyPolicy);
+      final privacy = find.text(l10n.drawerPrivacyShort);
       expect(donate, findsOneWidget);
       expect(privacy, findsOneWidget);
       final screenHeight =
           tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      expect(tester.getBottomLeft(privacy).dy, greaterThan(screenHeight - 60));
+      expect(tester.getBottomLeft(donate).dy, greaterThan(screenHeight - 60));
       expect(
-        tester.getBottomLeft(donate).dy,
-        lessThan(tester.getTopLeft(privacy).dy),
+        tester.getBottomLeft(privacy).dy,
+        lessThan(tester.getTopLeft(donate).dy),
       );
+      // Compacto: menos de 100 dp de alto
+      expect(tester.getTopLeft(privacy).dy, greaterThan(screenHeight - 100));
       expect(find.text(l10n.drawerMadeBy('Néstor')), findsOneWidget);
       expect(find.byTooltip(l10n.drawerSourceCode), findsOneWidget);
       expect(find.byTooltip(l10n.drawerDonate), findsOneWidget);
@@ -155,6 +157,44 @@ void main() {
     // El pie no se compila en la versión de Play
     skip: AppFlavor.isPlayBuild,
   );
+  testWidgets('CORE-019: en el móvil el pie del menú está siempre a la vista', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const locale = Locale('es');
+    final l10n = await AppLocalizations.delegate.load(locale);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const _HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abrir submenú'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    final privacy = find.text(l10n.drawerPrivacyShort);
+    final before = tester.getRect(privacy);
+    expect(before.bottom, lessThanOrEqualTo(800));
+    // Y las últimas opciones se alcanzan desplazando, por encima del pie
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -900),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(privacy), before);
+    expect(
+      tester.getRect(find.text(l10n.navTutorial)).bottom,
+      lessThan(before.top),
+    );
+  });
+
   testWidgets('CORE-012: la versión GitHub no tiene Ajustes ni sonidos', (
     tester,
   ) async {
@@ -351,7 +391,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Sin desplazar, Documentos se ve y se puede pulsar
+    // Con el pie fijo hay que desplazar un poco: Documentos queda entero por
+    // encima y se puede pulsar
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
     expect(find.text(l10n.exportTitle).hitTestable(), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });

@@ -72,6 +72,27 @@ void main() {
     }
   });
 
+  test('filtro o pestaña elegidos: el texto se lee con todos los colores', () {
+    for (final dark in [false, true]) {
+      for (final color in [
+        null,
+        for (final key in AppDrawer.themeColorKeys)
+          ?AppDrawer.colorForKey(key, dark: dark),
+      ]) {
+        final colors =
+            (dark
+                    ? AppTheme.dark(dynamicPrimary: color)
+                    : AppTheme.light(dynamicPrimary: color))
+                .colorScheme;
+        expect(
+          contrast(colors.secondaryContainer, colors.onSecondaryContainer),
+          greaterThanOrEqualTo(4.5),
+          reason: '$color',
+        );
+      }
+    }
+  });
+
   test('tarjeta de caja en claro: acaba en el color principal', () {
     expect(
       AppTheme.cashGradient(AppColors.primary, Brightness.light).last,

@@ -1376,5 +1376,6 @@
   "exportSheetPacks": "Packs",
   "exportColContents": "Contents",
   "exportTotalWithPacks": "Total with packs",
-  "pdfTicketContinued": "(continued)"
+  "pdfTicketContinued": "(continued)",
+  "drawerPrivacyShort": "Privacy"
 }

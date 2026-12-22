@@ -535,6 +535,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               field(
                 DropdownButtonFormField<int?>(
                   initialValue: _selectedPromotionId,
+                  // Como el resto de menús (CORE-039)
+                  borderRadius: BorderRadius.circular(16),
+                  dropdownColor: Theme.of(context).colorScheme.surface,
                   decoration: InputDecoration(
                     labelText: context.l10n.appliedPromotion,
                   ),

@@ -45,7 +45,7 @@ abstract final class AppTheme {
     // Los neutros de AppColors están pensados para el verde por defecto: se
     // tiñen con el color elegido para que fondos, tarjetas y bordes no se
     // vean verdosos con otro tema
-    Color neutral(Color base) => _tinted(base, fallbackPrimary);
+    Color neutral(Color base) => _tinted(base, fallbackPrimary, isDark);
 
     final fallbackScheme =
         ColorScheme.fromSeed(
@@ -53,7 +53,7 @@ abstract final class AppTheme {
           brightness: brightness,
         ).copyWith(
           // En claro, texto e iconos con un tono legible sobre blanco del
-          // mismo color (los pastel de Ajustes se oscurecen lo justo)
+          // mismo color (los pastel del sistema se oscurecen lo justo)
           primary: isDark ? fallbackPrimary : legibleOnWhite(fallbackPrimary),
           // Fondo de lo seleccionado: el color elegido, muy suave (el pastel
           // se nota más aquí)
@@ -76,6 +76,17 @@ abstract final class AppTheme {
                     .withSaturation(0)
                     .toColor()
               : _onLightPrimary(legibleOnWhite(fallbackPrimary)),
+          // Filtros y pestañas elegidos: el mismo color, no el secundario que
+          // genera Material (con el gris salían azules)
+          secondaryContainer: isDark
+              ? Color.alphaBlend(
+                  fallbackPrimary.withValues(alpha: 0.26),
+                  neutral(AppColors.darkSurface),
+                )
+              : _soft(fallbackPrimary),
+          onSecondaryContainer: neutral(
+            isDark ? AppColors.darkText : AppColors.text,
+          ),
           secondary: isDark ? AppColors.darkAccent : AppColors.accent,
           tertiary: AppColors.success,
           error: AppColors.danger,
@@ -147,6 +158,21 @@ abstract final class AppTheme {
       listTileTheme: ListTileThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         iconColor: textMuted,
+      ),
+      // Menús desplegables: como las tarjetas, con borde fino, y debajo de su
+      // botón para no taparlo. La sombra es mínima: solo los separa del fondo
+      popupMenuTheme: PopupMenuThemeData(
+        color: surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 4,
+        shadowColor: Colors.black.withValues(alpha: isDark ? 0.6 : 0.25),
+        position: PopupMenuPosition.under,
+        menuPadding: const EdgeInsets.symmetric(vertical: 6),
+        iconColor: textMuted,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: outline),
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: surface,
@@ -260,8 +286,12 @@ abstract final class AppTheme {
   static Color legibleOnWhite(Color color) {
     var hsl = HSLColor.fromColor(color);
     if (_contrast(hsl.toColor(), Colors.white) >= 4.5) return color;
-    // Al oscurecer también se apaga la saturación: tono sobrio, no chillón
-    hsl = hsl.withSaturation(math.min(hsl.saturation, 0.42));
+    // Al oscurecer también baja la saturación: tono sobrio, no chillón. Los
+    // amarillos, además, van hacia el dorado: oscurecidos tal cual son oliva
+    hsl = hsl.withSaturation(math.min(hsl.saturation, 0.5));
+    if (hsl.hue > 40 && hsl.hue < 75) {
+      hsl = hsl.withHue(40).withSaturation(math.min(hsl.saturation * 1.4, 0.7));
+    }
     while (_contrast(hsl.toColor(), Colors.white) < 4.5 &&
         hsl.lightness > 0.05) {
       hsl = hsl.withLightness(hsl.lightness - 0.02);
@@ -270,8 +300,7 @@ abstract final class AppTheme {
   }
 
   /// Texto sobre el color principal en tema claro: blanco con los colores
-  /// intensos; oscuro con los pastel elegidos en
-  /// Ajustes (lo que contraste más).
+  /// intensos; oscuro con los muy claros (lo que contraste más).
   static Color _onLightPrimary(Color primary) {
     const dark = Color(0xFF1C1B1F);
     return _contrast(primary, AppColors.onPrimary) >= _contrast(primary, dark)
@@ -291,15 +320,24 @@ abstract final class AppTheme {
     ];
   }
 
+  /// Versión muy clara y limpia de [color], para el fondo de lo elegido.
+  static Color _soft(Color color) {
+    final hsl = HSLColor.fromColor(color);
+    return hsl
+        .withSaturation(math.min(hsl.saturation, 0.45))
+        .withLightness(0.88)
+        .toColor();
+  }
+
   /// [base] con el tono de [seed]: misma luz, saturación como mucho del 20 %
-  /// (un matiz, no un color).
-  static Color _tinted(Color base, Color seed) {
+  /// (12 % en oscuro, donde se nota más): un matiz, no un color.
+  static Color _tinted(Color base, Color seed, bool dark) {
     final b = HSLColor.fromColor(base);
     final s = HSLColor.fromColor(seed);
     if (s.saturation < 0.05) return b.withSaturation(0).toColor();
     return b
         .withHue(s.hue)
-        .withSaturation(b.saturation.clamp(0.0, 0.2))
+        .withSaturation(b.saturation.clamp(0.0, dark ? 0.12 : 0.2))
         .toColor();
   }
 
