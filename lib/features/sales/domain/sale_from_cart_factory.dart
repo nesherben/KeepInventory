@@ -6,6 +6,7 @@ import 'manual_line_discount.dart';
 import 'sale.dart';
 import 'sale_cart_pricing_calculator.dart';
 
+/// Convierte el carrito en una venta con precios y reglas congelados.
 class SaleFromCartFactory {
   const SaleFromCartFactory._();
 

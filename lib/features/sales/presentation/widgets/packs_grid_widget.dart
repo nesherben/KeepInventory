@@ -9,6 +9,7 @@ import '../../../packs/domain/pack.dart';
 
 import 'sales_ui_utils.dart';
 
+/// Cuadrícula de packs de la caja.
 class PacksGridWidget extends StatelessWidget {
   final List<Pack> packs;
   final Map<Pack, int> cartPacks;

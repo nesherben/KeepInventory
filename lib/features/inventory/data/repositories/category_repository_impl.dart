@@ -2,6 +2,7 @@ import '../../domain/product_category.dart';
 import '../../domain/repositories/category_repository.dart';
 import '../datasources/category_local_datasource.dart';
 
+/// [CategoryRepository] sobre SQLite.
 class CategoryRepositoryImpl implements CategoryRepository {
   final CategoryLocalDatasource datasource;
 

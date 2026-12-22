@@ -129,6 +129,28 @@ void main() {
       const csv = ExportOptions(format: ExportFormat.csv);
       expect(ExportService.plannedFiles(csv, l, now), hasLength(4));
       expect(ExportService.plannedParts(csv, l), isEmpty);
+      // Con packs, una hoja o un archivo más (EXP-003), salvo sin inventario
+      expect(ExportService.plannedParts(xlsx, l, hasPacks: true), [
+        l.exportSheetSummary,
+        l.exportSheetTickets,
+        l.exportSheetLines,
+        l.exportSheetInventory,
+        l.exportSheetPacks,
+        l.exportSheetSimulator,
+      ]);
+      expect(
+        ExportService.plannedFiles(csv, l, now, hasPacks: true),
+        hasLength(5),
+      );
+      expect(
+        ExportService.plannedFiles(
+          const ExportOptions(format: ExportFormat.csv, inventory: false),
+          l,
+          now,
+          hasPacks: true,
+        ),
+        hasLength(3),
+      );
     });
 
     test('nothing ticked plans nothing', () {

@@ -9,6 +9,7 @@ import '../../../../core/shared_widgets/kebab_menu_button.dart';
 
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
+/// Total del carrito, con el ajuste a un total acordado.
 class SalesCartTotalSummary extends StatelessWidget {
   const SalesCartTotalSummary({
     super.key,
@@ -19,7 +20,6 @@ class SalesCartTotalSummary extends StatelessWidget {
     required this.hasAdjustment,
     required this.onTotalAdjusted,
     required this.onReset,
-    this.color,
     this.savings = 0,
   });
 
@@ -28,7 +28,6 @@ class SalesCartTotalSummary extends StatelessWidget {
   final int itemCount;
   final double fontSize;
   final bool hasAdjustment;
-  final Color? color;
 
   /// Suma de los descuentos manuales de línea (0 = no se muestra).
   final double savings;
@@ -136,7 +135,6 @@ class SalesCartTotalSummary extends StatelessWidget {
     final textStyle = TextStyle(
       fontSize: fontSize,
       fontWeight: FontWeight.w800,
-      color: color,
     );
 
     return Column(
@@ -157,10 +155,20 @@ class SalesCartTotalSummary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Rueda al cambiar el importe (SALES-019)
-            RollingNumber(
-              text: context.l10n.cartTotal(context.amount(total)),
-              value: total,
-              style: textStyle,
+            // y deja pasar los toques: en el móvil, la cabecera abre el carrito
+            // Muy largo se reduce, nunca se corta
+            Flexible(
+              child: IgnorePointer(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: RollingNumber(
+                    text: context.l10n.cartTotal(context.amount(total)),
+                    value: total,
+                    style: textStyle,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(width: 4),
             SizedBox(width: 40, height: 40, child: _buildMenu(context)),

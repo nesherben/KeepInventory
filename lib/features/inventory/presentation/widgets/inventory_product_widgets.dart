@@ -166,7 +166,13 @@ class InventoryProductPhoto extends StatelessWidget {
 
     Widget image;
     if (product.imageBytes != null && product.imageBytes!.isNotEmpty) {
-      image = Image.memory(product.imageBytes!, fit: BoxFit.cover);
+      image = Image.memory(
+        product.imageBytes!,
+        // Sin parpadeo al recargar la lista tras cada + / −
+        key: ValueKey(product.id),
+        gaplessPlayback: true,
+        fit: BoxFit.cover,
+      );
     } else if (product.imagePath != null && product.imagePath!.isNotEmpty) {
       image = Image.file(
         File(product.imagePath!),

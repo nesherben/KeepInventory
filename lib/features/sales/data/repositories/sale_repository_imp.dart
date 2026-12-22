@@ -2,6 +2,7 @@ import '../../data/datasources/sale_local_datasource.dart';
 import '../../domain/sale.dart';
 import '../../domain/repositories/sale_repository.dart';
 
+/// [SaleRepository] sobre SQLite.
 class SaleRepositoryImpl implements SaleRepository {
   final SaleLocalDatasource datasource;
 

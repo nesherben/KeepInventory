@@ -35,6 +35,7 @@ import 'package:keepinventory/core/shared_widgets/list_motion.dart';
 
 import '../../../core/shared_widgets/drawer_swipe.dart';
 
+/// Packs: lista, búsqueda, montar y desmontar.
 class PacksScreen extends StatefulWidget {
   const PacksScreen({super.key});
 
@@ -149,68 +150,48 @@ class _PacksScreenState extends State<PacksScreen> {
 
   // --- AJUSTE RÁPIDO DE UNIDADES (+1 / -1) DIRECTO EN LA TARJETA ---
   Future<void> _quickAdjustStock(Pack pack, int delta) async {
-    if (delta < 0) {
-      if (pack.units <= 0) return;
+    final id = pack.id;
+    if (id == null || delta == 0) return;
+    final assemble = delta > 0;
+    if (assemble && _warnMissingComponent(pack)) return;
 
-      final updatedPack = Pack(
-        id: pack.id,
-        name: pack.name,
-        price: pack.price,
-        units: pack.units - 1,
-        imagePath: pack.imagePath,
-        imageBytes: pack.imageBytes,
-        items: pack.items,
-        barcode: pack.barcode,
-      );
-
-      await _packRepository.updatePack(pack, updatedPack);
-      await _loadData();
-
-      if (mounted) {
-        AppAlerts.showInfo(context, context.l10n.packDismantled(pack.name));
-      }
-    } else if (delta > 0) {
-      for (var item in pack.items) {
-        Product? productInStock;
-        try {
-          productInStock = _availableProducts.firstWhere(
-            (p) => p.id == item.productId,
-          );
-        } catch (_) {}
-
-        if (productInStock == null || productInStock.units < item.quantity) {
-          final missingQty = item.quantity - (productInStock?.units ?? 0);
-          if (mounted) {
-            AppAlerts.showError(
-              context,
-              context.l10n.packStockMissing(
-                item.productName ?? context.l10n.unknownDeleted,
-                missingQty.toString(),
-              ),
-            );
-          }
-          return;
-        }
-      }
-
-      final updatedPack = Pack(
-        id: pack.id,
-        name: pack.name,
-        price: pack.price,
-        units: pack.units + 1,
-        imagePath: pack.imagePath,
-        imageBytes: pack.imageBytes,
-        items: pack.items,
-        barcode: pack.barcode,
-      );
-
-      await _packRepository.updatePack(pack, updatedPack);
-      await _loadData();
-
-      if (mounted) {
-        AppAlerts.showSuccess(context, context.l10n.packAssembled(pack.name));
-      }
+    final bool done;
+    try {
+      done = await _packRepository.adjustPackUnits(id, assemble: assemble);
+    } catch (e, stack) {
+      reportLoadError(e, stack);
+      if (mounted) AppAlerts.showError(context, context.l10n.saveFailed);
+      return;
     }
+    await _loadData();
+    if (!mounted) return;
+    if (!done) {
+      // La lista iba atrasada: con los datos recién leídos se dice qué falta
+      if (assemble) _warnMissingComponent(pack);
+      return;
+    }
+    assemble
+        ? AppAlerts.showSuccess(context, context.l10n.packAssembled(pack.name))
+        : AppAlerts.showInfo(context, context.l10n.packDismantled(pack.name));
+  }
+
+  /// Avisa del primer componente sin stock para montar otra unidad de [pack];
+  /// false si hay de todo. Un producto borrado cuenta como 0.
+  bool _warnMissingComponent(Pack pack) {
+    final stock = {for (final p in _availableProducts) p.id: p.units};
+    for (final item in pack.items) {
+      final missing = item.quantity - (stock[item.productId] ?? 0);
+      if (missing <= 0) continue;
+      AppAlerts.showError(
+        context,
+        context.l10n.packStockMissing(
+          item.productName ?? context.l10n.unknownDeleted,
+          missing.toString(),
+        ),
+      );
+      return true;
+    }
+    return false;
   }
 
   // --- DIÁLOGO DE CREACIÓN / EDICIÓN ---

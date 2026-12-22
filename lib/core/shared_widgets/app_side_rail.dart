@@ -108,12 +108,13 @@ class AppShell extends StatelessWidget {
       builder: (context, route, _) {
         final show = fits && route != null && !_hiddenOn.contains(route);
         railVisible = show;
-        return ValueListenableBuilder<bool>(
-          valueListenable: AppPreferences.railExpanded,
-          builder: (context, expanded, _) {
+        return _RailExpansion.animated(
+          builder: (context, expansion) {
+            // El contenido se ajusta a la vez que la barra: sin huecos ni saltos
             final width = !show
                 ? 0.0
-                : (expanded ? kRailExpandedWidth : kRailCollapsedWidth);
+                : kRailCollapsedWidth +
+                      (kRailExpandedWidth - kRailCollapsedWidth) * expansion;
             final divider = show ? 1.0 : 0.0;
             // En horizontal la barra de navegación (o el notch) ocupa un
             // lateral: se reserva su hueco para no tapar el menú ni el
@@ -136,12 +137,15 @@ class AppShell extends StatelessWidget {
                               context: context,
                               removeLeft: true,
                               removeRight: true,
-                              child: Overlay(
-                                initialEntries: [
-                                  OverlayEntry(
-                                    builder: (_) => const _SideRail(),
-                                  ),
-                                ],
+                              child: _RailExpansion(
+                                value: expansion,
+                                child: Overlay(
+                                  initialEntries: [
+                                    OverlayEntry(
+                                      builder: (_) => const _SideRail(),
+                                    ),
+                                  ],
+                                ),
                               ),
                             )
                           : null,
@@ -188,6 +192,36 @@ class AppShell extends StatelessWidget {
   }
 }
 
+/// Lo desplegada que está la barra (0 = iconos, 1 = con nombres) mientras se
+/// pliega o despliega.
+class _RailExpansion extends InheritedWidget {
+  const _RailExpansion({required this.value, required super.child});
+
+  final double value;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_RailExpansion>()?.value ?? 1;
+
+  /// Sigue a la preferencia con una animación corta (CORE-015); al instante
+  /// con «quitar animaciones».
+  static Widget animated({
+    required Widget Function(BuildContext context, double expansion) builder,
+  }) => ValueListenableBuilder<bool>(
+    valueListenable: AppPreferences.railExpanded,
+    builder: (context, expanded, _) => TweenAnimationBuilder<double>(
+      tween: Tween(end: expanded ? 1 : 0),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 280),
+      curve: Curves.easeInOutCubic,
+      builder: (context, expansion, _) => builder(context, expansion),
+    ),
+  );
+
+  @override
+  bool updateShouldNotify(_RailExpansion old) => value != old.value;
+}
+
 class _SideRail extends StatelessWidget {
   const _SideRail();
 
@@ -202,7 +236,7 @@ class _SideRail extends StatelessWidget {
           valueListenable: AppPreferences.railExpanded,
           builder: (context, expanded, _) => AppMenu(
             inRail: true,
-            collapsed: !expanded,
+            expansion: _RailExpansion.of(context),
             toggle: IconButton(
               tooltip: expanded
                   ? context.l10n.railCollapse

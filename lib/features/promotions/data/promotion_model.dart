@@ -1,5 +1,6 @@
 import '../domain/promotion.dart';
 
+/// Promoción tal como se guarda en la tabla `promotions`.
 class PromotionModel extends Promotion {
   PromotionModel({
     super.id,

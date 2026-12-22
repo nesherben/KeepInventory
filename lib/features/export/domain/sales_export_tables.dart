@@ -49,11 +49,16 @@ class SalesSelection {
 class SalesExportTables {
   const SalesExportTables._();
 
-  static List<ExportTable> build(SalesSelection selection, AppLocalizations l) {
+  /// [categories]: nombre de la categoría de cada producto, por su id.
+  static List<ExportTable> build(
+    SalesSelection selection,
+    AppLocalizations l, {
+    Map<int, String> categories = const {},
+  }) {
     final note = selection.hiddenExcluded > 0
         ? l.exportHiddenExcluded(selection.hiddenExcluded)
         : null;
-    final sold = lines(selection.sales, l);
+    final sold = lines(selection.sales, l, categories: categories);
     final listed = tickets(selection.sales, l, sold);
     return [summary(selection.sales, l, listed, note: note), listed, sold];
   }
@@ -190,7 +195,8 @@ class SalesExportTables {
       final r = i + 2;
       final cost = costOf(s);
       // La fórmula solo si las líneas cuadran con lo cobrado
-      final adds = n > 0 && ((amounts[s.id] ?? 0) - s.totalAmount).abs() < 0.005;
+      final adds =
+          n > 0 && ((amounts[s.id] ?? 0) - s.totalAmount).abs() < 0.005;
       rows.add([
         s.id,
         s.date,
@@ -198,10 +204,7 @@ class SalesExportTables {
         s.fairName,
         paymentMethodLabel(l, s.paymentMethod),
         adds
-            ? Formula(
-                'SUMIF(${col('A')},A$r,${col('J')})',
-                s.totalAmount,
-              )
+            ? Formula('SUMIF(${col('A')},A$r,${col('J')})', s.totalAmount)
             : s.totalAmount,
         n > 0 ? Formula('SUMIF(${col('A')},A$r,${col('L')})', cost) : cost,
         Formula('F$r-G$r', s.totalAmount - cost),
@@ -217,7 +220,12 @@ class SalesExportTables {
       title: l.exportSheetTickets,
       fileId: _fileId(l.exportSheetTickets),
       columns: [
-        ExportColumn(l.exportColTicket, ExportCellType.integer, width: 10),
+        ExportColumn(
+          l.exportColTicket,
+          ExportCellType.integer,
+          width: 10,
+          isId: true,
+        ),
         ExportColumn(l.exportColDate, ExportCellType.date, width: 12),
         ExportColumn(l.exportColTime, ExportCellType.time, width: 8),
         ExportColumn(l.exportColFair, ExportCellType.text, width: 22),
@@ -253,7 +261,14 @@ class SalesExportTables {
 
   /// Un producto, pack o producto de combo por fila. El importe es el del
   /// ticket: `precio × cantidad`, con el precio ya ajustado (SALES-012).
-  static ExportTable lines(List<Sale> sales, AppLocalizations l) {
+  /// Al final, su feria o día, forma de pago y categoría, para filtrar sin
+  /// cruzar tablas (los packs no tienen categoría).
+  static ExportTable lines(
+    List<Sale> sales,
+    AppLocalizations l, {
+    Map<int, String> categories = const {},
+  }) {
+    final labels = groupLabels(sales);
     final rows = <List<Object?>>[];
     var quantities = 0;
     var amounts = 0.0;
@@ -269,6 +284,7 @@ class SalesExportTables {
       required double price,
       required double original,
       required double unitCost,
+      String? category,
     }) {
       final r = rows.length + 2;
       final amount = price * quantity;
@@ -290,6 +306,10 @@ class SalesExportTables {
         unitCost,
         Formula('G$r*K$r', cost),
         Formula('J$r-L$r', amount - cost),
+        // Al final, para no mover las letras de las fórmulas
+        labels[sale],
+        paymentMethodLabel(l, sale.paymentMethod),
+        category,
       ]);
     }
 
@@ -306,6 +326,7 @@ class SalesExportTables {
           price: item.historicalPrice * s.adjustmentFactor,
           original: item.originalPrice,
           unitCost: item.unitCost ?? 0,
+          category: categories[item.productId],
         );
       }
       for (final pack in s.packItems) {
@@ -326,7 +347,12 @@ class SalesExportTables {
       title: l.exportSheetLines,
       fileId: _fileId(l.exportSheetLines),
       columns: [
-        ExportColumn(l.exportColTicket, ExportCellType.integer, width: 10),
+        ExportColumn(
+          l.exportColTicket,
+          ExportCellType.integer,
+          width: 10,
+          isId: true,
+        ),
         ExportColumn(l.exportColDate, ExportCellType.date, width: 12),
         ExportColumn(l.exportColType, ExportCellType.text, width: 10),
         ExportColumn(l.exportColCode, ExportCellType.text, width: 9),
@@ -344,6 +370,9 @@ class SalesExportTables {
         ExportColumn(l.exportColUnitCost, ExportCellType.money, width: 13),
         ExportColumn(l.exportColCost, ExportCellType.money, width: 12),
         ExportColumn(l.exportColProfit, ExportCellType.money, width: 12),
+        ExportColumn(l.exportColGroup, ExportCellType.text, width: 22),
+        ExportColumn(l.exportColPayment, ExportCellType.text, width: 16),
+        ExportColumn(l.exportColCategory, ExportCellType.text, width: 18),
       ],
       rows: rows,
       totals: rows.isEmpty
@@ -362,6 +391,9 @@ class SalesExportTables {
               null,
               SheetRefs.subtotal('L', rows.length, costs),
               SheetRefs.subtotal('M', rows.length, amounts - costs),
+              null,
+              null,
+              null,
             ],
     );
   }

@@ -10,6 +10,7 @@ import 'package:keepinventory/core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/app_drawer.dart';
 import 'package:keepinventory/core/shared_widgets/app_side_rail.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -151,6 +152,8 @@ void main() {
       expect(find.byTooltip(l10n.drawerDonate), findsOneWidget);
       expect(find.text(l10n.drawerPlayShort), findsOneWidget);
     },
+    // El pie no se compila en la versión de Play
+    skip: AppFlavor.isPlayBuild,
   );
   testWidgets('CORE-012: la versión GitHub no tiene Ajustes ni sonidos', (
     tester,
@@ -210,7 +213,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -400));
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -400),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(l10n.exportTitle));
@@ -281,6 +287,13 @@ void main() {
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues({});
+      PackageInfo.setMockInitialValues(
+        appName: 'KeepInventory',
+        packageName: 'test',
+        version: '1.0.0',
+        buildNumber: '1',
+        buildSignature: '',
+      );
       AppPreferences.railExpanded.value = false;
       addTearDown(() => AppPreferences.railExpanded.value = false);
       const locale = Locale('es');

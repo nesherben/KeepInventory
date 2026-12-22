@@ -1,3 +1,4 @@
+/// Esquema de una instalación nueva. Debe quedar igual que tras migrar.
 class DatabaseSchemaCreator {
   const DatabaseSchemaCreator._();
 

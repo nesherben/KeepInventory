@@ -6,6 +6,7 @@ import '../../domain/bulk_product_edit.dart';
 import '../../domain/product.dart';
 import '../../domain/repositories/product_repository.dart';
 
+/// [ProductRepository] sobre SQLite, con cambios de campos sueltos y en lote.
 class ProductRepositoryImpl implements ProductRepository {
   final ProductLocalDatasource datasource;
 

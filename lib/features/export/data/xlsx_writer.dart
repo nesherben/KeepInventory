@@ -10,7 +10,8 @@ import '../domain/export_table.dart';
 /// y con filtros, anchos de columna, importes como números con formato de
 /// euros, fechas como fechas y fórmulas con su resultado ya calculado. Las
 /// hojas libres (simulador) van detrás de las tablas. Sin dependencias más
-/// allá de `archive`. Los textos nunca se escriben como fórmula.
+/// allá de `archive`. Los textos nunca se escriben como fórmula. Al imprimir,
+/// A4 ajustado al ancho, con la cabecera en cada página.
 class XlsxWriter {
   const XlsxWriter._();
 
@@ -31,6 +32,11 @@ class XlsxWriter {
   static const _sInputInteger = 14;
   static const _sTitle = 15;
   static const _sSection = 16;
+  static const _sHeaderRight = 17;
+  static const _sId = 18;
+  // Texto tras una columna de números: con sangría, para que no se toquen
+  static const _sHeaderIndent = 19;
+  static const _sIndent = 20;
   static const _sLabel = 0;
 
   static Uint8List write(
@@ -122,6 +128,14 @@ class XlsxWriter {
         '</definedName>',
       );
     }
+    // La cabecera se repite en cada página impresa
+    for (var i = 0; i < tables.length; i++) {
+      final quoted = "'${names[i].replaceAll("'", "''")}'";
+      b.write(
+        '<definedName name="_xlnm.Print_Titles" localSheetId="$i">'
+        '${_escape(quoted)}!\$1:\$1</definedName>',
+      );
+    }
     // Que la app que lo abra recalcule las fórmulas
     b.write('</definedNames><calcPr fullCalcOnLoad="1"/></workbook>');
     return b.toString();
@@ -173,7 +187,7 @@ class XlsxWriter {
         '<border><left/><right/><top style="thin"><color rgb="FF9CA3AF"/></top><bottom/><diagonal/></border>'
         '</borders>'
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        '<cellXfs count="17">'
+        '<cellXfs count="21">'
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
         '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf>'
         '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
@@ -191,6 +205,10 @@ class XlsxWriter {
         '<xf numFmtId="1" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyNumberFormat="1"/>'
         '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
         '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>'
+        '<xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>'
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>'
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="left" indent="1"/></xf>'
         '</cellXfs>'
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
         '</styleSheet>';
@@ -201,6 +219,7 @@ class XlsxWriter {
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      '$_fitToPage'
       // Cabecera fija al desplazar
       '<sheetViews><sheetView workbookViewId="0">'
       '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'
@@ -211,7 +230,7 @@ class XlsxWriter {
     for (var c = 0; c < table.columns.length; c++) {
       b.write(
         '<col min="${c + 1}" max="${c + 1}" '
-        'width="${table.columns[c].width + 2}" customWidth="1"/>',
+        'width="${_width(table, c)}" customWidth="1"/>',
       );
     }
     b.write('</cols><sheetData>');
@@ -219,7 +238,14 @@ class XlsxWriter {
     var row = 1;
     b.write('<row r="$row" ht="20" customHeight="1">');
     for (var c = 0; c < table.columns.length; c++) {
-      b.write(_text(_ref(c, row), table.columns[c].header, _sHeader));
+      // El título, del mismo lado que sus datos
+      final column = table.columns[c];
+      final style = _isAmount(column)
+          ? _sHeaderRight
+          : _afterAmount(table, c)
+          ? _sHeaderIndent
+          : _sHeader;
+      b.write(_text(_ref(c, row), column.header, style));
     }
     b.write('</row>');
 
@@ -228,15 +254,19 @@ class XlsxWriter {
       b.write('<row r="$row">');
       for (var c = 0; c < table.columns.length; c++) {
         final value = c < values.length ? values[c] : null;
-        b.write(_cell(_ref(c, row), value, table.columns[c], false));
+        b.write(
+          value is String && _afterAmount(table, c)
+              ? _text(_ref(c, row), value, _sIndent)
+              : _cell(_ref(c, row), value, table.columns[c], false),
+        );
       }
       b.write('</row>');
     }
-    if (table.totals != null) {
+    for (final totals in [?table.totals, ...table.footer]) {
       row++;
       b.write('<row r="$row">');
       for (var c = 0; c < table.columns.length; c++) {
-        final value = c < table.totals!.length ? table.totals![c] : null;
+        final value = c < totals.length ? totals[c] : null;
         b.write(_cell(_ref(c, row), value, table.columns[c], true));
       }
       b.write('</row>');
@@ -249,14 +279,50 @@ class XlsxWriter {
     }
     b.write('</sheetData>');
     b.write('<autoFilter ref="${_filterRef(table)}"/>');
+    b.write(_page(landscape: true));
     b.write('</worksheet>');
     return b.toString();
+  }
+
+  static const _fitToPage = '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>';
+
+  /// A4 ajustado al ancho, con el nombre de la hoja y la página al pie.
+  static String _page({required bool landscape}) =>
+      '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.6" header="0.3" footer="0.3"/>'
+      '<pageSetup paperSize="9" orientation="${landscape ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/>'
+      '<headerFooter><oddFooter>&amp;L&amp;A&amp;R&amp;P / &amp;N</oddFooter></headerFooter>';
+
+  /// Columna de cantidades, que se alinea a la derecha.
+  static bool _isAmount(ExportColumn column) =>
+      !column.isId &&
+      (column.type == ExportCellType.money ||
+          column.type == ExportCellType.integer ||
+          column.type == ExportCellType.percent);
+
+  static bool _afterAmount(ExportTable table, int column) =>
+      column > 0 &&
+      table.columns[column].type == ExportCellType.text &&
+      _isAmount(table.columns[column - 1]);
+
+  /// Ancho de una columna: las de texto crecen hasta que quepa el más largo.
+  static double _width(ExportTable table, int column) {
+    const longest = 48.0;
+    var width = table.columns[column].width;
+    if (table.columns[column].type == ExportCellType.text) {
+      for (final row in table.rows) {
+        final value = column < row.length ? row[column] : null;
+        if (value is! String || value.length <= width) continue;
+        width = value.length < longest ? value.length.toDouble() : longest;
+      }
+    }
+    return width + 2;
   }
 
   static String _freeSheet(ExportSheet sheet) {
     final b = StringBuffer(
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      '$_fitToPage'
       '<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>'
       '<sheetFormatPr defaultRowHeight="15"/><cols>',
     );
@@ -296,7 +362,7 @@ class XlsxWriter {
       }
       b.write('</row>');
     }
-    b.write('</sheetData></worksheet>');
+    b.write('</sheetData>${_page(landscape: false)}</worksheet>');
     return b.toString();
   }
 
@@ -346,7 +412,8 @@ class XlsxWriter {
       final number = type == ExportCellType.money && !column.exact
           ? (value * 100).round() / 100
           : value;
-      return '<c r="$ref" s="${_numberStyle(type, bold)}"><v>$number</v></c>';
+      final style = column.isId && !bold ? _sId : _numberStyle(type, bold);
+      return '<c r="$ref" s="$style"><v>$number</v></c>';
     }
     return _text(ref, value.toString(), bold ? _sBoldText : 0);
   }

@@ -132,6 +132,29 @@ class PdfWriter {
             ),
           ),
         ],
+        // Los packs, en su propia tabla: no son unidades de productos
+        if (stock != null && stock.packs.isNotEmpty) ...[
+          look.sectionTitle(l.pdfPacksStockTitle),
+          kit.table(
+            ExportTable(
+              title: l.pdfPacksStockTitle,
+              fileId: '',
+              columns: [
+                ExportColumn(l.exportColName, ExportCellType.text, width: 40),
+                ExportColumn(
+                  l.exportColUnits,
+                  ExportCellType.integer,
+                  width: 10,
+                ),
+                ExportColumn(l.exportColPrice, ExportCellType.money, width: 14),
+              ],
+              rows: [
+                for (final p in stock.packs) [p.name, p.units, p.price],
+              ],
+              totals: [l.exportTotalRow, stock.packUnits, null],
+            ),
+          ),
+        ],
       ],
     );
   }

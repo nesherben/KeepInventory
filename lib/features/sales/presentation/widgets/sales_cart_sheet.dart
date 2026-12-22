@@ -1,8 +1,15 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/services/feedback_service.dart';
 
 import 'cart_fly.dart';
 
-class SalesCartSheet extends StatelessWidget {
+/// Carrito del móvil: hoja que se abre desde abajo tocando su cabecera o
+/// arrastrándola (SALES-027).
+class SalesCartSheet extends StatefulWidget {
   const SalesCartSheet({
     super.key,
     required this.controller,
@@ -11,7 +18,7 @@ class SalesCartSheet extends StatelessWidget {
     required this.itemCountLabel,
     required this.itemCount,
     this.itemCountKey,
-    this.itemCountBounce = 0,
+    required this.itemCountBounce,
     required this.hasExtraLine,
     required this.hasItems,
     required this.totalSummary,
@@ -28,7 +35,7 @@ class SalesCartSheet extends StatelessWidget {
 
   /// Destino del vuelo al carrito y bote al llegar (SALES-019).
   final Key? itemCountKey;
-  final int itemCountBounce;
+  final ValueListenable<int> itemCountBounce;
 
   /// Hay una línea extra bajo el total (base tachada o ahorro): reserva hueco.
   final bool hasExtraLine;
@@ -39,15 +46,62 @@ class SalesCartSheet extends StatelessWidget {
   final Widget checkoutButton;
 
   @override
+  State<SalesCartSheet> createState() => _SalesCartSheetState();
+}
+
+class _SalesCartSheetState extends State<SalesCartSheet> {
+  static const double _maxSize = 0.7;
+
+  /// Recién abierto, COBRAR queda justo bajo el dedo que ha tocado la barra:
+  /// un doble toque no puede registrar la venta.
+  static const _guard = Duration(milliseconds: 600);
+  Timer? _guardTimer;
+  bool _justOpened = false;
+
+  @override
+  void dispose() {
+    _guardTimer?.cancel();
+    super.dispose();
+  }
+
+  void _guardCheckout() {
+    _guardTimer?.cancel();
+    setState(() => _justOpened = true);
+    _guardTimer = Timer(_guard, () => setState(() => _justOpened = false));
+  }
+
+  /// Abre el carrito plegado o lo pliega si está abierto.
+  void _toggle(BuildContext context) {
+    final controller = widget.controller;
+    if (!controller.isAttached) return;
+    FeedbackService.tap();
+    final opening = controller.size <= widget.minSize + 0.01;
+    final target = opening ? _maxSize : widget.minSize;
+    if (opening) _guardCheckout();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      controller.jumpTo(target);
+      return;
+    }
+    controller.animateTo(
+      target,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
-      controller: controller,
-      initialChildSize: minSize,
-      minChildSize: minSize,
-      maxChildSize: 0.7,
+      controller: widget.controller,
+      initialChildSize: widget.minSize,
+      minChildSize: widget.minSize,
+      maxChildSize: _maxSize,
+      // Al soltarlo acaba abierto o plegado, nunca a medias
+      snap: true,
       builder: (context, scrollController) => LayoutBuilder(
         builder: (context, constraints) {
-          final isExpanded = constraints.maxHeight > minSize * bodyHeight + 8;
+          final isExpanded =
+              constraints.maxHeight > widget.minSize * widget.bodyHeight + 8;
           final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
           return Container(
@@ -71,66 +125,16 @@ class SalesCartSheet extends StatelessWidget {
                     controller: scrollController,
                     padding: EdgeInsets.only(
                       // Con línea extra bajo el total el encabezado es más alto
-                      top: hasExtraLine ? 89 : 75,
-                      bottom: isExpanded && hasItems ? 170 + bottomInset : 20,
+                      top: widget.hasExtraLine ? 89 : 75,
+                      bottom: isExpanded && widget.hasItems
+                          ? 170 + bottomInset
+                          : 20,
                     ),
-                    children: [if (isExpanded) cartItems],
+                    children: [if (isExpanded) widget.cartItems],
                   ),
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Stack(
-                      children: [
-                        IgnorePointer(
-                          child: Container(
-                            color: Theme.of(context).cardColor,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(height: 8),
-                                Container(
-                                  width: 40,
-                                  height: 5,
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outlineVariant,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      CartCountIcon(
-                                        key: itemCountKey,
-                                        count: itemCount,
-                                        label: itemCountLabel,
-                                        trigger: itemCountBounce,
-                                      ),
-                                      SizedBox(
-                                        width: 40,
-                                        height: hasExtraLine ? 54 : 40,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Divider(height: 1),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Positioned(top: 25, right: 24, child: totalSummary),
-                      ],
-                    ),
-                  ),
-                  if (isExpanded && hasItems)
+                  // Antes que la cabecera: mientras la hoja se mueve, el total
+                  // tapa el pie de cobro y no al revés
+                  if (isExpanded && widget.hasItems)
                     Positioned(
                       bottom: 0,
                       left: 0,
@@ -153,16 +157,98 @@ class SalesCartSheet extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            paymentMethodSelector,
+                            widget.paymentMethodSelector,
                             const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: checkoutButton,
+                            AbsorbPointer(
+                              absorbing: _justOpened,
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: widget.checkoutButton,
+                              ),
                             ),
                           ],
                         ),
                       ),
                     ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    // Tocar la cabecera abre o pliega el carrito. Deja pasar el
+                    // arrastre a la lista de debajo, que es la que mueve la hoja
+                    child: Semantics(
+                      button: true,
+                      expanded: isExpanded,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () => _toggle(context),
+                        child: Stack(
+                          children: [
+                            IgnorePointer(
+                              child: Container(
+                                color: Theme.of(context).cardColor,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(height: 8),
+                                    Container(
+                                      width: 40,
+                                      height: 5,
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .outlineVariant,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24,
+                                        vertical: 12,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          ValueListenableBuilder(
+                                            key: widget.itemCountKey,
+                                            valueListenable:
+                                                widget.itemCountBounce,
+                                            builder: (_, bounce, _) =>
+                                                CartCountIcon(
+                                                  count: widget.itemCount,
+                                                  label: widget.itemCountLabel,
+                                                  trigger: bounce,
+                                                ),
+                                          ),
+                                          SizedBox(
+                                            width: 40,
+                                            height: widget.hasExtraLine
+                                                ? 54
+                                                : 40,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Divider(height: 1),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              top: 25,
+                              left: 88,
+                              right: 24,
+                              child: Align(
+                                alignment: Alignment.topRight,
+                                child: widget.totalSummary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

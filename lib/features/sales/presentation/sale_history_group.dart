@@ -1,5 +1,6 @@
 import '../domain/sale.dart';
 
+/// Tickets de una misma feria o de un mismo día, con sus totales.
 class SaleHistoryGroup {
   const SaleHistoryGroup({
     required this.key,

@@ -29,10 +29,11 @@ import '../../domain/pack.dart';
 import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 
+/// Formulario de alta y edición de un pack.
 class PackFormDialog extends StatefulWidget {
   final Pack? existingPack;
   final List<Product> availableProducts;
-  final Function(Pack) onSave;
+  final Future<void> Function(Pack) onSave;
 
   const PackFormDialog({
     super.key,
@@ -131,7 +132,11 @@ class _PackFormDialogState extends State<PackFormDialog> {
     return null;
   }
 
+  /// Guardando: un doble toque no puede crear dos packs.
+  bool _saving = false;
+
   Future<void> _savePack() async {
+    if (_saving) return;
     // Mismo criterio en todos los formularios: los errores se ven en línea,
     // junto al campo o la lista afectada, nunca en un aviso flotante
     final fieldsOk = _formKey.currentState!.validate();
@@ -168,7 +173,12 @@ class _PackFormDialogState extends State<PackFormDialog> {
       barcode: barcode,
     );
 
-    widget.onSave(newPack);
+    setState(() => _saving = true);
+    try {
+      await widget.onSave(newPack);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _pickAndSetImage(
@@ -453,7 +463,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
-            onPressed: _savePack,
+            onPressed: _saving ? null : _savePack,
             child: Text(
               widget.existingPack == null
                   ? context.l10n.save
@@ -561,7 +571,7 @@ class _PackFormDialogState extends State<PackFormDialog> {
                       ),
                       // Igual que el resto de formularios: Guardar / Actualizar
                       FilledButton(
-                        onPressed: _savePack,
+                        onPressed: _saving ? null : _savePack,
                         child: Text(
                           widget.existingPack == null
                               ? context.l10n.save

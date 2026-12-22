@@ -1,6 +1,7 @@
 import '../../inventory/domain/product.dart';
 import '../../packs/domain/pack.dart';
 
+/// Búsqueda y categoría del catálogo de la caja.
 class SaleCatalogFilter {
   const SaleCatalogFilter._();
 

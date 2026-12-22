@@ -11,6 +11,7 @@ import 'package:keepinventory/features/export/domain/export_options.dart';
 import 'package:keepinventory/features/export/domain/export_period.dart';
 import 'package:keepinventory/features/export/domain/export_table.dart';
 import 'package:keepinventory/features/inventory/domain/product.dart';
+import 'package:keepinventory/features/packs/domain/pack.dart';
 import 'package:keepinventory/features/sales/domain/sale.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -57,7 +58,8 @@ void main() {
       expect(lines[1], '"Taza; ""grande""";02/12/2026;14:05;3;1234,50');
       expect(lines[2], 'A & B <ñ> 🎉;09/01/2026;09:00;1;0,30');
       expect(lines[3], ';;;;');
-      expect(lines[4], 'Total;;;4;1234,80');
+      // Sin fila de totales: otro programa la sumaría como una venta más
+      expect(lines.skip(4).join(), isEmpty);
     });
 
     test('English: commas and decimal point', () {
@@ -291,6 +293,21 @@ void main() {
         products: [
           for (var i = 0; i < 80; i++)
             Product(name: 'Producto $i', units: i % 7, price: 5, cost: 2),
+        ],
+        packs: [
+          Pack(
+            name: 'Pack regalo',
+            price: 15,
+            units: 4,
+            items: [
+              PackItem(
+                productId: 1,
+                productName: 'Producto 1',
+                quantity: 2,
+                unitCost: 2,
+              ),
+            ],
+          ),
         ],
       );
       for (final options in const [

@@ -24,6 +24,8 @@ import '../../../core/services/feedback_service.dart';
 import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
+/// Altas, cambios y borrados de productos desde el Inventario, con sus
+/// diálogos.
 class InventoryProductEditor {
   InventoryProductEditor({
     this.beforeDelete,

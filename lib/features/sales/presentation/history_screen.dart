@@ -31,6 +31,7 @@ import 'package:keepinventory/core/shared_widgets/list_motion.dart';
 
 import '../../../core/shared_widgets/drawer_swipe.dart';
 
+/// Tickets: agrupados por feria o día, búsqueda, devoluciones y ocultos.
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -167,13 +168,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
               required restockAsComponents,
               required customRefundAmount,
             }) async {
-              await _saleRepository.processPartialRefund(
-                originalSale: sale,
-                itemsToRefund: itemsToRefund,
-                packsToRefund: packsToRefund,
-                restockAsComponents: restockAsComponents,
-                customRefundAmount: customRefundAmount,
-              );
+              try {
+                await _saleRepository.processPartialRefund(
+                  originalSale: sale,
+                  itemsToRefund: itemsToRefund,
+                  packsToRefund: packsToRefund,
+                  restockAsComponents: restockAsComponents,
+                  customRefundAmount: customRefundAmount,
+                );
+              } catch (e, stack) {
+                // La transacción se deshace entera: ni stock ni importes
+                reportLoadError(e, stack);
+                if (!mounted) return;
+                AppAlerts.showError(context, context.l10n.refundFailed);
+                await _loadSales();
+                return;
+              }
               await _loadSales();
 
               if (!mounted) return;

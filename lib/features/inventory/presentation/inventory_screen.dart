@@ -53,6 +53,7 @@ import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
 import '../../../core/shared_widgets/drawer_swipe.dart';
 
+/// Inventario: lista o tabla, filtros, + / − de stock y edición múltiple.
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
 

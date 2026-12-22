@@ -1,5 +1,6 @@
 import '../../../l10n/generated/app_localizations.dart';
 import '../../inventory/domain/product.dart';
+import '../../packs/domain/pack.dart';
 import 'export_table.dart';
 
 /// Supuestos de partida del simulador: el usuario los cambia en el Excel.
@@ -35,21 +36,30 @@ class SimulatorSheet {
     AppLocalizations l, {
     SimulatorAssumptions a = const SimulatorAssumptions(),
     bool includeInactive = true,
+    List<Pack> packs = const [],
   }) {
     // Mismo filtro que la hoja de inventario (EXP-003)
     final active = [
       for (final p in products)
         if (includeInactive || p.isActive) p,
     ];
-    final units = active.fold<int>(0, (t, p) => t + p.units);
-    final saleValue = active.fold<double>(0, (t, p) => t + p.price * p.units);
-    final costValue = active.fold<double>(0, (t, p) => t + p.cost * p.units);
+    // Un pack montado es una unidad más que se puede vender
+    final units =
+        active.fold<int>(0, (t, p) => t + p.units) +
+        packs.fold<int>(0, (t, p) => t + p.units);
+    final saleValue =
+        active.fold<double>(0, (t, p) => t + p.price * p.units) +
+        packs.fold<double>(0, (t, p) => t + p.price * p.units);
+    final costValue =
+        active.fold<double>(0, (t, p) => t + p.cost * p.units) +
+        packs.fold<double>(0, (t, p) => t + p.unitCost * p.units);
 
     // Suma simple (no SUBTOTAL): filtrar el inventario no cambia el simulador
     Object stock(String column, num value) => inventory.rows.isEmpty
         ? value
         : Formula(
-            'SUM(${SheetRefs.range(inventory.title, column, inventory.rows.length)})',
+            'SUM(${SheetRefs.range(inventory.title, column, inventory.rows.length)})'
+            '${packs.isEmpty ? '' : '+SUM(${SheetRefs.range(l.exportSheetPacks, column, packs.length)})'}',
             value,
           );
 
@@ -113,17 +123,16 @@ class SimulatorSheet {
           Formula('IF(B14=0,0,B15/B14)*(1+B5)*(1-B6)', price),
           SheetStyle.money,
         ), // 20
-        row(l.simAvgCost, Formula('IF(B14=0,0,B16/B14)', cost),
-            SheetStyle.money),
+        row(
+          l.simAvgCost,
+          Formula('IF(B14=0,0,B16/B14)', cost),
+          SheetStyle.money,
+        ),
         row(l.simIncome, Formula('B19*B20', income), SheetStyle.money), // 22
         row(l.simCogs, Formula('B19*B21', cogs), SheetStyle.money),
         row(l.simFees, Formula('B22*B10*B11', fees), SheetStyle.money),
         row(l.simExpenses, Formula('B8', a.expenses), SheetStyle.money), // 25
-        row(
-          l.simProfit,
-          Formula('B22-B23-B24-B25', profit),
-          SheetStyle.money,
-        ),
+        row(l.simProfit, Formula('B22-B23-B24-B25', profit), SheetStyle.money),
         row(
           l.simPerDay,
           Formula('IF(B9<=0,0,B26/B9)', a.days <= 0 ? 0 : profit / a.days),

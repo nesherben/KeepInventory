@@ -31,11 +31,18 @@ Widget buildProductImage(Product product, {BoxFit fit = BoxFit.cover}) {
     product.imagePath,
     Icons.inventory,
     fit,
+    ValueKey('product-${product.id}'),
   );
 }
 
 Widget buildPackImage(Pack pack, {BoxFit fit = BoxFit.cover}) {
-  return _buildImage(pack.imageBytes, pack.imagePath, Icons.card_giftcard, fit);
+  return _buildImage(
+    pack.imageBytes,
+    pack.imagePath,
+    Icons.card_giftcard,
+    fit,
+    ValueKey('pack-${pack.id}'),
+  );
 }
 
 Widget _placeholder(IconData icon) {
@@ -51,20 +58,36 @@ Widget _placeholder(IconData icon) {
   );
 }
 
+/// [key] es del artículo, no de la foto: al recargar el catálogo se sigue
+/// viendo la foto de antes mientras se lee la nueva (sin parpadeo tras cada
+/// venta), pero nunca la de otro artículo al filtrar.
 Widget _buildImage(
   Uint8List? bytes,
   String? path,
   IconData fallbackIcon,
   BoxFit fit,
+  Key key,
 ) {
   Widget broken(BuildContext context, Object error, StackTrace? stackTrace) =>
       _placeholder(Icons.image_not_supported_outlined);
 
   if (bytes != null) {
-    return Image.memory(bytes, fit: fit, errorBuilder: broken);
+    return Image.memory(
+      bytes,
+      key: key,
+      fit: fit,
+      gaplessPlayback: true,
+      errorBuilder: broken,
+    );
   }
   if (path != null) {
-    return Image.file(File(path), fit: fit, errorBuilder: broken);
+    return Image.file(
+      File(path),
+      key: key,
+      fit: fit,
+      gaplessPlayback: true,
+      errorBuilder: broken,
+    );
   }
   return _placeholder(fallbackIcon);
 }

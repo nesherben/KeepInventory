@@ -2,6 +2,7 @@ import 'dart:typed_data'; // <-- IMPORTANTE: Necesario para Uint8List
 
 import '../domain/product.dart';
 
+/// Producto tal como se guarda en la tabla `products`.
 class ProductModel extends Product {
   ProductModel({
     super.id,

@@ -2,6 +2,7 @@ import '../../domain/combo.dart';
 import '../../domain/repositories/combo_repository.dart';
 import '../datasources/combo_local_datasource.dart';
 
+/// [ComboRepository] sobre SQLite.
 class ComboRepositoryImpl implements ComboRepository {
   final ComboLocalDatasource datasource;
 

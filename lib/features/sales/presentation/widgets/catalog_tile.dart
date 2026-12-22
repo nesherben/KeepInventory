@@ -74,48 +74,56 @@ class CatalogTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: _buildImage(context)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 6, 2, 0),
-                child: AutoScrollText(
-                  name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: 34,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 4),
-                    Expanded(
-                      // El precio se abrevia y reduce antes que cortarse
-                      child: FitAmount(
-                        context.money(price),
-                        short: context.moneyShort(price),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
-                          color: colors.onSurface,
-                        ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _buildImage(context)),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 6, 2, 0),
+                    child: AutoScrollText(
+                      name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
                       ),
                     ),
-                    if (_inCart) ...[
-                      const SizedBox(width: 4),
-                      _buildRemoveButton(context, colors),
-                    ],
-                  ],
-                ),
+                  ),
+                  SizedBox(
+                    height: 34,
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 4),
+                        Expanded(
+                          // El precio se abrevia y reduce antes que cortarse
+                          child: FitAmount(
+                            context.money(price),
+                            short: context.moneyShort(price),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                              color: colors.onSurface,
+                            ),
+                          ),
+                        ),
+                        // Hueco del botón de quitar, que va encima
+                        if (_inCart) const SizedBox(width: 34),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+            if (_inCart)
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: _buildRemoveButton(context, colors),
+              ),
+          ],
         ),
       ),
     );
@@ -243,20 +251,33 @@ class CatalogTile extends StatelessWidget {
     );
   }
 
+  /// Círculo pequeño con zona de toque de 48 dp: un toque a su lado no puede
+  /// añadir una unidad cuando se quería quitar.
   Widget _buildRemoveButton(BuildContext context, ColorScheme colors) {
     return Semantics(
       button: true,
       label: context.l10n.decreaseOneTooltip,
-      child: Material(
-        color: colors.errorContainer,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onRemove,
-          onLongPress: onRemoveAll,
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Icon(Icons.remove, size: 18, color: colors.onErrorContainer),
+      child: InkResponse(
+        radius: 24,
+        onTap: onRemove,
+        onLongPress: onRemoveAll,
+        child: SizedBox.square(
+          dimension: 48,
+          child: Align(
+            alignment: const Alignment(0.55, 0.55),
+            child: Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: colors.errorContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.remove,
+                size: 18,
+                color: colors.onErrorContainer,
+              ),
+            ),
           ),
         ),
       ),

@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 /// Texto de una sola línea.
 ///
 /// - Si cabe en el ancho disponible, se ve como un [Text] normal.
-/// - Si NO cabe, se desplaza UNA vez hasta el final y vuelve al principio,
-///   quieto y con «…» (SALES-022). Con «quitar animaciones» no se mueve.
+/// - Si NO cabe, se desplaza hasta el final, vuelve al principio y repite
+///   mientras esté en pantalla (SALES-022). Con «quitar animaciones» se queda
+///   quieto y con «…».
 class AutoScrollText extends StatefulWidget {
   final String text;
   final TextStyle? style;
@@ -29,76 +32,70 @@ class AutoScrollText extends StatefulWidget {
 
 class _AutoScrollTextState extends State<AutoScrollText> {
   final ScrollController _controller = ScrollController();
+
+  /// La pausa en curso. Se cancela al salir, para no dejar nada pendiente.
+  Timer? _pause;
   bool _running = false;
-  bool _disposed = false;
 
-  /// Ya se ha enseñado entero: se queda quieto.
-  bool _done = false;
-
-  bool get _canScroll => !_disposed && _controller.hasClients;
+  /// Cambia con cada texto: la pasada del anterior no sigue con el nuevo.
+  int _turn = 0;
 
   @override
   void didUpdateWidget(covariant AutoScrollText oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Si cambia el texto (p. ej. al quitar un producto del carrito y
-    // reutilizarse este widget para otro), volvemos al principio.
+    // Otro texto en el mismo hueco (p. ej. al quitar un producto del
+    // carrito): se empieza de nuevo desde el principio.
     if (oldWidget.text != widget.text) {
-      _done = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _controller.hasClients) _controller.jumpTo(0);
-      });
+      _stop();
+      if (_controller.hasClients) _controller.jumpTo(0);
     }
   }
 
   @override
   void dispose() {
-    _disposed = true;
+    _stop();
     _controller.dispose();
     super.dispose();
   }
 
-  Future<void> _loop() async {
-    if (_running) return;
+  void _stop() {
+    _turn++;
+    _pause?.cancel();
+    _running = false;
+  }
+
+  /// Arranca el bucle si el texto no cabe y no está ya en marcha.
+  void _start() {
+    if (!mounted || _running || !_overflows) return;
     _running = true;
-    try {
-      while (_canScroll) {
-        final text = widget.text;
-        await Future.delayed(widget.pause);
-        if (!_canScroll) break;
+    _pass(_turn);
+  }
 
-        final max = _controller.position.maxScrollExtent;
-        if (max <= 0) break; // Cabe entero: no hace falta animar.
+  bool get _overflows =>
+      _controller.hasClients && _controller.position.maxScrollExtent > 0;
 
-        final duration = Duration(
-          milliseconds: (max / widget.velocity * 1000).round(),
-        );
-
-        await _controller.animateTo(
-          max,
-          duration: duration,
-          curve: Curves.linear,
-        );
-        if (!_canScroll) break;
-
-        // Pausa al llegar al final y salto directo al inicio del texto.
-        await Future.delayed(widget.pause);
-        if (!_canScroll) break;
-
+  void _pass(int turn) {
+    _pause = Timer(widget.pause, () async {
+      if (!_overflows) return _stop(); // Ahora cabe, o ya no se mueve
+      final max = _controller.position.maxScrollExtent;
+      await _controller.animateTo(
+        max,
+        duration: Duration(milliseconds: (max / widget.velocity * 1000).ceil()),
+        curve: Curves.linear,
+      );
+      if (!mounted || turn != _turn) return;
+      // Pausa al final, salto al principio y otra vez
+      _pause = Timer(widget.pause, () {
+        if (!_overflows) return _stop();
         _controller.jumpTo(0);
-        // Si el texto cambió a mitad, el nuevo también merece su pasada
-        if (widget.text == text) {
-          setState(() => _done = true);
-          break;
-        }
-      }
-    } finally {
-      _running = false;
-    }
+        _pass(turn);
+      });
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_done || MediaQuery.disableAnimationsOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context)) {
       return Text(
         widget.text,
         style: widget.style,
@@ -107,21 +104,20 @@ class _AutoScrollTextState extends State<AutoScrollText> {
         overflow: TextOverflow.ellipsis,
       );
     }
-    // Al (re)construir intentamos arrancar el bucle. Si ya está en marcha
-    // o el texto cabe, no hace nada.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _loop();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
 
-    return SingleChildScrollView(
-      controller: _controller,
-      scrollDirection: Axis.horizontal,
-      physics: const NeverScrollableScrollPhysics(),
-      child: Text(
-        widget.text,
-        style: widget.style,
-        maxLines: 1,
-        softWrap: false,
+    // Capa propia: al moverse solo se repinta el nombre, no la tarjeta
+    return RepaintBoundary(
+      child: SingleChildScrollView(
+        controller: _controller,
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        child: Text(
+          widget.text,
+          style: widget.style,
+          maxLines: 1,
+          softWrap: false,
+        ),
       ),
     );
   }

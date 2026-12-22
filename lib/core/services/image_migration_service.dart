@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 // Asegúrate de que la ruta a tu DatabaseHelper es correcta
 import '../database/database_helper.dart';
 
+/// Pasa a la BD las fotos que versiones antiguas guardaban como archivo.
 class ImageMigrationService {
   static Future<void> migrateImagesToDb() async {
     final db = await DatabaseHelper.instance.database;

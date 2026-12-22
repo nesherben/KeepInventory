@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+/// Busca versiones nuevas en GitHub Releases y compara números de versión.
 class GithubUpdateService {
   // 💡 CAMBIO 1: Quitamos '/latest' del final para obtener la lista completa de releases
   static const String _repoUrl =

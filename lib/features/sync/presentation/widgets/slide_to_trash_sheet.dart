@@ -5,6 +5,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/services/feedback_service.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/shared_widgets/trash_icon.dart';
 
 import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
@@ -185,14 +186,19 @@ class _SlideToTrashState extends State<SlideToTrash>
         ? (1 - ((t - 0.35) / 0.1)).clamp(0.0, 1.0)
         : 1.0;
 
-    // Papelera: crece al acercarse; al recibirla se aplasta y rebota
-    // (45–70 %) y luego se sacude (60–100 %)
+    // Papelera: crece y abre la tapa al acercarse; al recibirla se aplasta un
+    // poco (45–70 %) y la tapa cae con dos rebotes (45–100 %)
     final binNear = 1 + 0.35 * _progress;
     final squash = _completing
-        ? math.sin(((t - 0.45) / 0.25).clamp(0.0, 1.0) * math.pi) * 0.22
+        ? math.sin(((t - 0.45) / 0.25).clamp(0.0, 1.0) * math.pi) * 0.12
         : 0.0;
-    final shakePhase = ((t - 0.6) / 0.4).clamp(0.0, 1.0);
-    final shake = math.sin(shakePhase * math.pi * 6) * (1 - shakePhase) * 0.28;
+    final lid = !_completing
+        ? Curves.easeOut.transform(_progress.clamp(0.0, 1.0))
+        : t < 0.45
+        ? 1.0
+        : t < 0.55
+        ? 1 - (t - 0.45) / 0.1
+        : trashLidBounce(1 / 3 + (t - 0.55) / 0.45 * 2 / 3);
     final binScale = _completing ? 1.35 : binNear;
 
     return LayoutBuilder(
@@ -212,7 +218,7 @@ class _SlideToTrashState extends State<SlideToTrash>
             decoration: BoxDecoration(
               color: Color.alphaBlend(
                 danger.withValues(
-                  alpha: 0.06 + 0.10 * _progress + 0.12 * squash * 4,
+                  alpha: 0.06 + 0.10 * _progress + 0.12 * squash * 7,
                 ),
                 Theme.of(context).cardColor,
               ),
@@ -264,18 +270,11 @@ class _SlideToTrashState extends State<SlideToTrash>
                   child: SizedBox(
                     width: _thumb,
                     height: _thumb,
-                    child: Transform.rotate(
-                      angle: shake,
+                    child: Center(
                       child: Transform.scale(
                         scaleX: binScale * (1 + squash),
                         scaleY: binScale * (1 - squash),
-                        child: Icon(
-                          near || _completing
-                              ? Icons.delete
-                              : Icons.delete_outline,
-                          size: 32,
-                          color: danger,
-                        ),
+                        child: TrashIcon(open: lid, size: 32, color: danger),
                       ),
                     ),
                   ),

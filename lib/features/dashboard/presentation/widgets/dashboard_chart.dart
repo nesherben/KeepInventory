@@ -98,7 +98,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
   // filtro nuevo (derecha si va hacia Días, izquierda si vuelve a Todos)
   late final AnimationController _shift = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 320),
+    duration: TabShiftTransition.duration,
     value: 1,
   );
   int _shiftDirection = 1;
@@ -254,18 +254,9 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
 
   /// Envuelve un bloque para que entre deslizándose y apareciendo al cambiar
   /// de filtro.
-  Widget _shifting(Widget child) => AnimatedBuilder(
+  Widget _shifting(Widget child) => TabShiftTransition(
     animation: _shift,
-    builder: (context, child) {
-      final t = Curves.easeOutCubic.transform(_shift.value);
-      return Opacity(
-        opacity: t,
-        child: Transform.translate(
-          offset: Offset(_shiftDirection * 56 * (1 - t), 0),
-          child: child,
-        ),
-      );
-    },
+    direction: _shiftDirection,
     child: child,
   );
 

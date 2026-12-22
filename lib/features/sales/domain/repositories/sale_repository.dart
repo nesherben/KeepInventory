@@ -1,5 +1,6 @@
 import '../sale.dart';
 
+/// Ventas, devoluciones y ferias.
 abstract class SaleRepository {
   /// Guarda la venta y devuelve su número (id).
   Future<int> processSale(Sale sale);

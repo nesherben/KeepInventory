@@ -1,3 +1,4 @@
+/// Promoción propia de un producto: «3 por 12 €» o «10 % desde 2».
 class Promotion {
   final int? id;
   final String name;

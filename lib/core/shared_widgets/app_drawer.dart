@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit, ScrollCacheExtent;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // 💡 NUEVO
 import 'package:url_launcher/url_launcher.dart';
@@ -139,7 +140,7 @@ class AppMenu extends StatelessWidget {
   const AppMenu({
     super.key,
     this.inRail = false,
-    this.collapsed = false,
+    this.expansion = 1,
     this.toggle,
   });
 
@@ -147,8 +148,10 @@ class AppMenu extends StatelessWidget {
   /// ningún menú).
   final bool inRail;
 
-  /// Solo iconos (con tooltip) y separadores en lugar de títulos de sección.
-  final bool collapsed;
+  /// 1 = desplegado; 0 = solo iconos (con tooltip) y separadores en lugar de
+  /// títulos de sección. Entre medias, los botones van de un sitio al otro
+  /// (CORE-015).
+  final double expansion;
 
   /// Botón de plegar/desplegar de la barra (junto a la cabecera).
   final Widget? toggle;
@@ -190,33 +193,39 @@ class AppMenu extends StatelessWidget {
       label: label,
       subtitle: subtitle,
       selected: currentRoute == route,
-      collapsed: collapsed,
+      expansion: expansion,
       onTap: () {
         if (currentRoute != route) FeedbackService.select();
         go(route);
       },
     );
 
-    Widget section(String text) => collapsed
-        ? const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Divider(height: 1),
-          )
-        : SectionLabel(text, padding: const EdgeInsets.fromLTRB(28, 20, 16, 8));
+    // Plegado, una raya; desplegado, el título. Se cruzan por el camino
+    Widget section(String text) => Stack(
+      children: [
+        if (expansion < 1)
+          Opacity(
+            opacity: 1 - expansion,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Divider(height: 1),
+            ),
+          ),
+        _Unfold(
+          expansion: expansion,
+          width: kRailExpandedWidth,
+          child: SectionLabel(
+            text,
+            padding: const EdgeInsets.fromLTRB(28, 20, 16, 8),
+          ),
+        ),
+      ],
+    );
 
     final header = [
-      if (collapsed) ...[
-        if (toggle != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Center(child: toggle),
-          ),
-      ] else ...[
-        // Desplegada, el botón de plegar queda donde está plegada (arriba a
-        // la izquierda), con el nombre y la versión a su lado.
-        // El color ya no cambia al tocar la cabecera: va en Ajustes
-        _DrawerHeader(onTap: null, toggle: toggle),
-      ],
+      // El botón de plegar no se mueve; el nombre y la versión salen a su lado.
+      // El color ya no cambia al tocar la cabecera: va en Ajustes
+      _DrawerHeader(onTap: null, toggle: toggle, expansion: expansion),
       const Padding(
         padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: Divider(),
@@ -236,6 +245,9 @@ class AppMenu extends StatelessWidget {
               // y, si no (tablet apaisada), detrás de las opciones, para no
               // tapar DATOS ni APP
               child: CustomScrollView(
+                // Todas las opciones montadas: la actual tiene que poder
+                // traerse a la vista aunque quede lejos
+                scrollCacheExtent: const ScrollCacheExtent.pixels(1000),
                 slivers: [
                   SliverPadding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -289,7 +301,7 @@ class AppMenu extends StatelessWidget {
                                 subtitle: context.l10n.drawerStartHint,
                                 selected: currentRoute == '/inventory',
                                 padded: false,
-                                collapsed: collapsed,
+                                expansion: expansion,
                                 onTap: () {
                                   if (currentRoute != '/inventory') {
                                     FeedbackService.select();
@@ -345,7 +357,7 @@ class AppMenu extends StatelessWidget {
                           label: context.l10n.navTutorial,
                           subtitle: context.l10n.navTutorialSubtitle,
                           selected: false,
-                          collapsed: collapsed,
+                          expansion: expansion,
                           onTap: () {
                             FeedbackService.select();
                             if (inRail) {
@@ -362,8 +374,8 @@ class AppMenu extends StatelessWidget {
                       ],
                     ),
                   ),
-                  // Plegada no hay pie: solo en el menú desplegado.
-                  if (!collapsed)
+                  // El pie, solo con el menú ya desplegado del todo
+                  if (expansion == 1)
                     const SliverFillRemaining(
                       hasScrollBody: false,
                       child: Column(
@@ -510,12 +522,15 @@ class _FooterButton extends StatelessWidget {
 /// Cabecera: icono de la app, nombre, versión y subtítulo.
 /// 💡 Huevo de pascua: tocarla cambia el color del tema.
 class _DrawerHeader extends StatelessWidget {
-  const _DrawerHeader({required this.onTap, this.toggle});
+  const _DrawerHeader({required this.onTap, this.toggle, this.expansion = 1});
 
   final VoidCallback? onTap;
 
   /// Botón de plegar la barra lateral (solo en tablet).
   final Widget? toggle;
+
+  /// Ver [AppMenu.expansion].
+  final double expansion;
 
   /// Etiqueta con la versión de la app.
   Widget _version(ColorScheme colors) => FutureBuilder<PackageInfo>(
@@ -580,14 +595,20 @@ class _DrawerHeader extends StatelessWidget {
     final toggle = this.toggle;
     if (toggle != null) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(0, 8, 12, 0),
+        padding: EdgeInsets.fromLTRB(0, 8, 12 * expansion, 0),
         child: Row(
           children: [
             SizedBox(
               width: kRailCollapsedWidth,
               child: Center(child: toggle),
             ),
-            Expanded(child: texts),
+            Expanded(
+              child: _Unfold(
+                expansion: expansion,
+                width: kRailExpandedWidth - kRailCollapsedWidth - 12,
+                child: texts,
+              ),
+            ),
           ],
         ),
       );
@@ -602,15 +623,19 @@ class _DrawerHeader extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: colors.primary,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(
-                  Icons.storefront,
+                // El logo de la app en un solo color, sacado de su icono
+                child: Image.asset(
+                  'assets/icon/icon_menu.png',
+                  width: 34,
+                  height: 34,
                   color: colors.onPrimary,
-                  size: 26,
+                  filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -633,11 +658,11 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.padded = true,
-    this.collapsed = false,
+    this.expansion = 1,
   });
 
-  /// Solo el icono (con tooltip), para la barra plegada.
-  final bool collapsed;
+  /// Ver [AppMenu.expansion]: con 0, solo el icono (con tooltip).
+  final double expansion;
 
   /// Margen lateral propio (false si ya lo pone un envoltorio).
   final bool padded;
@@ -651,42 +676,29 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    if (collapsed) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: padded ? 12 : 0, vertical: 2),
-        child: Tooltip(
-          message: label,
-          child: _NavPill(
-            selected: selected,
-            onTap: onTap,
-            child: SizedBox(
-              height: 48,
-              child: Center(
-                child: Icon(
-                  selected ? selectedIcon : icon,
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ),
+    // Mismo árbol plegado y desplegado: el icono se desliza de un sitio a otro
+    // y el nombre se abre a su lado
+    final pill = _NavPill(
+      selected: selected,
+      expansion: expansion,
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 12 + 4 * expansion,
+          vertical: 12,
         ),
-      );
-    }
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: padded ? 12 : 0, vertical: 2),
-      child: _NavPill(
-        selected: selected,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Icon(
-                selected ? selectedIcon : icon,
-                color: selected ? colors.primary : colors.onSurfaceVariant,
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              Expanded(
+        child: Row(
+          children: [
+            Icon(
+              selected ? selectedIcon : icon,
+              color: selected ? colors.primary : colors.onSurfaceVariant,
+            ),
+            SizedBox(width: AppSpacing.lg * expansion),
+            Expanded(
+              child: _Unfold(
+                expansion: expansion,
+                // Lo que queda desplegada: márgenes, icono y hueco fuera
+                width: kRailExpandedWidth - 24 - 32 - 24 - AppSpacing.lg,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -710,7 +722,54 @@ class _NavItem extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
+            ),
+          ],
+        ),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: padded ? 12 : 0, vertical: 2),
+      child: TooltipVisibility(
+        visible: expansion == 0,
+        child: Tooltip(
+          message: label,
+          excludeFromSemantics: expansion > 0,
+          child: pill,
+        ),
+      ),
+    );
+  }
+}
+
+/// Texto del menú que se abre al desplegarlo: crece en alto y aparece, ya con
+/// su ancho final ([width]) para que no cambie de renglones por el camino.
+class _Unfold extends StatelessWidget {
+  const _Unfold({
+    required this.expansion,
+    required this.width,
+    required this.child,
+  });
+
+  final double expansion;
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (expansion == 0) return const SizedBox.shrink();
+    if (expansion == 1) return child;
+    return ClipRect(
+      child: Align(
+        alignment: Alignment.centerLeft,
+        heightFactor: expansion,
+        child: Opacity(
+          opacity: expansion,
+          child: OverflowBox(
+            fit: OverflowBoxFit.deferToChild,
+            alignment: Alignment.centerLeft,
+            minWidth: width,
+            maxWidth: width,
+            child: child,
           ),
         ),
       ),
@@ -724,11 +783,15 @@ class _NavItem extends StatelessWidget {
 class _NavPill extends StatefulWidget {
   const _NavPill({
     required this.selected,
+    required this.expansion,
     required this.onTap,
     required this.child,
   });
 
   final bool selected;
+
+  /// Ver [AppMenu.expansion].
+  final double expansion;
   final VoidCallback onTap;
   final Widget child;
 
@@ -746,9 +809,41 @@ class _NavPillState extends State<_NavPill>
   Offset? _origin;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.selected) _reveal(animate: false);
+  }
+
+  /// Desplaza el menú lo justo para que la sección actual se vea entera
+  /// (CORE-012); si ya se ve, no lo mueve.
+  void _reveal({required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      for (final policy in [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        if (!mounted || Scrollable.maybeOf(context) == null) return;
+        await Scrollable.ensureVisible(
+          context,
+          alignmentPolicy: policy,
+          duration: animate && !MediaQuery.disableAnimationsOf(context)
+              ? const Duration(milliseconds: 220)
+              : Duration.zero,
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  @override
   void didUpdateWidget(_NavPill oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.selected && widget.expansion != oldWidget.expansion) {
+      // La lista crece al desplegarse: la actual no se pierde de vista
+      _reveal(animate: false);
+    }
     if (widget.selected == oldWidget.selected) return;
+    if (widget.selected) _reveal(animate: true);
     if (!widget.selected) {
       _fill.value = 0;
     } else if (!_fill.isAnimating) {

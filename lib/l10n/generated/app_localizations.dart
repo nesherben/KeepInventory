@@ -284,24 +284,6 @@ abstract class AppLocalizations {
   /// **'Buscar actualizaciones'**
   String get searchUpdates;
 
-  /// No description provided for @metricInventoryCost.
-  ///
-  /// In es, this message translates to:
-  /// **'COSTE ALMACÉN'**
-  String get metricInventoryCost;
-
-  /// No description provided for @metricSalesValue.
-  ///
-  /// In es, this message translates to:
-  /// **'VALOR VENTA'**
-  String get metricSalesValue;
-
-  /// No description provided for @metricNetProfit.
-  ///
-  /// In es, this message translates to:
-  /// **'BENEFICIO NETO REAL'**
-  String get metricNetProfit;
-
   /// No description provided for @chartButtonTitle.
   ///
   /// In es, this message translates to:
@@ -367,12 +349,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'🎪 Feria: {fair}'**
   String chartFairTitle(Object fair);
-
-  /// No description provided for @chartRevenue.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresos: {amount}'**
-  String chartRevenue(Object amount);
 
   /// No description provided for @chartNet.
   ///
@@ -470,12 +446,6 @@ abstract class AppLocalizations {
   /// **'Eliminar producto'**
   String get deleteProductTitle;
 
-  /// No description provided for @deleteProductConfirm.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Seguro que quieres eliminar este producto? Desaparecerá del inventario y de la caja, pero sus ventas se conservan.'**
-  String get deleteProductConfirm;
-
   /// No description provided for @editFieldTitle.
   ///
   /// In es, this message translates to:
@@ -487,12 +457,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nuevo valor'**
   String get newValue;
-
-  /// No description provided for @selectPromotion.
-  ///
-  /// In es, this message translates to:
-  /// **'Seleccionar promoción'**
-  String get selectPromotion;
 
   /// No description provided for @appliedPromotion.
   ///
@@ -553,12 +517,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se encontraron productos con ese nombre.'**
   String get productsNotFound;
-
-  /// No description provided for @tableActions.
-  ///
-  /// In es, this message translates to:
-  /// **'ACCIONES'**
-  String get tableActions;
 
   /// No description provided for @tablePhoto.
   ///
@@ -1250,24 +1208,6 @@ abstract class AppLocalizations {
   /// **'Tickets y ferias'**
   String get refundTitleHistory;
 
-  /// No description provided for @exportPrompt.
-  ///
-  /// In es, this message translates to:
-  /// **'Selecciona dónde guardar la copia...'**
-  String get exportPrompt;
-
-  /// No description provided for @backupSaved.
-  ///
-  /// In es, this message translates to:
-  /// **'✨ ¡Copia de seguridad guardada con éxito!'**
-  String get backupSaved;
-
-  /// No description provided for @exportFailed.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportación cancelada u ocurrió un error.'**
-  String get exportFailed;
-
   /// No description provided for @restorePrompt.
   ///
   /// In es, this message translates to:
@@ -1309,42 +1249,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sincronización por QR (ferias)'**
   String get syncByQrTitle;
-
-  /// No description provided for @syncByQrDescription.
-  ///
-  /// In es, this message translates to:
-  /// **'Copia todos los datos a otro móvil cercano escaneando un QR, sin Wi‑Fi. Los datos del móvil que recibe se sustituyen.'**
-  String get syncByQrDescription;
-
-  /// No description provided for @backupSectionTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'COPIAS DE SEGURIDAD EN ARCHIVO'**
-  String get backupSectionTitle;
-
-  /// No description provided for @exportBackupTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportar copia de seguridad'**
-  String get exportBackupTitle;
-
-  /// No description provided for @exportBackupDescription.
-  ///
-  /// In es, this message translates to:
-  /// **'Guarda un archivo de respaldo de tu base de datos.'**
-  String get exportBackupDescription;
-
-  /// No description provided for @restoreBackupTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Restaurar copia de seguridad'**
-  String get restoreBackupTitle;
-
-  /// No description provided for @restoreBackupDescription.
-  ///
-  /// In es, this message translates to:
-  /// **'Carga un archivo de respaldo previo para recuperar datos.'**
-  String get restoreBackupDescription;
 
   /// No description provided for @syncServerReady.
   ///
@@ -1406,12 +1310,6 @@ abstract class AppLocalizations {
   /// **'Uno emite y el otro escanea el QR. No hace falta Wi‑Fi: la app crea su propio punto de acceso.'**
   String get syncLocalDescription;
 
-  /// No description provided for @syncEmitData.
-  ///
-  /// In es, this message translates to:
-  /// **'📤 Emitir Datos (Crear QR)'**
-  String get syncEmitData;
-
   /// No description provided for @syncReceiveData.
   ///
   /// In es, this message translates to:
@@ -1453,18 +1351,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Error al iniciar el servidor local.'**
   String get syncStartFailed;
-
-  /// No description provided for @syncNoNetwork.
-  ///
-  /// In es, this message translates to:
-  /// **'⚠️ No tienes red. Conéctate al Wi-Fi o Hotspot del emisor.'**
-  String get syncNoNetwork;
-
-  /// No description provided for @syncDifferentNetworks.
-  ///
-  /// In es, this message translates to:
-  /// **'⚠️ Parece que estáis en Wi-Fis distintas (Emisor: {sender}.x / Tú: {receiver}.x)'**
-  String syncDifferentNetworks(Object sender, Object receiver);
 
   /// No description provided for @syncSearchingConnection.
   ///
@@ -1615,12 +1501,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pack desconocido o eliminado'**
   String get unknownPackDeleted;
-
-  /// No description provided for @paymentMethodTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Método de pago'**
-  String get paymentMethodTitle;
 
   /// No description provided for @paymentCash.
   ///
@@ -1886,12 +1766,6 @@ abstract class AppLocalizations {
   /// **'{device} quiere copiar todo tu inventario, packs, promociones y ventas.'**
   String syncApprovalBody(String device);
 
-  /// No description provided for @syncApprovalCode.
-  ///
-  /// In es, this message translates to:
-  /// **'Código: {code}'**
-  String syncApprovalCode(String code);
-
   /// No description provided for @syncApprovalCodeHint.
   ///
   /// In es, this message translates to:
@@ -1988,78 +1862,6 @@ abstract class AppLocalizations {
   /// **'Tu inventario y tu caja en el móvil, sin conexión. Todo está en el menú lateral.'**
   String get tutorialWelcomeBody;
 
-  /// No description provided for @tutorialInventoryTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'1. Da de alta tus productos'**
-  String get tutorialInventoryTitle;
-
-  /// No description provided for @tutorialInventoryBody.
-  ///
-  /// In es, this message translates to:
-  /// **'En Inventario pulsa + y pon nombre, precio, coste y unidades; verás tu margen al momento. Si quieres, agrúpalos por categorías (opcional, botón 🏷️ arriba). Para retocar, toca − / + o directamente el dato. Para cambiar varios a la vez, mantén pulsado un producto y elige Editar.'**
-  String get tutorialInventoryBody;
-
-  /// No description provided for @tutorialOffersTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'2. Ofertas y packs'**
-  String get tutorialOffersTitle;
-
-  /// No description provided for @tutorialOffersBody.
-  ///
-  /// In es, this message translates to:
-  /// **'En Ofertas crea promociones (10 % de descuento, 3 por 12 €…) y combos (camiseta + gorra = 20 €, o cualquier producto de una categoría). Se aplican solas al vender. Desde el menú ⋮ de una promoción puedes ponérsela a toda una categoría. En Packs agrupa productos con su propio precio.'**
-  String get tutorialOffersBody;
-
-  /// No description provided for @tutorialSalesTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'3. Vende en segundos'**
-  String get tutorialSalesTitle;
-
-  /// No description provided for @tutorialSalesBody.
-  ///
-  /// In es, this message translates to:
-  /// **'En Caja toca los productos para añadirlos al carrito, pulsa COBRAR y elige cómo paga el cliente. Con la etiqueta 🏷️ de cada línea haces un descuento puntual (%, € o precio final). Si falta algo para completar un combo, el carrito te avisa: toca el aviso para ir al producto o ＋ Añadir para meterlo. Si sales de la caja, el carrito se conserva.'**
-  String get tutorialSalesBody;
-
-  /// No description provided for @tutorialHistoryTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'4. Tickets y ferias'**
-  String get tutorialHistoryTitle;
-
-  /// No description provided for @tutorialHistoryBody.
-  ///
-  /// In es, this message translates to:
-  /// **'En Tickets y ferias tienes el ticket de cada venta. Agrupa los días de una feria con el botón de feria (las ferias quedan guardadas para la próxima). Desde un ticket puedes devolver unidades y el importe se recalcula con las ofertas; las líneas con descuento manual no se devuelven. Un ticket devuelto entero queda como Reembolsado.'**
-  String get tutorialHistoryBody;
-
-  /// No description provided for @tutorialDashboardTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'5. Cuadra la caja'**
-  String get tutorialDashboardTitle;
-
-  /// No description provided for @tutorialDashboardBody.
-  ///
-  /// In es, this message translates to:
-  /// **'En Inicio ves ingresos, beneficio y lo cobrado por cada método de pago. Ideal para cuadrar la caja al final del día.'**
-  String get tutorialDashboardBody;
-
-  /// No description provided for @tutorialDataTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'7. Tus datos, a salvo'**
-  String get tutorialDataTitle;
-
-  /// No description provided for @tutorialDataBody.
-  ///
-  /// In es, this message translates to:
-  /// **'En Copias y sincronización haz copias de seguridad o pasa todo a otro móvil con un QR, sin Wi‑Fi (los dos móviles deben tener la misma versión de la app). Puedes volver a ver este tutorial desde el menú, en Ayuda.'**
-  String get tutorialDataBody;
-
   /// No description provided for @inventorySortReset.
   ///
   /// In es, this message translates to:
@@ -2143,12 +1945,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadir producto'**
   String get comboSlotAdd;
-
-  /// No description provided for @comboSlotQuantity.
-  ///
-  /// In es, this message translates to:
-  /// **'Cantidad'**
-  String get comboSlotQuantity;
 
   /// No description provided for @comboSlotNoProducts.
   ///
@@ -2384,12 +2180,6 @@ abstract class AppLocalizations {
   /// **'Hecho con ❤️ por {name}'**
   String drawerMadeBy(String name);
 
-  /// No description provided for @drawerFreeApp.
-  ///
-  /// In es, this message translates to:
-  /// **'KeepInventory es gratis. Si te ayuda en tus ferias, puedes apoyar el proyecto.'**
-  String get drawerFreeApp;
-
   /// No description provided for @drawerDonate.
   ///
   /// In es, this message translates to:
@@ -2581,12 +2371,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Productos'**
   String get comboSlotProducts;
-
-  /// No description provided for @tableCategory.
-  ///
-  /// In es, this message translates to:
-  /// **'CATEGORÍA'**
-  String get tableCategory;
 
   /// No description provided for @promotionApplyToCategory.
   ///
@@ -2930,30 +2714,6 @@ abstract class AppLocalizations {
   /// **'Copia diaria a las 00:00'**
   String get backupAutoTitle;
 
-  /// No description provided for @backupAutoSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Se guarda en Documentos/KeepInventory y se conservan 7 días'**
-  String get backupAutoSubtitle;
-
-  /// No description provided for @backupLastCopy.
-  ///
-  /// In es, this message translates to:
-  /// **'Última copia: {date} · {size}'**
-  String backupLastCopy(String date, String size);
-
-  /// No description provided for @backupNoCopyYet.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no hay copias'**
-  String get backupNoCopyYet;
-
-  /// No description provided for @backupPendingChanges.
-  ///
-  /// In es, this message translates to:
-  /// **'Cambios sin copiar'**
-  String get backupPendingChanges;
-
   /// No description provided for @backupNowTitle.
   ///
   /// In es, this message translates to:
@@ -3044,18 +2804,6 @@ abstract class AppLocalizations {
   /// **'Completar'**
   String get backupCompleteSteps;
 
-  /// No description provided for @backupRestoreLocalTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Restaurar copia del móvil'**
-  String get backupRestoreLocalTitle;
-
-  /// No description provided for @backupRestoreLocalSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige una de las copias guardadas en este móvil'**
-  String get backupRestoreLocalSubtitle;
-
   /// No description provided for @backupLocalListTitle.
   ///
   /// In es, this message translates to:
@@ -3122,12 +2870,6 @@ abstract class AppLocalizations {
   /// **'GOOGLE DRIVE'**
   String get driveSectionTitle;
 
-  /// No description provided for @driveNotConfiguredTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Google Drive pendiente de configurar'**
-  String get driveNotConfiguredTitle;
-
   /// No description provided for @driveNotConfiguredBody.
   ///
   /// In es, this message translates to:
@@ -3151,42 +2893,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Subir copia ahora'**
   String get driveUploadTitle;
-
-  /// No description provided for @driveLastUpload.
-  ///
-  /// In es, this message translates to:
-  /// **'Última subida: {date}. Cada subida sobrescribe la anterior.'**
-  String driveLastUpload(String date);
-
-  /// No description provided for @driveNeverUploaded.
-  ///
-  /// In es, this message translates to:
-  /// **'Aún no has subido ninguna copia'**
-  String get driveNeverUploaded;
-
-  /// No description provided for @driveUnsavedWarning.
-  ///
-  /// In es, this message translates to:
-  /// **'Hay cambios sin subir. Guarda una copia en Drive.'**
-  String get driveUnsavedWarning;
-
-  /// No description provided for @driveUploadDone.
-  ///
-  /// In es, this message translates to:
-  /// **'Copia subida a Drive'**
-  String get driveUploadDone;
-
-  /// No description provided for @driveRestoreTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Restaurar desde Drive'**
-  String get driveRestoreTitle;
-
-  /// No description provided for @driveRestoreSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Copia del {date}'**
-  String driveRestoreSubtitle(String date);
 
   /// No description provided for @driveNoBackups.
   ///
@@ -3272,24 +2978,6 @@ abstract class AppLocalizations {
   /// **'Empezar desde cero'**
   String get firstRunStartFresh;
 
-  /// No description provided for @backupReminderTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Tienes cambios sin copiar'**
-  String get backupReminderTitle;
-
-  /// No description provided for @backupReminderNever.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no hay ninguna copia de seguridad.'**
-  String get backupReminderNever;
-
-  /// No description provided for @backupReminderLast.
-  ///
-  /// In es, this message translates to:
-  /// **'Última copia: {date}.'**
-  String backupReminderLast(String date);
-
   /// No description provided for @backupReminderLater.
   ///
   /// In es, this message translates to:
@@ -3302,12 +2990,6 @@ abstract class AppLocalizations {
   /// **'Copias de seguridad'**
   String get tutorialBackupTitle;
 
-  /// No description provided for @tutorialBackupBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Activa la copia diaria. Si desinstalas la app se borran los datos del móvil; la copia local solo sobrevive si das permiso de archivos. Para más seguridad, sube una copia a Drive.'**
-  String get tutorialBackupBody;
-
   /// No description provided for @tutorialBackupAction.
   ///
   /// In es, this message translates to:
@@ -3319,12 +3001,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las copias guardadas en el móvil y en Drive no se borran.'**
   String get databaseDeleteKeepsBackups;
-
-  /// No description provided for @driveRestoreHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Sustituye los datos de este móvil por la copia de Drive'**
-  String get driveRestoreHint;
 
   /// No description provided for @backupStatusSafeTitle.
   ///
@@ -3386,12 +3062,6 @@ abstract class AppLocalizations {
   /// **'Documentos/KeepInventory · últimos 7 días'**
   String get backupAutoSubtitleShort;
 
-  /// No description provided for @backupLocalCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 copia guardada} other{{count} copias guardadas}}'**
-  String backupLocalCount(int count);
-
   /// No description provided for @driveSignInSubtitle.
   ///
   /// In es, this message translates to:
@@ -3404,35 +3074,11 @@ abstract class AppLocalizations {
   /// **'Conectado como'**
   String get driveConnectedAs;
 
-  /// No description provided for @dataMoreSection.
-  ///
-  /// In es, this message translates to:
-  /// **'Más opciones'**
-  String get dataMoreSection;
-
   /// No description provided for @dataDangerSection.
   ///
   /// In es, this message translates to:
   /// **'Zona peligrosa'**
   String get dataDangerSection;
-
-  /// No description provided for @syncByQrShort.
-  ///
-  /// In es, this message translates to:
-  /// **'Pasa todo a otro móvil cercano con un QR'**
-  String get syncByQrShort;
-
-  /// No description provided for @exportBackupShort.
-  ///
-  /// In es, this message translates to:
-  /// **'Guarda un archivo donde quieras'**
-  String get exportBackupShort;
-
-  /// No description provided for @restoreBackupShort.
-  ///
-  /// In es, this message translates to:
-  /// **'Carga un archivo de copia'**
-  String get restoreBackupShort;
 
   /// No description provided for @dataSyncSection.
   ///
@@ -3505,24 +3151,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Restaurando la copia…'**
   String get backupOperationRestoring;
-
-  /// No description provided for @backupLocalManualTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar copia en este móvil'**
-  String get backupLocalManualTitle;
-
-  /// No description provided for @backupLocalManualSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo es una copia local; no se sube a Google Drive.'**
-  String get backupLocalManualSubtitle;
-
-  /// No description provided for @backupLocalSectionTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Copias locales'**
-  String get backupLocalSectionTitle;
 
   /// No description provided for @backupRestoreChooseAction.
   ///
@@ -4094,12 +3722,6 @@ abstract class AppLocalizations {
   /// **'+{count} más'**
   String historyMoreChanges(int count);
 
-  /// No description provided for @historyChangeCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 cambio} other{{count} cambios}}'**
-  String historyChangeCount(int count);
-
   /// No description provided for @historyBefore.
   ///
   /// In es, this message translates to:
@@ -4267,18 +3889,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Con descuento manual · no se pueden devolver'**
   String get refundBlockedManualDiscount;
-
-  /// No description provided for @tutorialChangesTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'6. Qué has cambiado'**
-  String get tutorialChangesTitle;
-
-  /// No description provided for @tutorialChangesBody.
-  ///
-  /// In es, this message translates to:
-  /// **'En Datos → Historial de cambios ves lo que has modificado en productos, categorías, packs, promociones y combos, con su antes y después. Busca y filtra por tipo, acción o fecha. Por ahora es solo para consultar: el stock y las ventas no aparecen.'**
-  String get tutorialChangesBody;
 
   /// No description provided for @coachSkip.
   ///
@@ -4448,36 +4058,6 @@ abstract class AppLocalizations {
   /// **'Activa la copia diaria y se hará sola. Aquí ves la última copia y puedes restaurar una desde el móvil, Drive o un archivo.'**
   String get coachDataBackup;
 
-  /// No description provided for @tutorialGuidesTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Cada pantalla te guía'**
-  String get tutorialGuidesTitle;
-
-  /// No description provided for @tutorialGuidesBody.
-  ///
-  /// In es, this message translates to:
-  /// **'La primera vez que abras cada pantalla verás una pequeña guía que ilumina lo importante. Crea tus propios productos de prueba para practicar. Puedes repetir cualquier guía con el icono ? de la barra superior.'**
-  String get tutorialGuidesBody;
-
-  /// No description provided for @navGuides.
-  ///
-  /// In es, this message translates to:
-  /// **'Guías de cada pantalla'**
-  String get navGuides;
-
-  /// No description provided for @navGuidesSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver a ver los mini tutoriales'**
-  String get navGuidesSubtitle;
-
-  /// No description provided for @navGuidesReset.
-  ///
-  /// In es, this message translates to:
-  /// **'Las guías volverán a salir al abrir cada pantalla.'**
-  String get navGuidesReset;
-
   /// No description provided for @railExpand.
   ///
   /// In es, this message translates to:
@@ -4489,12 +4069,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Plegar el menú a iconos'**
   String get railCollapse;
-
-  /// No description provided for @ticketSelectPrompt.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige un ticket para ver su detalle'**
-  String get ticketSelectPrompt;
 
   /// No description provided for @dashboardRecentTickets.
   ///
@@ -4519,12 +4093,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todo el stock está bien'**
   String get dashboardAllStocked;
-
-  /// No description provided for @dashboardUnitsLeft.
-  ///
-  /// In es, this message translates to:
-  /// **'{count} uds.'**
-  String dashboardUnitsLeft(int count);
 
   /// No description provided for @refundAll.
   ///
@@ -4682,12 +4250,6 @@ abstract class AppLocalizations {
   /// **'Borrar'**
   String get cashClear;
 
-  /// No description provided for @cashRemoveOne.
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar uno'**
-  String get cashRemoveOne;
-
   /// No description provided for @summaryCostInfo.
   ///
   /// In es, this message translates to:
@@ -4700,41 +4262,11 @@ abstract class AppLocalizations {
   /// **'Lo que ingresarías si vendieras todo el stock actual (productos y packs) a su precio de venta.'**
   String get summaryValueInfo;
 
-  /// No description provided for @summaryProfitInfo.
-  ///
-  /// In es, this message translates to:
-  /// **'Lo que ya has ganado con las ventas hechas: lo cobrado menos lo que costó lo vendido, con las devoluciones descontadas.'**
-  String get summaryProfitInfo;
-
-  /// No description provided for @summaryLowStockValue.
-  ///
-  /// In es, this message translates to:
-  /// **'{count} por reponer'**
-  String summaryLowStockValue(int count);
-
   /// No description provided for @summaryLowStockInfo.
   ///
   /// In es, this message translates to:
   /// **'Productos con 3 unidades o menos, o agotados.'**
   String get summaryLowStockInfo;
-
-  /// No description provided for @summaryLastTicket.
-  ///
-  /// In es, this message translates to:
-  /// **'Último ticket'**
-  String get summaryLastTicket;
-
-  /// No description provided for @summaryLastTicketInfo.
-  ///
-  /// In es, this message translates to:
-  /// **'Las ventas más recientes.'**
-  String get summaryLastTicketInfo;
-
-  /// No description provided for @summaryNoTickets.
-  ///
-  /// In es, this message translates to:
-  /// **'Aún sin tickets'**
-  String get summaryNoTickets;
 
   /// No description provided for @summaryOpenInventory.
   ///
@@ -5114,12 +4646,6 @@ abstract class AppLocalizations {
   /// **'MÉTODOS DE PAGO'**
   String get settingsPaymentSection;
 
-  /// No description provided for @settingsPaymentHint.
-  ///
-  /// In es, this message translates to:
-  /// **'La caja solo muestra los métodos activados'**
-  String get settingsPaymentHint;
-
   /// No description provided for @settingsPaymentCashAlways.
   ///
   /// In es, this message translates to:
@@ -5257,12 +4783,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Margen {percent} %'**
   String dashMarginPercent(String percent);
-
-  /// No description provided for @dashLowCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count} con poco stock'**
-  String dashLowCount(int count);
 
   /// No description provided for @dashLowShort.
   ///
@@ -5726,18 +5246,6 @@ abstract class AppLocalizations {
   /// **'Este año'**
   String get exportPeriodThisYear;
 
-  /// No description provided for @exportPeriodRange.
-  ///
-  /// In es, this message translates to:
-  /// **'Rango de fechas'**
-  String get exportPeriodRange;
-
-  /// No description provided for @exportPeriodFair.
-  ///
-  /// In es, this message translates to:
-  /// **'Una feria'**
-  String get exportPeriodFair;
-
   /// No description provided for @exportPeriodDay.
   ///
   /// In es, this message translates to:
@@ -5828,29 +5336,11 @@ abstract class AppLocalizations {
   /// **'Aún no hay ferias'**
   String get exportNoFairs;
 
-  /// No description provided for @exportPickFair.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige una feria'**
-  String get exportPickFair;
-
   /// No description provided for @historyExportGroup.
   ///
   /// In es, this message translates to:
   /// **'Documentos'**
   String get historyExportGroup;
-
-  /// No description provided for @dataExportSection.
-  ///
-  /// In es, this message translates to:
-  /// **'Exportar'**
-  String get dataExportSection;
-
-  /// No description provided for @dataExportRowHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Excel, PDF o CSV para leer o imprimir'**
-  String get dataExportRowHint;
 
   /// No description provided for @exportSheetSummary.
   ///
@@ -6222,12 +5712,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Exportado'**
   String get exportDoneTitle;
-
-  /// No description provided for @exportDoneFiles.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 archivo} other{{count} archivos}}'**
-  String exportDoneFiles(int count);
 
   /// No description provided for @exportSavedShared.
   ///
@@ -6804,12 +6288,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tickets'**
   String get exportTickets;
-
-  /// No description provided for @exportTicketsHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Un PDF con cada ticket como recibo, para imprimir'**
-  String get exportTicketsHint;
 
   /// No description provided for @exportPaperSection.
   ///
@@ -7698,6 +7176,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Buscar combo por nombre...'**
   String get searchCombo;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido guardar. No ha cambiado nada; inténtalo de nuevo.'**
+  String get saveFailed;
+
+  /// No description provided for @refundFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido registrar la devolución. No ha cambiado nada; inténtalo de nuevo.'**
+  String get refundFailed;
+
+  /// No description provided for @salesNoProductsFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han encontrado productos'**
+  String get salesNoProductsFound;
+
+  /// No description provided for @salesNoProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay productos'**
+  String get salesNoProducts;
+
+  /// No description provided for @pdfPacksIncluded.
+  ///
+  /// In es, this message translates to:
+  /// **'{units, plural, =1{Incluye 1 pack montado} other{Incluye {units} packs montados}}: {cost} a coste y {sale} a precio de venta'**
+  String pdfPacksIncluded(int units, String cost, String sale);
+
+  /// No description provided for @pdfPacksStockTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Packs montados'**
+  String get pdfPacksStockTitle;
+
+  /// No description provided for @exportSheetPacks.
+  ///
+  /// In es, this message translates to:
+  /// **'Packs'**
+  String get exportSheetPacks;
+
+  /// No description provided for @exportColContents.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido'**
+  String get exportColContents;
+
+  /// No description provided for @exportTotalWithPacks.
+  ///
+  /// In es, this message translates to:
+  /// **'Total con packs'**
+  String get exportTotalWithPacks;
+
+  /// No description provided for @pdfTicketContinued.
+  ///
+  /// In es, this message translates to:
+  /// **'(sigue)'**
+  String get pdfTicketContinued;
 }
 
 class _AppLocalizationsDelegate

@@ -5,7 +5,8 @@ import '../domain/export_table.dart';
 
 /// CSV de una tabla (EXP-005): UTF-8 con BOM; en español `;` y coma
 /// decimal (como espera Excel en español), en otro idioma `,` y punto. Sin
-/// fórmulas: cada celda lleva su resultado.
+/// fórmulas (cada celda lleva su resultado) y sin fila de totales, que al
+/// importarlo contaría como una venta o un producto más.
 class CsvWriter {
   const CsvWriter._();
 
@@ -34,7 +35,6 @@ class CsvWriter {
 
     writeRow([for (final c in table.columns) c.header]);
     table.rows.forEach(writeRow);
-    if (table.totals != null) writeRow(table.totals!);
     return utf8.encode(buffer.toString());
   }
 

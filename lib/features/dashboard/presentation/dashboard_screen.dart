@@ -51,6 +51,7 @@ import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
 
 import '../../../core/shared_widgets/drawer_swipe.dart';
 
+/// Inicio: caja, resumen de hoy, almacén y avisos.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -531,7 +532,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               children: [
                                 Icon(
                                   Icons.account_balance_wallet_outlined,
-                                  color: Colors.white70,
+                                  color: Colors.white,
                                   size: 13,
                                 ),
                                 SizedBox(width: 5),
@@ -599,7 +600,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 _lastDateDelta(last.total),
                                 short: _lastDateDelta(last.total, short: true),
                                 style: const TextStyle(
-                                  color: Colors.white70,
+                                  color: Colors.white,
                                   fontSize: 11,
                                 ),
                               ),
@@ -607,7 +608,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           else ...[
                             Icon(
                               Icons.info_outline,
-                              color: Colors.white60,
+                              color: Colors.white,
                               size: 13,
                             ),
                             SizedBox(width: 6),
@@ -615,7 +616,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               child: Text(
                                 context.l10n.cumulativeBalance,
                                 style: TextStyle(
-                                  color: Colors.white70,
+                                  color: Colors.white,
                                   fontSize: 12,
                                 ),
                                 maxLines: 1,
@@ -626,7 +627,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           // Pista visual: toca la tarjeta para ver el desglose
                           const Icon(
                             Icons.chevron_right,
-                            color: Colors.white70,
+                            color: Colors.white,
                             size: 18,
                           ),
                         ],

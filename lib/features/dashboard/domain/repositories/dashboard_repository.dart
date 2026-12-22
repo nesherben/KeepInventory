@@ -1,5 +1,6 @@
 import '../../../sales/domain/payment_method.dart';
 
+/// Cifras que necesita el Inicio.
 abstract class DashboardRepository {
   Future<double> getTotalRevenue();
   Future<Map<PaymentMethod, double>> getRevenueByPaymentMethod();

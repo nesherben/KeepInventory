@@ -19,6 +19,7 @@ import 'app_version.dart';
 import 'sync_approval.dart';
 import 'sync_invite.dart';
 
+/// Copia la BD a otro móvil: servidor del emisor y descarga del receptor.
 class SyncService {
   static HttpServer? _server;
 

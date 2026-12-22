@@ -12,21 +12,22 @@ import '../../../core/shared_widgets/app_side_rail.dart' show appDrawer;
 import '../../../core/shared_widgets/drawer_swipe.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/shared_widgets/coach_marks.dart';
-import '../../../core/utils/app_numbers.dart';
 import '../../../l10n/app_localizations_ext.dart';
 import '../../sales/data/datasources/sale_local_datasource.dart';
 import '../../sales/data/repositories/sale_repository_imp.dart';
 import '../../sales/domain/sale.dart';
 import '../../inventory/domain/product.dart';
 import '../../inventory/domain/product_category.dart';
+import '../../packs/data/datasources/pack_local_datasource.dart';
+import '../../packs/data/repositories/pack_repository_impl.dart';
 import '../../packs/domain/pack.dart';
-import '../../sync/presentation/widgets/settings_group.dart';
 import '../data/export_service.dart';
 import '../domain/export_options.dart';
 import '../domain/export_period.dart';
 import '../domain/export_summary.dart';
 import 'widgets/export_done_dialog.dart';
-import 'widgets/export_option_widgets.dart';
+import 'widgets/export_data_sections.dart';
+import 'widgets/export_summary_bar.dart';
 import 'widgets/export_period_sheet.dart';
 
 /// Pantalla «Exportar datos» (EXP-001). En Google Play, dos modos: Datos
@@ -40,6 +41,7 @@ class ExportScreen extends StatefulWidget {
     this.service,
     this.loadFairs,
     this.loadSales,
+    this.loadPacks,
     this.livePdfPreview = true,
     this.loadLabelCatalog,
     this.fromMenu = false,
@@ -57,6 +59,7 @@ class ExportScreen extends StatefulWidget {
   final ExportService? service;
   final Future<List<String>> Function()? loadFairs;
   final Future<List<Sale>> Function()? loadSales;
+  final Future<List<Pack>> Function()? loadPacks;
 
   /// En tablet, las páginas del PDF de verdad. Los tests lo apagan: dibujarlo
   /// necesita el motor nativo de `printing`.
@@ -136,6 +139,8 @@ class _ExportScreenState extends State<ExportScreen> {
   List<Sale>? _sales;
   bool _salesFailed = false;
 
+  /// Si hay packs, el inventario lleva una hoja o un archivo más (EXP-003).
+  bool _hasPacks = false;
 
   /// Periodo con el que se abrió si era un día o una feria concretos: se
   /// ofrece el primero en la hoja para poder volver a él.
@@ -149,6 +154,7 @@ class _ExportScreenState extends State<ExportScreen> {
   void initState() {
     super.initState();
     _loadSales();
+    _loadPacks();
     // Una sola guía para toda la pantalla: sus pasos se adaptan al modo
     // (también si se abre ya en Pegatinas) y el «?» la repite (CORE-014)
     CoachGuide.showOnce(context, 'export', _guideSteps);
@@ -159,6 +165,18 @@ class _ExportScreenState extends State<ExportScreen> {
   ExportSummary? _summary() => _sales == null
       ? null
       : ExportSummary.from(_sales!, _options, DateTime.now());
+
+  Future<void> _loadPacks() async {
+    try {
+      final load =
+          widget.loadPacks ??
+          () => PackRepositoryImpl(PackLocalDatasource()).getPacks();
+      final packs = await load();
+      if (mounted) setState(() => _hasPacks = packs.isNotEmpty);
+    } catch (_) {
+      // Solo anuncia los archivos: si la BD falla de verdad, lo dice exportar
+    }
+  }
 
   Future<void> _loadSales() async {
     try {
@@ -178,6 +196,15 @@ class _ExportScreenState extends State<ExportScreen> {
     FeedbackService.select();
     setState(() => _options = options);
   }
+
+  /// El contenido entra deslizándose al cambiar de modo, como en el gráfico
+  /// de balance (EXP-012).
+  Widget _shifting(Widget child) =>
+      TabShift(index: _options.mode.index, child: child);
+
+  /// Cada modo recuerda su propio desplazamiento: al cambiar, el nuevo no
+  /// aparece a medio bajar.
+  Key get _modeListKey => PageStorageKey('export-${_options.mode.name}');
 
   /// Envuelve el contenido con el gesto de cambiar de modo deslizando.
   Widget _modeSwipe(Widget child) {
@@ -253,41 +280,6 @@ class _ExportScreenState extends State<ExportScreen> {
     }
   }
 
-  /// Lo que saldrá, en una línea: «PDF · 16 tickets · 1.255,20 €».
-  String _summaryLine(ExportSummary? s) {
-    final l10n = context.l10n;
-    final o = _options;
-    final parts = <String>[
-      if (o.isTickets)
-        l10n.exportFormatPdf
-      else
-        switch (o.format) {
-          ExportFormat.xlsx => l10n.exportSummaryExcel,
-          ExportFormat.pdf => l10n.exportFormatPdf,
-          ExportFormat.csv => l10n.exportSummaryCsv(
-            ExportService.plannedFiles(o, l10n, DateTime.now()).length,
-          ),
-        },
-      if (!o.isTickets)
-        o.sales && o.inventory
-            ? l10n.exportSummaryData
-            : (o.sales ? l10n.exportSales : l10n.exportInventory),
-    ];
-    if (o.needsSales) {
-      if (_salesFailed) {
-        parts.add(l10n.exportSummaryUnavailable);
-      } else if (s == null) {
-        parts.add(l10n.exportSummaryCounting);
-      } else if (s.isEmpty && o.isTickets) {
-        return l10n.exportTicketsEmpty;
-      } else {
-        parts.add(l10n.exportSummaryTickets(s.tickets));
-        if (s.tickets > 0) parts.add(context.money(s.total));
-      }
-    }
-    return parts.join(' · ');
-  }
-
 
   /// Dos columnas en pantalla ancha, solo con vista previa (Play). En GitHub,
   /// sin vistas previas, siempre una columna centrada.
@@ -300,7 +292,6 @@ class _ExportScreenState extends State<ExportScreen> {
   Widget? _modeHeader() {
     return null;
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -315,267 +306,33 @@ class _ExportScreenState extends State<ExportScreen> {
     final side = math.max(page, (width - 720) / 2);
     final o = _options;
     final summary = _summary();
-    final blocked = o.isTickets && summary != null && summary.isEmpty;
-
-    // Abajo, fijo: lo que saldrá y el botón
-    final exportButton = FilledButton.icon(
-      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-      onPressed: !o.hasContent || blocked || _busy ? null : _export,
-      icon: _busy
-          ? const SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          : const Icon(Icons.ios_share),
-      label: Text(l10n.exportButton),
-    );
-    final hidden = summary == null || !o.needsSales
-        ? 0
-        : summary.hiddenExcluded;
-    final fileIcon = o.isTickets || o.isLabels || o.format == ExportFormat.pdf
-        ? Icons.picture_as_pdf_outlined
-        : (o.format == ExportFormat.xlsx
-              ? Icons.table_chart_outlined
-              : Icons.description_outlined);
-    final summaryBox = Semantics(
-      liveRegion: true,
-      child: Row(
-        children: [
-          if (o.hasContent) ...[
-            IconBadge(fileIcon, color: colors.primary),
-            const SizedBox(width: AppSpacing.md),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Sin nada marcado el aviso va bajo la lista (CORE-013)
-                if (o.hasContent)
-                  Text(
-                    _summaryLine(summary),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: blocked
-                          ? colors.onSurfaceVariant
-                          : colors.onSurface,
-                    ),
-                  ),
-                if (hidden > 0)
-                  Text(
-                    l10n.exportHiddenExcluded(hidden),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
 
     final modeHeader = _modeHeader();
-    // Qué exportar (modo Datos)
-    final whatSection = <Widget>[
-      if (o.mode == ExportMode.data) ...[
-        _groupLabel(l10n.exportWhatSection),
-        // Mismo estilo de fila que el periodo, con la casilla a la derecha
-        SettingsGroup(
-          children: [
-            for (final (icon, title, hint, value, toggle) in [
-              (
-                // Los mismos iconos que el menú: Caja e Inventario
-                Icons.point_of_sale_outlined,
-                l10n.exportSales,
-                l10n.exportSalesHint,
-                o.sales,
-                () => o.copyWith(sales: !o.sales),
-              ),
-              (
-                Icons.inventory_2_outlined,
-                l10n.exportInventory,
-                l10n.exportInventoryHint,
-                o.inventory,
-                () => o.copyWith(inventory: !o.inventory),
-              ),
-            ])
-              MergeSemantics(
-                child: SettingsRow(
-                  icon: icon,
-                  title: title,
-                  subtitle: hint,
-                  onTap: _busy ? null : () => _set(toggle()),
-                  trailing: Checkbox(
-                    value: value,
-                    onChanged: _busy ? null : (_) => _set(toggle()),
-                  ),
-                ),
-              ),
-          ],
+    final sections = <Widget>[
+      if (o.mode == ExportMode.data)
+        ExportWhatSection(options: o, busy: _busy, onChanged: _set),
+      if (!o.isLabels)
+        ExportPeriodSection(
+          options: o,
+          busy: _busy,
+          onChanged: _set,
+          summary: summary,
+          salesFailed: _salesFailed,
+          periodLabel: _periodLabel(o.period),
+          onPickPeriod: _pickPeriod,
+          targetKey: _periodKey,
         ),
-        if (!o.hasContent)
-          Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpacing.sm,
-              left: AppSpacing.lg,
-            ),
-            child: Text(
-              l10n.exportPickOne,
-              style: TextStyle(color: colors.error, fontSize: 12),
-            ),
-          ),
-        const SizedBox(height: AppSpacing.lg),
-      ],
-    ];
-    // Productos desactivados en el inventario exportado (EXP-003)
-    final inactiveRow = MergeSemantics(
-      child: SettingsRow(
-        icon: Icons.inventory_outlined,
-        title: l10n.exportInactiveTitle,
-        subtitle: o.includeInactive
-            ? l10n.exportInactiveHint
-            : l10n.exportInactiveOff,
-        onTap: _busy
-            ? null
-            : () => _set(o.copyWith(includeInactive: !o.includeInactive)),
-        trailing: Switch(
-          value: o.includeInactive,
-          onChanged: _busy ? null : (v) => _set(o.copyWith(includeInactive: v)),
+      // El papel (Tickets) o el formato (Datos): siempre después del periodo,
+      // en móvil y en tablet (EXP-001)
+      if (o.mode == ExportMode.data)
+        ExportFormatSection(
+          options: o,
+          busy: _busy,
+          onChanged: _set,
+          wide: wide,
+          targetKey: _outputKey,
         ),
-      ),
-    );
-    final showInactive = o.mode == ExportMode.data && o.inventory;
-    // Periodo, ocultos y desactivados, en un grupo estilo Ajustes
-    final periodSection = <Widget>[
-      // Solo Inventario: los desactivados van en su propio grupo
-      if (!o.needsSales && showInactive) ...[
-        _groupLabel(l10n.exportIncludeSection),
-        SettingsGroup(children: [inactiveRow]),
-        const SizedBox(height: AppSpacing.lg),
-      ],
-      if (o.needsSales) ...[
-        _groupLabel(l10n.exportPeriodSection),
-        SettingsGroup(
-          key: _periodKey,
-          children: [
-            SettingsRow(
-              icon: o.period.kind == ExportPeriodKind.fair
-                  ? Icons.storefront_outlined
-                  : Icons.date_range_outlined,
-              title: _periodLabel(o.period),
-              subtitle: _salesFailed
-                  ? null
-                  : (summary == null
-                        ? l10n.exportSummaryCounting
-                        : l10n.exportSummaryTickets(summary.tickets)),
-              onTap: _busy ? null : _pickPeriod,
-            ),
-            MergeSemantics(
-              child: SettingsRow(
-                icon: Icons.archive_outlined,
-                title: l10n.exportHiddenTitle,
-                subtitle: o.includeHidden
-                    ? l10n.exportHiddenHint
-                    : l10n.exportHiddenOff,
-                onTap: _busy
-                    ? null
-                    : () => _set(o.copyWith(includeHidden: !o.includeHidden)),
-                trailing: Switch(
-                  value: o.includeHidden,
-                  onChanged: _busy
-                      ? null
-                      : (v) => _set(o.copyWith(includeHidden: v)),
-                ),
-              ),
-            ),
-            if (showInactive) inactiveRow,
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-      ],
     ];
-    var pdfHint = l10n.exportFormatPdfHintBasic;
-    final formatSection = <Widget>[
-      if (o.mode == ExportMode.data) ...[
-        _groupLabel(l10n.exportFormatSection),
-        // Móvil: un desplegable con el formato elegido
-        if (!wide)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: ExportDropdownRow<ExportFormat>(
-              key: _outputKey,
-              tooltip: l10n.exportFormatSection,
-              value: o.format,
-              onChanged: _busy
-                  ? null
-                  : (format) => _set(o.copyWith(format: format)),
-              options: [
-                (
-                  ExportFormat.pdf,
-                  Icons.picture_as_pdf_outlined,
-                  '${l10n.exportFormatPdf} · ${l10n.exportRecommended}',
-                  pdfHint,
-                ),
-                (
-                  ExportFormat.xlsx,
-                  Icons.table_chart_outlined,
-                  l10n.exportFormatXlsx,
-                  l10n.exportFormatXlsxHint,
-                ),
-                (
-                  ExportFormat.csv,
-                  Icons.description_outlined,
-                  l10n.exportFormatCsv,
-                  l10n.exportFormatCsvHint,
-                ),
-              ],
-            ),
-          ),
-        // Por importancia: PDF, Excel y CSV
-        for (final (format, icon, title, hint) in [
-          (
-            ExportFormat.pdf,
-            Icons.picture_as_pdf_outlined,
-            l10n.exportFormatPdf,
-            pdfHint,
-          ),
-          (
-            ExportFormat.xlsx,
-            Icons.table_chart_outlined,
-            l10n.exportFormatXlsx,
-            l10n.exportFormatXlsxHint,
-          ),
-          (
-            ExportFormat.csv,
-            Icons.description_outlined,
-            l10n.exportFormatCsv,
-            l10n.exportFormatCsvHint,
-          ),
-        ]) ...[
-          if (wide)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: ExportOptionCard(
-                key: format == ExportFormat.pdf ? _outputKey : null,
-                icon: icon,
-                title: title,
-                hint: hint,
-                recommended: format == ExportFormat.pdf,
-                selected: o.format == format,
-                onTap: _busy ? null : () => _set(o.copyWith(format: format)),
-              ),
-            ),
-        ],
-      ],
-    ];
-    // El papel (Tickets) o el formato (Datos): siempre después del periodo,
-    // en móvil y en tablet (EXP-001)
-    final outputSection = <Widget>[
-      ...formatSection,
-    ];
-    final leading = <Widget>[...whatSection, ...periodSection];
 
     final drawer = widget.fromMenu ? appDrawer(context) : null;
     final scaffold = Scaffold(
@@ -607,15 +364,14 @@ class _ExportScreenState extends State<ExportScreen> {
                 top: false,
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(h, AppSpacing.md, h, page),
-                  child: Column(
+                  child: ExportSummaryBar(
                     key: _exportKey,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      summaryBox,
-                      const SizedBox(height: AppSpacing.sm),
-                      exportButton,
-                    ],
+                    options: o,
+                    summary: summary,
+                    salesFailed: _salesFailed,
+                    hasPacks: _hasPacks,
+                    busy: _busy,
+                    onExport: _export,
                   ),
                 ),
               ),
@@ -624,17 +380,19 @@ class _ExportScreenState extends State<ExportScreen> {
               children: [
                 ?header(side),
                 Expanded(
-                  child: ListView(
-                    padding: EdgeInsets.fromLTRB(
-                      side,
-                      modeHeader == null ? page : AppSpacing.sm,
-                      side,
-                      page,
+                  child: _shifting(
+                    ListView(
+                      key: _modeListKey,
+                      padding: EdgeInsets.fromLTRB(
+                        side,
+                        modeHeader == null ? page : AppSpacing.sm,
+                        side,
+                        page,
+                      ),
+                      children: [
+                        ...sections,
+                      ],
                     ),
-                    children: [
-                      ...leading,
-                      ...outputSection,
-                    ],
                   ),
                 ),
                 bottom(side),
@@ -650,10 +408,3 @@ class _ExportScreenState extends State<ExportScreen> {
     return DrawerSwipe(scaffoldKey: _scaffoldKey, child: scaffold);
   }
 }
-
-/// Título de grupo con el mismo aire que Copias y Ajustes (`DataSectionLabel`):
-/// un poco de margen a los lados y separado de las filas que agrupa.
-Widget _groupLabel(String text) => SectionLabel(
-  text,
-  padding: const EdgeInsets.fromLTRB(4, 0, 4, AppSpacing.sm),
-);

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../inventory/domain/inventory_view.dart';
 import '../../inventory/domain/product.dart';
+import '../../packs/domain/pack.dart';
 import '../../sales/domain/sale.dart';
 import '../../sales/presentation/sale_history_group.dart';
 import 'export_options.dart';
@@ -12,7 +13,11 @@ import 'sales_export_tables.dart';
 enum ReportComparisonKind { previousMonth, previousYear, otherFairs }
 
 class ReportComparison {
-  const ReportComparison(this.kind, {required this.income, required this.profit});
+  const ReportComparison(
+    this.kind, {
+    required this.income,
+    required this.profit,
+  });
 
   final ReportComparisonKind kind;
 
@@ -108,17 +113,31 @@ class ReportStock {
     required this.saleValue,
     required this.outOfStock,
     required this.lowStock,
+    this.packs = const [],
   });
 
   /// Primero agotados y con poco stock; luego, por valor de venta.
   final List<Product> products;
+
+  /// Unidades y valor de los productos sueltos, sin los packs.
   final int units;
   final double costValue;
   final double saleValue;
   final int outOfStock;
   final int lowStock;
 
-  double get potentialProfit => saleValue - costValue;
+  /// Packs con unidades montadas, por valor de venta. Lo que llevan dentro ya
+  /// no está en las unidades de [products].
+  final List<Pack> packs;
+
+  int get packUnits => packs.fold(0, (t, p) => t + p.units);
+  double get packCost => packs.fold(0.0, (t, p) => t + p.unitCost * p.units);
+  double get packSale => packs.fold(0.0, (t, p) => t + p.price * p.units);
+
+  /// Productos y packs juntos: las mismas cifras que el Inicio (DASH-001).
+  double get totalCost => costValue + packCost;
+  double get totalSale => saleValue + packSale;
+  double get potentialProfit => totalSale - totalCost;
 }
 
 /// Todo lo que pinta el PDF, calculado aparte para poder probarlo.
@@ -132,15 +151,16 @@ class ReportSummary {
   final ReportStock? stock;
 
   /// [all] son todas las ventas (para comparar con periodos anteriores) y
-  /// [products] el inventario; null = esa parte no se exporta.
+  /// [products] el inventario, con sus [packs]; null = esa parte no se exporta.
   factory ReportSummary.from({
     required ExportOptions options,
     required DateTime now,
     List<Sale>? all,
     List<Product>? products,
+    List<Pack> packs = const [],
   }) => ReportSummary(
     sales: all == null ? null : _sales(all, options, now),
-    stock: products == null ? null : _stock(products),
+    stock: products == null ? null : _stock(products, packs),
   );
 
   static double _income(Iterable<Sale> sales) =>
@@ -341,14 +361,12 @@ class ReportSummary {
     }
   }
 
-  static ReportStock _stock(List<Product> products) {
+  static ReportStock _stock(List<Product> products, List<Pack> packs) {
     final active = [
       for (final p in products)
         if (p.isActive) p,
     ];
-    int rank(Product p) => StockLevel.of(p.units) == StockLevel.ok
-        ? 1
-        : 0;
+    int rank(Product p) => StockLevel.of(p.units) == StockLevel.ok ? 1 : 0;
     active.sort((a, b) {
       final byLevel = rank(a).compareTo(rank(b));
       if (byLevel != 0) return byLevel;
@@ -364,6 +382,10 @@ class ReportSummary {
       saleValue: active.fold(0.0, (t, p) => t + p.price * p.units),
       outOfStock: count(StockLevel.out),
       lowStock: count(StockLevel.low),
+      packs: [
+        for (final p in packs)
+          if (p.units > 0) p,
+      ]..sort((a, b) => (b.price * b.units).compareTo(a.price * a.units)),
     );
   }
 }

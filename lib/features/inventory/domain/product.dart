@@ -1,5 +1,6 @@
 import 'dart:typed_data'; // <-- IMPORTANTE: Necesario para usar Uint8List
 
+/// Producto del inventario.
 class Product {
   final int? id;
   final String name;

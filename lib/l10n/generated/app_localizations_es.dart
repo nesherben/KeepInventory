@@ -111,15 +111,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchUpdates => 'Buscar actualizaciones';
 
   @override
-  String get metricInventoryCost => 'COSTE ALMACÉN';
-
-  @override
-  String get metricSalesValue => 'VALOR VENTA';
-
-  @override
-  String get metricNetProfit => 'BENEFICIO NETO REAL';
-
-  @override
   String get chartButtonTitle => 'Balance por ferias y días';
 
   @override
@@ -155,11 +146,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String chartFairTitle(Object fair) {
     return '🎪 Feria: $fair';
-  }
-
-  @override
-  String chartRevenue(Object amount) {
-    return 'Ingresos: $amount';
   }
 
   @override
@@ -214,19 +200,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteProductTitle => 'Eliminar producto';
 
   @override
-  String get deleteProductConfirm =>
-      '¿Seguro que quieres eliminar este producto? Desaparecerá del inventario y de la caja, pero sus ventas se conservan.';
-
-  @override
   String editFieldTitle(Object field) {
     return 'Editar $field';
   }
 
   @override
   String get newValue => 'Nuevo valor';
-
-  @override
-  String get selectPromotion => 'Seleccionar promoción';
 
   @override
   String get appliedPromotion => 'Promoción aplicada';
@@ -257,9 +236,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get productsNotFound => 'No se encontraron productos con ese nombre.';
-
-  @override
-  String get tableActions => 'ACCIONES';
 
   @override
   String get tablePhoto => 'FOTO';
@@ -694,15 +670,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get refundTitleHistory => 'Tickets y ferias';
 
   @override
-  String get exportPrompt => 'Selecciona dónde guardar la copia...';
-
-  @override
-  String get backupSaved => '✨ ¡Copia de seguridad guardada con éxito!';
-
-  @override
-  String get exportFailed => 'Exportación cancelada u ocurrió un error.';
-
-  @override
   String get restorePrompt =>
       'Busca el archivo de respaldo en tu dispositivo...';
 
@@ -724,27 +691,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syncByQrTitle => 'Sincronización por QR (ferias)';
-
-  @override
-  String get syncByQrDescription =>
-      'Copia todos los datos a otro móvil cercano escaneando un QR, sin Wi‑Fi. Los datos del móvil que recibe se sustituyen.';
-
-  @override
-  String get backupSectionTitle => 'COPIAS DE SEGURIDAD EN ARCHIVO';
-
-  @override
-  String get exportBackupTitle => 'Exportar copia de seguridad';
-
-  @override
-  String get exportBackupDescription =>
-      'Guarda un archivo de respaldo de tu base de datos.';
-
-  @override
-  String get restoreBackupTitle => 'Restaurar copia de seguridad';
-
-  @override
-  String get restoreBackupDescription =>
-      'Carga un archivo de respaldo previo para recuperar datos.';
 
   @override
   String get syncServerReady =>
@@ -782,9 +728,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Uno emite y el otro escanea el QR. No hace falta Wi‑Fi: la app crea su propio punto de acceso.';
 
   @override
-  String get syncEmitData => '📤 Emitir Datos (Crear QR)';
-
-  @override
   String get syncReceiveData => '📥 Recibir datos (escanear QR)';
 
   @override
@@ -807,15 +750,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syncStartFailed => 'Error al iniciar el servidor local.';
-
-  @override
-  String get syncNoNetwork =>
-      '⚠️ No tienes red. Conéctate al Wi-Fi o Hotspot del emisor.';
-
-  @override
-  String syncDifferentNetworks(Object sender, Object receiver) {
-    return '⚠️ Parece que estáis en Wi-Fis distintas (Emisor: $sender.x / Tú: $receiver.x)';
-  }
 
   @override
   String syncSearchingConnection(Object attempt, Object maximum) {
@@ -909,9 +843,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get unknownPackDeleted => 'Pack desconocido o eliminado';
-
-  @override
-  String get paymentMethodTitle => 'Método de pago';
 
   @override
   String get paymentCash => 'Efectivo';
@@ -1087,11 +1018,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String syncApprovalCode(String code) {
-    return 'Código: $code';
-  }
-
-  @override
   String get syncApprovalCodeHint =>
       'Permite solo si el otro móvil muestra el mismo código.';
 
@@ -1146,48 +1072,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu inventario y tu caja en el móvil, sin conexión. Todo está en el menú lateral.';
 
   @override
-  String get tutorialInventoryTitle => '1. Da de alta tus productos';
-
-  @override
-  String get tutorialInventoryBody =>
-      'En Inventario pulsa + y pon nombre, precio, coste y unidades; verás tu margen al momento. Si quieres, agrúpalos por categorías (opcional, botón 🏷️ arriba). Para retocar, toca − / + o directamente el dato. Para cambiar varios a la vez, mantén pulsado un producto y elige Editar.';
-
-  @override
-  String get tutorialOffersTitle => '2. Ofertas y packs';
-
-  @override
-  String get tutorialOffersBody =>
-      'En Ofertas crea promociones (10 % de descuento, 3 por 12 €…) y combos (camiseta + gorra = 20 €, o cualquier producto de una categoría). Se aplican solas al vender. Desde el menú ⋮ de una promoción puedes ponérsela a toda una categoría. En Packs agrupa productos con su propio precio.';
-
-  @override
-  String get tutorialSalesTitle => '3. Vende en segundos';
-
-  @override
-  String get tutorialSalesBody =>
-      'En Caja toca los productos para añadirlos al carrito, pulsa COBRAR y elige cómo paga el cliente. Con la etiqueta 🏷️ de cada línea haces un descuento puntual (%, € o precio final). Si falta algo para completar un combo, el carrito te avisa: toca el aviso para ir al producto o ＋ Añadir para meterlo. Si sales de la caja, el carrito se conserva.';
-
-  @override
-  String get tutorialHistoryTitle => '4. Tickets y ferias';
-
-  @override
-  String get tutorialHistoryBody =>
-      'En Tickets y ferias tienes el ticket de cada venta. Agrupa los días de una feria con el botón de feria (las ferias quedan guardadas para la próxima). Desde un ticket puedes devolver unidades y el importe se recalcula con las ofertas; las líneas con descuento manual no se devuelven. Un ticket devuelto entero queda como Reembolsado.';
-
-  @override
-  String get tutorialDashboardTitle => '5. Cuadra la caja';
-
-  @override
-  String get tutorialDashboardBody =>
-      'En Inicio ves ingresos, beneficio y lo cobrado por cada método de pago. Ideal para cuadrar la caja al final del día.';
-
-  @override
-  String get tutorialDataTitle => '7. Tus datos, a salvo';
-
-  @override
-  String get tutorialDataBody =>
-      'En Copias y sincronización haz copias de seguridad o pasa todo a otro móvil con un QR, sin Wi‑Fi (los dos móviles deben tener la misma versión de la app). Puedes volver a ver este tutorial desde el menú, en Ayuda.';
-
-  @override
   String get inventorySortReset => 'Tocar para volver al orden por defecto';
 
   @override
@@ -1228,9 +1112,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get comboSlotAdd => 'Añadir producto';
-
-  @override
-  String get comboSlotQuantity => 'Cantidad';
 
   @override
   String get comboSlotNoProducts => 'Toca para elegir el producto';
@@ -1392,10 +1273,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get drawerFreeApp =>
-      'KeepInventory es gratis. Si te ayuda en tus ferias, puedes apoyar el proyecto.';
-
-  @override
   String get drawerDonate => 'Invítame a un café';
 
   @override
@@ -1527,9 +1404,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get comboSlotProducts => 'Productos';
-
-  @override
-  String get tableCategory => 'CATEGORÍA';
 
   @override
   String get promotionApplyToCategory => 'Aplicar a una categoría…';
@@ -1787,21 +1661,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get backupAutoTitle => 'Copia diaria a las 00:00';
 
   @override
-  String get backupAutoSubtitle =>
-      'Se guarda en Documentos/KeepInventory y se conservan 7 días';
-
-  @override
-  String backupLastCopy(String date, String size) {
-    return 'Última copia: $date · $size';
-  }
-
-  @override
-  String get backupNoCopyYet => 'Todavía no hay copias';
-
-  @override
-  String get backupPendingChanges => 'Cambios sin copiar';
-
-  @override
   String get backupNowTitle => 'Hacer copia de seguridad';
 
   @override
@@ -1850,13 +1709,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupCompleteSteps => 'Completar';
-
-  @override
-  String get backupRestoreLocalTitle => 'Restaurar copia del móvil';
-
-  @override
-  String get backupRestoreLocalSubtitle =>
-      'Elige una de las copias guardadas en este móvil';
 
   @override
   String get backupLocalListTitle => 'Copias en este móvil';
@@ -1924,9 +1776,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driveSectionTitle => 'GOOGLE DRIVE';
 
   @override
-  String get driveNotConfiguredTitle => 'Google Drive pendiente de configurar';
-
-  @override
   String get driveNotConfiguredBody =>
       'Pendiente de configurar en esta versión de la app.';
 
@@ -1938,29 +1787,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get driveUploadTitle => 'Subir copia ahora';
-
-  @override
-  String driveLastUpload(String date) {
-    return 'Última subida: $date. Cada subida sobrescribe la anterior.';
-  }
-
-  @override
-  String get driveNeverUploaded => 'Aún no has subido ninguna copia';
-
-  @override
-  String get driveUnsavedWarning =>
-      'Hay cambios sin subir. Guarda una copia en Drive.';
-
-  @override
-  String get driveUploadDone => 'Copia subida a Drive';
-
-  @override
-  String get driveRestoreTitle => 'Restaurar desde Drive';
-
-  @override
-  String driveRestoreSubtitle(String date) {
-    return 'Copia del $date';
-  }
 
   @override
   String get driveNoBackups => 'Aún no hay copia en esta cuenta';
@@ -2008,26 +1834,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get firstRunStartFresh => 'Empezar desde cero';
 
   @override
-  String get backupReminderTitle => 'Tienes cambios sin copiar';
-
-  @override
-  String get backupReminderNever =>
-      'Todavía no hay ninguna copia de seguridad.';
-
-  @override
-  String backupReminderLast(String date) {
-    return 'Última copia: $date.';
-  }
-
-  @override
   String get backupReminderLater => 'Más tarde';
 
   @override
   String get tutorialBackupTitle => 'Copias de seguridad';
-
-  @override
-  String get tutorialBackupBody =>
-      'Activa la copia diaria. Si desinstalas la app se borran los datos del móvil; la copia local solo sobrevive si das permiso de archivos. Para más seguridad, sube una copia a Drive.';
 
   @override
   String get tutorialBackupAction => 'Activar copia diaria';
@@ -2035,10 +1845,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get databaseDeleteKeepsBackups =>
       'Las copias guardadas en el móvil y en Drive no se borran.';
-
-  @override
-  String get driveRestoreHint =>
-      'Sustituye los datos de este móvil por la copia de Drive';
 
   @override
   String get backupStatusSafeTitle => 'Datos protegidos';
@@ -2074,17 +1880,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Documentos/KeepInventory · últimos 7 días';
 
   @override
-  String backupLocalCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count copias guardadas',
-      one: '1 copia guardada',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get driveSignInSubtitle =>
       'Guarda una copia privada en tu Google Drive';
 
@@ -2092,19 +1887,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driveConnectedAs => 'Conectado como';
 
   @override
-  String get dataMoreSection => 'Más opciones';
-
-  @override
   String get dataDangerSection => 'Zona peligrosa';
-
-  @override
-  String get syncByQrShort => 'Pasa todo a otro móvil cercano con un QR';
-
-  @override
-  String get exportBackupShort => 'Guarda un archivo donde quieras';
-
-  @override
-  String get restoreBackupShort => 'Carga un archivo de copia';
 
   @override
   String get dataSyncSection => 'Pasar a otro móvil';
@@ -2142,16 +1925,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get backupOperationRestoring => 'Restaurando la copia…';
-
-  @override
-  String get backupLocalManualTitle => 'Guardar copia en este móvil';
-
-  @override
-  String get backupLocalManualSubtitle =>
-      'Solo es una copia local; no se sube a Google Drive.';
-
-  @override
-  String get backupLocalSectionTitle => 'Copias locales';
 
   @override
   String get backupRestoreChooseAction => 'Elegir copia para restaurar';
@@ -2489,17 +2262,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String historyChangeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cambios',
-      one: '1 cambio',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get historyBefore => 'Antes';
 
   @override
@@ -2638,13 +2400,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Con descuento manual · no se pueden devolver';
 
   @override
-  String get tutorialChangesTitle => '6. Qué has cambiado';
-
-  @override
-  String get tutorialChangesBody =>
-      'En Datos → Historial de cambios ves lo que has modificado en productos, categorías, packs, promociones y combos, con su antes y después. Busca y filtra por tipo, acción o fecha. Por ahora es solo para consultar: el stock y las ventas no aparecen.';
-
-  @override
   String get coachSkip => 'Saltar';
 
   @override
@@ -2749,30 +2504,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activa la copia diaria y se hará sola. Aquí ves la última copia y puedes restaurar una desde el móvil, Drive o un archivo.';
 
   @override
-  String get tutorialGuidesTitle => 'Cada pantalla te guía';
-
-  @override
-  String get tutorialGuidesBody =>
-      'La primera vez que abras cada pantalla verás una pequeña guía que ilumina lo importante. Crea tus propios productos de prueba para practicar. Puedes repetir cualquier guía con el icono ? de la barra superior.';
-
-  @override
-  String get navGuides => 'Guías de cada pantalla';
-
-  @override
-  String get navGuidesSubtitle => 'Volver a ver los mini tutoriales';
-
-  @override
-  String get navGuidesReset =>
-      'Las guías volverán a salir al abrir cada pantalla.';
-
-  @override
   String get railExpand => 'Mostrar nombres del menú';
 
   @override
   String get railCollapse => 'Plegar el menú a iconos';
-
-  @override
-  String get ticketSelectPrompt => 'Elige un ticket para ver su detalle';
 
   @override
   String get dashboardRecentTickets => 'Últimos tickets';
@@ -2785,11 +2520,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboardAllStocked => 'Todo el stock está bien';
-
-  @override
-  String dashboardUnitsLeft(int count) {
-    return '$count uds.';
-  }
 
   @override
   String get refundAll => 'Devolver todo';
@@ -2886,9 +2616,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cashClear => 'Borrar';
 
   @override
-  String get cashRemoveOne => 'Quitar uno';
-
-  @override
   String get summaryCostInfo =>
       'Lo que te costó el stock que tienes ahora, incluidos los productos que hay dentro de packs.';
 
@@ -2897,26 +2624,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Lo que ingresarías si vendieras todo el stock actual (productos y packs) a su precio de venta.';
 
   @override
-  String get summaryProfitInfo =>
-      'Lo que ya has ganado con las ventas hechas: lo cobrado menos lo que costó lo vendido, con las devoluciones descontadas.';
-
-  @override
-  String summaryLowStockValue(int count) {
-    return '$count por reponer';
-  }
-
-  @override
   String get summaryLowStockInfo =>
       'Productos con 3 unidades o menos, o agotados.';
-
-  @override
-  String get summaryLastTicket => 'Último ticket';
-
-  @override
-  String get summaryLastTicketInfo => 'Las ventas más recientes.';
-
-  @override
-  String get summaryNoTickets => 'Aún sin tickets';
 
   @override
   String get summaryOpenInventory => 'Ver inventario';
@@ -3132,10 +2841,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPaymentSection => 'MÉTODOS DE PAGO';
 
   @override
-  String get settingsPaymentHint =>
-      'La caja solo muestra los métodos activados';
-
-  @override
   String get settingsPaymentCashAlways => 'Siempre disponible';
 
   @override
@@ -3238,11 +2943,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String dashMarginPercent(String percent) {
     return 'Margen $percent %';
-  }
-
-  @override
-  String dashLowCount(int count) {
-    return '$count con poco stock';
   }
 
   @override
@@ -3528,12 +3228,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportPeriodThisYear => 'Este año';
 
   @override
-  String get exportPeriodRange => 'Rango de fechas';
-
-  @override
-  String get exportPeriodFair => 'Una feria';
-
-  @override
   String exportPeriodDay(String date) {
     return 'Día $date';
   }
@@ -3588,16 +3282,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportNoFairs => 'Aún no hay ferias';
 
   @override
-  String get exportPickFair => 'Elige una feria';
-
-  @override
   String get historyExportGroup => 'Documentos';
-
-  @override
-  String get dataExportSection => 'Exportar';
-
-  @override
-  String get dataExportRowHint => 'Excel, PDF o CSV para leer o imprimir';
 
   @override
   String get exportSheetSummary => 'Resumen';
@@ -3817,17 +3502,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportDoneTitle => 'Exportado';
-
-  @override
-  String exportDoneFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count archivos',
-      one: '1 archivo',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get exportSavedShared =>
@@ -4187,10 +3861,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportTickets => 'Tickets';
-
-  @override
-  String get exportTicketsHint =>
-      'Un PDF con cada ticket como recibo, para imprimir';
 
   @override
   String get exportPaperSection => 'Papel de los tickets';
@@ -4756,4 +4426,44 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchCombo => 'Buscar combo por nombre...';
+
+  @override
+  String get saveFailed =>
+      'No se ha podido guardar. No ha cambiado nada; inténtalo de nuevo.';
+
+  @override
+  String get refundFailed =>
+      'No se ha podido registrar la devolución. No ha cambiado nada; inténtalo de nuevo.';
+
+  @override
+  String get salesNoProductsFound => 'No se han encontrado productos';
+
+  @override
+  String get salesNoProducts => 'Aún no hay productos';
+
+  @override
+  String pdfPacksIncluded(int units, String cost, String sale) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: 'Incluye $units packs montados',
+      one: 'Incluye 1 pack montado',
+    );
+    return '$_temp0: $cost a coste y $sale a precio de venta';
+  }
+
+  @override
+  String get pdfPacksStockTitle => 'Packs montados';
+
+  @override
+  String get exportSheetPacks => 'Packs';
+
+  @override
+  String get exportColContents => 'Contenido';
+
+  @override
+  String get exportTotalWithPacks => 'Total con packs';
+
+  @override
+  String get pdfTicketContinued => '(sigue)';
 }

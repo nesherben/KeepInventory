@@ -5,6 +5,7 @@ import '../../../history/data/history_recorder.dart';
 import '../../../history/domain/change_entry.dart';
 import '../product_model.dart';
 
+/// Productos en SQLite: borrado lógico, stock por sumas e historial.
 class ProductLocalDatasource {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
 

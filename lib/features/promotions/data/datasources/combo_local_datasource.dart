@@ -5,6 +5,7 @@ import '../../../history/data/history_recorder.dart';
 import '../../../history/domain/change_entry.dart';
 import '../../domain/combo.dart';
 
+/// Combos en SQLite, con sus huecos por producto o por categoría.
 class ComboLocalDatasource {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
 

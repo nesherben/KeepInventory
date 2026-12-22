@@ -5,7 +5,10 @@ import '../../../promotions/domain/combo.dart';
 import '../../domain/insufficient_stock_exception.dart';
 import '../../domain/sale.dart';
 import '../../domain/sale_refund_calculator.dart';
+import '../../domain/stale_sale_exception.dart';
 
+/// Ventas, devoluciones y ferias en SQLite. Todo lo que toca stock o dinero va
+/// en una transacción.
 class SaleLocalDatasource {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
 
@@ -155,121 +158,120 @@ class SaleLocalDatasource {
     return rows.isEmpty ? null : rows.first['name'] as String?;
   }
 
+  /// Todas las ventas, la más reciente primero. Cada tabla se lee una vez y
+  /// se reparte en memoria: con una consulta por ticket, abrir el historial
+  /// de una temporada entera costaba miles de consultas.
   Future<List<Sale>> getSales() async {
     final database = await db;
-    final salesMaps = await database.query('sales', orderBy: 'date DESC');
-    List<Sale> salesList = [];
+    // En una transacción: las cinco lecturas ven los mismos datos aunque se
+    // cobre o se devuelva algo mientras tanto
+    return database.transaction((txn) async {
+      final sales = await txn.query('sales', orderBy: 'date DESC');
+      if (sales.isEmpty) return <Sale>[];
 
-    for (var saleMap in salesMaps) {
-      final saleId = saleMap['id'] as int;
-
-      final itemsMaps = await database.rawQuery(
-        '''
-        SELECT si.*, p.name as product_name 
-        FROM sale_items si 
-        LEFT JOIN products p ON si.product_id = p.id 
-        WHERE si.sale_id = ?
-      ''',
-        [saleId],
+      final items = _bySale(
+        await txn.rawQuery('''
+          SELECT si.*, p.name as product_name
+          FROM sale_items si
+          LEFT JOIN products p ON si.product_id = p.id
+          ORDER BY si.id
+        '''),
+        _itemFromRow,
+      );
+      final packItems = _bySale(
+        await txn.rawQuery('''
+          SELECT sp.*, p.name as pack_name
+          FROM sale_packs sp
+          LEFT JOIN packs p ON sp.pack_id = p.id
+          ORDER BY sp.id
+        '''),
+        _packItemFromRow,
+      );
+      final combos = _bySale(
+        await txn.query('sale_combos', orderBy: 'id'),
+        _comboFromRow,
+      );
+      final refunds = _bySale(
+        await txn.query('sale_refunds', orderBy: 'date, id'),
+        _refundFromRow,
       );
 
-      List<SaleItem> itemsList = itemsMaps
-          .map(
-            (itemMap) => SaleItem(
-              id: itemMap['id'] as int,
-              saleId: itemMap['sale_id'] as int,
-              productId: itemMap['product_id'] as int,
-              productName: itemMap['product_name'] as String?,
-              quantity: itemMap['quantity'] as int,
-              historicalPrice: (itemMap['historical_price'] as num).toDouble(),
-              originalPrice: _originalPrice(itemMap),
-              promotionId: itemMap['promotion_id'] as int?,
-              promoType: itemMap['promo_type'] as String?,
-              promoThreshold: itemMap['promo_threshold'] as int?,
-              promoDiscount: (itemMap['promo_discount'] as num?)?.toDouble(),
-              saleComboId: itemMap['sale_combo_id'] as int?,
-              manualDiscountType: ManualDiscountType.fromDb(
-                itemMap['manual_discount_type'] as String?,
-              ),
-              manualDiscountValue: (itemMap['manual_discount_value'] as num?)
-                  ?.toDouble(),
-              unitCost: (itemMap['unit_cost'] as num?)?.toDouble(),
-            ),
-          )
-          .toList();
-
-      final packItemsMaps = await database.rawQuery(
-        '''
-        SELECT sp.*, p.name as pack_name 
-        FROM sale_packs sp 
-        LEFT JOIN packs p ON sp.pack_id = p.id 
-        WHERE sp.sale_id = ?
-      ''',
-        [saleId],
-      );
-
-      List<SalePackItem> packItemsList = packItemsMaps
-          .map(
-            (pMap) => SalePackItem(
-              id: pMap['id'] as int?,
-              saleId: pMap['sale_id'] as int,
-              packId: pMap['pack_id'] as int,
-              packName: pMap['pack_name'] as String?,
-              quantity: pMap['quantity'] as int,
-              historicalPrice: (pMap['historical_price'] as num).toDouble(),
-              unitCost: (pMap['unit_cost'] as num?)?.toDouble(),
-            ),
-          )
-          .toList();
-
-      final comboMaps = await database.query(
-        'sale_combos',
-        where: 'sale_id = ?',
-        whereArgs: [saleId],
-      );
-      final combosList = [
-        for (final c in comboMaps)
-          SaleCombo(
-            id: c['id'] as int,
-            comboId: c['combo_id'] as int?,
-            name: c['name'] as String,
-            price: (c['price'] as num).toDouble(),
-            quantity: c['quantity'] as int,
-            slots: Combo.decodeDefinition(c['definition'] as String?),
+      return [
+        for (final row in sales)
+          Sale(
+            id: row['id'] as int,
+            date: DateTime.parse(row['date'] as String),
+            totalAmount: (row['total_amount'] as num).toDouble(),
+            adjustmentFactor:
+                (row['adjustment_factor'] as num?)?.toDouble() ?? 1.0,
+            fairName: row['fair_name'] as String?,
+            hidden: ((row['hidden'] as num?) ?? 0) == 1,
+            items: items[row['id']] ?? [],
+            packItems: packItems[row['id']] ?? [],
+            paymentMethod: PaymentMethod.fromDb(row['payment_method']),
+            combos: combos[row['id']] ?? [],
+            refunds: refunds[row['id']] ?? [],
           ),
       ];
-
-      salesList.add(
-        Sale(
-          id: saleId,
-          date: DateTime.parse(saleMap['date'] as String),
-          totalAmount: (saleMap['total_amount'] as num).toDouble(),
-          adjustmentFactor:
-              (saleMap['adjustment_factor'] as num?)?.toDouble() ?? 1.0,
-          fairName: saleMap['fair_name'] as String?,
-          hidden: ((saleMap['hidden'] as num?) ?? 0) == 1,
-          items: itemsList,
-          packItems: packItemsList,
-          paymentMethod: PaymentMethod.fromDb(saleMap['payment_method']),
-          combos: combosList,
-          refunds: [
-            for (final r in await database.query(
-              'sale_refunds',
-              where: 'sale_id = ?',
-              whereArgs: [saleId],
-              orderBy: 'date',
-            ))
-              SaleRefund(
-                date: DateTime.parse(r['date'] as String),
-                amount: (r['amount'] as num).toDouble(),
-                summary: r['summary'] as String,
-              ),
-          ],
-        ),
-      );
-    }
-    return salesList;
+    });
   }
+
+  /// Reparte las filas de una tabla por su venta, sin cambiar el orden.
+  static Map<int, List<T>> _bySale<T>(
+    List<Map<String, Object?>> rows,
+    T Function(Map<String, Object?> row) fromRow,
+  ) {
+    final result = <int, List<T>>{};
+    for (final row in rows) {
+      result.putIfAbsent(row['sale_id'] as int, () => []).add(fromRow(row));
+    }
+    return result;
+  }
+
+  SaleItem _itemFromRow(Map<String, Object?> row) => SaleItem(
+    id: row['id'] as int,
+    saleId: row['sale_id'] as int,
+    productId: row['product_id'] as int,
+    productName: row['product_name'] as String?,
+    quantity: row['quantity'] as int,
+    historicalPrice: (row['historical_price'] as num).toDouble(),
+    originalPrice: _originalPrice(row),
+    promotionId: row['promotion_id'] as int?,
+    promoType: row['promo_type'] as String?,
+    promoThreshold: row['promo_threshold'] as int?,
+    promoDiscount: (row['promo_discount'] as num?)?.toDouble(),
+    saleComboId: row['sale_combo_id'] as int?,
+    manualDiscountType: ManualDiscountType.fromDb(
+      row['manual_discount_type'] as String?,
+    ),
+    manualDiscountValue: (row['manual_discount_value'] as num?)?.toDouble(),
+    unitCost: (row['unit_cost'] as num?)?.toDouble(),
+  );
+
+  SalePackItem _packItemFromRow(Map<String, Object?> row) => SalePackItem(
+    id: row['id'] as int?,
+    saleId: row['sale_id'] as int,
+    packId: row['pack_id'] as int,
+    packName: row['pack_name'] as String?,
+    quantity: row['quantity'] as int,
+    historicalPrice: (row['historical_price'] as num).toDouble(),
+    unitCost: (row['unit_cost'] as num?)?.toDouble(),
+  );
+
+  SaleCombo _comboFromRow(Map<String, Object?> row) => SaleCombo(
+    id: row['id'] as int,
+    comboId: row['combo_id'] as int?,
+    name: row['name'] as String,
+    price: (row['price'] as num).toDouble(),
+    quantity: row['quantity'] as int,
+    slots: Combo.decodeDefinition(row['definition'] as String?),
+  );
+
+  SaleRefund _refundFromRow(Map<String, Object?> row) => SaleRefund(
+    date: DateTime.parse(row['date'] as String),
+    amount: (row['amount'] as num).toDouble(),
+    summary: row['summary'] as String,
+  );
 
   double _originalPrice(Map<String, Object?> itemMap) {
     final historicalPrice = (itemMap['historical_price'] as num).toDouble();
@@ -289,6 +291,8 @@ class SaleLocalDatasource {
   }) async {
     final database = await db;
     await database.transaction((txn) async {
+      await _checkStillRefundable(txn, itemsToRefund, packsToRefund);
+
       // 0. HUELLA DE LA DEVOLUCIÓN: se ve en el ticket
       final summary = [
         for (final e in itemsToRefund.entries)
@@ -480,6 +484,35 @@ class SaleLocalDatasource {
         whereArgs: [originalSale.id],
       );
     });
+  }
+
+  /// El ticket tiene que seguir como se veía en pantalla: si sus líneas ya
+  /// cambiaron (otra devolución, un doble toque), repetir la operación
+  /// repondría el stock dos veces. Lanzar deshace la transacción.
+  Future<void> _checkStillRefundable(
+    Transaction txn,
+    Map<SaleItem, int> items,
+    Map<SalePackItem, int> packs,
+  ) async {
+    Future<void> check(String table, int? lineId, int quantity) async {
+      if (quantity <= 0) return;
+      final rows = await txn.query(
+        table,
+        columns: ['quantity'],
+        where: 'id = ?',
+        whereArgs: [lineId],
+      );
+      if (rows.isEmpty || (rows.first['quantity'] as int) < quantity) {
+        throw const StaleSaleException();
+      }
+    }
+
+    for (final e in items.entries) {
+      await check('sale_items', e.key.id, e.value);
+    }
+    for (final e in packs.entries) {
+      await check('sale_packs', e.key.id, e.value);
+    }
   }
 
   /// Asigna (o quita, con null) la feria a todos los tickets de un día.

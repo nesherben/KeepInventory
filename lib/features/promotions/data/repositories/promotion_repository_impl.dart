@@ -3,6 +3,7 @@ import '../../data/promotion_model.dart';
 import '../../domain/promotion.dart';
 import '../../domain/repositories/promotion_repository.dart';
 
+/// [PromotionRepository] sobre SQLite.
 class PromotionRepositoryImpl implements PromotionRepository {
   final PromotionLocalDatasource datasource;
 

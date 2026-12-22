@@ -1,5 +1,6 @@
 import 'dart:io';
 
+/// Sustituye el archivo de la BD por otro y lo deja como estaba si falla.
 class DatabaseFileInstaller {
   const DatabaseFileInstaller._();
 

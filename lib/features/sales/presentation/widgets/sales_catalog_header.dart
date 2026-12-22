@@ -4,6 +4,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../inventory/domain/product_category.dart';
 
+/// Buscador, lector y categorías encima del catálogo de la caja.
 class SalesCatalogHeader extends StatelessWidget {
   const SalesCatalogHeader({
     super.key,

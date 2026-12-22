@@ -10,6 +10,7 @@ import '../../../inventory/domain/product.dart';
 import 'sales_ui_utils.dart';
 import '../../../promotions/domain/combo_marks.dart';
 
+/// Cuadrícula de productos de la caja.
 class ProductGridWidget extends StatefulWidget {
   final List<Product> products;
   final Map<Product, int> cart;

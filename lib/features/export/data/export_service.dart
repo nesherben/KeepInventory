@@ -10,6 +10,8 @@ import '../../inventory/data/datasources/product_local_datasource.dart';
 import '../../inventory/data/repositories/category_repository_impl.dart';
 import '../../inventory/data/repositories/product_repository_impl.dart';
 import '../../inventory/domain/product.dart';
+import '../../packs/data/datasources/pack_local_datasource.dart';
+import '../../packs/data/repositories/pack_repository_impl.dart';
 import '../../packs/domain/pack.dart';
 import '../../sales/data/datasources/sale_local_datasource.dart';
 import '../../sales/data/repositories/sale_repository_imp.dart';
@@ -18,6 +20,7 @@ import '../domain/export_options.dart';
 import '../domain/export_period.dart';
 import '../domain/export_table.dart';
 import '../domain/inventory_export_table.dart';
+import '../domain/packs_export_table.dart';
 import '../domain/report_summary.dart';
 import '../domain/sales_export_tables.dart';
 import '../domain/simulator_sheet.dart';
@@ -44,7 +47,7 @@ class ExportData {
   final List<Product> products;
   final Map<int, String> categoryNames;
 
-  /// Packs activos (solo para las pegatinas, EXP-013).
+  /// Packs activos (pegatinas, EXP-013, e inventario, EXP-003).
   final List<Pack> packs;
 }
 
@@ -71,15 +74,22 @@ class ExportService {
     bool saveCodes = true,
   }) async {
     var needProducts = !options.isTickets && options.inventory;
+    // En Excel y CSV, cada línea vendida lleva su categoría (EXP-002), también
+    // la de los productos ya borrados
+    final lineCategories =
+        !options.isTickets &&
+        options.sales &&
+        options.format != ExportFormat.pdf;
+    needProducts |= lineCategories;
     final data = ExportData(
       sales: !options.needsSales
           ? const []
           : sales ?? await SaleRepositoryImpl(SaleLocalDatasource()).getSales(),
       // Con «Incluir desactivados» también los borrados (EXP-003)
       products: needProducts
-          ? await ProductRepositoryImpl(
-              ProductLocalDatasource(),
-            ).getProducts(includeInactive: options.includeInactive)
+          ? await ProductRepositoryImpl(ProductLocalDatasource()).getProducts(
+              includeInactive: options.includeInactive || lineCategories,
+            )
           : const [],
       categoryNames: needProducts
           ? {
@@ -89,6 +99,9 @@ class ExportService {
                 c.id: c.name,
             }
           : const {},
+      packs: !options.isTickets && options.inventory
+          ? await PackRepositoryImpl(PackLocalDatasource()).getPacks()
+          : const [],
     );
     final fonts = options.format == ExportFormat.pdf || options.isTickets
         ? (
@@ -137,16 +150,29 @@ class ExportService {
         : null;
     final salesTables = selection == null
         ? const <ExportTable>[]
-        : SalesExportTables.build(selection, l);
+        : SalesExportTables.build(
+            selection,
+            l,
+            categories: {
+              for (final p in data.products)
+                if (p.id != null) p.id!: ?data.categoryNames[p.categoryId],
+            },
+          );
     final inventory = options.inventory
         ? InventoryExportTable.build(
             data.products,
             data.categoryNames,
             l,
             includeInactive: options.includeInactive,
+            packs: data.packs,
           )
         : null;
-    final tables = [...salesTables, ?inventory];
+    final tables = [
+      ...salesTables,
+      ?inventory,
+      if (inventory != null && data.packs.isNotEmpty)
+        PacksExportTable.build(data.packs, l),
+    ];
     final tag = fileTag(options, l, now);
 
     switch (options.format) {
@@ -167,6 +193,7 @@ class ExportService {
                     inventory,
                     l,
                     includeInactive: options.includeInactive,
+                    packs: data.packs,
                     a: SimulatorAssumptions(
                       cardShare: selection == null || selection.total <= 0
                           ? 0
@@ -194,6 +221,7 @@ class ExportService {
             now: now,
             all: options.sales ? data.sales : null,
             products: options.inventory ? data.products : null,
+            packs: data.packs,
           ),
           subtitle: options.sales ? l.exportPdfPeriod(period) : null,
           created: l.exportPdfCreated(_dateTime(now)),
@@ -286,8 +314,9 @@ class ExportService {
   static List<String> plannedFiles(
     ExportOptions o,
     AppLocalizations l,
-    DateTime now,
-  ) {
+    DateTime now, {
+    bool hasPacks = false,
+  }) {
     if (o.isTickets) return [ticketsFileName(o, l, now)];
     if (!o.hasContent) return const [];
     if (o.isLabels) return [labelsFileName(l, now)];
@@ -301,13 +330,18 @@ class ExportService {
           l.exportSheetLines,
         ],
         if (o.inventory) l.exportSheetInventory,
+        if (o.inventory && hasPacks) l.exportSheetPacks,
       ])
         'KeepInventory_${safeFileName(id.toLowerCase())}_$tag.csv',
     ];
   }
 
   /// Hojas (Excel) o apartados (PDF) del archivo de datos.
-  static List<String> plannedParts(ExportOptions o, AppLocalizations l) {
+  static List<String> plannedParts(
+    ExportOptions o,
+    AppLocalizations l, {
+    bool hasPacks = false,
+  }) {
     if (o.isTickets || o.isLabels || o.format == ExportFormat.csv) {
       return const [];
     }
@@ -320,6 +354,7 @@ class ExportService {
       ],
       if (o.inventory) ...[
         l.exportSheetInventory,
+        if (hasPacks) l.exportSheetPacks,
         if (!pdf) l.exportSheetSimulator,
       ],
     ];

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/shared_widgets/auto_scroll_text.dart';
 
-// SALES-022: un nombre largo se desplaza una vez y se queda quieto
+// SALES-022: un nombre largo se desplaza en bucle
 void main() {
   const long = 'Camiseta de algodón ecológico con un nombre larguísimo';
 
@@ -22,25 +22,40 @@ void main() {
   double offset(WidgetTester tester) =>
       tester.widget<SingleChildScrollView>(moving()).controller!.offset;
 
-  testWidgets('una pasada, quieto con «…» y otra si cambia', (tester) async {
+  testWidgets('se desplaza, vuelve al principio y repite', (tester) async {
+    await pump(tester, long);
+    for (var pass = 0; pass < 3; pass++) {
+      expect(offset(tester), 0);
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(offset(tester), greaterThan(0), reason: 'pasada $pass');
+      await tester.pumpAndSettle();
+      final position = tester
+          .widget<SingleChildScrollView>(moving())
+          .controller!
+          .position;
+      expect(position.pixels, position.maxScrollExtent);
+      await tester.pump(const Duration(milliseconds: 1100));
+    }
+  });
+
+  testWidgets('otro nombre en el mismo hueco empieza desde el principio', (
+    tester,
+  ) async {
     await pump(tester, long);
     await tester.pump(const Duration(milliseconds: 1100));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(offset(tester), greaterThan(0));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 2));
-    expect(moving(), findsNothing);
-    expect(
-      tester.widget<Text>(find.text(long)).overflow,
-      TextOverflow.ellipsis,
-    );
-
     await pump(tester, '$long 2');
-    expect(moving(), findsOneWidget);
+    expect(offset(tester), 0);
     await tester.pump(const Duration(milliseconds: 1100));
-    await tester.pumpAndSettle();
-    await tester.pump(const Duration(seconds: 2));
-    expect(moving(), findsNothing);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(offset(tester), greaterThan(0));
+  });
+
+  testWidgets('un nombre que cabe no se mueve', (tester) async {
+    await pump(tester, 'Taza');
+    await tester.pump(const Duration(seconds: 3));
+    expect(offset(tester), 0);
   });
 
   testWidgets('con animaciones reducidas no se mueve', (tester) async {

@@ -41,6 +41,7 @@ import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 import '../../../core/shared_widgets/drawer_swipe.dart';
 
+/// Ofertas: promociones y combos en dos pestañas.
 class PromotionsScreen extends StatefulWidget {
   const PromotionsScreen({super.key});
 
@@ -520,11 +521,13 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                   ),
 
                   // --- LISTADO DE PROMOCIONES ---
-                  if (_tab == 1)
-                    Expanded(child: _buildComboList())
-                  else
-                    Expanded(
-                      child: filteredPromotions.isEmpty
+                  // Al cambiar de pestaña entra deslizándose (DASH-016)
+                  Expanded(
+                    child: TabShift(
+                      index: _tab,
+                      child: _tab == 1
+                          ? _buildComboList()
+                          : filteredPromotions.isEmpty
                           ? EmptyState(
                               icon: Icons.local_offer_outlined,
                               title: _promotions.isEmpty
@@ -613,6 +616,7 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                               },
                             ),
                     ),
+                  ),
                 ],
               ),
         floatingActionButton: _loadFailed

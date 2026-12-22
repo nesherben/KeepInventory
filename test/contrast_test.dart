@@ -32,21 +32,43 @@ void main() {
     });
   }
 
-  test('tarjeta de caja en oscuro: blanco legible con cualquier color', () {
-    for (final color in [
-      AppColors.darkPrimary,
-      for (final key in AppDrawer.themeColorKeys)
-        ?AppDrawer.colorForKey(key, dark: true),
-      // Color del sistema, muy saturado
-      const Color(0xFFB0C6FF),
-    ]) {
-      for (final c in AppTheme.cashGradient(color, Brightness.dark)) {
-        expect(
-          contrast(c, Colors.white),
-          greaterThanOrEqualTo(4.5),
-          reason: '$color',
-        );
+  for (final theme in Brightness.values) {
+    final dark = theme == Brightness.dark;
+    test('tarjeta de caja en ${theme.name}: blanco legible con todo color', () {
+      for (final color in [
+        dark ? AppColors.darkPrimary : AppColors.primary,
+        for (final key in AppDrawer.themeColorKeys)
+          ?AppDrawer.colorForKey(key, dark: dark),
+        // Color del sistema, muy saturado
+        const Color(0xFFB0C6FF),
+      ]) {
+        for (final c in AppTheme.cashGradient(color, theme)) {
+          expect(
+            contrast(c, Colors.white),
+            greaterThanOrEqualTo(4.5),
+            reason: '$color',
+          );
+        }
       }
+    });
+  }
+
+  test('en claro, el color principal se lee como texto y con texto encima', () {
+    for (final color in [
+      null,
+      for (final key in AppDrawer.themeColorKeys) ?AppDrawer.colorForKey(key),
+    ]) {
+      final colors = AppTheme.light(dynamicPrimary: color).colorScheme;
+      expect(
+        contrast(colors.primary, colors.surface),
+        greaterThanOrEqualTo(4.5),
+        reason: '$color',
+      );
+      expect(
+        contrast(colors.primary, colors.onPrimary),
+        greaterThanOrEqualTo(4.5),
+        reason: '$color',
+      );
     }
   });
 

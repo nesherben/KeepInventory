@@ -4,6 +4,7 @@ import '../../../../core/database/database_helper.dart';
 import '../../domain/change_entry.dart';
 import '../change_entry_model.dart';
 
+/// Lee el registro de cambios (`change_log`).
 class HistoryLocalDatasource {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
 

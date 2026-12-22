@@ -6,6 +6,8 @@ import 'package:sqflite/sqflite.dart';
 import 'database_migration_runner.dart';
 import 'database_schema_creator.dart';
 
+/// Conexión única a la BD SQLite: la abre, migra y marca con la versión de la
+/// app.
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;

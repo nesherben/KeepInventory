@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
@@ -8,9 +7,9 @@ import '../../../../core/shared_widgets/app_ui.dart';
 /// Interruptor «Mostrar ocultos» junto al buscador del historial (SALES-023),
 /// con el icono de una caja y el número de ocultos.
 ///
-/// Animación: un ticket pequeño sale de la caja al mostrar los ocultos (o al
-/// volver a mostrar uno) y entra en ella al esconderlos (o al ocultar uno);
-/// la caja da un saltito al soltarlo o se aplasta al recibirlo.
+/// La caja está cerrada mientras los ocultos no se ven, y abierta con un
+/// ticket asomando mientras se ven. Al ocultar o recuperar uno, la caja
+/// cerrada se abre un momento para que entre o salga.
 class ArchivedTicketsToggle extends StatefulWidget {
   const ArchivedTicketsToggle({
     super.key,
@@ -30,148 +29,196 @@ class ArchivedTicketsToggle extends StatefulWidget {
 }
 
 class _ArchivedTicketsToggleState extends State<ArchivedTicketsToggle>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _motion = AnimationController(
+    with TickerProviderStateMixin {
+  /// 0 = cerrada, 1 = abierta. Se puede invertir a medias sin saltos.
+  late final AnimationController _open = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 650),
+    duration: const Duration(milliseconds: 380),
+    reverseDuration: const Duration(milliseconds: 260),
+    value: widget.selected ? 1 : 0,
   );
 
-  /// true = el ticket entra en la caja; false = sale de ella.
-  bool _goingIn = true;
+  /// Un ticket que entra o sale, sin cambiar si la caja queda abierta.
+  late final AnimationController _visit = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 560),
+    value: 1,
+  );
+  bool _entering = true;
 
   @override
   void didUpdateWidget(ArchivedTicketsToggle oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final still = MediaQuery.disableAnimationsOf(context);
     if (widget.selected != oldWidget.selected) {
-      // Mostrar ocultos = sacarlos; esconderlos = meterlos
-      _play(goingIn: !widget.selected);
-    } else if (widget.count != oldWidget.count) {
-      // Un ticket se oculta (entra) o se vuelve a mostrar (sale)
-      _play(goingIn: widget.count > oldWidget.count);
+      if (still) {
+        _open.value = widget.selected ? 1 : 0;
+      } else {
+        widget.selected ? _open.forward() : _open.reverse();
+      }
+    } else if (widget.count != oldWidget.count && !still) {
+      _entering = widget.count > oldWidget.count;
+      _visit.forward(from: 0);
     }
-  }
-
-  void _play({required bool goingIn}) {
-    if (MediaQuery.disableAnimationsOf(context)) return;
-    _goingIn = goingIn;
-    _motion.forward(from: 0);
   }
 
   @override
   void dispose() {
-    _motion.dispose();
+    _open.dispose();
+    _visit.dispose();
     super.dispose();
   }
 
-  double _clamp01(double v) => v.clamp(0.0, 1.0);
+  /// Solapas y altura del ticket en este instante.
+  ({double flaps, double ticket}) get _pose {
+    final t = _open.value;
+    // Primero se abren las solapas y después asoma el ticket
+    var flaps = const Interval(0, 0.6, curve: Curves.easeOut).transform(t);
+    var ticket = const Interval(0.3, 1, curve: Curves.easeOutBack).transform(t);
+    if (_visit.isAnimating) {
+      final v = _visit.value;
+      final along = Curves.easeInOut.transform(_entering ? 1 - v : v);
+      flaps = math.max(flaps, math.min(1, math.sin(v * math.pi) * 1.8));
+      ticket = widget.selected
+          // Abierta: el que asoma se hunde y vuelve a salir
+          ? ticket * (1 - 0.7 * math.sin(v * math.pi))
+          // Cerrada: entra del todo, o sale y las solapas se cierran
+          : along * math.min(1, math.sin(v * math.pi) * 1.8);
+    }
+    return (flaps: flaps, ticket: ticket);
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final selected = widget.selected;
-    final boxColor = selected ? colors.onPrimaryContainer : colors.onSurface;
 
-    final box = AnimatedSwitcher(
-      duration: const Duration(milliseconds: 200),
-      child: Icon(
-        selected ? Icons.archive : Icons.archive_outlined,
-        key: ValueKey(selected),
-        color: boxColor,
+    return Badge(
+      // Solo bota el número: el botón entero, no
+      label: BounceOnChange(
+        trigger: widget.count,
+        child: Text('${widget.count}'),
       ),
-    );
-
-    final icon = AnimatedBuilder(
-      animation: _motion,
-      builder: (context, _) {
-        final t = _motion.value;
-        final running = _motion.isAnimating;
-
-        // Posición del ticket: -18 = por encima de la caja, 2 = dentro
-        double ticketY = 0;
-        double ticketOpacity = 0;
-        double ticketAngle = 0;
-        double boxLift = 0;
-        double boxSquash = 1;
-
-        if (running && _goingIn) {
-          final p = Curves.easeIn.transform(_clamp01(t / 0.6));
-          ticketY = lerpDouble(-18, 2, p)!;
-          ticketAngle = (1 - p) * 0.35;
-          ticketOpacity = t < 0.5 ? 1 : 1 - _clamp01((t - 0.5) / 0.12);
-          if (t > 0.55) {
-            boxSquash =
-                1 - math.sin(_clamp01((t - 0.55) / 0.45) * math.pi) * 0.16;
-          }
-        } else if (running) {
-          // La caja se abre con un saltito y el ticket sube y se desvanece
-          boxLift = -math.sin(_clamp01(t / 0.3) * math.pi) * 3;
-          final p = Curves.easeOutCubic.transform(_clamp01((t - 0.08) / 0.62));
-          ticketY = lerpDouble(2, -18, p)!;
-          ticketAngle = -p * 0.3;
-          ticketOpacity = t < 0.08
-              ? 0
-              : t < 0.22
-              ? (t - 0.08) / 0.14
-              : 1 - _clamp01((t - 0.72) / 0.28);
-        }
-
-        return Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            Transform.translate(
-              offset: Offset(0, boxLift + (1 - boxSquash) * 12),
-              child: Transform.scale(
-                scaleX: 2 - boxSquash,
-                scaleY: boxSquash,
-                child: box,
-              ),
-            ),
-            if (ticketOpacity > 0)
-              Transform.translate(
-                offset: Offset(0, ticketY),
-                child: Transform.rotate(
-                  angle: ticketAngle,
-                  child: Opacity(
-                    opacity: ticketOpacity,
-                    child: Icon(
-                      Icons.receipt_long,
-                      size: 13,
-                      color: colors.primary,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-
-    return BounceOnChange(
-      trigger: widget.count,
-      child: Badge(
-        label: Text('${widget.count}'),
-        backgroundColor: colors.secondary,
-        textColor: colors.onSecondary,
-        child: IconButton.outlined(
-          isSelected: selected,
-          tooltip: widget.tooltip,
-          style: IconButton.styleFrom(
-            minimumSize: const Size(52, 52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            side: BorderSide(
-              color: selected ? colors.primary : colors.outlineVariant,
-            ),
-            backgroundColor: selected
-                ? colors.primaryContainer
-                : Theme.of(context).cardColor,
+      backgroundColor: colors.secondary,
+      textColor: colors.onSecondary,
+      child: IconButton.outlined(
+        isSelected: selected,
+        tooltip: widget.tooltip,
+        style: IconButton.styleFrom(
+          minimumSize: const Size(52, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
-          icon: icon,
-          onPressed: widget.onPressed,
+          side: BorderSide(
+            color: selected ? colors.primary : colors.outlineVariant,
+          ),
+          backgroundColor: selected
+              ? colors.primaryContainer
+              : Theme.of(context).cardColor,
         ),
+        icon: AnimatedBuilder(
+          animation: Listenable.merge([_open, _visit]),
+          builder: (context, _) {
+            final pose = _pose;
+            return CustomPaint(
+              size: const Size.square(24),
+              painter: _TicketBoxPainter(
+                flaps: pose.flaps,
+                ticket: pose.ticket,
+                color: selected ? colors.onPrimaryContainer : colors.onSurface,
+                ticketColor: selected
+                    ? colors.onPrimaryContainer
+                    : colors.primary,
+              ),
+            );
+          },
+        ),
+        onPressed: widget.onPressed,
       ),
     );
   }
+}
+
+/// Caja de cartón en una rejilla de 24. [flaps]: 0 cerrada, 1 abierta.
+/// [ticket]: 0 dentro, 1 asomando.
+class _TicketBoxPainter extends CustomPainter {
+  _TicketBoxPainter({
+    required this.flaps,
+    required this.ticket,
+    required this.color,
+    required this.ticketColor,
+  });
+
+  final double flaps;
+  final double ticket;
+  final Color color;
+  final Color ticketColor;
+
+  static const _left = 4.0;
+  static const _right = 20.0;
+  static const _rim = 11.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    // Cerrada va centrada; al abrirse baja para dejar sitio al ticket
+    canvas.translate(0, -3.5 * (1 - flaps));
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // Ticket: solo se ve lo que sobresale del borde de la caja
+    if (ticket > 0.01) {
+      canvas.save();
+      canvas.clipRect(const Rect.fromLTRB(0, -4, 24, _rim - 1));
+      final top = _rim - 9.5 * ticket;
+      final paper = Paint()
+        ..color = ticketColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeJoin = StrokeJoin.round;
+      canvas.drawRect(Rect.fromLTRB(8.5, top, 15.5, top + 12), paper);
+      canvas.drawLine(Offset(10.5, top + 3.2), Offset(13.5, top + 3.2), paper);
+      canvas.drawLine(Offset(10.5, top + 6), Offset(13.5, top + 6), paper);
+      canvas.restore();
+    }
+
+    // Cuerpo de la caja, con el asa
+    canvas.drawPath(
+      Path()
+        ..moveTo(_left, _rim)
+        ..lineTo(_left, 21)
+        ..lineTo(_right, 21)
+        ..lineTo(_right, _rim),
+      stroke,
+    );
+    canvas.drawLine(const Offset(10, 15.5), const Offset(14, 15.5), stroke);
+
+    // Solapas: cerradas se juntan en el centro; abiertas caen hacia fuera
+    final angle = flaps * math.pi * 0.72;
+    const length = (_right - _left) / 2;
+    final reach = length - (length - 4.5) * flaps;
+    final dx = math.cos(angle) * reach;
+    final dy = math.sin(angle) * reach;
+    canvas.drawLine(
+      const Offset(_left, _rim),
+      Offset(_left + dx, _rim - dy),
+      stroke,
+    );
+    canvas.drawLine(
+      const Offset(_right, _rim),
+      Offset(_right - dx, _rim - dy),
+      stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TicketBoxPainter old) =>
+      old.flaps != flaps ||
+      old.ticket != ticket ||
+      old.color != color ||
+      old.ticketColor != ticketColor;
 }

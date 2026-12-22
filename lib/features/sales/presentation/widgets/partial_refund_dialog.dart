@@ -20,6 +20,7 @@ typedef PartialRefundHandler = Future<void> Function({
   required double customRefundAmount,
 });
 
+/// Formulario de devolución de un ticket, entera o por unidades.
 class PartialRefundDialog extends StatefulWidget {
   const PartialRefundDialog({
     super.key,
@@ -521,7 +522,12 @@ class _PartialRefundDialogState extends State<PartialRefundDialog> {
     );
   }
 
+  /// Ya confirmada: un segundo toque durante el cierre no devuelve dos veces
+  /// ni cierra también la pantalla de Tickets.
+  bool _confirmed = false;
+
   Future<void> _confirmRefund() async {
+    if (_confirmed) return;
     final refundAmount =
         AppNumbers.parseDecimal(_refundAmountController.text) ?? 0.0;
     if (refundAmount > widget.sale.totalAmount) {
@@ -529,6 +535,7 @@ class _PartialRefundDialogState extends State<PartialRefundDialog> {
       return;
     }
 
+    _confirmed = true;
     Navigator.pop(context);
     await widget.onConfirm(
       itemsToRefund: _refundItemQuantities,

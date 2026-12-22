@@ -2,6 +2,8 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Preferencias del dispositivo. No viajan en las copias (para eso,
+/// `app_meta`).
 class AppPreferences {
   AppPreferences._();
 

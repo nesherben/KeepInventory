@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+/// Colores con significado propio (aviso, éxito…), legibles en claro y oscuro.
 abstract final class AppColors {
-  static const primary = Color(0xFF009688);
+  /// Verde de la app: con 5,3:1 sobre blanco, para leerse al sol (CORE-035).
+  static const primary = Color(0xFF00796B);
   static const primaryDark = Color(0xFF00695C);
   static const primarySoft = Color(0xFFE0F2F1);
 

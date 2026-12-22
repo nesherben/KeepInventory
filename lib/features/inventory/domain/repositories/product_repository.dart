@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../bulk_product_edit.dart';
 import '../product.dart';
 
+/// Productos del inventario.
 abstract class ProductRepository {
   /// Productos activos; con [includeInactive], también los desactivados
   /// (borrado lógico), para exportar los que tuvieron ventas (EXP-003).

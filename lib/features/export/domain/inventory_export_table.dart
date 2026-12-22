@@ -1,11 +1,13 @@
 import '../../../l10n/generated/app_localizations.dart';
 import '../../inventory/domain/product.dart';
+import '../../packs/domain/pack.dart';
 import 'export_table.dart';
 import 'sales_export_tables.dart';
 
 /// Inventario exportado (EXP-003): productos por categoría y nombre, con su
 /// valor a coste y a precio de venta, su estado y una fila de totales. Los
-/// desactivados solo entran con [includeInactive].
+/// desactivados solo entran con [includeInactive]. Los packs van en su hoja
+/// (`PacksExportTable`); aquí, tras el total, solo lo que suman.
 class InventoryExportTable {
   const InventoryExportTable._();
 
@@ -14,6 +16,7 @@ class InventoryExportTable {
     Map<int, String> categoryNames,
     AppLocalizations l, {
     bool includeInactive = true,
+    List<Pack> packs = const [],
   }) {
     String? category(Product p) =>
         p.categoryId == null ? null : categoryNames[p.categoryId];
@@ -90,6 +93,57 @@ class InventoryExportTable {
               SheetRefs.subtotal('I', rows.length, saleValue - costValue),
               null,
             ],
+      footer: rows.isEmpty || packs.every((p) => p.units <= 0)
+          ? const []
+          : _withPacks(packs, l, rows.length, costValue, saleValue),
     );
+  }
+
+  /// «Packs montados» y «Total con packs»: las cifras del Inicio (DASH-001).
+  /// Suma simple: filtrar la hoja no las cambia.
+  static List<List<Object?>> _withPacks(
+    List<Pack> packs,
+    AppLocalizations l,
+    int products,
+    double costValue,
+    double saleValue,
+  ) {
+    final units = packs.fold(0, (t, p) => t + p.units);
+    final cost = packs.fold(0.0, (t, p) => t + p.unitCost * p.units);
+    final sale = packs.fold(0.0, (t, p) => t + p.price * p.units);
+    Formula ofPacks(String column, num value) => Formula(
+      'SUM(${SheetRefs.range(l.exportSheetPacks, column, packs.length)})',
+      value,
+    );
+    // Datos desde la fila 2, el total y, debajo, la de los packs
+    final row = products + 3;
+    Formula both(String column, num value) =>
+        Formula('SUM(${column}2:$column${products + 1})+$column$row', value);
+    return [
+      [
+        l.pdfPacksStockTitle,
+        null,
+        null,
+        ofPacks('D', units),
+        null,
+        null,
+        ofPacks('G', cost),
+        ofPacks('H', sale),
+        ofPacks('I', sale - cost),
+        null,
+      ],
+      [
+        l.exportTotalWithPacks,
+        null,
+        null,
+        null,
+        null,
+        null,
+        both('G', costValue + cost),
+        both('H', saleValue + sale),
+        both('I', saleValue + sale - costValue - cost),
+        null,
+      ],
+    ];
   }
 }

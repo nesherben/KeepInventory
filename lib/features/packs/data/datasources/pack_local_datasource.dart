@@ -16,31 +16,33 @@ class PackLocalDatasource {
     final database = await db;
     // Los packs borrados siguen en la BD (para los tickets) pero no se listan
     final packMaps = await database.query('packs', where: 'is_active = 1');
-    List<Pack> packs = [];
+    if (packMaps.isEmpty) return [];
 
-    for (var pMap in packMaps) {
-      final packId = pMap['id'] as int;
-
-      final itemsResult = await database.rawQuery(
-        '''
-        SELECT pi.product_id, pi.quantity, pr.name as product_name
-        FROM pack_items pi
-        JOIN products pr ON pi.product_id = pr.id
-        WHERE pi.pack_id = ?
-      ''',
-        [packId],
-      );
-
-      List<PackItem> items = itemsResult
-          .map(
-            (iMap) => PackItem(
-              productId: iMap['product_id'] as int,
-              productName: iMap['product_name'] as String?,
-              quantity: iMap['quantity'] as int,
+    // Todos los componentes de una vez, no una consulta por pack
+    final itemRows = await database.rawQuery('''
+      SELECT pi.pack_id, pi.product_id, pi.quantity, pr.name as product_name,
+             pr.cost as product_cost
+      FROM pack_items pi
+      JOIN products pr ON pi.product_id = pr.id
+      ORDER BY pi.id
+    ''');
+    final itemsByPack = <int, List<PackItem>>{};
+    for (final row in itemRows) {
+      itemsByPack
+          .putIfAbsent(row['pack_id'] as int, () => [])
+          .add(
+            PackItem(
+              productId: row['product_id'] as int,
+              productName: row['product_name'] as String?,
+              quantity: row['quantity'] as int,
+              unitCost: (row['product_cost'] as num).toDouble(),
             ),
-          )
-          .toList();
+          );
+    }
 
+    final packs = <Pack>[];
+    for (final pMap in packMaps) {
+      final packId = pMap['id'] as int;
       packs.add(
         Pack(
           id: packId,
@@ -51,7 +53,7 @@ class PackLocalDatasource {
           imageBytes:
               pMap['image_bytes']
                   as Uint8List?, // 💡 ¡AÑADIDO AQUÍ: Lee el BLOB!
-          items: items,
+          items: itemsByPack[packId] ?? [],
           barcode: pMap['barcode'] as String?,
         ),
       );
@@ -97,12 +99,22 @@ class PackLocalDatasource {
       final before = oldPack.id == null
           ? null
           : await HistoryRecorder.snapshot(txn, ChangeEntity.pack, oldPack.id!);
-      // 1. Devolver el stock antiguo al inventario principal
-      for (var oldItem in oldPack.items) {
-        final totalReturn = oldItem.quantity * oldPack.units;
+      // 1. Devolver el stock antiguo al inventario principal. Con lo que hay en
+      // la BD, no con [oldPack]: si la pantalla iba atrasada (doble toque, una
+      // venta de por medio) se devolvería de más o de menos
+      final stored = await txn.query(
+        'packs',
+        columns: ['units'],
+        where: 'id = ?',
+        whereArgs: [oldPack.id],
+      );
+      final storedUnits = stored.isEmpty
+          ? 0
+          : stored.first['units'] as int? ?? 0;
+      for (final item in await _componentsOf(txn, oldPack.id)) {
         await txn.rawUpdate(
           'UPDATE products SET units = units + ? WHERE id = ?',
-          [totalReturn, oldItem.productId],
+          [item.quantity * storedUnits, item.productId],
         );
       }
 
@@ -154,6 +166,59 @@ class PackLocalDatasource {
     });
   }
 
+  Future<List<({int productId, int quantity})>> _componentsOf(
+    Transaction txn,
+    int? packId,
+  ) async => [
+    for (final row in await txn.query(
+      'pack_items',
+      columns: ['product_id', 'quantity'],
+      where: 'pack_id = ?',
+      whereArgs: [packId],
+    ))
+      (productId: row['product_id'] as int, quantity: row['quantity'] as int),
+  ];
+
+  /// Monta (+1) o desmonta (−1) una unidad con las cantidades de la BD: dos
+  /// toques seguidos son dos operaciones, aunque la lista no se haya
+  /// recargado (PACK-004). Devuelve false, sin cambiar nada, si no hay
+  /// componentes para montar o unidades que desmontar.
+  Future<bool> adjustPackUnits(int packId, {required bool assemble}) async {
+    final database = await db;
+    try {
+      return await database.transaction((txn) async {
+        final changed = await txn.rawUpdate(
+          assemble
+              ? 'UPDATE packs SET units = units + 1 '
+                    'WHERE id = ? AND is_active = 1'
+              : 'UPDATE packs SET units = units - 1 '
+                    'WHERE id = ? AND is_active = 1 AND units > 0',
+          [packId],
+        );
+        if (changed == 0) return false;
+        for (final item in await _componentsOf(txn, packId)) {
+          if (!assemble) {
+            await txn.rawUpdate(
+              'UPDATE products SET units = units + ? WHERE id = ?',
+              [item.quantity, item.productId],
+            );
+            continue;
+          }
+          final taken = await txn.rawUpdate(
+            'UPDATE products SET units = units - ? '
+            'WHERE id = ? AND is_active = 1 AND units >= ?',
+            [item.quantity, item.productId, item.quantity],
+          );
+          // Lanzar deshace también lo ya descontado
+          if (taken == 0) throw const _MissingComponent();
+        }
+        return true;
+      });
+    } on _MissingComponent {
+      return false;
+    }
+  }
+
   Future<void> deletePack(Pack pack) async {
     final database = await db;
     await database.transaction((txn) async {
@@ -195,4 +260,9 @@ class PackLocalDatasource {
       }
     });
   }
+}
+
+/// Falta stock de un componente: deshace la transacción de montar un pack.
+class _MissingComponent implements Exception {
+  const _MissingComponent();
 }

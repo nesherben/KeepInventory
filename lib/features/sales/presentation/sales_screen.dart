@@ -13,59 +13,48 @@ import '../../../core/shared_widgets/app_ui.dart';
 
 // --- IMPORTS MODULARES ---
 // Sales
-import '../../inventory/data/repositories/product_repository_impl.dart';
-import '../../packs/data/repositories/pack_repository_impl.dart';
-import '../../promotions/data/repositories/promotion_repository_impl.dart';
 import '../data/repositories/sale_repository_imp.dart';
 import 'cart_session.dart';
 import '../domain/insufficient_stock_exception.dart';
 import '../domain/manual_line_discount.dart';
 import '../domain/sale_catalog_filter.dart';
-import '../domain/sale_cart_pricing_calculator.dart';
 import '../domain/sale_from_cart_factory.dart';
 import '../data/datasources/sale_local_datasource.dart';
 
 // Inventory (Products)
-import '../../inventory/data/datasources/category_local_datasource.dart';
-import '../../inventory/data/repositories/category_repository_impl.dart';
 import '../../inventory/domain/product_category.dart';
 import '../../inventory/domain/product.dart';
-import '../../inventory/data/datasources/product_local_datasource.dart';
 
 // Packs
 import '../../packs/domain/pack.dart';
-import '../../packs/data/datasources/pack_local_datasource.dart';
 
 // Promotions
 import '../../promotions/domain/promotion.dart';
-import '../../promotions/data/datasources/promotion_local_datasource.dart';
-import '../../promotions/data/datasources/combo_local_datasource.dart';
-import '../../promotions/data/repositories/combo_repository_impl.dart';
 import '../../promotions/domain/combo.dart';
 import '../../promotions/domain/combo_marks.dart';
 
 // Widget Composition
 import 'shown_tab_listener.dart';
-import 'widgets/product_grid_widget.dart';
-import 'widgets/packs_grid_widget.dart';
 import 'widgets/cart_items_list_widget.dart';
 import 'widgets/payment_method_widgets.dart';
 import '../../../core/shared_widgets/app_back_scope.dart';
 import '../../../core/shared_widgets/coach_marks.dart';
 import 'widgets/cash_change_sheet.dart';
-import 'widgets/sales_cart_sheet.dart';
+import 'sales_catalog.dart';
+import 'widgets/cart_item_previews.dart';
+import 'widgets/confirm_cart_change.dart';
+import 'widgets/sales_body.dart';
+import 'widgets/sales_catalog_tabs.dart';
+import 'widgets/sales_checkout_button.dart';
 import 'widgets/sales_cart_total_summary.dart';
 import 'widgets/sales_catalog_header.dart';
-import 'widgets/sales_landscape_cart_panel.dart';
 import 'widgets/cart_fly.dart';
-import 'widgets/item_preview_info.dart';
-import 'widgets/sales_ui_utils.dart';
 import '../domain/payment_method.dart';
-
-import 'package:keepinventory/core/shared_widgets/app_dialogs.dart';
+import '../domain/sale_cart.dart';
 
 import '../../../core/shared_widgets/drawer_swipe.dart';
 
+/// Caja: catálogo, carrito y cobro. Las reglas del carrito están en [SaleCart].
 class SalesScreen extends StatefulWidget {
   const SalesScreen({super.key});
 
@@ -83,21 +72,13 @@ class _SalesScreenState extends State<SalesScreen>
   /// Carrito desplegable (móvil): se recoge al ir a un producto.
   final _cartSheetController = DraggableScrollableController();
 
-  /// Altura del carrito plegado (fracción): la cabecera (asa + artículos y
-  /// total) más la barra de navegación de Android, para que no la tape.
+  /// Altura del carrito plegado (fracción); la calcula [SalesBody].
   double _cartMinSize = 0.12;
-  static const double _cartHeaderHeight = 96;
   int? _focusedProductId;
   int _focusRequest = 0;
   Timer? _focusTimer;
 
   final _saleRepository = SaleRepositoryImpl(SaleLocalDatasource());
-  final _productRepository = ProductRepositoryImpl(ProductLocalDatasource());
-  final _packRepository = PackRepositoryImpl(PackLocalDatasource());
-  final _comboRepository = ComboRepositoryImpl(ComboLocalDatasource());
-  final _promotionRepository = PromotionRepositoryImpl(
-    PromotionLocalDatasource(),
-  );
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -134,19 +115,14 @@ class _SalesScreenState extends State<SalesScreen>
   final _itemKey = GlobalKey();
   bool? _guideFor;
 
-  final Map<Product, int> _cart = {};
-  final Map<Pack, int> _cartPacks = {};
-  double _cartAdjustmentFactor = 1.0;
-
-  /// Descuentos manuales por línea (id de producto). Nunca conviven con el
-  /// total acordado: uno anula al otro.
-  final Map<int, ManualLineDiscount> _lineDiscounts = {};
+  /// Contenido, descuentos y total: las reglas viven en [SaleCart].
+  final SaleCart _cart = SaleCart();
 
   // Método de pago del cliente (solo informativo). Vuelve a efectivo tras cada venta.
   // Vuelo al carrito (SALES-019): último toque, destino y bote del contador
   final GlobalKey _cartCountKey = GlobalKey();
   Offset? _lastPointer;
-  int _cartBounce = 0;
+  final ValueNotifier<int> _cartBounce = ValueNotifier(0);
 
   PaymentMethod _selectedMethod = PaymentMethod.defaultMethod;
 
@@ -183,6 +159,7 @@ class _SalesScreenState extends State<SalesScreen>
   @override
   void dispose() {
     _focusTimer?.cancel();
+    _cartBounce.dispose();
     _cartSheetController.dispose();
     _tabController.dispose();
     _productSearchController.dispose();
@@ -200,18 +177,9 @@ class _SalesScreenState extends State<SalesScreen>
         _isLoading = true;
       });
     }
-    final List<Product> products;
-    final List<Pack> packs;
-    final List<Promotion> promotions;
-    final List<Combo> combos;
-    final List<ProductCategory> categories;
+    final SalesCatalog catalog;
     try {
-      products = await _productRepository.getProducts();
-      packs = await _packRepository.getPacks();
-      promotions = await _promotionRepository.getPromotions();
-      combos = await _comboRepository.getCombos();
-      categories = await CategoryRepositoryImpl(CategoryLocalDatasource())
-          .getCategories();
+      catalog = await SalesCatalog.load();
     } catch (e, stack) {
       reportLoadError(e, stack);
       if (!mounted) return;
@@ -227,18 +195,14 @@ class _SalesScreenState extends State<SalesScreen>
       return;
     }
 
-    final Map<int, Promotion> promoMap = {for (var p in promotions) p.id!: p};
-
     if (!mounted) return;
     setState(() {
-      _products = products;
-      _packs = packs;
-      _promotionsMap = promoMap;
-      _combos = combos.where((c) => c.isComplete).toList();
-      _comboMarks = comboMarksByProduct(combos, onlyComplete: true);
-      // Solo categorías con algún producto a la venta
-      final used = {for (final p in products) p.categoryId};
-      _categories = categories.where((c) => used.contains(c.id)).toList();
+      _products = catalog.products;
+      _packs = catalog.packs;
+      _promotionsMap = catalog.promotions;
+      _combos = catalog.combos;
+      _comboMarks = catalog.comboMarks;
+      _categories = catalog.categories;
       if (!_categories.any((c) => c.id == _categoryFilter)) {
         _categoryFilter = null;
       }
@@ -285,89 +249,66 @@ class _SalesScreenState extends State<SalesScreen>
     ];
   }
 
-  /// Reconstruye el carrito con los productos y packs recién cargados: la
-  /// primera vez desde la sesión (volver a la caja tras abrir otra pantalla) y
-  /// las siguientes desde el propio carrito (para que apunte a los objetos
-  /// nuevos). Las cantidades se recortan al stock actual y lo que ya no
-  /// exista se descarta.
+  /// Pone el carrito al día con el catálogo recién cargado: la primera vez
+  /// desde la sesión (volver a la caja tras abrir otra pantalla) y las
+  /// siguientes desde el propio carrito.
   void _remapCart() {
-    final session = CartSession.instance;
-    final productQty = _cartRestored
-        ? {
-            for (final e in _cart.entries)
-              if (e.key.id != null) e.key.id!: e.value,
-          }
-        : Map<int, int>.of(session.products);
-    final packQty = _cartRestored
-        ? {
-            for (final e in _cartPacks.entries)
-              if (e.key.id != null) e.key.id!: e.value,
-          }
-        : Map<int, int>.of(session.packs);
-    if (!_cartRestored) {
-      _lineDiscounts
-        ..clear()
-        ..addAll(session.lineDiscounts);
-      _cartAdjustmentFactor = session.adjustmentFactor;
-      _paymentMethod = session.paymentMethod;
-    }
-
-    var clamped = false;
-    _cart.clear();
-    for (final product in _products) {
-      final wanted = productQty[product.id];
-      if (wanted == null) continue;
-      final qty = wanted < product.units ? wanted : product.units;
-      if (qty != wanted) clamped = true;
-      if (qty > 0) _cart[product] = qty;
-    }
-    _cartPacks.clear();
-    for (final pack in _packs) {
-      final wanted = packQty[pack.id];
-      if (wanted == null) continue;
-      final qty = wanted < pack.units ? wanted : pack.units;
-      if (qty != wanted) clamped = true;
-      if (qty > 0) _cartPacks[pack] = qty;
-    }
-
-    final present = {for (final p in _cart.keys) p.id};
-    _lineDiscounts.removeWhere((id, _) => !present.contains(id));
-    // Un total acordado no vale si el carrito cambió por el stock
-    if (clamped || (_cart.isEmpty && _cartPacks.isEmpty)) {
-      _cartAdjustmentFactor = 1.0;
-    }
+    final session = _cartRestored ? null : CartSession.instance;
+    _cart.loadCatalog(
+      products: _products,
+      packs: _packs,
+      promotions: _promotionsMap,
+      combos: _combos,
+      productQuantities: session?.products,
+      packQuantities: session?.packs,
+      lineDiscounts: session?.lineDiscounts,
+      adjustmentFactor: session?.adjustmentFactor,
+    );
+    if (session != null) _paymentMethod = session.paymentMethod;
     _cartRestored = true;
   }
 
   /// Guarda el carrito en la sesión (en memoria) para recuperarlo al volver.
   void _saveCartSession() {
     if (!_cartRestored) return;
-    final session = CartSession.instance;
-    session.products = {
-      for (final e in _cart.entries)
-        if (e.key.id != null) e.key.id!: e.value,
-    };
-    session.packs = {
-      for (final e in _cartPacks.entries)
-        if (e.key.id != null) e.key.id!: e.value,
-    };
-    session.lineDiscounts = Map.of(_lineDiscounts);
-    session.adjustmentFactor = _cartAdjustmentFactor;
-    session.paymentMethod = _paymentMethod;
+    CartSession.instance
+      ..products = _cart.productQuantities
+      ..packs = _cart.packQuantities
+      ..lineDiscounts = Map.of(_cart.lineDiscounts)
+      ..adjustmentFactor = _cart.adjustmentFactor
+      ..paymentMethod = _paymentMethod;
   }
 
-  /// El total acordado se calculó para un carrito concreto: si cambia lo que
-  /// hay dentro, deja de valer y se quita (true si había uno).
-  bool _dropAgreedTotal() {
-    if (!_hasAdjustment) return false;
-    _cartAdjustmentFactor = 1.0;
-    return true;
-  }
-
-  void _notifyAgreedTotalDropped() {
-    if (mounted) {
+  /// Pinta un cambio del carrito y avisa de lo que se ha llevado por delante:
+  /// el total acordado o descuentos que ahora cubre una oferta.
+  void _showCartChange(CartChange change) {
+    setState(() {});
+    if (change.agreedTotalDropped) {
       AppAlerts.showInfo(context, context.l10n.agreedTotalResetByChange);
     }
+    for (final product in change.droppedDiscounts) {
+      AppAlerts.showInfo(
+        context,
+        context.l10n.lineDiscountDroppedByPromo(product.name),
+      );
+    }
+  }
+
+  /// Respuesta común al intentar añadir algo: true si entró.
+  bool _finishAdd(
+    CartChange change, {
+    required String noStockMessage,
+    required VoidCallback feedback,
+  }) {
+    if (!change.applied) {
+      FeedbackService.limit();
+      AppAlerts.showError(context, noStockMessage, sound: AlertSound.none);
+      return false;
+    }
+    feedback();
+    _flyToCart();
+    _showCartChange(change);
+    return true;
   }
 
   /// Añade una unidad; false si no queda stock (SALES-002). [feedback] es la
@@ -376,36 +317,20 @@ class _SalesScreenState extends State<SalesScreen>
     Product product, {
     VoidCallback feedback = FeedbackService.tap,
   }) {
-    final currentQtyInCart = _cart[product] ?? 0;
-
-    if (currentQtyInCart >= product.units) {
-      FeedbackService.limit();
-      AppAlerts.showError(
-        context,
-        context.l10n.noMoreProductStock,
-        sound: AlertSound.none,
-      );
-      return false;
-    }
-
-    feedback();
-    _flyToCart();
-    var agreedDropped = false;
-    setState(() {
-      _cart[product] = currentQtyInCart + 1;
-      agreedDropped = _dropAgreedTotal();
-    });
-    if (agreedDropped) _notifyAgreedTotalDropped();
-    _pruneLineDiscounts();
-    // Aviso al meter la última unidad que queda
-    if (currentQtyInCart + 1 == product.units) {
+    final change = _cart.addProduct(product);
+    final added = _finishAdd(
+      change,
+      noStockMessage: context.l10n.noMoreProductStock,
+      feedback: feedback,
+    );
+    if (change.lastUnit) {
       AppAlerts.showWarning(
         context,
         context.l10n.stockLastUnit(product.name),
         duration: const Duration(seconds: 2),
       );
     }
-    return true;
+    return added;
   }
 
   /// Una ficha vuela del último toque al icono del carrito, que bota al
@@ -419,7 +344,7 @@ class _SalesScreenState extends State<SalesScreen>
         !box.attached ||
         overlay == null ||
         MediaQuery.disableAnimationsOf(context)) {
-      setState(() => _cartBounce++);
+      _cartBounce.value++;
       return;
     }
     flyToCart(
@@ -427,277 +352,104 @@ class _SalesScreenState extends State<SalesScreen>
       from: from,
       to: box.localToGlobal(box.size.center(Offset.zero)),
       onArrive: () {
-        if (mounted) setState(() => _cartBounce++);
+        if (mounted) _cartBounce.value++;
       },
     );
   }
 
-  void _removeFromCart(Product product) {
-    if (!_cart.containsKey(product)) return;
-    FeedbackService.tap();
+  void _removeFromCart(Product product) =>
+      _finishRemove(_cart.removeProduct(product), FeedbackService.tap);
 
-    var agreedDropped = false;
-    setState(() {
-      if (_cart[product]! > 1) {
-        _cart[product] = _cart[product]! - 1;
-      } else {
-        _cart.remove(product);
-        _lineDiscounts.remove(product.id);
-      }
-      if (_cart.isEmpty && _cartPacks.isEmpty) {
-        _cartAdjustmentFactor = 1.0;
-      } else {
-        agreedDropped = _dropAgreedTotal();
-      }
-    });
-    if (agreedDropped) _notifyAgreedTotalDropped();
-    // Con una unidad menos el lote puede pasar a cubrirlas todas
-    _pruneLineDiscounts();
-  }
+  void _removeAllFromCart(Product product) => _finishRemove(
+    _cart.removeProduct(product, all: true),
+    FeedbackService.delete,
+    message: context.l10n.productRemovedFromCart(product.name),
+  );
 
-  void _removeAllFromCart(Product product) {
-    if (!_cart.containsKey(product)) return;
-    FeedbackService.delete();
-
-    var agreedDropped = false;
-    setState(() {
-      _cart.remove(product);
-      _lineDiscounts.remove(product.id);
-      if (_cart.isEmpty && _cartPacks.isEmpty) {
-        _cartAdjustmentFactor = 1.0;
-      } else {
-        agreedDropped = _dropAgreedTotal();
-      }
-    });
-
-    AppAlerts.showInfo(
-      context,
-      context.l10n.productRemovedFromCart(product.name),
-    );
-    if (agreedDropped) _notifyAgreedTotalDropped();
+  void _finishRemove(
+    CartChange change,
+    VoidCallback feedback, {
+    String? message,
+  }) {
+    if (!change.applied) return;
+    feedback();
+    if (message != null) AppAlerts.showInfo(context, message);
+    _showCartChange(change);
   }
 
   bool _addPackToCart(
     Pack pack, {
     VoidCallback feedback = FeedbackService.tap,
-  }) {
-    final currentQtyInCart = _cartPacks[pack] ?? 0;
-
-    if (currentQtyInCart >= pack.units) {
-      FeedbackService.limit();
-      AppAlerts.showError(
-        context,
-        context.l10n.noMorePackStock,
-        sound: AlertSound.none,
-      );
-      return false;
-    }
-
-    feedback();
-    _flyToCart();
-    var agreedDropped = false;
-    setState(() {
-      _cartPacks[pack] = currentQtyInCart + 1;
-      agreedDropped = _dropAgreedTotal();
-    });
-    if (agreedDropped) _notifyAgreedTotalDropped();
-    return true;
-  }
+  }) => _finishAdd(
+    _cart.addPack(pack),
+    noStockMessage: context.l10n.noMorePackStock,
+    feedback: feedback,
+  );
 
 
-  void _removePackFromCart(Pack pack) {
-    if (!_cartPacks.containsKey(pack)) return;
-    FeedbackService.tap();
+  void _removePackFromCart(Pack pack) =>
+      _finishRemove(_cart.removePack(pack), FeedbackService.tap);
 
-    var agreedDropped = false;
-    setState(() {
-      if (_cartPacks[pack]! > 1) {
-        _cartPacks[pack] = _cartPacks[pack]! - 1;
-      } else {
-        _cartPacks.remove(pack);
-      }
-      if (_cart.isEmpty && _cartPacks.isEmpty) {
-        _cartAdjustmentFactor = 1.0;
-      } else {
-        agreedDropped = _dropAgreedTotal();
-      }
-    });
-    if (agreedDropped) _notifyAgreedTotalDropped();
-  }
+  void _removeAllPackFromCart(Pack pack) => _finishRemove(
+    _cart.removePack(pack, all: true),
+    FeedbackService.delete,
+    message: context.l10n.packRemovedFromCart(pack.name),
+  );
 
-  void _removeAllPackFromCart(Pack pack) {
-    if (!_cartPacks.containsKey(pack)) return;
-    FeedbackService.delete();
-
-    var agreedDropped = false;
-    setState(() {
-      _cartPacks.remove(pack);
-      if (_cart.isEmpty && _cartPacks.isEmpty) {
-        _cartAdjustmentFactor = 1.0;
-      } else {
-        agreedDropped = _dropAgreedTotal();
-      }
-    });
-
-    AppAlerts.showInfo(context, context.l10n.packRemovedFromCart(pack.name));
-    if (agreedDropped) _notifyAgreedTotalDropped();
-  }
-
-  /// Vista previa de un producto, desde el catálogo o el carrito. Lee el
-  /// carrito real: total con ofertas, combos y descuentos (SALES-021).
   void _showProductPreview(Product product) {
     // Dentro del panel no vuela nada al carrito: solo bota el contador
     _lastPointer = null;
-    showItemPreview(
+    showCartProductPreview(
       context,
-      icon: Icons.inventory_2_outlined,
-      image: product.imageBytes == null && product.imagePath == null
-          ? null
-          : buildProductImage(product),
-      fullImage: buildProductImage(product, fit: BoxFit.contain),
-      onAdd: () => _addToCart(product),
-      onRemove: () => _removeFromCart(product),
-      onRemoveAll: () => _removeAllFromCart(product),
-      read: () {
-        final pricing = _pricing;
-        return ItemPreviewData(
-          title: product.name,
-          price: product.price,
-          stock: product.units,
-          quantity: _cart[product] ?? 0,
-          total: pricing.totalOf(product),
-          promoName: _promotionsMap[product.promotionId]?.name,
-          promoMissing: SaleCartPricingCalculator.missingForPromotion(
-            product,
-            pricing.loose,
-            _promotionsMap,
-          ),
-          combos: _comboMarks[product.id] ?? const [],
-        );
-      },
+      product,
+      cart: _cart,
+      actions: _productActions,
+      // Funciones: una recarga con la ficha abierta cambia los mapas
+      promotions: () => _promotionsMap,
+      comboMarks: () => _comboMarks,
     );
   }
 
   void _showPackPreview(Pack pack) {
     _lastPointer = null;
-    showItemPreview(
-      context,
-      icon: Icons.card_giftcard,
-      image: pack.imageBytes == null && pack.imagePath == null
-          ? null
-          : buildPackImage(pack),
-      fullImage: buildPackImage(pack, fit: BoxFit.contain),
-      onAdd: () => _addPackToCart(pack),
-      onRemove: () => _removePackFromCart(pack),
-      onRemoveAll: () => _removeAllPackFromCart(pack),
-      read: () {
-        final quantity = _cartPacks[pack] ?? 0;
-        return ItemPreviewData(
-          title: pack.name,
-          price: pack.price,
-          stock: pack.units,
-          quantity: quantity,
-          total: pack.price * quantity,
-          contents: [
-            for (final item in pack.items)
-              (
-                name: item.productName ?? context.l10n.unknownDeleted,
-                quantity: item.quantity,
-              ),
-          ],
-        );
-      },
-    );
+    showCartPackPreview(context, pack, cart: _cart, actions: _packActions);
   }
 
-  CartPricing _priceCart({bool withDiscounts = true}) =>
-      SaleCartPricingCalculator.price(
-        products: _cart,
-        packs: _cartPacks,
-        promotions: _promotionsMap,
-        combos: _combos,
-        lineDiscounts: withDiscounts ? _lineDiscounts : const {},
-      );
-
-  CartPricing get _pricing => _priceCart();
-
-  double get _cartTotal => _pricing.total * _cartAdjustmentFactor;
-
-  bool get _hasAdjustment => (_cartAdjustmentFactor - 1).abs() > 0.0000001;
-
-  Widget _buildCartTotalSummary({required double fontSize, Color? color}) {
-    final pricing = _pricing;
+  Widget _buildCartTotalSummary({required double fontSize}) {
     return KeyedSubtree(
       key: _totalKey,
       child: SalesCartTotalSummary(
         // Base SIN descuentos: al fijar un total acordado se borran
-        baseTotal: _priceCart(withDiscounts: false).total,
-        total: _cartTotal,
-        itemCount: _cartItemCount,
+        baseTotal: _cart.baseTotal,
+        total: _cart.total,
+        itemCount: _cart.itemCount,
         fontSize: fontSize,
-        hasAdjustment: _hasAdjustment,
-        savings: pricing.discountTotal,
-        color: color,
+        hasAdjustment: _cart.hasAdjustment,
+        savings: _cart.pricing.discountTotal,
         onTotalAdjusted: _applyAgreedTotal,
-        onReset: () => setState(() => _cartAdjustmentFactor = 1.0),
+        onReset: () => setState(_cart.clearAgreedTotal),
       ),
     );
-  }
-
-  Future<bool> _confirmAction({
-    required String title,
-    required String body,
-    required String confirmLabel,
-  }) async {
-    // Un segundo toque durante la animación de cierre cerraría Ventas
-    var answered = false;
-    void answer(BuildContext dialogContext, bool value) {
-      if (answered) return;
-      answered = true;
-      Navigator.pop(dialogContext, value);
-    }
-
-    final ok = await showAppDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => answer(dialogContext, false),
-            child: Text(dialogContext.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => answer(dialogContext, true),
-            child: Text(confirmLabel),
-          ),
-        ],
-      ),
-    );
-    return ok ?? false;
   }
 
   /// Fija el total acordado. Si hay descuentos de línea, se pide quitarlos
   /// primero (el factor se calcula sobre el total SIN descuentos).
   Future<void> _applyAgreedTotal(double agreedTotal) async {
-    final base = _priceCart(withDiscounts: false).total;
-    if (base <= 0) return;
-    final applied = _pricing.appliedDiscounts;
+    if (_cart.baseTotal <= 0) return;
+    final applied = _cart.pricing.appliedDiscounts;
     if (applied.isNotEmpty) {
-      final ok = await _confirmAction(
+      final ok = await confirmCartChange(
+        context,
         title: context.l10n.lineDiscountClearTitle,
         body: context.l10n.lineDiscountClearBody(
           applied.length,
-          context.amount(_pricing.discountTotal),
+          context.amount(_cart.pricing.discountTotal),
         ),
         confirmLabel: context.l10n.lineDiscountClearConfirm,
       );
       if (!ok || !mounted) return;
     }
-    setState(() {
-      _lineDiscounts.clear();
-      _cartAdjustmentFactor = agreedTotal / base;
-    });
+    setState(() => _cart.setAgreedTotal(agreedTotal));
   }
 
   /// Aplica (o quita, si [discount] es null) el descuento manual de una línea.
@@ -709,47 +461,19 @@ class _SalesScreenState extends State<SalesScreen>
     final id = product.id;
     if (id == null) return;
     if (discount == null) {
-      setState(() => _lineDiscounts.remove(id));
+      setState(() => _cart.setLineDiscount(id, null));
       return;
     }
-    if (_hasAdjustment) {
-      final ok = await _confirmAction(
+    if (_cart.hasAdjustment) {
+      final ok = await confirmCartChange(
+        context,
         title: context.l10n.agreedTotalClearTitle,
         body: context.l10n.agreedTotalClearBody,
         confirmLabel: context.l10n.agreedTotalClearConfirm,
       );
       if (!ok || !mounted) return;
     }
-    setState(() {
-      _cartAdjustmentFactor = 1.0;
-      _lineDiscounts[id] = discount;
-    });
-  }
-
-  /// Si una línea con descuento manual pasa a tener promoción o combo (p. ej.
-  /// al añadir otro producto del combo), manda la promoción/combo: se quita
-  /// el descuento y se avisa.
-  void _pruneLineDiscounts() {
-    if (_lineDiscounts.isEmpty) return;
-    final dropped = SaleCartPricingCalculator.lineDiscountsToDrop(
-      products: _cart,
-      packs: _cartPacks,
-      promotions: _promotionsMap,
-      combos: _combos,
-      discountedIds: _lineDiscounts.keys.toSet(),
-    );
-    if (dropped.isEmpty) return;
-    setState(() {
-      for (final product in dropped) {
-        _lineDiscounts.remove(product.id);
-      }
-    });
-    for (final product in dropped) {
-      AppAlerts.showInfo(
-        context,
-        context.l10n.lineDiscountDroppedByPromo(product.name),
-      );
-    }
+    setState(() => _cart.setLineDiscount(id, discount));
   }
 
   /// Lleva al producto en el catálogo (desde el aviso de combo a medias):
@@ -792,8 +516,23 @@ class _SalesScreenState extends State<SalesScreen>
     return true;
   }
 
-  int get _cartItemCount =>
-      SaleCartPricingCalculator.countItems(products: _cart, packs: _cartPacks);
+  Widget _buildCartItems() => CartItemsListWidget(
+    cart: _cart.products,
+    catalog: _products,
+    onAddToCart: _addToCart,
+    onLocateProduct: _locateProduct,
+    onShowProduct: _showProductPreview,
+    onShowPack: _showPackPreview,
+    cartPacks: _cart.packs,
+    promotionsMap: _promotionsMap,
+    pricing: _cart.pricing,
+    onRemoveFromCart: _removeFromCart,
+    onRemoveAllFromCart: _removeAllFromCart,
+    onRemovePackFromCart: _removePackFromCart,
+    onRemoveAllPackFromCart: _removeAllPackFromCart,
+    lineDiscounts: _cart.lineDiscounts,
+    onLineDiscountChanged: _setLineDiscount,
+  );
 
   Widget _buildPaymentMethodSelector() => PaymentMethodSelector(
     selected: _paymentMethod,
@@ -804,7 +543,7 @@ class _SalesScreenState extends State<SalesScreen>
   bool _processing = false;
 
   Future<void> _processSale() async {
-    if (_processing || (_cart.isEmpty && _cartPacks.isEmpty)) return;
+    if (_processing || _cart.isEmpty) return;
     setState(() => _processing = true);
     try {
       await _registerSale();
@@ -816,13 +555,13 @@ class _SalesScreenState extends State<SalesScreen>
   Future<void> _registerSale() async {
     final sale = SaleFromCartFactory.create(
       date: DateTime.now(),
-      products: _cart,
-      packs: _cartPacks,
+      products: _cart.products,
+      packs: _cart.packs,
       promotions: _promotionsMap,
       combos: _combos,
       paymentMethod: _paymentMethod,
-      adjustmentFactor: _cartAdjustmentFactor,
-      lineDiscounts: _lineDiscounts,
+      adjustmentFactor: _cart.adjustmentFactor,
+      lineDiscounts: _cart.lineDiscounts,
     );
 
     final int saleId;
@@ -836,8 +575,9 @@ class _SalesScreenState extends State<SalesScreen>
         await _loadData();
       }
       return;
-    } catch (_) {
+    } catch (e, stack) {
       // La transacción se deshace entera: el carrito se conserva
+      reportLoadError(e, stack);
       if (mounted) AppAlerts.showError(context, context.l10n.saleFailed);
       return;
     }
@@ -848,9 +588,6 @@ class _SalesScreenState extends State<SalesScreen>
 
     setState(() {
       _cart.clear();
-      _cartPacks.clear();
-      _lineDiscounts.clear();
-      _cartAdjustmentFactor = 1.0;
       _paymentMethod = PaymentMethod.defaultMethod;
     });
 
@@ -868,13 +605,7 @@ class _SalesScreenState extends State<SalesScreen>
       sound: AlertSound.none,
     );
     // Carrito plegado: el catálogo queda listo para la siguiente venta
-    if (_cartSheetController.isAttached) {
-      _cartSheetController.animateTo(
-        _cartMinSize,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
+    _collapseCart();
   }
 
   /// Buscador y, en Productos, chips de categoría.
@@ -902,133 +633,67 @@ class _SalesScreenState extends State<SalesScreen>
     );
   }
 
-  /// Botón de cobrar con el total visible (confirma el importe de un vistazo).
-  /// [compact]: móvil en horizontal, sin icono ni importe (el total ya se ve
-  /// arriba del panel) para que quepa junto al método de pago.
-  Widget _buildCheckoutButton({required bool large, bool compact = false}) {
-    final isEmpty = _cart.isEmpty && _cartPacks.isEmpty;
-    final button = FilledButton.icon(
-      style: FilledButton.styleFrom(
-        padding: EdgeInsets.symmetric(vertical: large ? 18 : 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-      ),
-      onPressed: isEmpty || _processing ? null : _processSale,
-      icon: compact ? null : const Icon(Icons.point_of_sale),
-      // El importe se reduce antes que cortarse
-      label: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          isEmpty || compact
-              ? context.l10n.checkout
-              : '${context.l10n.checkout} · ${context.money(_cartTotal)}',
-          maxLines: 1,
-          style: TextStyle(
-            fontSize: large ? 19 : 17,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-    );
-    // En efectivo, a la izquierda de COBRAR: calculadora de vueltas (no con Bizum/PayPal)
-    if (_paymentMethod != PaymentMethod.cash || isEmpty) return button;
-    return Row(
-      children: [
-        IconButton.filledTonal(
-          tooltip: context.l10n.cashCalculatorTitle,
-          style: IconButton.styleFrom(
-            minimumSize: Size(large ? 60 : 56, large ? 60 : 56),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-            ),
-          ),
-          onPressed: _processing ? null : _openCashChange,
-          icon: const Icon(Icons.calculate_outlined),
-        ),
-        const SizedBox(width: 8),
-        Expanded(child: button),
-      ],
-    );
-  }
+  Widget _buildCheckoutButton({required bool large, bool compact = false}) =>
+      SalesCheckoutButton(
+        isEmpty: _cart.isEmpty,
+        total: _cart.total,
+        paymentMethod: _paymentMethod,
+        processing: _processing,
+        onCheckout: _processSale,
+        onCashChange: _openCashChange,
+        large: large,
+        compact: compact,
+      );
 
   /// Calculadora de vueltas; si se pulsa COBRAR dentro, cobra directamente.
   Future<void> _openCashChange() async {
-    final checkout = await showCashChangeSheet(context, total: _cartTotal);
+    final checkout = await showCashChangeSheet(context, total: _cart.total);
     if (checkout && mounted) await _processSale();
   }
 
-  /// Columnas del catálogo según el ancho disponible: tarjetas de ~150 dp (en
-  /// una tablet caben muchas más que en un móvil), con un mínimo por diseño.
-  static int _catalogColumns(double width, {required int min}) =>
-      (width / 150).floor().clamp(min, 8);
+  late final _productActions = SaleItemActions<Product>(
+    add: _addToCart,
+    remove: _removeFromCart,
+    removeAll: _removeAllFromCart,
+    preview: _showProductPreview,
+  );
 
+  late final _packActions = SaleItemActions<Pack>(
+    add: _addPackToCart,
+    remove: _removePackFromCart,
+    removeAll: _removeAllPackFromCart,
+    preview: _showPackPreview,
+  );
+
+  /// Catálogo ya filtrado. [width]: el ancho real que ocupa.
   Widget _buildCatalogTabs({
-    required List<Product> filteredProducts,
-    required List<Pack> filteredPacks,
-    required int crossAxisCount,
+    required double width,
+    required int minColumns,
     required double bottomPadding,
-  }) {
-    return TabBarView(
-      controller: _tabController,
-      children: [
-        ProductGridWidget(
-          firstItemKey: _itemKey,
-          products: filteredProducts,
-          cart: _cart,
-          comboMarks: _comboMarks,
-          focusedProductId: _focusedProductId,
-          focusRequest: _focusRequest,
-          missingProductIds: {
-            for (final hint in _pricing.combos.hints)
-              for (final slot in hint.missing) ...slot.productIds,
-          },
-          bottomPadding: bottomPadding,
-          crossAxisCount: crossAxisCount,
-          onAddToCart: _addToCart,
-          onRemoveFromCart: _removeFromCart,
-          onRemoveAllFromCart: _removeAllFromCart,
-          onShowPreview: _showProductPreview,
-        ),
-        filteredPacks.isEmpty
-            ? Center(
-                child: Text(
-                  _packs.isEmpty
-                      ? context.l10n.packsEmpty
-                      : context.l10n.noPacksFound,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              )
-            : PacksGridWidget(
-                packs: filteredPacks,
-                cartPacks: _cartPacks,
-                bottomPadding: bottomPadding,
-                crossAxisCount: crossAxisCount,
-                onAddToCart: _addPackToCart,
-                onRemoveFromCart: _removePackFromCart,
-                onRemoveAllFromCart: _removeAllPackFromCart,
-                onShowPreview: _showPackPreview,
-              ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
-    final bool isLandscape = screenSize.width > screenSize.height;
-    final bool shortScreen = screenSize.height < 500;
-    final filteredProducts = SaleCatalogFilter.filterProducts(
+  }) => SalesCatalogTabs(
+    controller: _tabController,
+    products: SaleCatalogFilter.filterProducts(
       _products,
       _productSearchQuery,
       categoryId: _categoryFilter,
-    );
-    final filteredPacks = SaleCatalogFilter.filterPacks(
-      _packs,
-      _packSearchQuery,
-    );
+    ),
+    packs: SaleCatalogFilter.filterPacks(_packs, _packSearchQuery),
+    catalogHasNoProducts: _products.isEmpty,
+    catalogHasNoPacks: _packs.isEmpty,
+    cart: _cart,
+    comboMarks: _comboMarks,
+    focusedProductId: _focusedProductId,
+    focusRequest: _focusRequest,
+    firstItemKey: _itemKey,
+    productActions: _productActions,
+    packActions: _packActions,
+    crossAxisCount: SalesCatalogTabs.columnsFor(width, min: minColumns),
+    bottomPadding: bottomPadding,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final bool shortScreen = MediaQuery.sizeOf(context).height < 500;
 
     // El carrito vive en memoria (CartSession): se recupera al volver a la caja
     _saveCartSession();
@@ -1086,133 +751,18 @@ class _SalesScreenState extends State<SalesScreen>
                 ? const Center(child: CircularProgressIndicator())
                 : _loadFailed
                 ? LoadErrorState(onRetry: _loadData)
-                : isLandscape
-                ? Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: Column(
-                          children: [
-                            _buildCatalogHeader(),
-                            Expanded(
-                              child: _buildCatalogTabs(
-                                filteredProducts: filteredProducts,
-                                filteredPacks: filteredPacks,
-                                crossAxisCount: _catalogColumns(
-                                  screenSize.width * 3 / 5,
-                                  min: 4,
-                                ),
-                                bottomPadding: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const VerticalDivider(width: 1, thickness: 1),
-                      SalesLandscapeCartPanel(
-                        itemCountLabel: context.l10n.cartItemsCount(
-                          _cartItemCount.toString(),
-                        ),
-                        itemCount: _cartItemCount,
-                        itemCountKey: _cartCountKey,
-                        itemCountBounce: _cartBounce,
-                        totalSummary: _buildCartTotalSummary(fontSize: 22),
-                        cartItems: CartItemsListWidget(
-                          cart: _cart,
-                          catalog: _products,
-                          onAddToCart: _addToCart,
-                          onLocateProduct: _locateProduct,
-                          onShowProduct: _showProductPreview,
-                          onShowPack: _showPackPreview,
-                          cartPacks: _cartPacks,
-                          promotionsMap: _promotionsMap,
-                          pricing: _pricing,
-                          onRemoveFromCart: _removeFromCart,
-                          onRemoveAllFromCart: _removeAllFromCart,
-                          onRemovePackFromCart: _removePackFromCart,
-                          onRemoveAllPackFromCart: _removeAllPackFromCart,
-                          lineDiscounts: _lineDiscounts,
-                          onLineDiscountChanged: _setLineDiscount,
-                        ),
-                        paymentMethodSelector: _buildPaymentMethodSelector(),
-                        checkoutButton: _buildCheckoutButton(
-                          large: false,
-                          compact:
-                              screenSize.height <
-                              SalesLandscapeCartPanel.compactHeight + 160,
-                        ),
-                      ),
-                    ],
-                  )
-                : LayoutBuilder(
-                    builder: (context, bodyConstraints) {
-                      final navBar = MediaQuery.viewPaddingOf(context).bottom;
-                      _cartMinSize =
-                          ((_cartHeaderHeight + navBar) /
-                                  bodyConstraints.maxHeight)
-                              .clamp(0.08, 0.3);
-                      return Stack(
-                        children: [
-                          Column(
-                            children: [
-                              _buildCatalogHeader(),
-                              Expanded(
-                                child: _buildCatalogTabs(
-                                  filteredProducts: filteredProducts,
-                                  filteredPacks: filteredPacks,
-                                  crossAxisCount: _catalogColumns(
-                                    screenSize.width,
-                                    min: 3,
-                                  ),
-                                  // Que el carrito plegado no tape la última fila
-                                  bottomPadding:
-                                      _cartMinSize * bodyConstraints.maxHeight +
-                                      24,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SalesCartSheet(
-                            controller: _cartSheetController,
-                            minSize: _cartMinSize,
-                            bodyHeight: bodyConstraints.maxHeight,
-                            itemCountLabel: context.l10n.cartItemsCount(
-                              _cartItemCount.toString(),
-                            ),
-                            itemCount: _cartItemCount,
-                            itemCountKey: _cartCountKey,
-                            itemCountBounce: _cartBounce,
-                            hasExtraLine:
-                                _hasAdjustment || _lineDiscounts.isNotEmpty,
-                            hasItems: _cart.isNotEmpty || _cartPacks.isNotEmpty,
-                            totalSummary: _buildCartTotalSummary(
-                              fontSize: 22,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                            cartItems: CartItemsListWidget(
-                              cart: _cart,
-                              catalog: _products,
-                              onAddToCart: _addToCart,
-                              onLocateProduct: _locateProduct,
-                              onShowProduct: _showProductPreview,
-                              onShowPack: _showPackPreview,
-                              cartPacks: _cartPacks,
-                              promotionsMap: _promotionsMap,
-                              pricing: _pricing,
-                              onRemoveFromCart: _removeFromCart,
-                              onRemoveAllFromCart: _removeAllFromCart,
-                              onRemovePackFromCart: _removePackFromCart,
-                              onRemoveAllPackFromCart: _removeAllPackFromCart,
-                              lineDiscounts: _lineDiscounts,
-                              onLineDiscountChanged: _setLineDiscount,
-                            ),
-                            paymentMethodSelector:
-                                _buildPaymentMethodSelector(),
-                            checkoutButton: _buildCheckoutButton(large: true),
-                          ),
-                        ],
-                      );
-                    },
+                : SalesBody(
+                    cart: _cart,
+                    header: _buildCatalogHeader(),
+                    catalog: _buildCatalogTabs,
+                    totalSummary: _buildCartTotalSummary(fontSize: 22),
+                    cartItems: _buildCartItems(),
+                    paymentMethodSelector: _buildPaymentMethodSelector(),
+                    checkoutButton: _buildCheckoutButton,
+                    cartSheetController: _cartSheetController,
+                    onCartMinSize: (size) => _cartMinSize = size,
+                    itemCountKey: _cartCountKey,
+                    itemCountBounce: _cartBounce,
                   ),
           ),
         ),

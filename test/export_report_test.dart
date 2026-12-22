@@ -7,6 +7,7 @@ import 'package:keepinventory/features/export/domain/inventory_export_table.dart
 import 'package:keepinventory/features/export/domain/report_summary.dart';
 import 'package:keepinventory/features/export/domain/simulator_sheet.dart';
 import 'package:keepinventory/features/inventory/domain/product.dart';
+import 'package:keepinventory/features/packs/domain/pack.dart';
 import 'package:keepinventory/features/sales/domain/sale.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
@@ -125,8 +126,7 @@ void main() {
 
     test('many days are charted by month', () {
       final r = report([
-        for (var i = 0; i < 20; i++)
-          _sale(i, DateTime(2026, 1 + i % 3, 1 + i)),
+        for (var i = 0; i < 20; i++) _sale(i, DateTime(2026, 1 + i % 3, 1 + i)),
       ]);
       expect(r.seriesKind, ReportSeriesKind.months);
       expect(r.series.map((p) => p.label), ['01/2026', '02/2026', '03/2026']);
@@ -155,6 +155,29 @@ void main() {
       expect(s.stock!.saleValue, 122);
       expect(s.stock!.potentialProfit, 85);
     });
+  });
+
+  test('EXP-007: los packs montados suman al total, pero van aparte', () {
+    Pack pack(String name, int units) => Pack(
+      name: name,
+      price: 15,
+      units: units,
+      items: [
+        PackItem(productId: 1, productName: 'Taza', quantity: 2, unitCost: 4),
+        PackItem(productId: 2, productName: 'Pin', quantity: 1, unitCost: 1),
+      ],
+    );
+    final s = ReportSummary.from(
+      options: const ExportOptions(sales: false),
+      now: now,
+      products: [Product(name: 'Taza', units: 10, price: 8, cost: 4)],
+      packs: [pack('Regalo', 3), pack('Sin montar', 0)],
+    ).stock!;
+    expect(s.packs.map((p) => p.name), ['Regalo']);
+    expect((s.units, s.packUnits), (10, 3));
+    expect((s.costValue, s.packCost, s.totalCost), (40, 27, 67));
+    expect((s.saleValue, s.packSale, s.totalSale), (80, 45, 125));
+    expect(s.potentialProfit, 58);
   });
 
   group('SimulatorSheet', () {
@@ -205,10 +228,9 @@ void main() {
     });
 
     test('a loss per unit never covers the expenses', () {
-      final s = build(
-        [Product(name: 'Ruina', units: 3, price: 1, cost: 2)],
-        const SimulatorAssumptions(expenses: 5),
-      );
+      final s = build([
+        Product(name: 'Ruina', units: 3, price: 1, cost: 2),
+      ], const SimulatorAssumptions(expenses: 5));
       expect(value(s, 28), l.simNotCovered);
     });
   });

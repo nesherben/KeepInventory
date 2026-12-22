@@ -5,6 +5,7 @@ import '../../../history/data/history_recorder.dart';
 import '../../../history/domain/change_entry.dart';
 import '../../domain/product_category.dart';
 
+/// Categorías en SQLite, con su registro en el historial de cambios.
 class CategoryLocalDatasource {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
 

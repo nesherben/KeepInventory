@@ -5,6 +5,7 @@ import '../../../history/data/history_recorder.dart';
 import '../../../history/domain/change_entry.dart';
 import '../promotion_model.dart';
 
+/// Promociones en SQLite, con su registro en el historial de cambios.
 class PromotionLocalDatasource {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
 

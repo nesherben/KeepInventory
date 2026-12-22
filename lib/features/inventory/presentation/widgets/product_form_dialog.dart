@@ -25,6 +25,7 @@ import '../../../../core/shared_widgets/adaptive_form.dart';
 import 'package:keepinventory/core/shared_widgets/pull_to_close.dart';
 
 
+/// Formulario de alta y edición de un producto.
 class ProductFormDialog extends StatefulWidget {
   final Product? productToEdit;
   final Map<int, Promotion> promotionsMap;

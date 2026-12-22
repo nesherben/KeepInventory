@@ -165,4 +165,109 @@ void main() {
     expect(find.text('pantalla caja'), findsOneWidget);
     expect(find.byIcon(Icons.menu), findsNothing);
   });
+
+  testWidgets('CORE-015: al desplegar, los botones se deslizan a su sitio', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    final packs = find.byIcon(Icons.card_giftcard_outlined);
+    final page = find.byType(Scaffold);
+    final from = tester.getCenter(packs);
+    final toggle = tester.getCenter(find.byIcon(Icons.menu));
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 140));
+    final half = tester.getCenter(packs);
+    final pageHalf = tester.getRect(page);
+    await tester.pumpAndSettle();
+    final to = tester.getCenter(packs);
+
+    expect(half.dy, greaterThan(from.dy));
+    expect(half.dy, lessThan(to.dy));
+    expect(tester.getCenter(find.byIcon(Icons.menu_open)), toggle);
+    // La página acompaña a la barra sin dejar huecos a la derecha
+    expect(pageHalf.left, greaterThan(73));
+    expect(pageHalf.left, lessThan(305));
+    expect(pageHalf.right, 1600);
+    expect(tester.getRect(page).left, 305);
+    expect(tester.getRect(page).right, 1600);
+
+    // Y al plegar vuelven al mismo punto
+    await tester.tap(find.byIcon(Icons.menu_open));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(packs), from);
+  });
+
+  testWidgets('CORE-015: con «quitar animaciones» se despliega al instante', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.getRect(find.byType(Scaffold)).left, 305);
+  });
+
+  testWidgets('CORE-012: la sección actual se ve entera en el menú', (
+    tester,
+  ) async {
+    // Tablet apaisada: con nombres, las últimas opciones no caben
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: appNavigatorKey,
+        navigatorObservers: [appRouteObserver],
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        builder: (context, child) => AppShell(child: child!),
+        initialRoute: '/sales',
+        routes: {
+          for (final r in ['/sales', '/changes'])
+            r: (_) => Scaffold(body: Text(r)),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    void expectWhole(String label) {
+      final tile = tester.getRect(
+        find.ancestor(of: find.text(label), matching: find.byType(InkWell)),
+      );
+      final list = tester.getRect(find.byType(CustomScrollView));
+      expect(tile.top, greaterThanOrEqualTo(list.top));
+      expect(tile.bottom, lessThanOrEqualTo(list.bottom));
+    }
+
+    // Al cambiar de pantalla con el menú plegado y desplegarlo después
+    appNavigatorKey.currentState!.pushReplacementNamed('/changes');
+    await tester.pumpAndSettle();
+    AppPreferences.railExpanded.value = true;
+    await tester.pumpAndSettle();
+    expectWhole('Historial de cambios');
+
+    // Y con el menú ya desplegado, en los dos sentidos
+    appNavigatorKey.currentState!.pushReplacementNamed('/sales');
+    await tester.pumpAndSettle();
+    expectWhole('Caja (TPV)');
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 600));
+    await tester.pumpAndSettle();
+    appNavigatorKey.currentState!.pushReplacementNamed('/changes');
+    await tester.pumpAndSettle();
+    expectWhole('Historial de cambios');
+  });
 }

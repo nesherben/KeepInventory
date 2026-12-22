@@ -1,5 +1,6 @@
 import '../product_category.dart';
 
+/// Categorías de producto.
 abstract class CategoryRepository {
   Future<List<ProductCategory>> getCategories();
 

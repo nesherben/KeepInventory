@@ -40,6 +40,7 @@ class ExportColumn {
     this.type, {
     this.width = 14,
     this.exact = false,
+    this.isId = false,
   });
 
   final String header;
@@ -52,6 +53,10 @@ class ExportColumn {
   /// Importe sin redondear a céntimos en el Excel: lo usan las fórmulas
   /// (precio por unidad de un ticket ajustado).
   final bool exact;
+
+  /// Número que identifica (nº de ticket), no una cantidad: va a la izquierda
+  /// en el Excel, como un texto.
+  final bool isId;
 }
 
 /// Una tabla de la exportación: el contrato común de los tres formatos.
@@ -64,6 +69,7 @@ class ExportTable {
     required this.columns,
     required this.rows,
     this.totals,
+    this.footer = const [],
     this.note,
   });
 
@@ -75,8 +81,12 @@ class ExportTable {
   final List<ExportColumn> columns;
   final List<List<Object?>> rows;
 
-  /// Fila de totales al final (en negrita), si tiene sentido.
+  /// Fila de totales al final (en negrita), si tiene sentido. El CSV no la
+  /// lleva: otro programa la sumaría como una fila más.
   final List<Object?>? totals;
+
+  /// Filas de resumen tras los totales (solo en el Excel).
+  final List<List<Object?>> footer;
 
   /// Aviso bajo la tabla (p. ej. tickets ocultos no incluidos).
   final String? note;

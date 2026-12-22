@@ -111,15 +111,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchUpdates => 'Check for updates';
 
   @override
-  String get metricInventoryCost => 'INVENTORY COST';
-
-  @override
-  String get metricSalesValue => 'SALES VALUE';
-
-  @override
-  String get metricNetProfit => 'ACTUAL NET PROFIT';
-
-  @override
   String get chartButtonTitle => 'Balance by fairs and days';
 
   @override
@@ -155,11 +146,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String chartFairTitle(Object fair) {
     return '🎪 Fair: $fair';
-  }
-
-  @override
-  String chartRevenue(Object amount) {
-    return 'Revenue: $amount';
   }
 
   @override
@@ -213,19 +199,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteProductTitle => 'Delete product';
 
   @override
-  String get deleteProductConfirm =>
-      'Delete this product? It will disappear from the inventory and checkout, but its sales are kept.';
-
-  @override
   String editFieldTitle(Object field) {
     return 'Edit $field';
   }
 
   @override
   String get newValue => 'New value';
-
-  @override
-  String get selectPromotion => 'Select promotion';
 
   @override
   String get appliedPromotion => 'Applied promotion';
@@ -256,9 +235,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productsNotFound => 'No products with that name were found.';
-
-  @override
-  String get tableActions => 'ACTIONS';
 
   @override
   String get tablePhoto => 'PHOTO';
@@ -690,15 +666,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refundTitleHistory => 'Tickets and fairs';
 
   @override
-  String get exportPrompt => 'Choose where to save the backup...';
-
-  @override
-  String get backupSaved => '✨ Backup saved successfully!';
-
-  @override
-  String get exportFailed => 'Export was canceled or an error occurred.';
-
-  @override
   String get restorePrompt => 'Find the backup file on your device...';
 
   @override
@@ -719,26 +686,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncByQrTitle => 'Sync by QR (fairs)';
-
-  @override
-  String get syncByQrDescription =>
-      'Copies all data to a nearby phone by scanning a QR code, no Wi‑Fi needed. The receiving phone\'s data is replaced.';
-
-  @override
-  String get backupSectionTitle => 'FILE BACKUPS';
-
-  @override
-  String get exportBackupTitle => 'Export backup';
-
-  @override
-  String get exportBackupDescription => 'Save a backup file of your database.';
-
-  @override
-  String get restoreBackupTitle => 'Restore backup';
-
-  @override
-  String get restoreBackupDescription =>
-      'Load a previous backup file to restore your data.';
 
   @override
   String get syncServerReady =>
@@ -776,9 +723,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'One phone sends, the other scans the QR. No Wi‑Fi needed: the app creates its own hotspot.';
 
   @override
-  String get syncEmitData => '📤 Send Data (Create QR)';
-
-  @override
   String get syncReceiveData => '📥 Receive data (scan QR)';
 
   @override
@@ -802,15 +746,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncStartFailed => 'Could not start the local server.';
-
-  @override
-  String get syncNoNetwork =>
-      '⚠️ You are offline. Connect to the sender\'s Wi-Fi or hotspot.';
-
-  @override
-  String syncDifferentNetworks(Object sender, Object receiver) {
-    return '⚠️ The devices seem to be on different Wi-Fi networks (Sender: $sender.x / You: $receiver.x)';
-  }
 
   @override
   String syncSearchingConnection(Object attempt, Object maximum) {
@@ -903,9 +838,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unknownPackDeleted => 'Unknown or deleted pack';
-
-  @override
-  String get paymentMethodTitle => 'Payment method';
 
   @override
   String get paymentCash => 'Cash';
@@ -1075,11 +1007,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String syncApprovalCode(String code) {
-    return 'Code: $code';
-  }
-
-  @override
   String get syncApprovalCodeHint =>
       'Only allow if the other phone shows the same code.';
 
@@ -1134,48 +1061,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your inventory and till on your phone, offline. Everything is in the side menu.';
 
   @override
-  String get tutorialInventoryTitle => '1. Add your products';
-
-  @override
-  String get tutorialInventoryBody =>
-      'In Inventory tap + and enter name, price, cost and units; you\'ll see your margin right away. Optionally group products by category (🏷️ button at the top). To tweak, tap − / + or the value itself. To change several at once, long-press a product and choose Edit.';
-
-  @override
-  String get tutorialOffersTitle => '2. Offers and packs';
-
-  @override
-  String get tutorialOffersBody =>
-      'In Offers create promotions (10% off, 3 for €12…) and combos (T-shirt + cap = €20, or any product of a category). They apply automatically when selling. From a promotion\'s ⋮ menu you can set it on a whole category. In Packs group products with their own price.';
-
-  @override
-  String get tutorialSalesTitle => '3. Sell in seconds';
-
-  @override
-  String get tutorialSalesBody =>
-      'In Checkout tap products to add them to the cart, press CHARGE and choose how the customer pays. The 🏷️ tag on each line gives a one-off discount (%, € or final price). If something is missing to complete a combo, the cart tells you: tap the notice to go to the product or ＋ Add to put it in. If you leave the checkout, the cart is kept.';
-
-  @override
-  String get tutorialHistoryTitle => '4. Tickets and fairs';
-
-  @override
-  String get tutorialHistoryBody =>
-      'In Tickets and fairs you have the ticket of every sale. Group a fair\'s days with the fair button (fairs are kept for next time). From a ticket you can refund units and the amount is recalculated with the offers; lines with a manual discount can\'t be refunded. A fully refunded ticket stays as Refunded.';
-
-  @override
-  String get tutorialDashboardTitle => '5. Balance the till';
-
-  @override
-  String get tutorialDashboardBody =>
-      'Home shows revenue, profit and what was paid with each method. Perfect for balancing the till at the end of the day.';
-
-  @override
-  String get tutorialDataTitle => '7. Your data, safe';
-
-  @override
-  String get tutorialDataBody =>
-      'In Backups and sync back up your data or move everything to another phone with a QR code, no Wi‑Fi needed (both phones must have the same app version). You can replay this tutorial from the menu, under Help.';
-
-  @override
   String get inventorySortReset => 'Tap to restore the default order';
 
   @override
@@ -1216,9 +1101,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comboSlotAdd => 'Add product';
-
-  @override
-  String get comboSlotQuantity => 'Quantity';
 
   @override
   String get comboSlotNoProducts => 'Tap to choose the product';
@@ -1380,10 +1262,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get drawerFreeApp =>
-      'KeepInventory is free. If it helps at your fairs, you can support the project.';
-
-  @override
   String get drawerDonate => 'Buy me a coffee';
 
   @override
@@ -1515,9 +1393,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get comboSlotProducts => 'Products';
-
-  @override
-  String get tableCategory => 'CATEGORY';
 
   @override
   String get promotionApplyToCategory => 'Apply to a category…';
@@ -1773,21 +1648,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupAutoTitle => 'Daily copy at 00:00';
 
   @override
-  String get backupAutoSubtitle =>
-      'Saved in Documents/KeepInventory, last 7 days are kept';
-
-  @override
-  String backupLastCopy(String date, String size) {
-    return 'Last copy: $date · $size';
-  }
-
-  @override
-  String get backupNoCopyYet => 'No copies yet';
-
-  @override
-  String get backupPendingChanges => 'Unsaved changes';
-
-  @override
   String get backupNowTitle => 'Back up now';
 
   @override
@@ -1836,13 +1696,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupCompleteSteps => 'Complete';
-
-  @override
-  String get backupRestoreLocalTitle => 'Restore copy from this phone';
-
-  @override
-  String get backupRestoreLocalSubtitle =>
-      'Choose one of the copies saved on this phone';
 
   @override
   String get backupLocalListTitle => 'Copies on this phone';
@@ -1910,9 +1763,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driveSectionTitle => 'GOOGLE DRIVE';
 
   @override
-  String get driveNotConfiguredTitle => 'Google Drive not set up yet';
-
-  @override
   String get driveNotConfiguredBody =>
       'Pending setup in this version of the app.';
 
@@ -1924,29 +1774,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get driveUploadTitle => 'Upload copy now';
-
-  @override
-  String driveLastUpload(String date) {
-    return 'Last upload: $date. Each upload overwrites the previous one.';
-  }
-
-  @override
-  String get driveNeverUploaded => 'You have not uploaded a copy yet';
-
-  @override
-  String get driveUnsavedWarning =>
-      'There are changes not uploaded. Save a copy to Drive.';
-
-  @override
-  String get driveUploadDone => 'Copy uploaded to Drive';
-
-  @override
-  String get driveRestoreTitle => 'Restore from Drive';
-
-  @override
-  String driveRestoreSubtitle(String date) {
-    return 'Copy from $date';
-  }
 
   @override
   String get driveNoBackups => 'There is no copy in this account yet';
@@ -1995,25 +1822,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get firstRunStartFresh => 'Start from scratch';
 
   @override
-  String get backupReminderTitle => 'You have unsaved changes';
-
-  @override
-  String get backupReminderNever => 'There is no backup copy yet.';
-
-  @override
-  String backupReminderLast(String date) {
-    return 'Last copy: $date.';
-  }
-
-  @override
   String get backupReminderLater => 'Later';
 
   @override
   String get tutorialBackupTitle => 'Backups';
-
-  @override
-  String get tutorialBackupBody =>
-      'Turn on the daily copy. Uninstalling the app deletes the phone\'s data; the local copy survives only if you grant file access. For extra safety, upload a copy to Drive.';
 
   @override
   String get tutorialBackupAction => 'Turn on daily copy';
@@ -2021,10 +1833,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get databaseDeleteKeepsBackups =>
       'Copies saved on the phone and in Drive are not deleted.';
-
-  @override
-  String get driveRestoreHint =>
-      'Replaces this phone\'s data with the copy from Drive';
 
   @override
   String get backupStatusSafeTitle => 'Your data is safe';
@@ -2058,36 +1866,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupAutoSubtitleShort => 'Documents/KeepInventory · last 7 days';
 
   @override
-  String backupLocalCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count saved copies',
-      one: '1 saved copy',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get driveSignInSubtitle => 'Save a private copy in your Google Drive';
 
   @override
   String get driveConnectedAs => 'Signed in as';
 
   @override
-  String get dataMoreSection => 'More options';
-
-  @override
   String get dataDangerSection => 'Danger zone';
-
-  @override
-  String get syncByQrShort => 'Send everything to a nearby phone with a QR';
-
-  @override
-  String get exportBackupShort => 'Save a file wherever you want';
-
-  @override
-  String get restoreBackupShort => 'Load a backup file';
 
   @override
   String get dataSyncSection => 'Send to another phone';
@@ -2126,16 +1911,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupOperationRestoring => 'Restoring backup…';
-
-  @override
-  String get backupLocalManualTitle => 'Save a copy on this phone';
-
-  @override
-  String get backupLocalManualSubtitle =>
-      'This is a local copy only; it is not uploaded to Google Drive.';
-
-  @override
-  String get backupLocalSectionTitle => 'Local copies';
 
   @override
   String get backupRestoreChooseAction => 'Choose a backup to restore';
@@ -2472,17 +2247,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String historyChangeCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count changes',
-      one: '1 change',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get historyBefore => 'Before';
 
   @override
@@ -2622,13 +2386,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'With manual discount · can\'t be refunded';
 
   @override
-  String get tutorialChangesTitle => '6. What you\'ve changed';
-
-  @override
-  String get tutorialChangesBody =>
-      'In Data → Change history you see what you\'ve modified in products, categories, packs, promotions and combos, with their before and after. Search and filter by type, action or date. For now it\'s read-only: stock and sales don\'t appear.';
-
-  @override
   String get coachSkip => 'Skip';
 
   @override
@@ -2733,30 +2490,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn on the daily backup and it runs by itself. Here you see the latest backup and can restore one from the phone, Drive or a file.';
 
   @override
-  String get tutorialGuidesTitle => 'Every screen guides you';
-
-  @override
-  String get tutorialGuidesBody =>
-      'The first time you open each screen you\'ll see a short guide highlighting what matters. Create your own test products to practice. You can replay any guide with the ? icon in the top bar.';
-
-  @override
-  String get navGuides => 'Screen guides';
-
-  @override
-  String get navGuidesSubtitle => 'See the mini tutorials again';
-
-  @override
-  String get navGuidesReset =>
-      'The guides will show again when you open each screen.';
-
-  @override
   String get railExpand => 'Show menu names';
 
   @override
   String get railCollapse => 'Collapse menu to icons';
-
-  @override
-  String get ticketSelectPrompt => 'Pick a ticket to see its details';
 
   @override
   String get dashboardRecentTickets => 'Latest tickets';
@@ -2769,11 +2506,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardAllStocked => 'All stock levels are fine';
-
-  @override
-  String dashboardUnitsLeft(int count) {
-    return '$count units';
-  }
 
   @override
   String get refundAll => 'Refund everything';
@@ -2870,9 +2602,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cashClear => 'Clear';
 
   @override
-  String get cashRemoveOne => 'Remove one';
-
-  @override
   String get summaryCostInfo =>
       'What the stock you have now cost you, including the products inside packs.';
 
@@ -2881,26 +2610,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'What you would take in if you sold all the current stock (products and packs) at its selling price.';
 
   @override
-  String get summaryProfitInfo =>
-      'What you have already earned from the sales made: what you charged minus the cost of what was sold, with refunds deducted.';
-
-  @override
-  String summaryLowStockValue(int count) {
-    return '$count to restock';
-  }
-
-  @override
   String get summaryLowStockInfo =>
       'Products with 3 units or fewer, or out of stock.';
-
-  @override
-  String get summaryLastTicket => 'Last ticket';
-
-  @override
-  String get summaryLastTicketInfo => 'The most recent sales.';
-
-  @override
-  String get summaryNoTickets => 'No tickets yet';
 
   @override
   String get summaryOpenInventory => 'Open inventory';
@@ -3109,9 +2820,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPaymentSection => 'PAYMENT METHODS';
 
   @override
-  String get settingsPaymentHint => 'Checkout only shows the methods turned on';
-
-  @override
   String get settingsPaymentCashAlways => 'Always available';
 
   @override
@@ -3215,11 +2923,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dashMarginPercent(String percent) {
     return 'Margin $percent%';
-  }
-
-  @override
-  String dashLowCount(int count) {
-    return '$count low on stock';
   }
 
   @override
@@ -3497,12 +3200,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPeriodThisYear => 'This year';
 
   @override
-  String get exportPeriodRange => 'Date range';
-
-  @override
-  String get exportPeriodFair => 'A fair';
-
-  @override
   String exportPeriodDay(String date) {
     return 'Day $date';
   }
@@ -3557,16 +3254,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportNoFairs => 'No fairs yet';
 
   @override
-  String get exportPickFair => 'Choose a fair';
-
-  @override
   String get historyExportGroup => 'Documents';
-
-  @override
-  String get dataExportSection => 'Export';
-
-  @override
-  String get dataExportRowHint => 'Excel, PDF or CSV to read or print';
 
   @override
   String get exportSheetSummary => 'Summary';
@@ -3786,17 +3474,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportDoneTitle => 'Exported';
-
-  @override
-  String exportDoneFiles(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count files',
-      one: '1 file',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get exportSavedShared =>
@@ -4158,10 +3835,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportTickets => 'Tickets';
-
-  @override
-  String get exportTicketsHint =>
-      'A PDF with each ticket as a receipt, ready to print';
 
   @override
   String get exportPaperSection => 'Ticket paper';
@@ -4723,4 +4396,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchCombo => 'Search combo by name...';
+
+  @override
+  String get saveFailed =>
+      'Couldn\'t save. Nothing has changed; please try again.';
+
+  @override
+  String get refundFailed =>
+      'The refund couldn\'t be saved. Nothing has changed; please try again.';
+
+  @override
+  String get salesNoProductsFound => 'No products found';
+
+  @override
+  String get salesNoProducts => 'No products yet';
+
+  @override
+  String pdfPacksIncluded(int units, String cost, String sale) {
+    String _temp0 = intl.Intl.pluralLogic(
+      units,
+      locale: localeName,
+      other: 'Includes $units assembled packs',
+      one: 'Includes 1 assembled pack',
+    );
+    return '$_temp0: $cost at cost and $sale at sale price';
+  }
+
+  @override
+  String get pdfPacksStockTitle => 'Assembled packs';
+
+  @override
+  String get exportSheetPacks => 'Packs';
+
+  @override
+  String get exportColContents => 'Contents';
+
+  @override
+  String get exportTotalWithPacks => 'Total with packs';
+
+  @override
+  String get pdfTicketContinued => '(continued)';
 }

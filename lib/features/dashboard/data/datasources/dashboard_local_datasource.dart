@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../../../core/database/database_helper.dart';
 import '../../../sales/domain/payment_method.dart';
 
+/// Sumas del Inicio en SQL: ingresos, beneficio y valor del almacén.
 class DashboardLocalDatasource {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
 

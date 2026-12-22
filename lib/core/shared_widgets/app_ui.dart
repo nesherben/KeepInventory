@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
@@ -458,7 +459,51 @@ class EmptyState extends StatefulWidget {
   State<EmptyState> createState() => _EmptyStateState();
 }
 
-/// Al aparecer, el icono salta y el texto sube detrás (CORE-023).
+/// Centra el estado vacío por su icono y no por el bloque entero: con una o
+/// tres líneas de texto debajo, el icono queda a la misma altura.
+class _FixedIconCenter extends SingleChildRenderObjectWidget {
+  const _FixedIconCenter({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFixedIconCenter();
+}
+
+class _RenderFixedIconCenter extends RenderShiftedBox {
+  _RenderFixedIconCenter() : super(null);
+
+  /// Del borde de arriba al centro del hueco: la mitad de lo que mide un
+  /// estado vacío con una sola línea.
+  static const double _above = 80;
+
+  Size _sizeFor(BoxConstraints constraints, Size child) =>
+      constraints.constrain(
+        Size(
+          constraints.hasBoundedWidth ? constraints.maxWidth : child.width,
+          constraints.hasBoundedHeight ? constraints.maxHeight : child.height,
+        ),
+      );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _sizeFor(constraints, child!.getDryLayout(constraints.loosen()));
+
+  @override
+  void performLayout() {
+    child!.layout(constraints.loosen(), parentUsesSize: true);
+    final inner = child!.size;
+    size = _sizeFor(constraints, inner);
+    // En un hueco bajo sube lo justo para que el texto no se salga
+    final room = math.max(0.0, size.height - inner.height);
+    (child!.parentData! as BoxParentData).offset = Offset(
+      (size.width - inner.width) / 2,
+      (size.height / 2 - _above).clamp(0.0, room),
+    );
+  }
+}
+
+/// Al aparecer o al cambiar de icono (otra pestaña), el icono salta y el texto
+/// sube detrás (CORE-023).
 class _EmptyStateState extends State<EmptyState>
     with SingleTickerProviderStateMixin {
   late final AnimationController _enter = AnimationController(
@@ -470,13 +515,24 @@ class _EmptyStateState extends State<EmptyState>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _enter.value = 1;
-      } else {
-        _enter.forward();
-      }
+      if (mounted) _play();
     });
+  }
+
+  @override
+  void didUpdateWidget(EmptyState oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Promociones y Combos comparten hueco: sin esto, al pasar de una a otra
+    // solo cambiaría el dibujo. Si solo cambia el texto (al buscar), quieto
+    if (oldWidget.icon != widget.icon) _play();
+  }
+
+  void _play() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _enter.value = 1;
+    } else {
+      _enter.forward(from: 0);
+    }
   }
 
   @override
@@ -510,7 +566,7 @@ class _EmptyStateState extends State<EmptyState>
     final message = widget.message;
     final action = widget.action;
     final colors = Theme.of(context).colorScheme;
-    return Center(
+    return _FixedIconCenter(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
@@ -1060,6 +1116,92 @@ class _BounceOnChangeState extends State<BounceOnChange>
       child: child,
     ),
     child: widget.child,
+  );
+}
+
+/// Entrada del contenido al cambiar de pestaña: se desliza un poco desde el
+/// lado de la pestaña nueva mientras aparece (gráfico, Documentos y Ofertas).
+/// [direction]: 1 si entra desde la derecha, -1 desde la izquierda.
+class TabShiftTransition extends StatelessWidget {
+  const TabShiftTransition({
+    super.key,
+    required this.animation,
+    required this.direction,
+    required this.child,
+  });
+
+  static const duration = Duration(milliseconds: 320);
+  static const _distance = 56.0;
+
+  final Animation<double> animation;
+  final int direction;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) {
+      final t = Curves.easeOutCubic.transform(animation.value);
+      return Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(direction * _distance * (1 - t), 0),
+          child: child,
+        ),
+      );
+    },
+    child: child,
+  );
+}
+
+/// [TabShiftTransition] que se lanza sola cuando cambia [index], la posición
+/// de la pestaña elegida. No se mueve al abrir la pantalla ni con «quitar
+/// animaciones».
+class TabShift extends StatefulWidget {
+  const TabShift({super.key, required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<TabShift> createState() => _TabShiftState();
+}
+
+class _TabShiftState extends State<TabShift>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shift = AnimationController(
+    vsync: this,
+    duration: TabShiftTransition.duration,
+    value: 1,
+  );
+  int _direction = 1;
+
+  @override
+  void didUpdateWidget(TabShift old) {
+    super.didUpdateWidget(old);
+    if (widget.index == old.index) return;
+    _direction = widget.index > old.index ? 1 : -1;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _shift.value = 1;
+    } else {
+      _shift.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _shift.dispose();
+    super.dispose();
+  }
+
+  // Recortado a su sitio: en tablet no debe pisar la columna de al lado
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    child: TabShiftTransition(
+      animation: _shift,
+      direction: _direction,
+      child: widget.child,
+    ),
   );
 }
 

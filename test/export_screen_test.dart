@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepinventory/core/config/app_flavor.dart';
 import 'package:keepinventory/core/services/app_preferences.dart';
 import 'package:keepinventory/features/export/domain/export_options.dart';
 import 'package:keepinventory/features/export/domain/export_period.dart';
@@ -10,6 +11,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late AppLocalizations l;
+  // La pantalla de GitHub (sin modos ni vista previa), se compile como se compile
+  setUp(() => AppFlavor.debugStoreOverride = AppStore.github);
+  tearDown(() => AppFlavor.debugStoreOverride = null);
   setUpAll(() async {
     l = await AppLocalizations.delegate.load(const Locale('es'));
   });
@@ -180,17 +184,11 @@ void main() {
     await pump(tester);
     double top(String text) =>
         tester.getTopLeft(find.text(text.toUpperCase())).dy;
-    expect(
-      top(l.exportPeriodSection),
-      lessThan(top(l.exportFormatSection)),
-    );
+    expect(top(l.exportPeriodSection), lessThan(top(l.exportFormatSection)));
     tester.view.physicalSize = const Size(2560, 1600);
     tester.view.devicePixelRatio = 2;
     await tester.pumpAndSettle();
-    expect(
-      top(l.exportPeriodSection),
-      lessThan(top(l.exportFormatSection)),
-    );
+    expect(top(l.exportPeriodSection), lessThan(top(l.exportFormatSection)));
   });
 
   testWidgets('EXP-001: format options keep side margins', (tester) async {

@@ -2,6 +2,7 @@ import '../../data/datasources/dashboard_local_datasource.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 import '../../../sales/domain/payment_method.dart';
 
+/// [DashboardRepository] sobre SQLite.
 class DashboardRepositoryImpl implements DashboardRepository {
   final DashboardLocalDatasource datasource;
 

@@ -1,14 +1,19 @@
 import 'dart:typed_data'; // <-- IMPORTANTE: Necesario para usar Uint8List
 
+/// Un componente de un pack y cuántas unidades lleva cada pack.
 class PackItem {
   final int productId;
   final String? productName;
   final int quantity; // Cantidad que lleva 1 unidad del pack
 
+  /// Coste actual de una unidad del producto (0 si no se ha leído de la BD).
+  final double unitCost;
+
   PackItem({
     required this.productId,
     required this.productName,
     required this.quantity,
+    this.unitCost = 0,
   });
 }
 
@@ -34,6 +39,9 @@ class Pack {
     required this.items,
     this.barcode,
   });
+
+  /// Lo que cuestan los productos que lleva una unidad del pack.
+  double get unitCost => items.fold(0.0, (t, i) => t + i.unitCost * i.quantity);
 
   @override
   bool operator ==(Object other) =>

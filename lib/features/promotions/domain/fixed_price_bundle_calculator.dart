@@ -1,3 +1,4 @@
+/// Reparto de «N por X €» entre los productos del lote.
 class FixedPriceBundleCalculator {
   const FixedPriceBundleCalculator._();
 

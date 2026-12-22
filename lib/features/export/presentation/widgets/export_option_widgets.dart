@@ -124,11 +124,8 @@ class ExportDropdownRow<T> extends StatelessWidget {
     final chosen = await showAppSheet<T>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _OptionsSheet<T>(
-        title: tooltip,
-        value: value,
-        options: options,
-      ),
+      builder: (_) =>
+          _OptionsSheet<T>(title: tooltip, value: value, options: options),
     );
     if (chosen != null && chosen != value) onChanged?.call(chosen);
   }
@@ -230,4 +227,18 @@ class _OptionsSheet<T> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Título de grupo con el mismo aire que Copias y Ajustes (`DataSectionLabel`):
+/// un poco de margen a los lados y separado de las filas que agrupa.
+class ExportGroupLabel extends StatelessWidget {
+  const ExportGroupLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => SectionLabel(
+    text,
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, AppSpacing.sm),
+  );
 }

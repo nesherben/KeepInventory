@@ -6,6 +6,8 @@ import '../../domain/inventory_view.dart';
 
 import 'package:keepinventory/core/services/feedback_service.dart';
 
+/// Filtros, categorías, resumen y orden del Inventario (el estado es de la
+/// pantalla).
 class InventoryFiltersBar extends StatelessWidget {
   const InventoryFiltersBar({
     super.key,

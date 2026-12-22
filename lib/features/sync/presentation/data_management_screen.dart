@@ -235,7 +235,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        icon: const DeleteWarningIcon(icon: Icons.delete_forever),
+        icon: const DeleteWarningIcon(),
         title: Text(context.l10n.databaseDeleteFinalTitle),
         content: Text(context.l10n.databaseDeleteFinalWarning),
         actions: [

@@ -1,14 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'cart_fly.dart';
 
+/// Carrito fijo a la derecha en pantallas anchas.
 class SalesLandscapeCartPanel extends StatelessWidget {
   const SalesLandscapeCartPanel({
     super.key,
     required this.itemCountLabel,
     required this.itemCount,
     this.itemCountKey,
-    this.itemCountBounce = 0,
+    required this.itemCountBounce,
     required this.totalSummary,
     required this.cartItems,
     required this.paymentMethodSelector,
@@ -20,7 +22,7 @@ class SalesLandscapeCartPanel extends StatelessWidget {
 
   /// Destino del vuelo al carrito y bote al llegar (SALES-019).
   final Key? itemCountKey;
-  final int itemCountBounce;
+  final ValueListenable<int> itemCountBounce;
   final Widget totalSummary;
   final Widget cartItems;
   final Widget paymentMethodSelector;
@@ -48,13 +50,16 @@ class SalesLandscapeCartPanel extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                CartCountIcon(
+                ValueListenableBuilder(
                   key: itemCountKey,
-                  count: itemCount,
-                  label: itemCountLabel,
-                  trigger: itemCountBounce,
+                  valueListenable: itemCountBounce,
+                  builder: (_, bounce, _) => CartCountIcon(
+                    count: itemCount,
+                    label: itemCountLabel,
+                    trigger: bounce,
+                  ),
                 ),
-                totalSummary,
+                Flexible(child: totalSummary),
               ],
             ),
           ),

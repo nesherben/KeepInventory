@@ -72,9 +72,9 @@ abstract final class AppTheme {
           // ✓ de las casillas, texto de los botones) es tinta oscura sin
           // tono: el verde fijo de antes teñía todo con cualquier color
           onPrimary: isDark
-              ? HSLColor.fromColor(
-                  AppColors.darkOnPrimary,
-                ).withSaturation(0).toColor()
+              ? HSLColor.fromColor(AppColors.darkOnPrimary)
+                    .withSaturation(0)
+                    .toColor()
               : _onLightPrimary(legibleOnWhite(fallbackPrimary)),
           secondary: isDark ? AppColors.darkAccent : AppColors.accent,
           tertiary: AppColors.success,
@@ -248,8 +248,6 @@ abstract final class AppTheme {
     );
   }
 
-  /// [base] con el tono de [seed]: misma luz, saturación como mucho del 20 %
-  /// (un matiz, no un color).
   /// Contraste WCAG entre dos colores (1–21).
   static double _contrast(Color a, Color b) {
     final la = a.computeLuminance(), lb = b.computeLuminance();
@@ -257,10 +255,9 @@ abstract final class AppTheme {
   }
 
   /// El mismo color, oscurecido lo justo para leerse sobre blanco (4,5:1).
-  /// El verde por defecto y los colores ya legibles no cambian.
+  /// Los colores ya legibles, como el verde por defecto, no cambian.
   /// Lo usa también la muestra de Ajustes para enseñar el color real.
   static Color legibleOnWhite(Color color) {
-    if (color == AppColors.primary) return color;
     var hsl = HSLColor.fromColor(color);
     if (_contrast(hsl.toColor(), Colors.white) >= 4.5) return color;
     // Al oscurecer también se apaga la saturación: tono sobrio, no chillón
@@ -272,33 +269,30 @@ abstract final class AppTheme {
     return hsl.toColor();
   }
 
-  /// Texto sobre el color principal en tema claro: blanco con el verde por
-  /// defecto y los colores intensos; oscuro con los pastel elegidos en
+  /// Texto sobre el color principal en tema claro: blanco con los colores
+  /// intensos; oscuro con los pastel elegidos en
   /// Ajustes (lo que contraste más).
   static Color _onLightPrimary(Color primary) {
-    if (primary == AppColors.primary) return AppColors.onPrimary;
     const dark = Color(0xFF1C1B1F);
     return _contrast(primary, AppColors.onPrimary) >= _contrast(primary, dark)
         ? AppColors.onPrimary
         : dark;
   }
 
-  /// Degradado de la tarjeta de caja, que lleva texto blanco. En oscuro el
-  /// color principal es claro: se oscurece hasta que el blanco se lee bien
-  /// en todo el fondo (CORE-035).
+  /// Degradado de la tarjeta de caja: de un tono más oscuro al color
+  /// principal. Lleva texto blanco, que se lee bien en todo el fondo, en claro
+  /// y en oscuro (CORE-035).
   static List<Color> cashGradient(Color primary, Brightness theme) {
-    final hsl = HSLColor.fromColor(primary);
-    if (theme == Brightness.light) {
-      return [hsl.withLightness(0.35).toColor(), primary];
-    }
-    // Mismo tono sobrio que el color principal en claro
     final end = HSLColor.fromColor(legibleOnWhite(primary));
+    final darker = theme == Brightness.light ? 0.06 : 0.12;
     return [
-      end.withLightness(math.max(0, end.lightness - 0.12)).toColor(),
+      end.withLightness(math.max(0, end.lightness - darker)).toColor(),
       end.toColor(),
     ];
   }
 
+  /// [base] con el tono de [seed]: misma luz, saturación como mucho del 20 %
+  /// (un matiz, no un color).
   static Color _tinted(Color base, Color seed) {
     final b = HSLColor.fromColor(base);
     final s = HSLColor.fromColor(seed);

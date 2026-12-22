@@ -5,6 +5,7 @@ typedef DatabaseMetadataQuery = Future<List<Map<String, Object?>>> Function(
   String sql,
 );
 
+/// Migraciones del esquema, una por versión; todas se pueden repetir sin daño.
 class DatabaseMigrationRunner {
   const DatabaseMigrationRunner._();
 

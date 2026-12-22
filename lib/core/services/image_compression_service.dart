@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 
+/// Reduce las fotos antes de guardarlas en la BD.
 class ImageCompressionService {
   const ImageCompressionService._();
 
