@@ -56,6 +56,10 @@ class SaleRepositoryImpl implements SaleRepository {
   Future<void> deleteFair(String fairName) => datasource.deleteFair(fairName);
 
   @override
+  Future<void> setSaleFair(int saleId, String? fairName) =>
+      datasource.setSaleFair(saleId, fairName);
+
+  @override
   Future<void> setSaleHidden(int saleId, bool hidden) =>
       datasource.setSaleHidden(saleId, hidden);
 

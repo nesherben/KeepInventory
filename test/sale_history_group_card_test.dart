@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/features/sales/domain/sale.dart';
 import 'package:keepinventory/features/sales/presentation/sale_history_group.dart';
+import 'package:keepinventory/features/sales/presentation/widgets/payment_method_widgets.dart';
 import 'package:keepinventory/features/sales/presentation/widgets/sale_history_group_card.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
@@ -34,6 +35,7 @@ void main() {
     Sale? refundedSale;
     Sale? toggledSale;
     Sale? paidSale;
+    Sale? fairSale;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -50,6 +52,7 @@ void main() {
             onRefund: (sale) => refundedSale = sale,
             onToggleHidden: (sale) => toggledSale = sale,
             onChangePayment: (sale) => paidSale = sale,
+            onChangeFair: (sale) => fairSale = sale,
             onExport: (_) {},
           ),
         ),
@@ -57,6 +60,7 @@ void main() {
     );
 
     expect(find.text(group.label), findsOneWidget);
+    expect(find.textContaining('02/10'), findsOneWidget);
     await tester.tap(find.text(localizations.changeFair));
     await tester.pump();
     expect(assignedDate, '2026-10-02');
@@ -90,6 +94,11 @@ void main() {
     await tester.tap(find.text(localizations.ticketPaidWith));
     await tester.pump();
     expect(paidSale, sale);
+
+    // La feria del ticket (SALES-028)
+    await tester.tap(find.text(localizations.ticketFair));
+    await tester.pump();
+    expect(fairSale, sale);
   });
 
   testWidgets('shows the manual discount label on a discounted line', (
@@ -132,6 +141,7 @@ void main() {
               onRefund: (_) {},
               onToggleHidden: (_) {},
               onChangePayment: (_) {},
+              onChangeFair: (_) {},
               onExport: (_) {},
             ),
           ),
@@ -170,12 +180,21 @@ void main() {
               onRefund: () {},
               onToggleHidden: () {},
               onChangePayment: () => changes++,
+              onChangeFair: () {},
             ),
           ),
         ),
       );
 
-      expect(find.byIcon(Icons.arrow_drop_down), findsNothing);
+      // La feria sí se puede cambiar; el pago no
+      expect(
+        find.descendant(
+          of: find.byType(PaymentMethodBadge),
+          matching: find.byIcon(Icons.arrow_drop_down),
+        ),
+        findsNothing,
+      );
+      expect(find.text(localizations.ticketNoFair), findsOneWidget);
       await tester.tap(
         find.text(localizations.ticketPaidWith),
         warnIfMissed: false,
@@ -216,6 +235,7 @@ void main() {
                 onRefund: (_) {},
                 onToggleHidden: (_) {},
                 onChangePayment: (_) {},
+                onChangeFair: (_) {},
                 onExport: (_) {},
               ),
             ),
@@ -281,6 +301,7 @@ void main() {
               onRefund: (_) {},
               onToggleHidden: (_) {},
               onChangePayment: (_) {},
+              onChangeFair: (_) {},
               onExport: (_) {},
             ),
           ),

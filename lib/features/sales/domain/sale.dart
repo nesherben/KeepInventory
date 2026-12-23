@@ -1,4 +1,5 @@
 import '../../promotions/domain/combo.dart';
+import '../../promotions/domain/promotion.dart';
 import 'manual_line_discount.dart';
 import 'payment_method.dart';
 
@@ -18,6 +19,10 @@ class SaleItem {
   final String? promoType;
   final int? promoThreshold;
   final double? promoDiscount;
+
+  /// La promoción [promotionId] tal como está ahora (solo para su nombre);
+  /// null si se borró. Las cuentas usan siempre lo congelado.
+  final Promotion? currentPromotion;
 
   /// Combo de la venta al que pertenece esta línea (null = suelta).
   final int? saleComboId;
@@ -42,6 +47,7 @@ class SaleItem {
     this.promoType,
     this.promoThreshold,
     this.promoDiscount,
+    this.currentPromotion,
     this.saleComboId,
     this.manualDiscountType,
     this.manualDiscountValue,

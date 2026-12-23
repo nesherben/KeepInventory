@@ -1246,7 +1246,11 @@ class AppTabs<T> extends StatelessWidget {
             ButtonSegment(
               value: tab.value,
               icon: showIcons ? Icon(tab.icon) : null,
-              label: Text(tab.label, maxLines: 1),
+              // Entero aunque no quepa: «Días sueltos» se quedaba en «Días»
+              label: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(tab.label, maxLines: 1, softWrap: false),
+              ),
             ),
         ],
         selected: {selected},

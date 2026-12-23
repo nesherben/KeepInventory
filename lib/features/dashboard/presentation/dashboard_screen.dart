@@ -14,7 +14,9 @@ import '../../inventory/domain/inventory_view.dart';
 import '../../inventory/domain/product.dart';
 import '../../sales/data/datasources/sale_local_datasource.dart';
 import '../../sales/data/repositories/sale_repository_imp.dart';
+import '../../sales/domain/offer_savings.dart';
 import '../../sales/domain/sale.dart';
+import '../../promotions/presentation/promotion_label.dart';
 import '../../inventory/data/repositories/product_repository_impl.dart';
 import '../../inventory/data/datasources/product_local_datasource.dart';
 
@@ -110,6 +112,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   double _inventoryCost = 0;
   double _expectedRevenue = 0;
   double _actualNetProfit = 0;
+
+  /// Lo que se dejó de ganar con ofertas (PROMO-012) y las ventas que las
+  /// llevan, para desglosarlas en el balance.
+  double _offersLost = 0;
+  List<Sale> _offerSales = const [];
   Map<String, double> _dailySales = {};
   Map<String, double> _dailyNetProfits = {};
   Map<PaymentMethod, double> _revenueByMethod = {};
@@ -265,6 +272,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _inventoryCost = cost;
         _expectedRevenue = expected;
         _actualNetProfit = netProfit;
+        _offerSales = [
+          for (final s in sales)
+            if (OfferSavings.total([s]) > 0) s,
+        ];
+        _offersLost = OfferSavings.total(_offerSales);
         _dailySales = dailySales;
         _dailyNetProfits = dailyNetProfits;
         _revenueByMethod = revenueByMethod;
@@ -332,6 +344,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _openFullScreenChart() {
     FeedbackService.select();
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    final navigator = Navigator.of(context);
     Navigator.push(
       context,
       PullToCloseRoute<void>(
@@ -340,6 +355,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           dailySales: _dailySales,
           dailyNetProfits: _dailyNetProfits,
           revenueByMethodPerGroup: _revenueByMethodPerGroup,
+          offersPerGroup: OfferSavings.byGroup(
+            _offerSales,
+            (item) => soldPromotionLabel(l10n, locale, item),
+          ),
+          onOpenTickets: (group) => navigator.pushNamedAndRemoveUntil(
+            '/history',
+            (_) => false,
+            arguments: group,
+          ),
         ),
       ),
     );
@@ -460,6 +484,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     expectedRevenue: _expectedRevenue,
     netProfit: _actualNetProfit,
     totalRevenue: _totalRevenue,
+    offersLost: _offersLost,
     hideAmounts: _isPrivacyModeEnabled,
     onOpenTickets: () =>
         Navigator.pushNamedAndRemoveUntil(context, '/history', (_) => false),

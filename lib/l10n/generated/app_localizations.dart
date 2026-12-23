@@ -4031,7 +4031,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachTicketsSearch.
   ///
   /// In es, this message translates to:
-  /// **'Busca entre tus ventas. Toca un ticket para ver su detalle, devolver artículos o asignarlo a una feria.'**
+  /// **'Busca entre tus ventas por número de ticket, artículo o feria.'**
   String get coachTicketsSearch;
 
   /// No description provided for @coachHistoryFilters.
@@ -4187,7 +4187,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachChartDetail.
   ///
   /// In es, this message translates to:
-  /// **'Aquí tienes lo vendido, lo que costó y tu beneficio de lo seleccionado, con el desglose por método de pago.'**
+  /// **'Aquí tienes lo vendido, lo que costó y tu beneficio de lo seleccionado, por método de pago, y lo que dejaste de ganar con cada oferta. «Ver tickets» te lleva a sus ventas.'**
   String get coachChartDetail;
 
   /// No description provided for @cashGiven.
@@ -4703,7 +4703,7 @@ abstract class AppLocalizations {
   /// No description provided for @coachTicketsItem.
   ///
   /// In es, this message translates to:
-  /// **'Cada día agrupa sus tickets con el total. Toca un ticket para ver el detalle, devolver artículos o asignarlo a una feria.'**
+  /// **'Cada día o feria agrupa sus tickets con el total. Toca un ticket para ver el detalle, devolver artículos, corregir el pago o cambiarlo de feria.'**
   String get coachTicketsItem;
 
   /// No description provided for @coachSalesItem.
@@ -6157,18 +6157,6 @@ abstract class AppLocalizations {
   /// **'{amount} · {count, plural, =1{1 ticket} other{{count} tickets}}'**
   String pdfHourValue(String amount, int count);
 
-  /// No description provided for @pdfDiscountPromos.
-  ///
-  /// In es, this message translates to:
-  /// **'Promociones'**
-  String get pdfDiscountPromos;
-
-  /// No description provided for @pdfDiscountCombos.
-  ///
-  /// In es, this message translates to:
-  /// **'Combos'**
-  String get pdfDiscountCombos;
-
   /// No description provided for @pdfDiscountManual.
   ///
   /// In es, this message translates to:
@@ -7242,6 +7230,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Privacidad'**
   String get drawerPrivacyShort;
+
+  /// No description provided for @ticketFair.
+  ///
+  /// In es, this message translates to:
+  /// **'Feria'**
+  String get ticketFair;
+
+  /// No description provided for @ticketNoFair.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin feria'**
+  String get ticketNoFair;
+
+  /// No description provided for @ticketFairChange.
+  ///
+  /// In es, this message translates to:
+  /// **'cambiar la feria'**
+  String get ticketFairChange;
+
+  /// No description provided for @ticketFairPickTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Feria del ticket #{id}'**
+  String ticketFairPickTitle(int id);
+
+  /// No description provided for @ticketFairSet.
+  ///
+  /// In es, this message translates to:
+  /// **'El ticket está ahora en «{fair}»'**
+  String ticketFairSet(String fair);
+
+  /// No description provided for @ticketFairCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'El ticket ya no está en ninguna feria'**
+  String get ticketFairCleared;
+
+  /// No description provided for @ticketFairChangeFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar la feria'**
+  String get ticketFairChangeFailed;
+
+  /// No description provided for @offersLostLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejado de ganar por ofertas'**
+  String get offersLostLabel;
+
+  /// No description provided for @offersLostInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que habrías cobrado de más vendiendo esas unidades sueltas, sin promociones ni combos.'**
+  String get offersLostInfo;
+
+  /// No description provided for @offersLostSection.
+  ///
+  /// In es, this message translates to:
+  /// **'DEJADO DE GANAR POR OFERTAS'**
+  String get offersLostSection;
+
+  /// No description provided for @offerUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Oferta borrada'**
+  String get offerUnknown;
+
+  /// No description provided for @historyNoFairs.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay tickets en ninguna feria.'**
+  String get historyNoFairs;
+
+  /// No description provided for @historyNoLooseDays.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay días sueltos: todos los tickets están en una feria.'**
+  String get historyNoLooseDays;
+
+  /// No description provided for @coachTicketsFilter.
+  ///
+  /// In es, this message translates to:
+  /// **'Mira todo junto, solo tus ferias o solo los días sueltos.'**
+  String get coachTicketsFilter;
 }
 
 class _AppLocalizationsDelegate

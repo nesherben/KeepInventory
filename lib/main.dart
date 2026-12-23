@@ -278,8 +278,13 @@ class _KeepInventoryAppState extends State<KeepInventoryApp>
                   ),
                   '/inventory': (context) => const InventoryScreen(),
                   '/sales': (context) => const SalesScreen(),
-                  '/history': (context) =>
-                      const AppBackScope(child: HistoryScreen()),
+                  // Desde el balance llega la feria o el día (DASH-018)
+                  '/history': (context) => AppBackScope(
+                    child: HistoryScreen(
+                      initialGroup:
+                          ModalRoute.of(context)?.settings.arguments as String?,
+                    ),
+                  ),
                   '/changes': (context) =>
                       const AppBackScope(child: HistoryChangesScreen()),
                   '/promotions': (context) =>

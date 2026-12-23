@@ -2471,7 +2471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachTicketsSearch =>
-      'Search your sales. Tap a ticket to see its detail, refund items or assign it to a fair.';
+      'Search your sales by ticket number, item or fair.';
 
   @override
   String get coachHistoryFilters =>
@@ -2567,7 +2567,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachChartDetail =>
-      'Here you see what was sold, what it cost and your profit for the selection, broken down by payment method.';
+      'Here you see what was sold, what it cost and your profit for the selection, by payment method, and what you gave up with each offer. “Open tickets” takes you to its sales.';
 
   @override
   String get cashGiven => 'Given';
@@ -2853,7 +2853,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coachTicketsItem =>
-      'Each day groups its tickets with the total. Tap a ticket to see its detail, refund items or assign it to a fair.';
+      'Each day or fair groups its tickets with the total. Tap a ticket to see its detail, refund items, fix the payment or move it to another fair.';
 
   @override
   String get coachSalesItem =>
@@ -3751,12 +3751,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pdfDiscountPromos => 'Promotions';
-
-  @override
-  String get pdfDiscountCombos => 'Combos';
-
-  @override
   String get pdfDiscountManual => 'By hand on a line';
 
   @override
@@ -4439,4 +4433,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get drawerPrivacyShort => 'Privacy';
+
+  @override
+  String get ticketFair => 'Fair';
+
+  @override
+  String get ticketNoFair => 'No fair';
+
+  @override
+  String get ticketFairChange => 'change the fair';
+
+  @override
+  String ticketFairPickTitle(int id) {
+    return 'Fair for ticket #$id';
+  }
+
+  @override
+  String ticketFairSet(String fair) {
+    return 'The ticket is now in “$fair”';
+  }
+
+  @override
+  String get ticketFairCleared => 'The ticket is no longer in a fair';
+
+  @override
+  String get ticketFairChangeFailed => 'Couldn\'t change the fair';
+
+  @override
+  String get offersLostLabel => 'Not earned due to offers';
+
+  @override
+  String get offersLostInfo =>
+      'What you would have charged on top by selling those units on their own, without promotions or combos.';
+
+  @override
+  String get offersLostSection => 'NOT EARNED DUE TO OFFERS';
+
+  @override
+  String get offerUnknown => 'Deleted offer';
+
+  @override
+  String get historyNoFairs => 'No tickets in any fair yet.';
+
+  @override
+  String get historyNoLooseDays =>
+      'No individual days: every ticket is in a fair.';
+
+  @override
+  String get coachTicketsFilter =>
+      'See everything together, only your fairs or only individual days.';
 }

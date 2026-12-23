@@ -11,6 +11,8 @@ import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../../core/shared_widgets/blinking_eye_icon.dart';
 import '../../../../core/shared_widgets/coach_marks.dart';
 import '../../../../core/shared_widgets/privacy_toggle.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../sales/domain/offer_savings.dart';
 import '../../../sales/domain/payment_method.dart';
 import '../../../sales/presentation/widgets/payment_method_widgets.dart';
 
@@ -28,11 +30,19 @@ class FullScreenChartScreen extends StatefulWidget {
   final Map<String, double> dailyNetProfits;
   final Map<String, Map<PaymentMethod, double>> revenueByMethodPerGroup;
 
+  /// Lo que dejó de ganar cada oferta, por feria o día (DASH-019).
+  final Map<String, List<OfferSaving>> offersPerGroup;
+
+  /// Abre los tickets de una feria o un día (DASH-018); null = sin botón.
+  final ValueChanged<String>? onOpenTickets;
+
   const FullScreenChartScreen({
     super.key,
     required this.dailySales,
     required this.dailyNetProfits,
     this.revenueByMethodPerGroup = const {},
+    this.offersPerGroup = const {},
+    this.onOpenTickets,
   });
 
   @override
@@ -799,21 +809,69 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
           ),
           if (methods.isNotEmpty) ...[
             const Divider(height: 28),
-            Text(
-              context.l10n.revenueByPaymentMethod,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
-                color: colors.onSurfaceVariant,
-              ),
-            ),
+            _detailHeading(context.l10n.revenueByPaymentMethod),
             const SizedBox(height: 8),
             for (final m in methods) _buildMethodRow(group, m),
+          ],
+          ..._buildOffers(group),
+          if (widget.onOpenTickets != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonalIcon(
+                icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                label: Text(context.l10n.summaryOpenTickets),
+                onPressed: () {
+                  FeedbackService.select();
+                  widget.onOpenTickets!(group.key);
+                },
+              ),
+            ),
           ],
         ],
       ),
     );
+  }
+
+  Widget _detailHeading(String text) => Text(
+    text,
+    style: TextStyle(
+      fontSize: 11,
+      fontWeight: FontWeight.bold,
+      letterSpacing: 0.5,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
+  );
+
+  /// Lo que dejó de ganar cada promoción y combo del grupo, con su parte del
+  /// total (DASH-019). No entra en ingresos, neto ni margen.
+  List<Widget> _buildOffers(_Group group) {
+    final offers = widget.offersPerGroup[group.key] ?? const <OfferSaving>[];
+    if (offers.isEmpty) return const [];
+    final total = offers.fold<double>(0, (t, o) => t + o.amount);
+    return [
+      const Divider(height: 28),
+      Row(
+        children: [
+          Expanded(child: _detailHeading(context.l10n.offersLostSection)),
+          const SizedBox(width: 8),
+          CountUpText(
+            value: total,
+            format: _formatCurrency,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      for (final o in offers)
+        _buildShareRow(
+          icon: o.isCombo ? Icons.extension : Icons.local_offer_outlined,
+          color: AppColors.accent,
+          label: o.name,
+          amount: o.amount,
+          share: o.amount / total,
+        ),
+    ];
   }
 
   /// Cifra del detalle: al cambiar de barra cuenta desde la anterior.
@@ -846,23 +904,39 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
     );
   }
 
-  /// Fila: icono · nombre · importe · % con barra de proporción.
   Widget _buildMethodRow(_Group group, PaymentMethod method) {
-    final colors = Theme.of(context).colorScheme;
     final amount = group.methods[method] ?? 0;
-    final share = group.revenue > 0 ? amount / group.revenue : 0.0;
+    return _buildShareRow(
+      icon: method.icon,
+      color: method.colorOf(context),
+      label: method.label(context),
+      amount: amount,
+      share: group.revenue > 0 ? amount / group.revenue : 0.0,
+    );
+  }
 
+  /// Fila: icono · nombre · importe · % con barra de proporción.
+  Widget _buildShareRow({
+    required IconData icon,
+    required Color color,
+    required String label,
+    required double amount,
+    required double share,
+  }) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         children: [
           Row(
             children: [
-              Icon(method.icon, size: 18, color: method.colorOf(context)),
+              Icon(icon, size: 18, color: color),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  method.label(context),
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -896,7 +970,7 @@ class _FullScreenChartScreenState extends State<FullScreenChartScreen>
               builder: (context, v, _) => LinearProgressIndicator(
                 value: v,
                 minHeight: 6,
-                color: method.colorOf(context),
+                color: color,
                 backgroundColor: colors.surfaceContainerHighest,
               ),
             ),

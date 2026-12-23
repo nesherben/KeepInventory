@@ -10,6 +10,8 @@ class MethodMiniBars extends StatelessWidget {
   final List<(Color, double)> values;
   final double height;
 
+  static const _minPart = 12;
+
   @override
   Widget build(BuildContext context) {
     final parts = values.where((e) => e.$2 > 0).toList();
@@ -41,9 +43,10 @@ class MethodMiniBars extends StatelessWidget {
                           for (var i = 0; i < parts.length; i++) ...[
                             if (i > 0) const SizedBox(width: 2),
                             Expanded(
-                              // Partes en milésimas para repartir el ancho
+                              // Partes en milésimas para repartir el ancho;
+                              // un tramo muy pequeño se sigue viendo
                               flex: (parts[i].$2 / total * 1000).round().clamp(
-                                1,
+                                _minPart,
                                 1000,
                               ),
                               child: ColoredBox(

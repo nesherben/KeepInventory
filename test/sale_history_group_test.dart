@@ -95,6 +95,39 @@ void main() {
       });
     });
   });
+
+  test('filtro de ferias y días sueltos, también al buscar', () {
+    Sale sale(int id, String? fair) => Sale(
+      id: id,
+      date: DateTime(2026, 10, id),
+      totalAmount: 1,
+      items: const [],
+      fairName: fair,
+    );
+    final sales = [sale(3, 'Salón'), sale(2, null), sale(1, '')];
+    List<String> keys(SaleGroupFilter filter, [String query = '']) => [
+      for (final g in filterAndGroupSales(sales, query, filter: filter)) g.key,
+    ];
+    expect(keys(SaleGroupFilter.all), hasLength(3));
+    expect(keys(SaleGroupFilter.fairs), ['fair:Salón']);
+    expect(keys(SaleGroupFilter.days), ['day:02/10/2026', 'day:01/10/2026']);
+    expect(keys(SaleGroupFilter.days, '3'), isEmpty);
+  });
+
+  test('en una feria el ticket dice también su día', () {
+    String when(String? fair, DateTime date) => ticketWhen(
+      Sale(id: 1, date: date, totalAmount: 1, items: const [], fairName: fair),
+      now: DateTime(2026, 12, 23),
+    );
+    final saturday = DateTime(2026, 10, 3, 9, 5);
+    expect(when('Salón', saturday), '03/10 09:05');
+    expect(when('Salón', DateTime(2026, 10, 4, 18)), '04/10 18:00');
+    // De otro año: la misma feria puede repetirse
+    expect(when('Salón', DateTime(2025, 10, 4, 18)), '04/10/2025 18:00');
+    // Un día suelto ya lleva la fecha en su cabecera
+    expect(when(null, saturday), '09:05');
+    expect(when('', saturday), '09:05');
+  });
 }
 
 Sale _sale({

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/theme/app_colors.dart';
 
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../promotions/presentation/promotion_label.dart';
+import '../../domain/offer_savings.dart';
 import '../../domain/sale.dart';
 import '../sale_history_group.dart';
 import 'payment_method_widgets.dart';
@@ -20,6 +23,7 @@ class SaleHistoryGroupCard extends StatefulWidget {
     required this.onRefund,
     required this.onToggleHidden,
     required this.onChangePayment,
+    required this.onChangeFair,
     required this.onExport,
     this.expanded = true,
     this.onExpandedChanged,
@@ -40,6 +44,9 @@ class SaleHistoryGroupCard extends StatefulWidget {
 
   /// Corrige el método de pago de un ticket (SALES-026).
   final ValueChanged<Sale> onChangePayment;
+
+  /// Pone el ticket en otra feria o lo saca de la suya (SALES-028).
+  final ValueChanged<Sale> onChangeFair;
 
   /// Exporta los tickets de este grupo (EXP-001).
   final ValueChanged<SaleHistoryGroup> onExport;
@@ -83,6 +90,7 @@ class _SaleHistoryGroupCardState extends State<SaleHistoryGroupCard> {
       :onRefund,
       :onToggleHidden,
       :onChangePayment,
+      :onChangeFair,
       :onExport,
       :selectedSaleId,
       :onSelectSale,
@@ -250,6 +258,7 @@ class _SaleHistoryGroupCardState extends State<SaleHistoryGroupCard> {
                             onRefund: () => onRefund(sale),
                             onToggleHidden: () => onToggleHidden(sale),
                             onChangePayment: () => onChangePayment(sale),
+                            onChangeFair: () => onChangeFair(sale),
                           ),
                   )
                   .toList(),
@@ -270,6 +279,7 @@ class _SaleTicketCard extends StatelessWidget {
     required this.onRefund,
     required this.onToggleHidden,
     required this.onChangePayment,
+    required this.onChangeFair,
   });
 
   final Sale sale;
@@ -278,6 +288,7 @@ class _SaleTicketCard extends StatelessWidget {
   final VoidCallback onRefund;
   final VoidCallback onToggleHidden;
   final VoidCallback onChangePayment;
+  final VoidCallback onChangeFair;
 
   /// Devoluciones parciales ya hechas: importe, cuándo y qué se devolvió.
   List<Widget> _buildRefunds(BuildContext context) {
@@ -345,6 +356,10 @@ class _SaleTicketCard extends StatelessWidget {
     final discountedTotal =
         item.historicalPrice * item.quantity * sale.adjustmentFactor;
     final hasDiscount = originalTotal > discountedTotal + 0.005;
+    final fromPromotion =
+        item.saleComboId == null && OfferSavings.ofLine(item).offer >= 0.005;
+    TextStyle discountStyle(Color color) =>
+        TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.bold);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -364,23 +379,29 @@ class _SaleTicketCard extends StatelessWidget {
                   item.productName ?? context.l10n.unknown,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                if (hasDiscount)
+                if (hasDiscount && item.hasManualDiscount)
                   Text(
-                    item.hasManualDiscount
-                        ? lineDiscountLabel(
-                            context,
-                            item.manualDiscountType!,
-                            item.manualDiscountValue!,
+                    lineDiscountLabel(
+                      context,
+                      item.manualDiscountType!,
+                      item.manualDiscountValue!,
+                    ),
+                    // Descuento manual en rojo (precio tocado a mano, no se
+                    // puede devolver); el de promoción, como siempre
+                    style: discountStyle(colors.error),
+                  ),
+                if (hasDiscount && (fromPromotion || !item.hasManualDiscount))
+                  Text(
+                    // Combo o total acordado: no hay promoción que nombrar
+                    fromPromotion
+                        ? soldPromotionLabel(
+                            context.l10n,
+                            Localizations.localeOf(context).toString(),
+                            item,
                           )
                         : context.l10n.discountApplied,
-                    style: TextStyle(
-                      fontSize: 11,
-                      // Descuento manual en rojo (precio tocado a mano, no
-                      // se puede devolver); el de promoción, como siempre
-                      color: item.hasManualDiscount
-                          ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).colorScheme.tertiary,
-                      fontWeight: FontWeight.bold,
+                    style: discountStyle(
+                      AppColors.successFor(Theme.of(context).brightness),
                     ),
                   ),
               ],
@@ -593,10 +614,13 @@ class _SaleTicketCard extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        _formatDateTime(sale.date),
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      // Con letra grande, fecha y hora pasan a dos líneas
+                      Flexible(
+                        child: Text(
+                          ticketWhen(sale),
+                          style: TextStyle(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
@@ -655,6 +679,7 @@ class _SaleTicketCard extends StatelessWidget {
         ...sale.packItems.map((packItem) => _buildPackItem(context, packItem)),
         const SizedBox(height: 8),
         _buildPayment(context),
+        _buildFair(context),
         const SizedBox(height: 8),
         // Ocultar/Mostrar a la izquierda; Devolver (si queda algo) a la derecha
         Align(
@@ -699,39 +724,64 @@ class _SaleTicketCard extends StatelessWidget {
   /// Con qué se pagó. Es una línea más del ticket, con el método alineado con
   /// los importes; tocarla lo cambia, por si se eligió mal (SALES-026).
   Widget _buildPayment(BuildContext context) {
+    return _editableRow(
+      context,
+      label: context.l10n.ticketPaidWith,
+      value: PaymentMethodBadge(
+        method: sale.paymentMethod,
+        selectable: !isFullyRefunded,
+      ),
+      hint: context.l10n.ticketPaymentChange,
+      onTap: isFullyRefunded ? null : onChangePayment,
+    );
+  }
+
+  /// En qué feria está; tocarla cambia solo este ticket (SALES-028). También
+  /// si está reembolsado: sigue contando en su grupo.
+  Widget _buildFair(BuildContext context) => _editableRow(
+    context,
+    label: context.l10n.ticketFair,
+    value: _FairBadge(sale.fairName),
+    hint: context.l10n.ticketFairChange,
+    onTap: onChangeFair,
+  );
+
+  /// Línea del ticket con su dato a la derecha, alineado con los importes; se
+  /// cambia tocándola entera.
+  Widget _editableRow(
+    BuildContext context, {
+    required String label,
+    required Widget value,
+    required String hint,
+    VoidCallback? onTap,
+  }) {
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(
         children: [
           Text(
-            context.l10n.ticketPaidWith,
+            label,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: PaymentMethodBadge(
-                method: sale.paymentMethod,
-                selectable: !isFullyRefunded,
-              ),
-            ),
+            child: Align(alignment: Alignment.centerRight, child: value),
           ),
         ],
       ),
     );
-    if (isFullyRefunded) return row;
+    if (onTap == null) return row;
     return Semantics(
       button: true,
       // Aparte: si no, TalkBack la lee junto con los artículos
       container: true,
-      onTapHint: context.l10n.ticketPaymentChange,
+      onTapHint: hint,
       child: PressScale(
         scale: 0.98,
         child: InkWell(
-          onTap: onChangePayment,
+          onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.sm),
           child: row,
         ),
@@ -742,6 +792,48 @@ class _SaleTicketCard extends StatelessWidget {
   /// Un ticket oculto se ve atenuado (solo la cabecera: los botones no).
   Widget _dimIfHidden(Widget child) =>
       sale.hidden ? Opacity(opacity: 0.55, child: child) : child;
+}
+
+/// La feria del ticket, con el mismo aspecto que el método de pago.
+class _FairBadge extends StatelessWidget {
+  const _FairBadge(this.fairName);
+
+  final String? fairName;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final name = fairName ?? '';
+    final color = name.isEmpty ? colors.onSurfaceVariant : colors.secondary;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.storefront_outlined, size: 18, color: color),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              name.isEmpty ? context.l10n.ticketNoFair : name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: colors.onSurface,
+              ),
+            ),
+          ),
+          Icon(Icons.arrow_drop_down, size: 20, color: colors.onSurfaceVariant),
+        ],
+      ),
+    );
+  }
 }
 
 /// Etiqueta «Oculto» de un ticket oculto en el historial.
@@ -789,12 +881,14 @@ class SaleTicketDetail extends StatelessWidget {
     required this.onRefund,
     required this.onToggleHidden,
     required this.onChangePayment,
+    required this.onChangeFair,
   });
 
   final Sale sale;
   final VoidCallback onRefund;
   final VoidCallback onToggleHidden;
   final VoidCallback onChangePayment;
+  final VoidCallback onChangeFair;
 
   @override
   Widget build(BuildContext context) {
@@ -806,6 +900,7 @@ class SaleTicketDetail extends StatelessWidget {
       onRefund: onRefund,
       onToggleHidden: onToggleHidden,
       onChangePayment: onChangePayment,
+      onChangeFair: onChangeFair,
     ).buildDetailBody(context);
   }
 }
@@ -830,9 +925,6 @@ class SaleTicketRow extends StatelessWidget {
     final colors = theme.colorScheme;
     final refunded =
         sale.items.isEmpty && sale.packItems.isEmpty && sale.refunds.isNotEmpty;
-    final time =
-        '${sale.date.hour.toString().padLeft(2, '0')}:'
-        '${sale.date.minute.toString().padLeft(2, '0')}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -875,7 +967,7 @@ class SaleTicketRow extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              time,
+                              ticketWhen(sale),
                               style: TextStyle(color: colors.onSurfaceVariant),
                             ),
                             PaymentMethodBadge(method: sale.paymentMethod),

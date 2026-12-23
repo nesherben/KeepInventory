@@ -1472,7 +1472,7 @@
   "coachPacksAdd": "Con ＋ creas un pack: varios productos a un precio único. Su stock se calcula solo a partir de los productos.",
   "coachTicketsEmptyTitle": "Aún no hay tickets",
   "coachTicketsEmptyText": "Cada venta que cobres en Caja quedará aquí. Haz una venta de prueba para verla.",
-  "coachTicketsSearch": "Busca entre tus ventas. Toca un ticket para ver su detalle, devolver artículos o asignarlo a una feria.",
+  "coachTicketsSearch": "Busca entre tus ventas por número de ticket, artículo o feria.",
   "coachHistoryFilters": "Busca y filtra por tipo o fecha para encontrar un cambio concreto.",
   "coachHistoryEntry": "Aquí queda cada cambio que haces en productos, categorías, ofertas y packs. Toca uno para ver qué había antes y qué hay ahora.",
   "coachDataSync": "Pasa tus datos a otro móvil por Wi‑Fi o punto de acceso, sin cables: escanea un QR y el otro móvil lo aprueba.",
@@ -1505,7 +1505,7 @@
   "coachSyncWifi": "Si los dos móviles están en la misma Wi‑Fi, puedes usarla en lugar del punto de acceso.",
   "coachChartFilter": "Filtra el balance por ferias o por días sueltos, o míralo todo junto.",
   "coachChartBars": "Cada barra es una feria o un día. Toca una para ver su detalle abajo.",
-  "coachChartDetail": "Aquí tienes lo vendido, lo que costó y tu beneficio de lo seleccionado, con el desglose por método de pago.",
+  "coachChartDetail": "Aquí tienes lo vendido, lo que costó y tu beneficio de lo seleccionado, por método de pago, y lo que dejaste de ganar con cada oferta. «Ver tickets» te lleva a sus ventas.",
   "cashGiven": "Entregado",
   "cashChangeLabel": "Vueltas",
   "cashMissing": "Faltan {amount} €",
@@ -1605,7 +1605,7 @@
   "coachInventoryItem": "Toca un producto para editarlo; la foto, la categoría y la oferta se cambian tocándolas. Con − y + ajustas el stock, y si lo mantienes pulsado seleccionas varios.",
   "coachPacksItem": "Toca un pack para ver qué lleva y toca sus productos para editarlo. Con − y + cambias cuántos tienes hechos: sus productos salen del inventario o vuelven a él.",
   "coachPromosItem": "Toca una oferta para editarla. En el menú ⋮ la aplicas a productos o a una categoría, o la borras.",
-  "coachTicketsItem": "Cada día agrupa sus tickets con el total. Toca un ticket para ver el detalle, devolver artículos o asignarlo a una feria.",
+  "coachTicketsItem": "Cada día o feria agrupa sus tickets con el total. Toca un ticket para ver el detalle, devolver artículos, corregir el pago o cambiarlo de feria.",
   "coachSalesItem": "Toca un producto para añadirlo al carrito; si lo mantienes pulsado ves su ficha. La etiqueta de la esquina es el stock que queda.",
   "cashLastDateDelta": "+{amount} € desde la última fecha",
   "@cashLastDateDelta": {
@@ -2216,8 +2216,6 @@
       }
     }
   },
-  "pdfDiscountPromos": "Promociones",
-  "pdfDiscountCombos": "Combos",
   "pdfDiscountManual": "A mano en una línea",
   "pdfDiscountTotal": "Acordadas en el total",
   "pdfRefunds": "{count, plural, =1{1 devolución} other{{count} devoluciones}} por {amount}, ya restadas de la caja",
@@ -2585,5 +2583,33 @@
   "exportColContents": "Contenido",
   "exportTotalWithPacks": "Total con packs",
   "pdfTicketContinued": "(sigue)",
-  "drawerPrivacyShort": "Privacidad"
+  "drawerPrivacyShort": "Privacidad",
+  "ticketFair": "Feria",
+  "ticketNoFair": "Sin feria",
+  "ticketFairChange": "cambiar la feria",
+  "ticketFairPickTitle": "Feria del ticket #{id}",
+  "@ticketFairPickTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketFairSet": "El ticket está ahora en «{fair}»",
+  "@ticketFairSet": {
+    "placeholders": {
+      "fair": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketFairCleared": "El ticket ya no está en ninguna feria",
+  "ticketFairChangeFailed": "No se pudo cambiar la feria",
+  "offersLostLabel": "Dejado de ganar por ofertas",
+  "offersLostInfo": "Lo que habrías cobrado de más vendiendo esas unidades sueltas, sin promociones ni combos.",
+  "offersLostSection": "DEJADO DE GANAR POR OFERTAS",
+  "offerUnknown": "Oferta borrada",
+  "historyNoFairs": "Aún no hay tickets en ninguna feria.",
+  "historyNoLooseDays": "No hay días sueltos: todos los tickets están en una feria.",
+  "coachTicketsFilter": "Mira todo junto, solo tus ferias o solo los días sueltos."
 }

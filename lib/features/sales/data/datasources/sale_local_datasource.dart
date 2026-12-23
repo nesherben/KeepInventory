@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/database/database_helper.dart';
 import '../../../promotions/domain/combo.dart';
+import '../../../promotions/domain/promotion.dart';
 import '../../domain/insufficient_stock_exception.dart';
 import '../../domain/sale.dart';
 import '../../domain/sale_refund_calculator.dart';
@@ -171,9 +172,12 @@ class SaleLocalDatasource {
 
       final items = _bySale(
         await txn.rawQuery('''
-          SELECT si.*, p.name as product_name
+          SELECT si.*, p.name as product_name,
+            pr.name AS now_name, pr.type AS now_type,
+            pr.threshold AS now_threshold, pr.discount_value AS now_value
           FROM sale_items si
           LEFT JOIN products p ON si.product_id = p.id
+          LEFT JOIN promotions pr ON si.promotion_id = pr.id
           ORDER BY si.id
         '''),
         _itemFromRow,
@@ -240,6 +244,15 @@ class SaleLocalDatasource {
     promoType: row['promo_type'] as String?,
     promoThreshold: row['promo_threshold'] as int?,
     promoDiscount: (row['promo_discount'] as num?)?.toDouble(),
+    currentPromotion: row['now_name'] == null
+        ? null
+        : Promotion(
+            id: row['promotion_id'] as int?,
+            name: row['now_name'] as String,
+            type: row['now_type'] as String,
+            threshold: row['now_threshold'] as int,
+            discountValue: (row['now_value'] as num).toDouble(),
+          ),
     saleComboId: row['sale_combo_id'] as int?,
     manualDiscountType: ManualDiscountType.fromDb(
       row['manual_discount_type'] as String?,
@@ -515,7 +528,8 @@ class SaleLocalDatasource {
     }
   }
 
-  /// Asigna (o quita, con null) la feria a todos los tickets de un día.
+  /// Asigna la feria a los tickets de un día que no tienen ninguna: los que
+  /// ya están en otra no se tocan (SALES-011).
   Future<void> updateFairNameForDate(
     String datePrefix,
     String? fairName,
@@ -523,10 +537,11 @@ class SaleLocalDatasource {
     final database = await db;
     await database.transaction((txn) async {
       if (fairName != null) await _ensureFair(txn, fairName);
-      await txn.rawUpdate('UPDATE sales SET fair_name = ? WHERE date LIKE ?', [
-        fairName,
-        '$datePrefix%',
-      ]);
+      await txn.rawUpdate(
+        'UPDATE sales SET fair_name = ? WHERE date LIKE ? '
+        "AND (fair_name IS NULL OR fair_name = '')",
+        [fairName, '$datePrefix%'],
+      );
     });
   }
 
@@ -539,6 +554,21 @@ class SaleLocalDatasource {
       await txn.rawUpdate(
         'UPDATE sales SET fair_name = ? WHERE fair_name = ?',
         [newFairName, fairName],
+      );
+    });
+  }
+
+  /// Pone un solo ticket en una feria, o lo deja sin ninguna con null
+  /// (SALES-028). No toca nada más.
+  Future<void> setSaleFair(int saleId, String? fairName) async {
+    final database = await db;
+    await database.transaction((txn) async {
+      if (fairName != null) await _ensureFair(txn, fairName);
+      await txn.update(
+        'sales',
+        {'fair_name': fairName},
+        where: 'id = ?',
+        whereArgs: [saleId],
       );
     });
   }

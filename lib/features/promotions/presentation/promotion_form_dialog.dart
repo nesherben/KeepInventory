@@ -11,6 +11,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import '../../../core/shared_widgets/app_ui.dart';
 import '../../../core/shared_widgets/discard_changes_guard.dart';
 import '../domain/promotion.dart';
+import 'promotion_label.dart';
 
 import 'package:keepinventory/core/services/feedback_service.dart';
 
@@ -107,12 +108,13 @@ class _PromotionFormDialogState extends State<PromotionFormDialog> {
     final n = _count;
     final v = _amount;
     if (n == null || n < 1 || v == null || v <= 0) return '';
-    return _type == _bundle
-        ? context.l10n.promotionAutoNameBundle(n, context.amount(v))
-        : context.l10n.promotionAutoNamePercent(
-            n,
-            context.percent(v, maxDecimals: 2),
-          );
+    return promotionAutoName(
+      context.l10n,
+      Localizations.localeOf(context).toString(),
+      type: _type,
+      threshold: n,
+      value: v,
+    );
   }
 
   /// Actualiza el nombre si está vacío o sigue siendo el automático.

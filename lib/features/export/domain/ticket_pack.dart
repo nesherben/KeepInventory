@@ -1,3 +1,4 @@
+import '../../sales/domain/offer_savings.dart';
 import '../../sales/domain/sale.dart';
 import 'sales_export_tables.dart' show productCode, packCode;
 
@@ -30,6 +31,7 @@ class TicketLine {
     required this.quantity,
     required this.unitPrice,
     this.labelPrice,
+    this.promoted,
   });
 
   final String code;
@@ -41,6 +43,10 @@ class TicketLine {
 
   /// Precio de etiqueta, solo si es mayor que el cobrado (rebaja).
   final double? labelPrice;
+
+  /// La línea vendida, si la rebaja es de una promoción: de ella sale el
+  /// nombre que se imprime debajo (PROMO-012).
+  final SaleItem? promoted;
 
   double get amount => unitPrice * quantity;
 }
@@ -119,6 +125,7 @@ class TicketModel {
         quantity: i.quantity,
         unitPrice: priced ? price : 0,
         labelPrice: priced ? label : null,
+        promoted: priced && OfferSavings.ofLine(i).offer >= 0.005 ? i : null,
       );
     }
 

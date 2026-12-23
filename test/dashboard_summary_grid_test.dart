@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepinventory/core/shared_widgets/app_ui.dart';
 import 'package:keepinventory/features/dashboard/domain/dashboard_today_summary.dart';
+import 'package:keepinventory/core/theme/app_colors.dart';
 import 'package:keepinventory/features/dashboard/presentation/widgets/dashboard_summary_grid.dart';
+import 'package:keepinventory/features/dashboard/presentation/widgets/method_mini_bars.dart';
 import 'package:keepinventory/l10n/generated/app_localizations.dart';
 
 // DASH-008 «Importes muy grandes»: la cifra se ve siempre entera
@@ -12,6 +14,10 @@ void main() {
     required double width,
     required double cost,
     double textScale = 1,
+    double revenue = 0,
+    double lost = 0,
+    double profit = 5,
+    bool hide = false,
   }) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
@@ -38,7 +44,10 @@ void main() {
                   ),
                   inventoryCost: cost,
                   expectedRevenue: 5,
-                  netProfit: 5,
+                  netProfit: profit,
+                  totalRevenue: revenue,
+                  offersLost: lost,
+                  hideAmounts: hide,
                   onOpenTickets: () {},
                   onOpenInventory: () {},
                 ),
@@ -68,6 +77,57 @@ void main() {
     final right = box.localToGlobal(Offset(natural, 0)).dx;
     expect(right, lessThanOrEqualTo(card.right - 12 + 0.5));
   }
+
+  // DASH-009: lo dejado de ganar con ofertas, en la ficha del beneficio
+  group('ficha del beneficio', () {
+    Future<AppLocalizations> open(
+      WidgetTester tester, {
+      required double lost,
+      bool hide = false,
+    }) async {
+      final l = await AppLocalizations.delegate.load(const Locale('es'));
+      await pump(
+        tester,
+        width: 411,
+        cost: 5,
+        revenue: 100,
+        profit: 60,
+        lost: lost,
+        hide: hide,
+      );
+      await tester.tap(find.text(l.dashNetProfit));
+      await tester.pumpAndSettle();
+      return l;
+    }
+
+    testWidgets('con ofertas: tramo amarillo y fila, sin tocar lo demás', (
+      tester,
+    ) async {
+      final l = await open(tester, lost: 10);
+      expect(find.text(l.offersLostLabel), findsOneWidget);
+      expect(find.text('10,00 €'), findsOneWidget);
+      expect(find.text('40,00 €'), findsOneWidget);
+      expect(find.text('100,00 €'), findsOneWidget);
+      final bar = tester.widget<MethodMiniBars>(find.byType(MethodMiniBars));
+      expect(bar.values.map((v) => v.$2), [40, 60, 10]);
+      expect(bar.values.last.$1, AppColors.accent);
+    });
+
+    testWidgets('sin ofertas no sale nada', (tester) async {
+      final l = await open(tester, lost: 0);
+      expect(find.text(l.offersLostLabel), findsNothing);
+      expect(
+        tester.widget<MethodMiniBars>(find.byType(MethodMiniBars)).values,
+        hasLength(2),
+      );
+    });
+
+    testWidgets('con privacidad se oculta el importe', (tester) async {
+      final l = await open(tester, lost: 10, hide: true);
+      expect(find.text(l.offersLostLabel), findsOneWidget);
+      expect(find.text('10,00 €'), findsNothing);
+    });
+  });
 
   testWidgets('72,55 mil € con la letra al 130 %', (tester) async {
     await pump(tester, width: 411, cost: 72552.5, textScale: 1.3);

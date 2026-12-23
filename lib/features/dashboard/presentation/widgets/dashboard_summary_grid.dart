@@ -30,6 +30,7 @@ class DashboardSummaryGrid extends StatelessWidget {
     required this.netProfit,
     required this.onOpenTickets,
     this.totalRevenue = 0,
+    this.offersLost = 0,
     required this.onOpenInventory,
     this.hideAmounts = false,
     this.firstTileKey,
@@ -48,6 +49,10 @@ class DashboardSummaryGrid extends StatelessWidget {
 
   /// Caja acumulada de siempre (para el margen del beneficio).
   final double totalRevenue;
+
+  /// Lo que se dejó de ganar con promociones y combos (PROMO-012): solo se
+  /// enseña en la ficha del beneficio, no cambia ninguna cifra.
+  final double offersLost;
   final VoidCallback onOpenTickets;
   final VoidCallback onOpenInventory;
 
@@ -111,12 +116,14 @@ class DashboardSummaryGrid extends StatelessWidget {
       hideAmounts ? '••' : (part / whole * 100).round().toString();
 
   /// Detalle de una ficha partida en coste y ganancia: barra (coste gris,
-  /// ganancia verde) y tres filas con su leyenda.
+  /// ganancia verde) y tres filas con su leyenda. [lost], si lo hay, alarga la
+  /// barra con un tramo amarillo y va debajo del total: nunca se cobró.
   List<Widget> _splitDetails(
     BuildContext context, {
     required (String, double) total,
     required (String, double) cost,
     required (String, double) gain,
+    (String, double)? lost,
   }) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -130,7 +137,11 @@ class DashboardSummaryGrid extends StatelessWidget {
       const SizedBox(height: 4),
       MethodMiniBars(
         height: 8,
-        values: [(colors.outline, cost.$2), (green, gain.$2)],
+        values: [
+          (colors.outline, cost.$2),
+          (green, gain.$2),
+          if (lost != null) (AppColors.accent, lost.$2),
+        ],
       ),
       const SizedBox(height: 10),
       summaryDetailList(context, [
@@ -146,7 +157,20 @@ class DashboardSummaryGrid extends StatelessWidget {
           rightColor: green,
         ),
         summaryDetailRow(total.$1, _money(context, total.$2)),
+        if (lost != null)
+          summaryDetailRow(
+            lost.$1,
+            _money(context, lost.$2),
+            leading: dot(AppColors.accent),
+          ),
       ]),
+      if (lost != null) ...[
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          context.l10n.offersLostInfo,
+          style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+        ),
+      ],
     ];
   }
 
@@ -466,6 +490,9 @@ class DashboardSummaryGrid extends StatelessWidget {
                 total: (l10n.dashCollectedLabel, totalRevenue),
                 cost: (l10n.dashSoldCostLabel, totalRevenue - netProfit),
                 gain: (l10n.dashProfitLabel, netProfit),
+                lost: offersLost >= 0.005
+                    ? (l10n.offersLostLabel, offersLost)
+                    : null,
               )
             : const [],
       ),
