@@ -9,6 +9,7 @@
 Inventario + punto de venta (TPV) para Android, pensado para ferias, mercadillos y pequeños negocios.
 Funciona 100 % sin conexión: tus datos viven en tu móvil.
 
+[![Google Play](https://img.shields.io/badge/Google%20Play-KeepInventory-01875F?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.github.nesherben.keepinventory)
 [![Release](https://img.shields.io/github/v/release/nesherben/KeepInventory?label=descargar%20APK&logo=android&color=3DDC84)](https://github.com/nesherben/KeepInventory/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/nesherben/KeepInventory/build.yml?branch=main&label=build)](https://github.com/nesherben/KeepInventory/actions/workflows/build.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
@@ -55,6 +56,15 @@ Funciona 100 % sin conexión: tus datos viven en tu móvil.
 ---
 
 ## 📲 Instalación
+
+### Desde Google Play
+
+**[KeepInventory en Google Play](https://play.google.com/store/apps/details?id=io.github.nesherben.keepinventory)**. Se actualiza sola desde la tienda y trae ventajas propias, como la copia en Google Drive.
+
+> Si el enlace dice que no se ha encontrado, es que todavía está en pruebas con un grupo cerrado: mientras tanto, usa el APK.
+> Es una app aparte de la del APK: pueden convivir en el mismo móvil, cada una con sus datos.
+
+### Con el APK, desde GitHub
 
 1. Ve a [**Releases**](https://github.com/nesherben/KeepInventory/releases/latest) y descarga el `.apk` más reciente.
 2. Ábrelo en tu móvil Android. Si te lo pide, permite *instalar apps de origen desconocido* para tu navegador / gestor de archivos.
