@@ -7314,6 +7314,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mira todo junto, solo tus ferias o solo los días sueltos.'**
   String get coachTicketsFilter;
+
+  /// No description provided for @itemTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de artículo'**
+  String get itemTypeLabel;
+
+  /// No description provided for @itemTypeProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get itemTypeProduct;
+
+  /// No description provided for @itemTypeService.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicio'**
+  String get itemTypeService;
+
+  /// No description provided for @itemServiceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin stock: se vende sin límite y no se gasta.'**
+  String get itemServiceHint;
+
+  /// No description provided for @inventoryFilterServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicios'**
+  String get inventoryFilterServices;
+
+  /// No description provided for @packAssembleUnlimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lleva servicios: sin límite'**
+  String get packAssembleUnlimited;
+
+  /// No description provided for @packServiceDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicio: no gasta stock'**
+  String get packServiceDetails;
+
+  /// No description provided for @itemServiceUnitsLost.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{La unidad que tiene pasará a 0 al guardar} other{Sus {count} unidades pasarán a 0 al guardar}}'**
+  String itemServiceUnitsLost(int count);
+
+  /// No description provided for @serviceFormNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo servicio'**
+  String get serviceFormNewTitle;
+
+  /// No description provided for @serviceFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar servicio'**
+  String get serviceFormEditTitle;
+
+  /// No description provided for @serviceName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del servicio'**
+  String get serviceName;
+
+  /// No description provided for @serviceCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'🎉 ¡Servicio creado con éxito!'**
+  String get serviceCreated;
+
+  /// No description provided for @serviceUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'✨ ¡Servicio actualizado con éxito!'**
+  String get serviceUpdated;
+
+  /// No description provided for @itemServiceToProductPacks.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Pasará a ser un producto. La unidad que ya hay en packs no devolverá stock} other{Pasará a ser un producto. Las {count} unidades que ya hay en packs no devolverán stock}}'**
+  String itemServiceToProductPacks(int count);
 }
 
 class _AppLocalizationsDelegate

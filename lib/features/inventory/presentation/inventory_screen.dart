@@ -124,6 +124,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     repository: _productRepository,
     promotions: () => _promotionsMap,
     categories: () => _categoryNames,
+    packedUnits: () => _packedUnits,
     reloadProducts: _loadProducts,
     discardPendingStock: _discardPendingStock,
   );

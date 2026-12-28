@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../../core/shared_widgets/service_tag.dart';
 import '../../../inventory/domain/product.dart';
 import '../../../packs/domain/pack.dart';
 import '../../../promotions/domain/combo_marks.dart';
@@ -23,7 +24,7 @@ void showCartProductPreview(
 }) {
   showItemPreview(
     context,
-    icon: Icons.inventory_2_outlined,
+    icon: product.isService ? serviceIcon : Icons.inventory_2_outlined,
     image: product.imageBytes == null && product.imagePath == null
         ? null
         : buildProductImage(product),
@@ -36,7 +37,7 @@ void showCartProductPreview(
       return ItemPreviewData(
         title: product.name,
         price: product.price,
-        stock: product.units,
+        stock: product.stockLimit,
         quantity: cart.products[product] ?? 0,
         total: pricing.totalOf(product),
         promoName: promotions()[product.promotionId]?.name,

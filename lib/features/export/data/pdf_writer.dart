@@ -126,7 +126,7 @@ class PdfWriter {
                 ExportColumn(l.exportColPrice, ExportCellType.money, width: 14),
               ],
               rows: [
-                for (final p in stock.products) [p.name, p.units, p.price],
+                for (final p in stock.products) [p.name, p.stockLimit, p.price],
               ],
               totals: [l.exportTotalRow, stock.units, null],
             ),

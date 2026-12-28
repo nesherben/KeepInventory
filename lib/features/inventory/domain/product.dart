@@ -18,6 +18,12 @@ class Product {
   /// Código de barras o QR opcional (INV-015); null = sin código.
   final String? barcode;
 
+  /// Servicio (INV-016): se vende sin límite y no tiene stock.
+  final bool isService;
+
+  /// Unidades que se pueden vender; null = sin límite (servicio).
+  int? get stockLimit => isService ? null : units;
+
   Product({
     this.id,
     required this.name,
@@ -30,6 +36,7 @@ class Product {
     this.isActive = true,
     this.categoryId,
     this.barcode,
+    this.isService = false,
   });
 
   Product copyWith({
@@ -44,6 +51,7 @@ class Product {
     bool? isActive,
     int? categoryId,
     String? barcode,
+    bool? isService,
   }) {
     return Product(
       id: id ?? this.id,
@@ -57,6 +65,7 @@ class Product {
       isActive: isActive ?? this.isActive,
       categoryId: categoryId ?? this.categoryId,
       barcode: barcode ?? this.barcode,
+      isService: isService ?? this.isService,
     );
   }
 }

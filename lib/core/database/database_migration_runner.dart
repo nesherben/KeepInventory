@@ -36,7 +36,32 @@ class DatabaseMigrationRunner {
     await _upgradeSaleHidden(oldVersion, execute);
     await _upgradeSaleCost(oldVersion, execute);
     await _upgradeBarcodes(oldVersion, execute);
+    await _upgradeServices(oldVersion, execute);
   }
+
+  /// v25: servicios, artículos sin stock (INV-016), y su marca congelada en
+  /// cada línea vendida (SALES-030). Lo que ya había son productos.
+  static Future<void> _upgradeServices(
+    int oldVersion,
+    DatabaseSqlExecutor execute,
+  ) async {
+    if (oldVersion >= 25) return;
+    for (final sql in serviceStatements) {
+      try {
+        await execute(sql);
+      } catch (error) {
+        if (!error.toString().toLowerCase().contains('duplicate column')) {
+          rethrow;
+        }
+      }
+    }
+  }
+
+  static const serviceStatements = [
+    'ALTER TABLE products ADD COLUMN is_service INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE sale_items ADD COLUMN is_service INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE pack_items ADD COLUMN unstocked INTEGER NOT NULL DEFAULT 0',
+  ];
 
   /// v24: código de barras opcional de productos y packs (INV-015).
   static Future<void> _upgradeBarcodes(

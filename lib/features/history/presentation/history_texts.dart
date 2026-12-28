@@ -46,6 +46,7 @@ extension HistoryTexts on BuildContext {
     'threshold' => l10n.historyFieldThreshold,
     'discount_value' => l10n.historyFieldDiscount,
     'barcode' => l10n.historyFieldBarcode,
+    'is_service' => l10n.historyFieldType,
     _ => field,
   };
 
@@ -77,6 +78,8 @@ extension HistoryTexts on BuildContext {
           'bundle_fixed_price' => l10n.historyPromoTypeBundle,
           _ => '$value',
         };
+      case 'is_service':
+        return value == 1 ? l10n.itemTypeService : l10n.itemTypeProduct;
       case 'discount_value':
         if (value is! num) return '—';
         // El tipo solo se conoce si cambió en la misma entrada

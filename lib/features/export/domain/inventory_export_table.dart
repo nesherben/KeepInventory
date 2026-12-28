@@ -53,14 +53,16 @@ class InventoryExportTable {
         productCode(p.id),
         p.name,
         category(p),
-        p.units,
+        // Un servicio no tiene stock: vacío, no «0» (parecería agotado)
+        p.stockLimit,
         p.cost,
         p.price,
-        Formula('D$r*E$r', cost),
-        Formula('D$r*F$r', sale),
-        Formula('H$r-G$r', sale - cost),
+        p.isService ? null : Formula('D$r*E$r', cost),
+        p.isService ? null : Formula('D$r*F$r', sale),
+        p.isService ? null : Formula('H$r-G$r', sale - cost),
         // Al final, para no mover las letras que usa el simulador
         p.isActive ? l.exportStatusActive : l.exportStatusInactive,
+        p.isService ? l.itemTypeService : l.itemTypeProduct,
       ]);
     }
     return ExportTable(
@@ -77,6 +79,7 @@ class InventoryExportTable {
         ExportColumn(l.exportColSaleValue, ExportCellType.money, width: 14),
         ExportColumn(l.exportColPotential, ExportCellType.money, width: 15),
         ExportColumn(l.exportColStatus, ExportCellType.text, width: 13),
+        ExportColumn(l.exportColType, ExportCellType.text, width: 10),
       ],
       rows: rows,
       totals: rows.isEmpty
@@ -91,6 +94,7 @@ class InventoryExportTable {
               SheetRefs.subtotal('G', rows.length, costValue),
               SheetRefs.subtotal('H', rows.length, saleValue),
               SheetRefs.subtotal('I', rows.length, saleValue - costValue),
+              null,
               null,
             ],
       footer: rows.isEmpty || packs.every((p) => p.units <= 0)

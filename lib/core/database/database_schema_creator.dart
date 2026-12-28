@@ -150,6 +150,7 @@ class DatabaseSchemaCreator {
         is_active INTEGER NOT NULL DEFAULT 1,
         category_id INTEGER REFERENCES categories (id) ON DELETE SET NULL,
         barcode TEXT,
+        is_service INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (promotion_id) REFERENCES promotions (id) ON DELETE SET NULL
       )
     ''');
@@ -182,6 +183,7 @@ class DatabaseSchemaCreator {
         manual_discount_type TEXT,
         manual_discount_value REAL,
         unit_cost REAL,
+        is_service INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (sale_id) REFERENCES sales (id) ON DELETE CASCADE,
         FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE RESTRICT
       )
@@ -206,6 +208,7 @@ class DatabaseSchemaCreator {
         pack_id $intType,
         product_id $intType,
         quantity $intType,
+        unstocked INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (pack_id) REFERENCES packs (id) ON DELETE CASCADE,
         FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE RESTRICT
       )

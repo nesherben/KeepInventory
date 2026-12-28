@@ -1,3 +1,4 @@
+import '../../../../core/shared_widgets/service_tag.dart';
 import '../../../inventory/domain/inventory_view.dart';
 
 import 'package:flutter/material.dart';
@@ -110,8 +111,11 @@ class CartItemsListWidget extends StatelessWidget {
       for (final id in slot.productIds) {
         final product = byId[id];
         if (product == null) continue;
-        // Stock libre = unidades - las que ya están en el carrito
-        var free = product.units - (cart[product] ?? 0);
+        // Stock libre = unidades - las que ya están en el carrito; un
+        // servicio no tiene límite
+        var free = product.isService
+            ? need
+            : product.units - (cart[product] ?? 0);
         while (need > 0 && free > 0) {
           toAdd.add(product);
           need--;
@@ -137,7 +141,9 @@ class CartItemsListWidget extends StatelessWidget {
         final product = byId[id];
         if (product == null) continue;
         fallback ??= product;
-        if (product.units > (cart[product] ?? 0)) return product;
+        if (product.isService || product.units > (cart[product] ?? 0)) {
+          return product;
+        }
       }
     }
     return fallback;
@@ -268,7 +274,7 @@ class CartItemsListWidget extends StatelessWidget {
                       onTap: onDiscountTap,
                     )
                   : null,
-              stock: _StockLeftTag.forProduct(product, cart[product] ?? 0),
+              stock: _stockTag(product, cart[product] ?? 0),
             ),
             onDiscount: onDiscountTap,
             discountEnabled: canDiscount,
@@ -708,7 +714,7 @@ class _ComboItemLine extends StatelessWidget {
               style: const TextStyle(fontSize: 13),
             ),
           ),
-          ?_StockLeftTag.forProduct(product, inCart),
+          ?_stockTag(product, inCart),
           IconButton(
             tooltip: context.l10n.delete,
             visualDensity: VisualDensity.compact,
@@ -868,17 +874,20 @@ class _DiscountTag extends StatelessWidget {
   }
 }
 
+/// Lo que se dice del stock en una línea del carrito: poco, nada, o que es un
+/// servicio y no tiene (SALES-030).
+Widget? _stockTag(Product product, int inCart) {
+  if (product.isService) return const ServiceTag();
+  final left = product.units - inCart;
+  return left <= StockLevel.lowThreshold ? _StockLeftTag(left) : null;
+}
+
 /// "Quedan 2 en stock" / "Se agota con esta venta" cuando la venta deja el
 /// producto con poco stock (umbral de stock bajo del inventario).
 class _StockLeftTag extends StatelessWidget {
   const _StockLeftTag(this.left);
 
   final int left;
-
-  static _StockLeftTag? forProduct(Product product, int inCart) {
-    final left = product.units - inCart;
-    return left <= StockLevel.lowThreshold ? _StockLeftTag(left) : null;
-  }
 
   @override
   Widget build(BuildContext context) {

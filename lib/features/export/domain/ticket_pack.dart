@@ -32,6 +32,7 @@ class TicketLine {
     required this.unitPrice,
     this.labelPrice,
     this.promoted,
+    this.isService = false,
   });
 
   final String code;
@@ -47,6 +48,9 @@ class TicketLine {
   /// La línea vendida, si la rebaja es de una promoción: de ella sale el
   /// nombre que se imprime debajo (PROMO-012).
   final SaleItem? promoted;
+
+  /// Se vendió como servicio: lleva su indicativo (SALES-030).
+  final bool isService;
 
   double get amount => unitPrice * quantity;
 }
@@ -102,10 +106,13 @@ class TicketModel {
   final List<TicketCombo> combos;
   final List<TicketRefund> refunds;
 
-  /// Total cobrado, igual que en el historial.
+  /// Total del ticket, igual que en el historial: ya sin lo devuelto.
   final double total;
 
   double get refunded => refunds.fold(0.0, (t, r) => t + r.amount);
+
+  /// Lo que se cobró al vender, antes de devolver nada.
+  double get charged => total + refunded;
 
   /// Contenido del código de barras: solo el nº, para localizarlo.
   String get barcodeText => '$number';
@@ -126,6 +133,7 @@ class TicketModel {
         unitPrice: priced ? price : 0,
         labelPrice: priced ? label : null,
         promoted: priced && OfferSavings.ofLine(i).offer >= 0.005 ? i : null,
+        isService: i.isService,
       );
     }
 

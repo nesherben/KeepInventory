@@ -27,6 +27,9 @@ void main() {
               DatabaseSchemaCreator.create(execute: database.execute),
         ),
       );
+      await db.execute('ALTER TABLE products DROP COLUMN is_service');
+      await db.execute('ALTER TABLE sale_items DROP COLUMN is_service');
+      await db.execute('ALTER TABLE pack_items DROP COLUMN unstocked');
       await db.execute('DROP INDEX idx_products_barcode');
       await db.execute('DROP INDEX idx_packs_barcode');
       await db.execute('ALTER TABLE products DROP COLUMN barcode');
@@ -69,7 +72,7 @@ void main() {
       db = await databaseFactory.openDatabase(
         path,
         options: OpenDatabaseOptions(
-          version: 24,
+          version: 25,
           onUpgrade: (database, oldVersion, newVersion) =>
               DatabaseMigrationRunner.upgrade(
                 oldVersion: oldVersion,
@@ -79,7 +82,16 @@ void main() {
         ),
       );
 
-      expect(await db.getVersion(), 24);
+      expect(await db.getVersion(), 25);
+      expect(await db.query('pack_items', columns: ['quantity', 'unstocked']), [
+        {'quantity': 2, 'unstocked': 0},
+      ]);
+      // Lo que ya había son productos (INV-016)
+      for (final table in ['products', 'sale_items']) {
+        expect(await db.query(table, columns: ['is_service']), [
+          {'is_service': 0},
+        ]);
+      }
       expect(
         await db.query(
           'products',

@@ -6,6 +6,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../../core/shared_widgets/kebab_menu_button.dart';
+import '../../../../core/shared_widgets/service_tag.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../promotions/domain/combo_marks.dart';
 import '../../../promotions/domain/promotion.dart';
@@ -230,7 +231,12 @@ class InventoryStockStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final level = StockLevel.of(product.units);
+    if (product.isService) {
+      // Sin stock que contar: su indicativo (INV-016)
+      const tag = ServiceTag(fontSize: 13);
+      return large ? const Center(widthFactor: 1, child: tag) : tag;
+    }
+    final level = product.stockLevel;
     final stepper = QuantityStepper(
       large: large,
       label: '${product.units}',

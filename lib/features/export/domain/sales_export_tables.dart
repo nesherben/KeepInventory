@@ -318,7 +318,7 @@ class SalesExportTables {
       for (final item in s.items) {
         add(
           sale: s,
-          type: l.exportTypeProduct,
+          type: item.isService ? l.itemTypeService : l.exportTypeProduct,
           code: productCode(item.productId),
           name: item.productName ?? '',
           combo: comboNames[item.saleComboId],

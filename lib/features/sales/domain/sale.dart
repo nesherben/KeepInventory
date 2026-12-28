@@ -35,6 +35,9 @@ class SaleItem {
   /// Coste unitario al venderse (SALES-024); null en una venta aún sin guardar.
   final double? unitCost;
 
+  /// Se vendió como servicio (SALES-030): no gastó stock ni lo devuelve.
+  final bool isService;
+
   SaleItem({
     this.id,
     this.saleId,
@@ -52,6 +55,7 @@ class SaleItem {
     this.manualDiscountType,
     this.manualDiscountValue,
     this.unitCost,
+    this.isService = false,
   });
 
   bool get hasManualDiscount =>

@@ -57,6 +57,7 @@ class SaleFromCartFactory {
         promoThreshold: promotion?.threshold,
         promoDiscount: promotion?.discountValue,
         saleComboId: saleComboId,
+        isService: product.isService,
         manualDiscountType: manual?.type,
         // Importe: lo realmente descontado (puede quedar recortado al total)
         manualDiscountValue: manual == null

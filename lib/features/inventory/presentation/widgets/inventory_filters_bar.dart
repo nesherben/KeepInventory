@@ -198,6 +198,13 @@ class InventoryFiltersBar extends StatelessWidget {
                 InventoryFilter.withPromotion,
                 context.l10n.inventoryFilterPromo,
               ),
+              // Solo si hay servicios (o se estaba filtrando por ellos)
+              if (summary.services > 0 || filter == InventoryFilter.services)
+                chip(
+                  InventoryFilter.services,
+                  context.l10n.inventoryFilterServices,
+                  count: summary.services,
+                ),
               if (categoryNames.isNotEmpty) _buildCategoryFilter(context),
             ],
           ),

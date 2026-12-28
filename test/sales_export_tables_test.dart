@@ -114,7 +114,11 @@ void main() {
   List<Object?> plain(List<Object?> row) => row.map(Formula.plain).toList();
 
   test('summary groups by fair or day with payment columns', () {
-    final sel = SalesSelection.from(all, const ExportOptions(includeHidden: false), now);
+    final sel = SalesSelection.from(
+      all,
+      const ExportOptions(includeHidden: false),
+      now,
+    );
     final t = SalesExportTables.build(sel, l)[0];
     expect(t.columns.map((c) => c.header), [
       l.exportColGroup,
@@ -150,10 +154,7 @@ void main() {
   });
 
   test('ticket totals and cost come from the lines sheet', () {
-    final tables = SalesExportTables.build(
-      SalesSelection([fairSale], 0),
-      l,
-    );
+    final tables = SalesExportTables.build(SalesSelection([fairSale], 0), l);
     final row = tables[1].rows.single;
     expect(plain(row), [
       3,
@@ -242,6 +243,7 @@ void main() {
       12.0,
       9.0,
       l.exportStatusActive,
+      l.itemTypeProduct,
     ]);
     expect(t.rows.last[2], isNull);
     expect(plain(t.totals!), [
@@ -255,6 +257,7 @@ void main() {
       27.0,
       18.0,
       null,
+      null,
     ]);
   });
 
@@ -265,8 +268,8 @@ void main() {
     ];
     final t = InventoryExportTable.build(products, const {}, l);
     expect(t.rows.map((r) => r[1]), ['Borrado', 'Taza']);
-    expect(t.columns.last.header, l.exportColStatus);
-    expect(t.rows.map((r) => r.last), [
+    expect(t.columns[9].header, l.exportColStatus);
+    expect(t.rows.map((r) => r[9]), [
       l.exportStatusInactive,
       l.exportStatusActive,
     ]);

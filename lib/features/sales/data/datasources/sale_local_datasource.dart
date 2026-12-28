@@ -6,6 +6,7 @@ import '../../../promotions/domain/promotion.dart';
 import '../../domain/insufficient_stock_exception.dart';
 import '../../domain/sale.dart';
 import '../../domain/sale_refund_calculator.dart';
+import '../../../packs/data/pack_stock.dart';
 import '../../domain/stale_sale_exception.dart';
 
 /// Ventas, devoluciones y ferias en SQLite. Todo lo que toca stock o dinero va
@@ -32,25 +33,47 @@ class SaleLocalDatasource {
       ]);
       return;
     }
-    final items = await txn.query(
-      'pack_items',
-      where: 'pack_id = ?',
-      whereArgs: [packId],
-    );
-    for (final item in items) {
-      await txn.rawUpdate(
-        'UPDATE products SET units = units + ?, is_active = 1 WHERE id = ?',
-        [(item['quantity'] as int) * quantity, item['product_id']],
-      );
-    }
+    await _restockComponents(txn, packId, quantity);
   }
 
-  /// Coste actual de un producto, para congelarlo en la línea (SALES-024).
-  Future<double> _productCost(Transaction txn, int productId) async {
-    final rows = await txn.rawQuery('SELECT cost FROM products WHERE id = ?', [
-      productId,
-    ]);
-    return rows.isEmpty ? 0 : (rows.first['cost'] as num?)?.toDouble() ?? 0;
+  /// Los componentes de [quantity] packs devueltos vuelven al inventario, como
+  /// si el pack volviera montado y se desmontara (PACK-011).
+  Future<void> _restockComponents(
+    Transaction txn,
+    int packId,
+    int quantity,
+  ) async {
+    final rows = await txn.query(
+      'packs',
+      columns: ['units'],
+      where: 'id = ?',
+      whereArgs: [packId],
+    );
+    final units = rows.isEmpty ? 0 : rows.first['units'] as int? ?? 0;
+    await PackStock.release(
+      txn,
+      packId,
+      packs: quantity,
+      held: units + quantity,
+      reactivate: true,
+    );
+  }
+
+  /// Coste actual de un producto y si es un servicio, para congelarlos en la
+  /// línea (SALES-024, SALES-030).
+  Future<({double cost, bool isService})> _productNow(
+    Transaction txn,
+    int productId,
+  ) async {
+    final rows = await txn.rawQuery(
+      'SELECT cost, is_service FROM products WHERE id = ?',
+      [productId],
+    );
+    if (rows.isEmpty) return (cost: 0.0, isService: false);
+    return (
+      cost: (rows.first['cost'] as num?)?.toDouble() ?? 0,
+      isService: rows.first['is_service'] == 1,
+    );
   }
 
   /// Coste actual de un pack: la suma de sus componentes.
@@ -91,6 +114,7 @@ class SaleLocalDatasource {
       }
 
       for (var item in sale.items) {
+        final now = await _productNow(txn, item.productId);
         await txn.insert('sale_items', {
           'sale_id': saleId,
           'product_id': item.productId,
@@ -106,8 +130,11 @@ class SaleLocalDatasource {
               : comboIds[item.saleComboId],
           'manual_discount_type': item.manualDiscountType?.dbValue,
           'manual_discount_value': item.manualDiscountValue,
-          'unit_cost': await _productCost(txn, item.productId),
+          'unit_cost': now.cost,
+          'is_service': now.isService ? 1 : 0,
         });
+        // Un servicio no tiene stock que descontar (SALES-030)
+        if (now.isService) continue;
 
         // El stock no puede quedar negativo: si ya no alcanza, se deshace la venta
         final updated = await txn.rawUpdate(
@@ -259,6 +286,7 @@ class SaleLocalDatasource {
     ),
     manualDiscountValue: (row['manual_discount_value'] as num?)?.toDouble(),
     unitCost: (row['unit_cost'] as num?)?.toDouble(),
+    isService: row['is_service'] == 1,
   );
 
   SalePackItem _packItemFromRow(Map<String, Object?> row) => SalePackItem(
@@ -327,9 +355,12 @@ class SaleLocalDatasource {
         if (entry.value > 0) {
           // Si el producto se borró, vuelve al inventario con lo devuelto
           // (si no, el stock quedaría invisible), igual que los componentes
-          // de un pack borrado
+          // de un pack borrado. Un servicio no tiene stock que recuperar, ni
+          // lo que se vendió como servicio aunque ahora sea un producto
+          if (entry.key.isService) continue;
           await txn.rawUpdate(
-            'UPDATE products SET units = units + ?, is_active = 1 WHERE id = ?',
+            'UPDATE products SET units = units + ?, is_active = 1 '
+            'WHERE id = ? AND is_service = 0',
             [entry.value, entry.key.productId],
           );
         }
@@ -342,24 +373,7 @@ class SaleLocalDatasource {
 
         if (refundQty > 0) {
           if (restockAsComponents) {
-            final components = await txn.query(
-              'pack_items',
-              columns: ['product_id', 'quantity'],
-              where: 'pack_id = ?',
-              whereArgs: [packId],
-            );
-
-            for (var component in components) {
-              final productId = component['product_id'] as int;
-              final qtyPerPack = component['quantity'] as int;
-              final totalToRestock = qtyPerPack * refundQty;
-
-              await txn.rawUpdate(
-                'UPDATE products SET units = units + ?, is_active = 1 '
-                'WHERE id = ?',
-                [totalToRestock, productId],
-              );
-            }
+            await _restockComponents(txn, packId, refundQty);
           } else {
             await _restockPack(txn, packId, refundQty);
           }
@@ -418,6 +432,7 @@ class SaleLocalDatasource {
           'manual_discount_type': item.manualDiscountType?.dbValue,
           'manual_discount_value': item.manualDiscountValue,
           'unit_cost': costs[item.productId],
+          'is_service': item.isService ? 1 : 0,
         });
       }
 

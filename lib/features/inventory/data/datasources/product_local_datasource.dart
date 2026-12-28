@@ -4,6 +4,7 @@ import '../../../../core/database/database_helper.dart';
 import '../../../history/data/history_recorder.dart';
 import '../../../history/domain/change_entry.dart';
 import '../product_model.dart';
+import '../../../packs/data/pack_stock.dart';
 
 /// Productos en SQLite: borrado lógico, stock por sumas e historial.
 class ProductLocalDatasource {
@@ -66,6 +67,10 @@ class ProductLocalDatasource {
         where: 'id = ?',
         whereArgs: [id],
       );
+      // Lo que ya hay en packs se montó sin gastar stock (PACK-011)
+      if (before?['is_service'] == 1 && !product.isService) {
+        await PackStock.markUnstocked(txn, id);
+      }
       // Solo se registra lo de configuración: el stock no cuenta
       await HistoryRecorder.recordUpdated(
         txn,
@@ -87,6 +92,11 @@ class ProductLocalDatasource {
         ChangeEntity.product,
         id,
       );
+      // Un servicio no tiene stock que escribir (INV-016)
+      if (before?['is_service'] == 1 && values.containsKey('units')) {
+        values = {...values}..remove('units');
+        if (values.isEmpty) return 0;
+      }
       final changed = await txn.update(
         'products',
         values,
@@ -206,12 +216,13 @@ class ProductLocalDatasource {
   }
 
   /// Suma (o resta) unidades en una sola operación, sin bajar de 0.
-  /// El stock no se registra en el historial.
+  /// El stock no se registra en el historial. Un servicio no tiene stock.
   Future<void> addUnits(int id, int delta) async {
     if (delta == 0) return;
     final database = await db;
     await database.rawUpdate(
-      'UPDATE products SET units = MAX(0, units + ?) WHERE id = ?',
+      'UPDATE products SET units = MAX(0, units + ?) '
+      'WHERE id = ? AND is_service = 0',
       [delta, id],
     );
   }

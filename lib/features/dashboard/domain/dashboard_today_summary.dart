@@ -110,10 +110,11 @@ class DashboardTodaySummary {
       ..sort((a, b) => b.date.compareTo(a.date));
     final byMethod = PaymentMethod.totalsOf(today);
     final restock =
-        products.where((p) => StockLevel.of(p.units) != StockLevel.ok).toList()
+        products.where((p) => p.stockLevel != StockLevel.ok).toList()
           ..sort((a, b) {
-            final byLevel = (StockLevel.of(a.units) == StockLevel.out ? 0 : 1)
-                .compareTo(StockLevel.of(b.units) == StockLevel.out ? 0 : 1);
+            final byLevel = (a.stockLevel == StockLevel.out ? 0 : 1).compareTo(
+              b.stockLevel == StockLevel.out ? 0 : 1,
+            );
             if (byLevel != 0) return byLevel;
             final byUnits = a.units.compareTo(b.units);
             return byUnits != 0
@@ -164,9 +165,7 @@ class DashboardTodaySummary {
           ),
       ],
       restock: restock,
-      outCount: restock
-          .where((p) => StockLevel.of(p.units) == StockLevel.out)
-          .length,
+      outCount: restock.where((p) => p.stockLevel == StockLevel.out).length,
     );
   }
 }

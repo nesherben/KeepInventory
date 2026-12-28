@@ -96,8 +96,10 @@ class _PackFormDialogState extends State<PackFormDialog> {
   /// componentes se muestran en línea y se recalculan al corregir.
   bool _showComponentErrors = false;
 
-  /// Stock del producto contando lo que ya está dentro del pack que se edita.
-  int _available(Product product) {
+  /// Stock del producto contando lo que ya está dentro del pack que se edita;
+  /// null = servicio, sin límite (PACK-011).
+  int? _available(Product product) {
+    if (product.isService) return null;
     final pack = widget.existingPack;
     if (pack == null) return product.units;
     final inPack = pack.items
@@ -106,12 +108,15 @@ class _PackFormDialogState extends State<PackFormDialog> {
     return product.units + inPack * pack.units;
   }
 
-  /// Packs que da para hacer con los componentes elegidos (nulo sin ellos).
+  /// Packs que da para hacer con los componentes elegidos (nulo sin límite:
+  /// ninguno, o solo servicios).
   int? get _maxUnits {
     int? max;
     for (final entry in selectedItems.entries) {
       if (entry.value <= 0) continue;
-      final possible = _available(entry.key) ~/ entry.value;
+      final available = _available(entry.key);
+      if (available == null) continue;
+      final possible = available ~/ entry.value;
       if (max == null || possible < max) max = possible;
     }
     return max;
@@ -122,7 +127,8 @@ class _PackFormDialogState extends State<PackFormDialog> {
     if (selectedItems.isEmpty) return context.l10n.packAddAtLeastOne;
     for (final entry in selectedItems.entries) {
       if (entry.value <= 0) continue;
-      if (entry.value * packUnits > _available(entry.key)) {
+      final available = _available(entry.key);
+      if (available != null && entry.value * packUnits > available) {
         return context.l10n.packInsufficientStock(
           entry.key.name,
           packUnits.toString(),
@@ -678,14 +684,17 @@ class _PackFormDialogState extends State<PackFormDialog> {
             overflow: TextOverflow.ellipsis,
           ),
           subtitle: Text(
-            context.l10n.packStockDetails(
-              effectiveAvailable.toString(),
-              neededTotal.toString(),
-            ),
+            effectiveAvailable == null
+                ? context.l10n.packServiceDetails
+                : context.l10n.packStockDetails(
+                    effectiveAvailable.toString(),
+                    neededTotal.toString(),
+                  ),
             style: TextStyle(
               fontSize: 11,
               // 💡 Lógica de color dinámica
-              color: neededTotal > effectiveAvailable
+              color:
+                  effectiveAvailable != null && neededTotal > effectiveAvailable
                   ? Theme.of(context).colorScheme.error
                   : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -702,7 +711,8 @@ class _PackFormDialogState extends State<PackFormDialog> {
                       )
                     : null,
                 onIncrement:
-                    ((qtyPerPack + 1) * parsedUnits) <= effectiveAvailable
+                    effectiveAvailable == null ||
+                        ((qtyPerPack + 1) * parsedUnits) <= effectiveAvailable
                     ? () => setState(
                         () => selectedItems[product] = qtyPerPack + 1,
                       )

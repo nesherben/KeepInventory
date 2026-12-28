@@ -35,6 +35,7 @@ class ProductRepositoryImpl implements ProductRepository {
       isActive: product.isActive,
       categoryId: product.categoryId,
       barcode: product.barcode,
+      isService: product.isService,
     );
     return await datasource.insertProduct(model);
   }
@@ -53,6 +54,7 @@ class ProductRepositoryImpl implements ProductRepository {
       isActive: product.isActive,
       categoryId: product.categoryId,
       barcode: product.barcode,
+      isService: product.isService,
     );
     return await datasource.updateProduct(model);
   }

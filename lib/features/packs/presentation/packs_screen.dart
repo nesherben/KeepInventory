@@ -178,9 +178,11 @@ class _PacksScreenState extends State<PacksScreen> {
   /// Avisa del primer componente sin stock para montar otra unidad de [pack];
   /// false si hay de todo. Un producto borrado cuenta como 0.
   bool _warnMissingComponent(Pack pack) {
-    final stock = {for (final p in _availableProducts) p.id: p.units};
+    final products = {for (final p in _availableProducts) p.id: p};
     for (final item in pack.items) {
-      final missing = item.quantity - (stock[item.productId] ?? 0);
+      final product = products[item.productId];
+      if (product?.isService ?? false) continue;
+      final missing = item.quantity - (product?.units ?? 0);
       if (missing <= 0) continue;
       AppAlerts.showError(
         context,

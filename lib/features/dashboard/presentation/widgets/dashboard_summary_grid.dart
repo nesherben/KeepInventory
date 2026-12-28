@@ -528,18 +528,18 @@ class DashboardSummaryGrid extends StatelessWidget {
               for (final p in today.restock)
                 summaryDetailRow(
                   p.name,
-                  StockLevel.of(p.units) == StockLevel.out
+                  p.stockLevel == StockLevel.out
                       ? l10n.outOfStock
                       : l10n.unitCount(p.units),
-                  rightColor: StockLevel.of(p.units) == StockLevel.out
+                  rightColor: p.stockLevel == StockLevel.out
                       ? colors.error
                       : AppColors.warningFor(Theme.of(context).brightness),
                   leading: Icon(
-                    StockLevel.of(p.units) == StockLevel.out
+                    p.stockLevel == StockLevel.out
                         ? Icons.remove_shopping_cart_outlined
                         : Icons.warning_amber_rounded,
                     size: 20,
-                    color: StockLevel.of(p.units) == StockLevel.out
+                    color: p.stockLevel == StockLevel.out
                         ? colors.error
                         : AppColors.warning,
                   ),

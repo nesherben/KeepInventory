@@ -16,6 +16,7 @@ class ProductModel extends Product {
     super.isActive,
     super.categoryId,
     super.barcode,
+    super.isService,
   });
 
   factory ProductModel.fromMap(Map<String, dynamic> map) {
@@ -31,6 +32,7 @@ class ProductModel extends Product {
       isActive: (map['is_active'] as int? ?? 1) == 1, // Lee de SQLite
       categoryId: map['category_id'] as int?,
       barcode: map['barcode'] as String?,
+      isService: (map['is_service'] as int? ?? 0) == 1,
     );
   }
 
@@ -38,7 +40,8 @@ class ProductModel extends Product {
     return {
       'id': id,
       'name': name,
-      'units': units,
+      // Un servicio no tiene stock: así nunca suma en el almacén (INV-016)
+      'units': isService ? 0 : units,
       'price': price,
       'cost': cost,
       'image_path': imagePath,
@@ -47,6 +50,7 @@ class ProductModel extends Product {
       'is_active': isActive ? 1 : 0,
       'category_id': categoryId,
       'barcode': barcode,
+      'is_service': isService ? 1 : 0,
     };
   }
 }

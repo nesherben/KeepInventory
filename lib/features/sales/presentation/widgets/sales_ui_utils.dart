@@ -29,7 +29,7 @@ Widget buildProductImage(Product product, {BoxFit fit = BoxFit.cover}) {
   return _buildImage(
     product.imageBytes,
     product.imagePath,
-    Icons.inventory,
+    product.isService ? Icons.handyman : Icons.inventory,
     fit,
     ValueKey('product-${product.id}'),
   );

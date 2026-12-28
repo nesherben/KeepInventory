@@ -14,6 +14,8 @@ import 'package:keepinventory/core/utils/app_numbers.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:keepinventory/l10n/app_localizations_ext.dart';
 
+import '../../../../core/shared_widgets/service_tag.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/average_cost.dart';
 import '../../domain/product.dart';
 import '../../data/product_model.dart';
@@ -33,6 +35,9 @@ class ProductFormDialog extends StatefulWidget {
   /// Nombres de las categorías por id (para mostrar la actual).
   final Map<int, String> categoryNames;
 
+  /// Unidades del producto que ya están dentro de packs montados.
+  final int packedUnits;
+
   /// Guarda el producto; el diálogo se cierra solo después.
   final Future<void> Function(ProductModel product, bool isEditing) onSave;
 
@@ -42,6 +47,7 @@ class ProductFormDialog extends StatefulWidget {
     required this.promotionsMap,
     required this.onSave,
     this.categoryNames = const {},
+    this.packedUnits = 0,
   });
 
   @override
@@ -61,6 +67,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
 
   late String _name;
   late int _units;
+
+  /// Servicio: sin stock, se vende sin límite (INV-016).
+  bool _isService = false;
   late double _price;
   late double _cost;
   int? _selectedPromotionId;
@@ -90,6 +99,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   String _amountText(double? value) =>
       value == null || value == 0.0 ? '' : context.amountInput(value);
 
+  /// Unidades con que se abre el formulario: vacías en un alta y en un
+  /// servicio, que no tiene (al pasarlo a producto hay que escribirlas).
+  String get _initialUnitsText {
+    final p = widget.productToEdit;
+    return p == null || p.isService ? '' : '${p.units}';
+  }
+
   /// true si algo difiere de como se abrió el formulario (CORE-021).
   bool _hasChanges() {
     final p = widget.productToEdit;
@@ -98,7 +114,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     return changed(_nameText, p?.name ?? '') ||
         changed(_priceText, _amountText(p?.price)) ||
         changed(_costText, _amountText(p?.cost)) ||
-        changed(_unitsText, p == null ? '' : '${p.units}') ||
+        changed(_unitsText, _initialUnitsText) ||
+        _isService != (p?.isService ?? false) ||
         _categoryId != _initialCategoryId ||
         _selectedPromotionId != p?.promotionId ||
         _selectedImageBytes != p?.imageBytes ||
@@ -115,6 +132,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     final p = widget.productToEdit;
     _name = p?.name ?? '';
     _units = p?.units ?? 0;
+    _isService = p?.isService ?? false;
     _price = p?.price ?? 0.0;
     _cost = p?.cost ?? 0.0;
     _selectedPromotionId = p?.promotionId;
@@ -176,6 +194,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   bool get _canAverage {
     final p = widget.productToEdit;
     return p != null &&
+        !_isService &&
         AverageCost.applies(
           oldUnits: p.units,
           oldCost: p.cost,
@@ -222,7 +241,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     return ProductModel(
       id: widget.productToEdit?.id,
       name: _name,
-      units: _units,
+      units: _isService ? 0 : _units,
+      isService: _isService,
       price: _price,
       cost: _average && _canAverage ? _effectiveCost! : _cost,
       imagePath: _oldImagePath,
@@ -275,6 +295,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       _autovalidate = AutovalidateMode.disabled;
       _name = '';
       _units = 0;
+      _isService = false;
       _price = 0;
       _cost = 0;
       _nameText = _priceText = _costText = _unitsText = null;
@@ -345,6 +366,77 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     return Padding(padding: const EdgeInsets.only(top: 6), child: hint);
   }
 
+  /// «Producto | Servicio», con lo que implica cada uno (INV-016).
+  Widget _buildTypeSelector() {
+    final colors = Theme.of(context).colorScheme;
+    final lost = widget.productToEdit?.units ?? 0;
+    final leavesService =
+        !_isService && (widget.productToEdit?.isService ?? false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          container: true,
+          label: context.l10n.itemTypeLabel,
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: false,
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: Text(context.l10n.itemTypeProduct),
+              ),
+              ButtonSegment(
+                value: true,
+                icon: const Icon(serviceIcon),
+                label: Text(context.l10n.itemTypeService),
+              ),
+            ],
+            selected: {_isService},
+            onSelectionChanged: (v) {
+              FeedbackService.select();
+              setState(() => _isService = v.first);
+            },
+          ),
+        ),
+        if (_isService) ...[
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.itemServiceHint,
+            style: TextStyle(fontSize: 13, color: colors.onSurfaceVariant),
+          ),
+          if (lost > 0) ...[
+            const SizedBox(height: 4),
+            _typeWarning(context.l10n.itemServiceUnitsLost(lost)),
+          ],
+        ],
+        if (leavesService && widget.packedUnits > 0) ...[
+          const SizedBox(height: 8),
+          _typeWarning(
+            context.l10n.itemServiceToProductPacks(widget.packedUnits),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _typeWarning(String text) => Row(
+    children: [
+      const Icon(
+        Icons.warning_amber_rounded,
+        size: 18,
+        color: AppColors.warning,
+      ),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+      ),
+    ],
+  );
+
   Widget _buildImagePicker() {
     final colors = Theme.of(context).colorScheme;
     return Center(
@@ -409,9 +501,12 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     return DiscardChangesGuard(
       hasChanges: _hasChanges,
       child: AdaptiveFormScaffold(
-        title: isEditing
-            ? context.l10n.productFormEditTitle
-            : context.l10n.productFormNewTitle,
+        title: switch ((isEditing, _isService)) {
+          (true, false) => context.l10n.productFormEditTitle,
+          (true, true) => context.l10n.serviceFormEditTitle,
+          (false, false) => context.l10n.productFormNewTitle,
+          (false, true) => context.l10n.serviceFormNewTitle,
+        },
         dialogWidth: dialogWidth,
         actions: [
           TextButton(
@@ -440,6 +535,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             // "Siguiente" en el teclado salta de campo; el último guarda.
             children: [
               wide(_buildImagePicker()),
+              wide(_buildTypeSelector()),
               field(
                 TextFormField(
                   initialValue: _name,
@@ -448,7 +544,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
-                    labelText: context.l10n.productName,
+                    labelText: _isService
+                        ? context.l10n.serviceName
+                        : context.l10n.productName,
                   ),
                   validator: (v) => v == null || v.trim().isEmpty
                       ? context.l10n.required
@@ -515,23 +613,25 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   ],
                 ),
               ),
-              field(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    UnitsFormField(
-                      label: context.l10n.unitsInStock,
-                      initialValue: isEditing ? '$_units' : '',
-                      textInputAction: TextInputAction.done,
-                      validator: (v) => _validateNumber(v, integer: true),
-                      onChanged: (v) => setState(() => _unitsText = v),
-                      onSaved: (v) => _units = AppNumbers.parseInt(v)!,
-                      onFieldSubmitted: (_) => _saveProduct(),
-                    ),
-                    _buildAverageSwitch(),
-                  ],
+              if (!_isService)
+                field(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      UnitsFormField(
+                        label: context.l10n.unitsInStock,
+                        // Al volver de «Servicio» se recupera lo escrito
+                        initialValue: _unitsText ?? _initialUnitsText,
+                        textInputAction: TextInputAction.done,
+                        validator: (v) => _validateNumber(v, integer: true),
+                        onChanged: (v) => setState(() => _unitsText = v),
+                        onSaved: (v) => _units = AppNumbers.parseInt(v)!,
+                        onFieldSubmitted: (_) => _saveProduct(),
+                      ),
+                      _buildAverageSwitch(),
+                    ],
+                  ),
                 ),
-              ),
               field(
                 DropdownButtonFormField<int?>(
                   initialValue: _selectedPromotionId,

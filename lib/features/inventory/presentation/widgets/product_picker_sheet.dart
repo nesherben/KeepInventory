@@ -214,7 +214,7 @@ Future<ProductOrCategory?> showProductOrCategoryPicker(
                               subtitle: Text(
                                 reason ??
                                     '${context.money(product.price)} · '
-                                        '${context.l10n.unitCount(product.units)}',
+                                        '${product.isService ? context.l10n.itemTypeService : context.l10n.unitCount(product.units)}',
                               ),
                               trailing: selected
                                   ? const Icon(Icons.check)

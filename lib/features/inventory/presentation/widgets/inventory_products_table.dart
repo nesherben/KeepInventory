@@ -128,7 +128,7 @@ class InventoryProductsTable extends StatelessWidget {
     final promotion = product.promotionId == null
         ? null
         : promotions[product.promotionId];
-    final outOfStock = StockLevel.of(product.units) == StockLevel.out;
+    final outOfStock = product.stockLevel == StockLevel.out;
 
     return DataRow(
       selected: selectedIds.contains(product.id),

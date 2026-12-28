@@ -32,6 +32,7 @@ class InventoryProductEditor {
     required this.repository,
     required this.promotions,
     required this.categories,
+    required this.packedUnits,
     required this.reloadProducts,
     required this.discardPendingStock,
   });
@@ -41,6 +42,9 @@ class InventoryProductEditor {
   final ProductRepositoryImpl repository;
   final Map<int, Promotion> Function() promotions;
   final Map<int, String> Function() categories;
+
+  /// Unidades de cada producto dentro de packs montados.
+  final Map<int, int> Function() packedUnits;
   final VoidCallback reloadProducts;
   final ValueChanged<int> discardPendingStock;
 
@@ -279,6 +283,7 @@ class InventoryProductEditor {
         productToEdit: productToEdit,
         promotionsMap: promotions(),
         categoryNames: categories(),
+        packedUnits: packedUnits()[productToEdit?.id] ?? 0,
         onSave: (productModel, isEditing) async {
           if (isEditing) {
             discardPendingStock(productModel.id!);
@@ -288,12 +293,15 @@ class InventoryProductEditor {
           }
           if (!dialogContext.mounted) return;
           reloadProducts();
-          AppAlerts.showSuccess(
-            dialogContext,
-            isEditing
-                ? dialogContext.l10n.productUpdated
-                : dialogContext.l10n.productCreated,
-          );
+          AppAlerts.showSuccess(dialogContext, switch ((
+            isEditing,
+            productModel.isService,
+          )) {
+            (true, false) => dialogContext.l10n.productUpdated,
+            (true, true) => dialogContext.l10n.serviceUpdated,
+            (false, false) => dialogContext.l10n.productCreated,
+            (false, true) => dialogContext.l10n.serviceCreated,
+          });
         },
       ),
     );

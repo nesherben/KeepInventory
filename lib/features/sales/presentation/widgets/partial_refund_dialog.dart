@@ -1,5 +1,6 @@
 import 'package:keepinventory/core/shared_widgets/form_fields.dart';
 
+import '../../../../core/shared_widgets/service_tag.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../../core/shared_widgets/adaptive_form.dart';
 
@@ -130,6 +131,7 @@ class _PartialRefundDialogState extends State<PartialRefundDialog> {
     return _buildRefundLine(
       context,
       title: item.productName ?? context.l10n.unknown,
+      isService: item.isService,
       summary:
           '${context.l10n.purchasedItemSummary(item.quantity.toString(), context.amount(item.quantity * item.historicalPrice * widget.sale.adjustmentFactor))}\n${context.l10n.salesRefundOriginalUnitPrice(context.amount(item.refundUnitPrice))}',
       value: _refundItemQuantities[item] ?? 0,
@@ -275,6 +277,7 @@ class _PartialRefundDialogState extends State<PartialRefundDialog> {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
+                if (item.isService) const ServiceTag(),
                 const SizedBox(height: 4),
                 Text(
                   context.l10n.purchasedItemSummary(
@@ -336,6 +339,7 @@ class _PartialRefundDialogState extends State<PartialRefundDialog> {
   Widget _buildRefundLine(
     BuildContext context, {
     required String title,
+    bool isService = false,
     required String summary,
     required int value,
     required int maxValue,
@@ -367,6 +371,7 @@ class _PartialRefundDialogState extends State<PartialRefundDialog> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (isService) const ServiceTag(),
                   const SizedBox(height: 4),
                   Text(
                     summary,

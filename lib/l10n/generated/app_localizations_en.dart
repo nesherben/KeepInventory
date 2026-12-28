@@ -4482,4 +4482,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get coachTicketsFilter =>
       'See everything together, only your fairs or only individual days.';
+
+  @override
+  String get itemTypeLabel => 'Item type';
+
+  @override
+  String get itemTypeProduct => 'Product';
+
+  @override
+  String get itemTypeService => 'Service';
+
+  @override
+  String get itemServiceHint =>
+      'No stock: sells without limit and never runs out.';
+
+  @override
+  String get inventoryFilterServices => 'Services';
+
+  @override
+  String get packAssembleUnlimited => 'Services only: no limit';
+
+  @override
+  String get packServiceDetails => 'Service: uses no stock';
+
+  @override
+  String itemServiceUnitsLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count units will be set to 0 when you save',
+      one: 'Its unit will be set to 0 when you save',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get serviceFormNewTitle => 'New service';
+
+  @override
+  String get serviceFormEditTitle => 'Edit service';
+
+  @override
+  String get serviceName => 'Service name';
+
+  @override
+  String get serviceCreated => '🎉 Service created successfully!';
+
+  @override
+  String get serviceUpdated => '✨ Service updated successfully!';
+
+  @override
+  String itemServiceToProductPacks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'It will become a product. The $count units already in packs won\'t return stock',
+      one: 'It will become a product. The unit already in packs won\'t return stock',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:keepinventory/core/utils/app_numbers.dart';
 
+import '../../../../core/shared_widgets/service_tag.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 
@@ -379,6 +380,7 @@ class _SaleTicketCard extends StatelessWidget {
                   item.productName ?? context.l10n.unknown,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
+                if (item.isService) const ServiceTag(),
                 if (hasDiscount && item.hasManualDiscount)
                   Text(
                     lineDiscountLabel(

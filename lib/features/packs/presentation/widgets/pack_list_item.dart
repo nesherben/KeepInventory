@@ -44,16 +44,19 @@ class _PackListItemState extends State<PackListItem> {
     (t, i) => t + (widget.products[i.productId]?.price ?? 0) * i.quantity,
   );
 
-  /// Cuántos packs más se pueden montar con el stock de los componentes.
-  int get _canAssemble {
+  /// Cuántos packs más se pueden montar con el stock de los componentes; null =
+  /// sin límite, solo lleva servicios (PACK-011).
+  int? get _canAssemble {
     if (widget.pack.items.isEmpty) return 0;
     var max = -1;
     for (final item in widget.pack.items) {
-      final units = widget.products[item.productId]?.units ?? 0;
+      final product = widget.products[item.productId];
+      if (product?.isService ?? false) continue;
+      final units = product?.units ?? 0;
       final possible = item.quantity <= 0 ? 0 : units ~/ item.quantity;
       if (max < 0 || possible < max) max = possible;
     }
-    return max < 0 ? 0 : max;
+    return max < 0 ? null : max;
   }
 
   void _toggle() {
@@ -156,7 +159,7 @@ class _PackListItemState extends State<PackListItem> {
                                 onDecrement: pack.units > 0
                                     ? () => widget.onQuickAdjust(pack, -1)
                                     : null,
-                                onIncrement: _canAssemble > 0
+                                onIncrement: (_canAssemble ?? 1) > 0
                                     ? () => widget.onQuickAdjust(pack, 1)
                                     : null,
                                 // La pantalla dice qué producto falta
@@ -262,10 +265,12 @@ class _PackListItemState extends State<PackListItem> {
           for (final item in widget.pack.items) _component(context, item),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            canAssemble > 0
+            canAssemble == null
+                ? context.l10n.packAssembleUnlimited
+                : canAssemble > 0
                 ? context.l10n.packCanAssemble(canAssemble)
                 : context.l10n.packCannotAssemble,
-            style: canAssemble > 0
+            style: (canAssemble ?? 1) > 0
                 ? muted
                 : muted.copyWith(color: colors.error),
           ),
@@ -278,6 +283,7 @@ class _PackListItemState extends State<PackListItem> {
     final colors = Theme.of(context).colorScheme;
     final product = widget.products[item.productId];
     final stock = product?.units ?? 0;
+    final isService = product?.isService ?? false;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -320,10 +326,12 @@ class _PackListItemState extends State<PackListItem> {
           const SizedBox(width: AppSpacing.sm),
           // En rojo si no da para otro pack
           Text(
-            context.l10n.packComponentStock(stock),
+            isService
+                ? context.l10n.itemTypeService
+                : context.l10n.packComponentStock(stock),
             style: TextStyle(
               fontSize: 12,
-              color: stock < item.quantity
+              color: !isService && stock < item.quantity
                   ? colors.error
                   : colors.onSurfaceVariant,
             ),

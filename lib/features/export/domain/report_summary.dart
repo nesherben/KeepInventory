@@ -366,7 +366,12 @@ class ReportSummary {
       for (final p in products)
         if (p.isActive) p,
     ];
-    int rank(Product p) => StockLevel.of(p.units) == StockLevel.ok ? 1 : 0;
+    // Los servicios, sin stock que vigilar, van al final
+    int rank(Product p) => p.isService
+        ? 2
+        : p.stockLevel == StockLevel.ok
+        ? 1
+        : 0;
     active.sort((a, b) {
       final byLevel = rank(a).compareTo(rank(b));
       if (byLevel != 0) return byLevel;
@@ -374,7 +379,7 @@ class ReportSummary {
       return (b.price * b.units).compareTo(a.price * a.units);
     });
     int count(StockLevel level) =>
-        active.where((p) => StockLevel.of(p.units) == level).length;
+        active.where((p) => p.stockLevel == level).length;
     return ReportStock(
       products: active,
       units: active.fold(0, (t, p) => t + math.max(0, p.units)),

@@ -35,7 +35,7 @@ class CartChange {
 /// Carrito de la caja: qué hay dentro, sus descuentos y cuánto suma.
 ///
 /// Reúne las reglas que tienen que cumplirse a la vez (SALES-002, 004, 013 y
-/// 014): nunca más unidades que stock, el total acordado y los descuentos de
+/// 014): nunca más unidades que stock (los servicios no tienen), el total acordado y los descuentos de
 /// línea no conviven, y el total acordado no sobrevive a un cambio de
 /// contenido. El precio se calcula una vez por cambio, no en cada lectura.
 class SaleCart {
@@ -97,7 +97,7 @@ class SaleCart {
   // ------------------------------------------------------------------
 
   CartChange addProduct(Product product) =>
-      _add(_products, product, stock: product.units);
+      _add(_products, product, stock: product.stockLimit);
 
   CartChange addPack(Pack pack) => _add(_packs, pack, stock: pack.units);
 
@@ -108,9 +108,10 @@ class SaleCart {
   CartChange removePack(Pack pack, {bool all = false}) =>
       _remove(_packs, pack, all: all);
 
-  CartChange _add<T>(Map<T, int> lines, T item, {required int stock}) {
+  /// [stock] null = sin límite (servicios, SALES-030).
+  CartChange _add<T>(Map<T, int> lines, T item, {required int? stock}) {
     final quantity = lines[item] ?? 0;
-    if (quantity >= stock) return CartChange.none;
+    if (stock != null && quantity >= stock) return CartChange.none;
     lines[item] = quantity + 1;
     return _contentChanged(lastUnit: quantity + 1 == stock);
   }
@@ -240,20 +241,21 @@ class SaleCart {
     void refill<T>(
       Map<T, int> lines,
       Map<int, int> wanted,
-      Iterable<({int? id, T item, int stock})> catalog,
+      Iterable<({int? id, T item, int? stock})> catalog,
     ) {
       lines.clear();
       for (final entry in catalog) {
         final quantity = wanted[entry.id];
         if (quantity == null) continue;
-        final kept = quantity < entry.stock ? quantity : entry.stock;
+        final stock = entry.stock;
+        final kept = stock == null || quantity < stock ? quantity : stock;
         if (kept != quantity) clamped = true;
         if (kept > 0) lines[entry.item] = kept;
       }
     }
 
     refill(_products, wantedProducts, [
-      for (final p in products) (id: p.id, item: p, stock: p.units),
+      for (final p in products) (id: p.id, item: p, stock: p.stockLimit),
     ]);
     refill(_packs, wantedPacks, [
       for (final p in packs) (id: p.id, item: p, stock: p.units),

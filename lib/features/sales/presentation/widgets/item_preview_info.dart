@@ -7,6 +7,7 @@ import 'package:keepinventory/l10n/app_localizations_ext.dart';
 import '../../../../core/shared_widgets/adaptive_form.dart';
 import '../../../../core/shared_widgets/app_dialogs.dart';
 import '../../../../core/shared_widgets/app_ui.dart';
+import '../../../../core/shared_widgets/service_tag.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../inventory/domain/inventory_view.dart';
 import '../../../promotions/domain/combo_marks.dart';
@@ -32,7 +33,9 @@ class ItemPreviewData {
 
   /// Precio de una unidad.
   final double price;
-  final int stock;
+
+  /// Null = servicio, sin límite (SALES-030).
+  final int? stock;
 
   /// Unidades en el carrito y lo que cuestan, con ofertas y descuentos.
   final int quantity;
@@ -47,7 +50,13 @@ class ItemPreviewData {
   /// Productos de un pack, con las unidades que lleva cada uno.
   final List<({String name, int quantity})> contents;
 
-  int get available => math.max(0, stock - quantity);
+  bool get outOfStock => (stock ?? 1) <= 0;
+
+  /// Las que quedan por añadir; null = sin límite.
+  int? get available {
+    final stock = this.stock;
+    return stock == null ? null : math.max(0, stock - quantity);
+  }
 }
 
 /// Vista previa de un artículo de la caja (SALES-021): panel inferior en el
@@ -299,8 +308,9 @@ class _ItemPreviewState extends State<ItemPreview> {
   Widget _buildHeading(BuildContext context, ItemPreviewData data) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final out = data.stock <= 0;
-    final low = StockLevel.of(data.available) != StockLevel.ok;
+    final out = data.outOfStock;
+    final available = data.available;
+    final low = available != null && StockLevel.of(available) != StockLevel.ok;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -334,35 +344,38 @@ class _ItemPreviewState extends State<ItemPreview> {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.inventory_2_outlined,
-                        size: 16,
-                        color: out
-                            ? colors.error
-                            : low
-                            ? AppColors.warning
-                            : colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        out
-                            ? context.l10n.outOfStock
-                            : context.l10n.unitsRemaining(data.available),
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: low ? FontWeight.bold : FontWeight.w500,
+                  if (available == null)
+                    const ServiceTag(fontSize: 14)
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.inventory_2_outlined,
+                          size: 16,
                           color: out
                               ? colors.error
                               : low
-                              ? colors.onSurface
+                              ? AppColors.warning
                               : colors.onSurfaceVariant,
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: 5),
+                        Text(
+                          out
+                              ? context.l10n.outOfStock
+                              : context.l10n.unitsRemaining(available),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: low ? FontWeight.bold : FontWeight.w500,
+                            color: out
+                                ? colors.error
+                                : low
+                                ? colors.onSurface
+                                : colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ],
@@ -446,7 +459,7 @@ class _ItemPreviewState extends State<ItemPreview> {
   Widget _buildCartBar(BuildContext context, ItemPreviewData data) {
     final colors = Theme.of(context).colorScheme;
     final inCart = data.quantity > 0;
-    final out = data.stock <= 0;
+    final out = data.outOfStock;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 260);
@@ -478,7 +491,7 @@ class _ItemPreviewState extends State<ItemPreview> {
 
   Widget _buildAdd(BuildContext context, ItemPreviewData data) {
     final colors = Theme.of(context).colorScheme;
-    final out = data.stock <= 0;
+    final out = data.outOfStock;
     final color = out ? colors.onSurfaceVariant : colors.onPrimary;
     final style = TextStyle(
       fontSize: 16,
@@ -604,7 +617,7 @@ class _ItemPreviewState extends State<ItemPreview> {
           Icons.add,
           context.l10n.increaseOneTooltip,
           _add,
-          off: data.available <= 0,
+          off: (data.available ?? 1) <= 0,
           filled: true,
         ),
       ],

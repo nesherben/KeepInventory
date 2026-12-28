@@ -148,6 +148,8 @@ class HistoryRecorder {
       'category_id': categoryId,
       'promotion_id': promotionId,
       'barcode': r['barcode'],
+      // Null en un producto: así su alta no anota un tipo que es el normal
+      'is_service': r['is_service'] == 1 ? 1 : null,
       ChangeTracking.imageField: _imageHash(r['image_bytes']),
       // Nombres resueltos AHORA: si la categoría o la promoción se borra justo
       // después, la entrada sigue diciendo cómo se llamaba

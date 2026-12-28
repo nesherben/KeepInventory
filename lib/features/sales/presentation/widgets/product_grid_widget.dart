@@ -137,9 +137,9 @@ class _ProductGridWidgetState extends State<ProductGridWidget> {
           image: buildProductImage(product),
           name: product.name,
           price: product.price,
-          stock: product.units,
+          stock: product.stockLimit,
           quantityInCart: qtyInCart,
-          onTap: product.units > 0
+          onTap: product.isService || product.units > 0
               ? () => onAddToCart(product)
               : () => AppAlerts.showError(
                   context,
@@ -154,7 +154,8 @@ class _ProductGridWidgetState extends State<ProductGridWidget> {
           },
           highlight:
               product.id == widget.focusedProductId ||
-              (product.units > 0 && missingProductIds.contains(product.id)),
+              ((product.isService || product.units > 0) &&
+                  missingProductIds.contains(product.id)),
         );
       },
     );

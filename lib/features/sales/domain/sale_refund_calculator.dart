@@ -343,6 +343,7 @@ class SaleRefundCalculator {
             promoThreshold: d.from.promoThreshold,
             promoDiscount: d.from.promoDiscount,
             saleComboId: d.comboId,
+            isService: d.from.isService,
             // El descuento manual sobrevive a la devolución parcial: el
             // porcentaje igual; el importe, en proporción a lo que queda
             manualDiscountType: d.from.manualDiscountType,

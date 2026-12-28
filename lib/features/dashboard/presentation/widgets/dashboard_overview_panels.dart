@@ -147,12 +147,10 @@ class DashboardOverviewPanels extends StatelessWidget {
         for (final p in lowStock)
           row(
             p.name,
-            StockLevel.of(p.units) == StockLevel.out
+            p.stockLevel == StockLevel.out
                 ? l10n.outOfStock
                 : l10n.unitCount(p.units),
-            rightColor: StockLevel.of(p.units) == StockLevel.out
-                ? colors.error
-                : null,
+            rightColor: p.stockLevel == StockLevel.out ? colors.error : null,
           ),
       ],
     );

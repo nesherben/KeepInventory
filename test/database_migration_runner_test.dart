@@ -18,7 +18,8 @@ void main() {
       DatabaseMigrationRunner.saleHiddenAlter,
       ...DatabaseMigrationRunner.saleCostAlters,
       ...DatabaseMigrationRunner.saleCostBackfill,
-        ...DatabaseMigrationRunner.barcodeStatements,
+      ...DatabaseMigrationRunner.barcodeStatements,
+      ...DatabaseMigrationRunner.serviceStatements,
     ];
     const fairStatements = [
       DatabaseSchemaCreator.fairsTable,
@@ -131,6 +132,7 @@ void main() {
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
         ...DatabaseMigrationRunner.barcodeStatements,
+        ...DatabaseMigrationRunner.serviceStatements,
       ]);
     });
 
@@ -152,6 +154,7 @@ void main() {
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
         ...DatabaseMigrationRunner.barcodeStatements,
+        ...DatabaseMigrationRunner.serviceStatements,
       ]);
     });
 
@@ -172,6 +175,7 @@ void main() {
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
         ...DatabaseMigrationRunner.barcodeStatements,
+        ...DatabaseMigrationRunner.serviceStatements,
       ]);
     });
 
@@ -191,6 +195,7 @@ void main() {
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
         ...DatabaseMigrationRunner.barcodeStatements,
+        ...DatabaseMigrationRunner.serviceStatements,
       ]);
     });
 
@@ -221,6 +226,7 @@ void main() {
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
         ...DatabaseMigrationRunner.barcodeStatements,
+        ...DatabaseMigrationRunner.serviceStatements,
       ]);
     });
 
@@ -238,6 +244,7 @@ void main() {
         ...DatabaseMigrationRunner.saleCostAlters,
         ...DatabaseMigrationRunner.saleCostBackfill,
         ...DatabaseMigrationRunner.barcodeStatements,
+        ...DatabaseMigrationRunner.serviceStatements,
       ]);
     });
 
@@ -264,7 +271,7 @@ void main() {
       );
     });
 
-    test('adds only barcodes from version 23', () async {
+    test('adds barcodes and services from version 23', () async {
       final statements = <String>[];
 
       await DatabaseMigrationRunner.upgrade(
@@ -273,7 +280,10 @@ void main() {
         query: (_) async => [],
       );
 
-      expect(statements, DatabaseMigrationRunner.barcodeStatements);
+      expect(statements, [
+        ...DatabaseMigrationRunner.barcodeStatements,
+        ...DatabaseMigrationRunner.serviceStatements,
+      ]);
     });
 
     test('ignores barcode columns already existing', () async {
@@ -291,11 +301,33 @@ void main() {
       expect(statements, DatabaseSchemaCreator.barcodeIndexes);
     });
 
-    test('runs nothing for version 24', () async {
+    test('adds only the service marks from version 24', () async {
       final statements = <String>[];
 
       await DatabaseMigrationRunner.upgrade(
         oldVersion: 24,
+        execute: (sql) async => statements.add(sql),
+        query: (_) async => [],
+      );
+
+      expect(statements, DatabaseMigrationRunner.serviceStatements);
+    });
+
+    test('service marks ignore only an existing column', () async {
+      Future<void> run(String message) => DatabaseMigrationRunner.upgrade(
+        oldVersion: 24,
+        execute: (_) async => throw StateError(message),
+        query: (_) async => [],
+      );
+      await run('duplicate column name: is_service');
+      await expectLater(run('disk I/O error'), throwsStateError);
+    });
+
+    test('runs nothing for version 25', () async {
+      final statements = <String>[];
+
+      await DatabaseMigrationRunner.upgrade(
+        oldVersion: 25,
         execute: (sql) async => statements.add(sql),
         query: (_) async => [],
       );

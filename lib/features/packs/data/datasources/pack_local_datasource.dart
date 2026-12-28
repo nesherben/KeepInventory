@@ -1,11 +1,14 @@
 import 'dart:typed_data'; // 💡 IMPORTANTE: Necesario para Uint8List
 
+import 'dart:math' as math;
+
 import 'package:sqflite/sqflite.dart';
 
 import '../../../../core/database/database_helper.dart';
 import '../../../history/data/history_recorder.dart';
 import '../../../history/domain/change_entry.dart';
 import '../../domain/pack.dart';
+import '../pack_stock.dart';
 
 class PackLocalDatasource {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
@@ -85,7 +88,8 @@ class PackLocalDatasource {
 
         final totalDeduction = item.quantity * pack.units;
         await txn.rawUpdate(
-          'UPDATE products SET units = units - ? WHERE id = ?',
+          'UPDATE products SET units = units - ? '
+          'WHERE id = ? AND is_service = 0',
           [totalDeduction, item.productId],
         );
       }
@@ -111,10 +115,22 @@ class PackLocalDatasource {
       final storedUnits = stored.isEmpty
           ? 0
           : stored.first['units'] as int? ?? 0;
-      for (final item in await _componentsOf(txn, oldPack.id)) {
+      final unstocked = <int, int>{};
+      for (final item in await PackStock.componentsOf(txn, oldPack.id)) {
+        final held = item.quantity * storedUnits;
+        // Si de este componente no cambia nada, su cuenta se queda igual
+        final same =
+            newPack.units == storedUnits &&
+            newPack.items.any(
+              (i) =>
+                  i.productId == item.productId && i.quantity == item.quantity,
+            );
+        final free = same ? item.unstocked : math.min(item.unstocked, held);
+        unstocked[item.productId] = free;
         await txn.rawUpdate(
-          'UPDATE products SET units = units + ? WHERE id = ?',
-          [item.quantity * storedUnits, item.productId],
+          'UPDATE products SET units = units + ? '
+          'WHERE id = ? AND is_service = 0',
+          [math.max(0, held - free), item.productId],
         );
       }
 
@@ -143,15 +159,22 @@ class PackLocalDatasource {
 
       // 4. Insertar nuevos componentes y descontar el nuevo stock requerido
       for (var newItem in newPack.items) {
+        final free = unstocked[newItem.productId] ?? 0;
         await txn.insert('pack_items', {
           'pack_id': oldPack.id,
           'product_id': newItem.productId,
           'quantity': newItem.quantity,
+          'unstocked': free,
         });
 
-        final totalDeduction = newItem.quantity * newPack.units;
+        // Lo que se montó sin gastar stock tampoco se cobra ahora
+        final totalDeduction = math.max(
+          0,
+          newItem.quantity * newPack.units - free,
+        );
         await txn.rawUpdate(
-          'UPDATE products SET units = units - ? WHERE id = ?',
+          'UPDATE products SET units = units - ? '
+          'WHERE id = ? AND is_service = 0',
           [totalDeduction, newItem.productId],
         );
       }
@@ -165,19 +188,6 @@ class PackLocalDatasource {
       }
     });
   }
-
-  Future<List<({int productId, int quantity})>> _componentsOf(
-    Transaction txn,
-    int? packId,
-  ) async => [
-    for (final row in await txn.query(
-      'pack_items',
-      columns: ['product_id', 'quantity'],
-      where: 'pack_id = ?',
-      whereArgs: [packId],
-    ))
-      (productId: row['product_id'] as int, quantity: row['quantity'] as int),
-  ];
 
   /// Monta (+1) o desmonta (−1) una unidad con las cantidades de la BD: dos
   /// toques seguidos son dos operaciones, aunque la lista no se haya
@@ -196,17 +206,24 @@ class PackLocalDatasource {
           [packId],
         );
         if (changed == 0) return false;
-        for (final item in await _componentsOf(txn, packId)) {
-          if (!assemble) {
-            await txn.rawUpdate(
-              'UPDATE products SET units = units + ? WHERE id = ?',
-              [item.quantity, item.productId],
-            );
-            continue;
-          }
+        final row = await txn.query(
+          'packs',
+          columns: ['units'],
+          where: 'id = ?',
+          whereArgs: [packId],
+        );
+        final units = row.first['units'] as int;
+        if (!assemble) {
+          await PackStock.release(txn, packId, packs: 1, held: units + 1);
+          return true;
+        }
+        for (final item in await PackStock.componentsOf(txn, packId)) {
+          await PackStock.clampTo(txn, item, held: units - 1);
+          // Un servicio no limita ni gasta, pero tiene que seguir existiendo
           final taken = await txn.rawUpdate(
-            'UPDATE products SET units = units - ? '
-            'WHERE id = ? AND is_active = 1 AND units >= ?',
+            'UPDATE products SET '
+            'units = CASE WHEN is_service = 1 THEN 0 ELSE units - ? END '
+            'WHERE id = ? AND is_active = 1 AND (is_service = 1 OR units >= ?)',
             [item.quantity, item.productId, item.quantity],
           );
           // Lanzar deshace también lo ya descontado
@@ -236,13 +253,7 @@ class PackLocalDatasource {
       if (rows.isEmpty) return;
       final packUnits = rows.first['units'] as int? ?? 0;
       // Devolver los componentes no vendidos al almacén principal
-      for (var item in pack.items) {
-        final totalReturn = item.quantity * packUnits;
-        await txn.rawUpdate(
-          'UPDATE products SET units = units + ? WHERE id = ?',
-          [totalReturn, item.productId],
-        );
-      }
+      await PackStock.release(txn, pack.id!, packs: packUnits, held: packUnits);
       // Borrado lógico: ventas, devoluciones y beneficio conservan el pack
       await txn.update(
         'packs',

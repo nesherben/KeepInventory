@@ -2611,5 +2611,33 @@
   "offerUnknown": "Oferta borrada",
   "historyNoFairs": "Aún no hay tickets en ninguna feria.",
   "historyNoLooseDays": "No hay días sueltos: todos los tickets están en una feria.",
-  "coachTicketsFilter": "Mira todo junto, solo tus ferias o solo los días sueltos."
+  "coachTicketsFilter": "Mira todo junto, solo tus ferias o solo los días sueltos.",
+  "itemTypeLabel": "Tipo de artículo",
+  "itemTypeProduct": "Producto",
+  "itemTypeService": "Servicio",
+  "itemServiceHint": "Sin stock: se vende sin límite y no se gasta.",
+  "inventoryFilterServices": "Servicios",
+  "packAssembleUnlimited": "Solo lleva servicios: sin límite",
+  "packServiceDetails": "Servicio: no gasta stock",
+  "itemServiceUnitsLost": "{count, plural, =1{La unidad que tiene pasará a 0 al guardar} other{Sus {count} unidades pasarán a 0 al guardar}}",
+  "@itemServiceUnitsLost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serviceFormNewTitle": "Nuevo servicio",
+  "serviceFormEditTitle": "Editar servicio",
+  "serviceName": "Nombre del servicio",
+  "serviceCreated": "🎉 ¡Servicio creado con éxito!",
+  "serviceUpdated": "✨ ¡Servicio actualizado con éxito!",
+  "itemServiceToProductPacks": "{count, plural, =1{Pasará a ser un producto. La unidad que ya hay en packs no devolverá stock} other{Pasará a ser un producto. Las {count} unidades que ya hay en packs no devolverán stock}}",
+  "@itemServiceToProductPacks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

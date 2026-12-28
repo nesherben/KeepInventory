@@ -260,11 +260,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       sales.sort((a, b) => b.date.compareTo(a.date));
       final products = await ProductRepositoryImpl(ProductLocalDatasource())
           .getProducts();
-      final low =
-          products
-              .where((p) => StockLevel.of(p.units) != StockLevel.ok)
-              .toList()
-            ..sort((a, b) => a.units.compareTo(b.units));
+      final low = products.where((p) => p.stockLevel != StockLevel.ok).toList()
+        ..sort((a, b) => a.units.compareTo(b.units));
 
       if (!mounted) return;
       setState(() {

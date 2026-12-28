@@ -17,6 +17,11 @@ enum StockLevel {
   }
 }
 
+/// Nivel de stock de un artículo: un servicio nunca se agota (INV-016).
+extension ProductStock on Product {
+  StockLevel get stockLevel => isService ? StockLevel.ok : StockLevel.of(units);
+}
+
 /// Margen por unidad (precio − coste) y en % sobre el precio de venta.
 extension ProductMargin on Product {
   double get marginAmount => price - cost;
@@ -26,7 +31,7 @@ extension ProductMargin on Product {
 }
 
 /// Filtros rápidos del inventario.
-enum InventoryFilter { all, lowStock, outOfStock, withPromotion }
+enum InventoryFilter { all, lowStock, outOfStock, withPromotion, services }
 
 /// Criterios de orden de la tabla.
 enum InventorySort { name, units, price, cost, margin }
@@ -38,19 +43,22 @@ class InventorySummary {
     required this.units,
     required this.lowStock,
     required this.outOfStock,
+    this.services = 0,
   });
 
   final int products;
   final int units;
   final int lowStock;
   final int outOfStock;
+  final int services;
 
   factory InventorySummary.of(Iterable<Product> products) {
-    var units = 0, low = 0, out = 0, count = 0;
+    var units = 0, low = 0, out = 0, count = 0, services = 0;
     for (final p in products) {
       count++;
+      if (p.isService) services++;
       units += p.units > 0 ? p.units : 0;
-      switch (StockLevel.of(p.units)) {
+      switch (p.stockLevel) {
         case StockLevel.low:
           low++;
         case StockLevel.out:
@@ -64,6 +72,7 @@ class InventorySummary {
       units: units,
       lowStock: low,
       outOfStock: out,
+      services: services,
     );
   }
 }
@@ -90,10 +99,11 @@ abstract final class InventoryView {
       if (categoryId != null && p.categoryId != categoryId) return false;
       return switch (filter) {
         InventoryFilter.all => true,
-        InventoryFilter.lowStock => StockLevel.of(p.units) == StockLevel.low,
-        InventoryFilter.outOfStock => StockLevel.of(p.units) == StockLevel.out,
+        InventoryFilter.lowStock => p.stockLevel == StockLevel.low,
+        InventoryFilter.outOfStock => p.stockLevel == StockLevel.out,
         InventoryFilter.withPromotion =>
           p.promotionId != null && validPromotionIds.contains(p.promotionId),
+        InventoryFilter.services => p.isService,
       };
     }).toList();
 
@@ -106,6 +116,10 @@ abstract final class InventoryView {
           final pa = a.marginPercent, pb = b.marginPercent;
           if (pa == null && pb != null) return 1;
           if (pb == null && pa != null) return -1;
+        }
+        // Un servicio no tiene unidades que comparar: siempre al final
+        if (sort == InventorySort.units && a.isService != b.isService) {
+          return a.isService ? 1 : -1;
         }
         final primary = switch (sort) {
           InventorySort.name => compareNames(a.name, b.name),

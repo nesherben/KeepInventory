@@ -1389,5 +1389,19 @@
   "offerUnknown": "Deleted offer",
   "historyNoFairs": "No tickets in any fair yet.",
   "historyNoLooseDays": "No individual days: every ticket is in a fair.",
-  "coachTicketsFilter": "See everything together, only your fairs or only individual days."
+  "coachTicketsFilter": "See everything together, only your fairs or only individual days.",
+  "itemTypeLabel": "Item type",
+  "itemTypeProduct": "Product",
+  "itemTypeService": "Service",
+  "itemServiceHint": "No stock: sells without limit and never runs out.",
+  "inventoryFilterServices": "Services",
+  "packAssembleUnlimited": "Services only: no limit",
+  "packServiceDetails": "Service: uses no stock",
+  "itemServiceUnitsLost": "{count, plural, =1{Its unit will be set to 0 when you save} other{Its {count} units will be set to 0 when you save}}",
+  "serviceFormNewTitle": "New service",
+  "serviceFormEditTitle": "Edit service",
+  "serviceName": "Service name",
+  "serviceCreated": "🎉 Service created successfully!",
+  "serviceUpdated": "✨ Service updated successfully!",
+  "itemServiceToProductPacks": "{count, plural, =1{It will become a product. The unit already in packs won't return stock} other{It will become a product. The {count} units already in packs won't return stock}}"
 }

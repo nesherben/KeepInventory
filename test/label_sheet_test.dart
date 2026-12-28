@@ -30,6 +30,17 @@ void main() {
       'k:3': 2,
     });
     expect(LabelSheet.oneEach([taza], [regalo]), {'p:1': 1, 'k:3': 1});
+    // Un servicio no tiene unidades que contar
+    final grabado = Product(
+      id: 9,
+      name: 'Grabado',
+      units: 0,
+      price: 5,
+      cost: 1,
+      isService: true,
+    );
+    expect(LabelSheet.byStock([grabado], const []), {'p:9': 0});
+    expect(LabelSheet.oneEach([grabado], const []), {'p:9': 1});
   });
 
   test('items usa el código propio o el interno', () {

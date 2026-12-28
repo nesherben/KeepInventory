@@ -4,6 +4,7 @@ import 'package:keepinventory/core/utils/app_numbers.dart';
 
 import '../../../../core/shared_widgets/app_ui.dart';
 import '../../../../core/shared_widgets/auto_scroll_text.dart';
+import '../../../../core/shared_widgets/service_tag.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../inventory/domain/inventory_view.dart';
 
@@ -31,7 +32,9 @@ class CatalogTile extends StatelessWidget {
   final Widget image;
   final String name;
   final double price;
-  final int stock;
+
+  /// Unidades disponibles; null = servicio, sin stock (SALES-030).
+  final int? stock;
   final int quantityInCart;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
@@ -45,7 +48,7 @@ class CatalogTile extends StatelessWidget {
   final bool highlight;
 
   bool get _inCart => quantityInCart > 0;
-  bool get _outOfStock => stock <= 0;
+  bool get _outOfStock => (stock ?? 1) <= 0;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +151,8 @@ class CatalogTile extends StatelessWidget {
 
   Widget _buildImage(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final lowStock = StockLevel.of(stock) == StockLevel.low;
+    final stock = this.stock;
+    final lowStock = stock != null && StockLevel.of(stock) == StockLevel.low;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -156,7 +160,7 @@ class CatalogTile extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           ColoredBox(color: colors.surfaceContainerHighest, child: image),
-          // Stock disponible
+          // Stock disponible, o el icono de servicio
           Positioned(
             top: 6,
             right: 6,
@@ -171,20 +175,31 @@ class CatalogTile extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.inventory_2_outlined,
-                    size: 11,
-                    color: lowStock ? Colors.black87 : colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    '$stock',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: lowStock ? Colors.black87 : colors.onSurface,
+                  if (stock == null)
+                    Icon(
+                      serviceIcon,
+                      size: 14,
+                      color: colors.primary,
+                      semanticLabel: context.l10n.itemTypeService,
+                    )
+                  else ...[
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      size: 11,
+                      color: lowStock
+                          ? Colors.black87
+                          : colors.onSurfaceVariant,
                     ),
-                  ),
+                    const SizedBox(width: 3),
+                    Text(
+                      '$stock',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: lowStock ? Colors.black87 : colors.onSurface,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -30,6 +30,7 @@ abstract final class ChangeTracking {
       'category_id',
       'promotion_id',
       'barcode',
+      'is_service',
       imageField,
     ],
     ChangeEntity.category: ['name'],
