@@ -90,7 +90,6 @@ class _PlayPromoDialog extends StatelessWidget {
           perk(Icons.palette_outlined, l10n.playPromoColors),
           perk(Icons.volume_up_outlined, l10n.playPromoSounds),
           perk(Icons.payments_outlined, l10n.playPromoPayments),
-          perk(Icons.bug_report_outlined, l10n.playPromoReportProblem),
           perk(Icons.favorite_outline, l10n.playPromoSupport),
           if (!live) ...[
             const SizedBox(height: 8),

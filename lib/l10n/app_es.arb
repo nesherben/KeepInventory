@@ -1583,8 +1583,6 @@
   "photoAccessDenied": "KeepInventory no tiene permiso para usar la cámara o las fotos. Puedes darlo en Ajustes > Aplicaciones > KeepInventory > Permisos.",
   "photoPickFailed": "No se pudo cargar la foto. Prueba otra vez.",
   "drawerReportProblem": "Informar de un problema",
-  "supportReportDescribe": "Cuéntanos qué estabas haciendo y qué pasó:",
-  "supportReportTechnical": "Datos técnicos (no los borres, ayudan a encontrar el fallo):",
   "paymentCard": "Tarjeta",
   "navSettings": "Ajustes",
   "navSettingsSubtitle": "Tema, colores, pagos y sonido",
@@ -2251,7 +2249,6 @@
   "playPromoColors": "Elige el color de la app",
   "playPromoSounds": "Sonidos al tocar y al cobrar",
   "playPromoPayments": "Elige los métodos de pago de la caja",
-  "playPromoReportProblem": "Avísanos de un fallo desde el menú",
   "exportTickets": "Tickets",
   "exportPaperSection": "Papel de los tickets",
   "exportPaperA4": "A4, varios por hoja",
@@ -2639,5 +2636,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "drawerRateApp": "Valorar la app",
+  "drawerReportShort": "Informar"
 }

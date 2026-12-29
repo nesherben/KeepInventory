@@ -2778,14 +2778,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawerReportProblem => 'Report a problem';
 
   @override
-  String get supportReportDescribe =>
-      'Tell us what you were doing and what happened:';
-
-  @override
-  String get supportReportTechnical =>
-      'Technical details (please keep them, they help find the problem):';
-
-  @override
   String get paymentCard => 'Card';
 
   @override
@@ -3825,9 +3817,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playPromoPayments => 'Choose the payment methods at checkout';
 
   @override
-  String get playPromoReportProblem => 'Report a problem from the menu';
-
-  @override
   String get exportTickets => 'Tickets';
 
   @override
@@ -4542,4 +4531,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get drawerRateApp => 'Rate the app';
+
+  @override
+  String get drawerReportShort => 'Report';
 }

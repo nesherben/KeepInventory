@@ -64,6 +64,12 @@ class AppDrawer extends StatelessWidget {
     'https://github.com/nesherben/KeepInventory',
   );
 
+  /// Incidencias del repositorio público, para informar de un problema
+  /// (solo en la versión de GitHub, CORE-041).
+  static final issuesUrl = Uri.parse(
+    'https://github.com/nesherben/KeepInventory/issues',
+  );
+
   /// Política de privacidad pública (Google Play exige enlazarla en la app).
   static final privacyUrl = Uri.parse(
     'https://github.com/nesherben/KeepInventory/blob/main/PRIVACY.md',
@@ -399,9 +405,9 @@ class AppMenu extends StatelessWidget {
 }
 
 /// Pie del menú, fijo abajo (en pantallas bajas, tras las opciones). En GitHub: autoría y, en fila, código, versión de
-/// Google Play y donación. En las dos versiones: enlace a la política de
-/// privacidad (Google Play exige enlazarla dentro de la app). En Play solo
-/// queda ese enlace: la app es de pago (ni GitHub ni donaciones).
+/// Google Play, incidencias de GitHub y donación. En las dos versiones: enlace a la política de
+/// privacidad (Google Play exige enlazarla dentro de la app). En Play lo
+/// acompaña valorar la app: es de pago (ni GitHub ni donaciones).
 class _DrawerFooter extends StatelessWidget {
   const _DrawerFooter();
 
@@ -474,7 +480,7 @@ class _DrawerFooter extends StatelessWidget {
                     privacy,
                   ],
                 ),
-                // Código, versión de Google Play y donación
+                // Código, versión de Google Play, incidencias y donación
                 Row(
                   children: [
                     _FooterButton(
@@ -491,6 +497,13 @@ class _DrawerFooter extends StatelessWidget {
                           ? l10n.playPromoLiveTitle
                           : l10n.playPromoSoonTitle,
                       onPressed: () => PlayPromo.show(context),
+                    ),
+                    const SizedBox(width: 6),
+                    _FooterButton(
+                      icon: Icons.bug_report_outlined,
+                      label: l10n.drawerReportShort,
+                      tooltip: l10n.drawerReportProblem,
+                      onPressed: () => _open(context, AppDrawer.issuesUrl),
                     ),
                     const SizedBox(width: 6),
                     _FooterButton(
@@ -521,7 +534,7 @@ class _DrawerFooter extends StatelessWidget {
   }
 }
 
-/// Botón compacto del pie: icono y texto corto, con la descripción completa
+/// Botón compacto del pie: icono sobre texto corto (caben cuatro), con la descripción completa
 /// como tooltip.
 class _FooterButton extends StatelessWidget {
   const _FooterButton({
@@ -541,17 +554,26 @@ class _FooterButton extends StatelessWidget {
     child: Tooltip(
       message: tooltip,
       child: SizedBox(
-        height: 36,
-        child: FilledButton.tonalIcon(
+        height: 46,
+        child: FilledButton.tonal(
           style: FilledButton.styleFrom(
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
             textStyle: const TextStyle(fontSize: 12.5),
           ),
           onPressed: onPressed,
-          icon: Icon(icon, size: 18),
-          label: Text(label, maxLines: 1, overflow: TextOverflow.fade),
+          // Con letra grande se encoge en vez de cortarse
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [Icon(icon, size: 18), Text(label, maxLines: 1)],
+            ),
+          ),
         ),
       ),
     ),

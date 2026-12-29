@@ -245,6 +245,12 @@ La app sigue el idioma del móvil: español (`lib/l10n/app_es.arb`) e inglés (`
 
 ---
 
+## 🐞 Informar de un problema
+
+Cuéntalo en las [incidencias del repositorio](https://github.com/nesherben/KeepInventory/issues) (también desde el botón **Informar**, al final del menú lateral). Hace falta una cuenta de GitHub, y lo que escribas es público: no incluyas datos de tu negocio.
+
+---
+
 ## ☕ Donaciones
 
 Si la app te resulta útil, puedes invitarme a un café ☕ (también desde el botón al final del menú lateral de la app).

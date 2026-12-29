@@ -43,7 +43,6 @@ import 'features/tutorial/presentation/tutorial_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await _start();
 }
 

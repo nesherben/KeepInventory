@@ -13,6 +13,11 @@ import 'package:keepinventory/l10n/generated/app_localizations.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+// Solo para simular la apertura de enlaces; llega con url_launcher
+// ignore: depend_on_referenced_packages
+import 'package:url_launcher_platform_interface/link.dart';
+// ignore: depend_on_referenced_packages
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -135,7 +140,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // El pie queda fijo abajo y en dos líneas: autoría con el enlace a la
-      // política de privacidad y, debajo, código, Google Play y donación
+      // política de privacidad y, debajo, código, Google Play, informar y donación
       final donate = find.text(l10n.drawerDonateShort);
       final privacy = find.text(l10n.drawerPrivacyShort);
       expect(donate, findsOneWidget);
@@ -153,6 +158,17 @@ void main() {
       expect(find.byTooltip(l10n.drawerSourceCode), findsOneWidget);
       expect(find.byTooltip(l10n.drawerDonate), findsOneWidget);
       expect(find.text(l10n.drawerPlayShort), findsOneWidget);
+
+      // CORE-041: informar lleva a las incidencias de GitHub, no al correo
+      final launcher = _FakeLauncher();
+      final previous = UrlLauncherPlatform.instance;
+      UrlLauncherPlatform.instance = launcher;
+      addTearDown(() => UrlLauncherPlatform.instance = previous);
+      await tester.tap(find.text(l10n.drawerReportShort));
+      await tester.pumpAndSettle();
+      expect(launcher.urls, [
+        'https://github.com/nesherben/KeepInventory/issues',
+      ]);
     },
     // El pie no se compila en la versión de Play
     skip: AppFlavor.isPlayBuild,
@@ -402,6 +418,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+
   testWidgets('CORE-012: orden y grupos del menú', (tester) async {
     AppFlavor.debugStoreOverride = AppStore.play;
     addTearDown(() => AppFlavor.debugStoreOverride = null);
@@ -445,6 +462,21 @@ void main() {
     ];
     expect(tops, [...tops]..sort());
   });
+}
+
+/// Apunta los enlaces que se abren, sin salir de la prueba.
+class _FakeLauncher extends UrlLauncherPlatform {
+  final urls = <String>[];
+  bool works = true;
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    if (works) urls.add(url);
+    return works;
+  }
 }
 
 class _HomeScreen extends StatelessWidget {

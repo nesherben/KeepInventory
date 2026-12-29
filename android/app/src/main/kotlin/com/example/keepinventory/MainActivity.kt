@@ -51,16 +51,10 @@ class MainActivity: FlutterActivity() {
         HapticsChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         // Instalar actualizaciones de GitHub (en Play no hace nada)
         UpdateInstaller.register(this, flutterEngine.dartExecutor.binaryMessenger)
-        // Datos del dispositivo para «Informar de un problema» (CORE-022)
+        // Ajustes del dispositivo que afectan a la copia automática (BKP-016)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.example.keepinventory/device")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "deviceInfo" -> result.success(mapOf(
-                        "manufacturer" to android.os.Build.MANUFACTURER,
-                        "model" to android.os.Build.MODEL,
-                        "release" to android.os.Build.VERSION.RELEASE,
-                        "sdk" to android.os.Build.VERSION.SDK_INT,
-                    ))
                     // ¿Frena Android la copia de las 00:00? (BKP-016)
                     "backgroundRestricted" -> result.success(isBackgroundRestricted())
                     "openAppSettings" -> result.success(openAppSettings())

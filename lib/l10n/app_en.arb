@@ -934,8 +934,6 @@
   "photoAccessDenied": "KeepInventory isn't allowed to use the camera or photos. You can allow it in Settings > Apps > KeepInventory > Permissions.",
   "photoPickFailed": "The photo couldn't be loaded. Please try again.",
   "drawerReportProblem": "Report a problem",
-  "supportReportDescribe": "Tell us what you were doing and what happened:",
-  "supportReportTechnical": "Technical details (please keep them, they help find the problem):",
   "paymentCard": "Card",
   "navSettings": "Settings",
   "navSettingsSubtitle": "Theme, colours, payments and sound",
@@ -1215,7 +1213,6 @@
   "playPromoColors": "Pick the app colour",
   "playPromoSounds": "Sounds when you tap and charge",
   "playPromoPayments": "Choose the payment methods at checkout",
-  "playPromoReportProblem": "Report a problem from the menu",
   "exportTickets": "Tickets",
   "exportPaperSection": "Ticket paper",
   "exportPaperA4": "A4, several per sheet",
@@ -1403,5 +1400,7 @@
   "serviceName": "Service name",
   "serviceCreated": "🎉 Service created successfully!",
   "serviceUpdated": "✨ Service updated successfully!",
-  "itemServiceToProductPacks": "{count, plural, =1{It will become a product. The unit already in packs won't return stock} other{It will become a product. The {count} units already in packs won't return stock}}"
+  "itemServiceToProductPacks": "{count, plural, =1{It will become a product. The unit already in packs won't return stock} other{It will become a product. The {count} units already in packs won't return stock}}",
+  "drawerRateApp": "Rate the app",
+  "drawerReportShort": "Report"
 }

@@ -4568,18 +4568,6 @@ abstract class AppLocalizations {
   /// **'Informar de un problema'**
   String get drawerReportProblem;
 
-  /// No description provided for @supportReportDescribe.
-  ///
-  /// In es, this message translates to:
-  /// **'Cuéntanos qué estabas haciendo y qué pasó:'**
-  String get supportReportDescribe;
-
-  /// No description provided for @supportReportTechnical.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos técnicos (no los borres, ayudan a encontrar el fallo):'**
-  String get supportReportTechnical;
-
   /// No description provided for @paymentCard.
   ///
   /// In es, this message translates to:
@@ -6265,12 +6253,6 @@ abstract class AppLocalizations {
   /// **'Elige los métodos de pago de la caja'**
   String get playPromoPayments;
 
-  /// No description provided for @playPromoReportProblem.
-  ///
-  /// In es, this message translates to:
-  /// **'Avísanos de un fallo desde el menú'**
-  String get playPromoReportProblem;
-
   /// No description provided for @exportTickets.
   ///
   /// In es, this message translates to:
@@ -7398,6 +7380,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{Pasará a ser un producto. La unidad que ya hay en packs no devolverá stock} other{Pasará a ser un producto. Las {count} unidades que ya hay en packs no devolverán stock}}'**
   String itemServiceToProductPacks(int count);
+
+  /// No description provided for @drawerRateApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Valorar la app'**
+  String get drawerRateApp;
+
+  /// No description provided for @drawerReportShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Informar'**
+  String get drawerReportShort;
 }
 
 class _AppLocalizationsDelegate
